@@ -1,6 +1,12 @@
 # AI çalışma protokolü
 
-Bu repository sayısı önceden sınırlanmamış geliştiriciler ve bağımsız AI agent'ları için ortak, sürümlü proje hafızasıdır. Önceki sohbetler veya yerel hafıza ortak bilgi sayılmaz. Oyun motoru Unity olarak seçildi; sürüm, tema, tasarım ve görev sahipleri henüz kararlaştırılmadı.
+Bu repository sayısı önceden sınırlanmamış geliştiriciler ve bağımsız AI agent'ları için ortak, sürümlü proje hafızasıdır. Önceki sohbetler veya yerel hafıza ortak bilgi sayılmaz. Oyun motoru Unity 6000.6.12f1 olarak seçildi; tema, tasarım ve görev sahipleri henüz kararlaştırılmadı.
+
+## AI ile geliştirme
+
+- Oyun kodu, sahneler, asset düzenlemeleri ve proje belgeleri AI agent'ları tarafından hazırlanır. İnsan ekip üyeleri hedefleri belirler, işi koordine eder, sonucu test eder ve değişiklikleri gözden geçirir.
+- Her agent işe başlamadan önce bu dosyayı ve ilgili `Context/` kayıtlarını okur; yaptığı değişiklikleri aynı depoda commit/PR ile paylaşır. Sohbet geçmişini tek başına ortak karar kaynağı saymaz.
+- AI tarafından üretilen kod ve asset'ler Unity Editor açılışı veya uygun bir testle doğrulanmadan `DONE` sayılmaz. Kullanılan dış asset ve lisans bilgilerini ilgili görevde kaydedin.
 
 ## Oturum başlangıcı
 

@@ -1,13 +1,13 @@
 # Teknik mimari
 
-Unity seçildi; sürüm, render pipeline, paketler ve oyun mimarisi henüz belirlenmedi. Unity projesi henüz oluşturulmadı. Kararlar alındıkça kısa ve doğrulanabilir bilgi girin. Bir sistemin ayrıntısı gerekiyorsa `Systems/` altında ayrı dosya açın.
+Unity başlangıç projesi oluşturuldu. Oyun mimarisi ve hedef platform henüz belirlenmedi. Kararlar alındıkça kısa ve doğrulanabilir bilgi girin. Bir sistemin ayrıntısı gerekiyorsa `Systems/` altında ayrı dosya açın.
 
 | Alan | Durum |
 | --- | --- |
-| Oyun motoru ve versiyonu | Unity; sürüm NOT_DECIDED |
+| Oyun motoru ve versiyonu | Unity 6000.6.12f1; Universal 3D (URP) |
 | Programlama dili | C# (Unity scriptleri); sürüm/ek araçlar TBD |
-| Kullanılan teknolojiler | Unity; paketler ve ek teknolojiler NOT_DECIDED |
-| Proje klasör yapısı | Unity projesi oluşturulunca `Assets/`, `Packages/`, `ProjectSettings/` kökte tutulacak; `Assets/` iç düzeni TBD |
+| Kullanılan teknolojiler | Unity, URP; paket sürümleri `Packages/manifest.json` ve `Packages/packages-lock.json` içinde |
+| Proje klasör yapısı | `Assets/`, `Packages/`, `ProjectSettings/` depo kökünde; `Assets/` iç düzeni TBD |
 | Sistemlerin genel mimarisi | TBD |
 | Sistem sorumlulukları | TBD |
 | Sistem sahipleri | NOT_DECIDED |
@@ -21,7 +21,7 @@ Unity seçildi; sürüm, render pipeline, paketler ve oyun mimarisi henüz belir
 | Asset yönetimi | TBD |
 | Build ve packaging süreçleri | TBD |
 | Teknik kısıtlamalar | TBD |
-| Açık teknik sorular | Unity sürümü, hedef platform, paketler, render pipeline ve mimari kararları bekleniyor. |
+| Açık teknik sorular | Hedef platform, oynanış sistemleri ve mimari kararları bekleniyor. |
 
 ## Unity ve Git çalışma kuralları
 
