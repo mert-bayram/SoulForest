@@ -6,7 +6,7 @@
 | Title | Unity başlangıç projesini mevcut depoya ekle |
 | Owner | Codex (AI) |
 | Contributors | NONE |
-| Status | REVIEW |
+| Status | DONE |
 | Priority | HIGH |
 | Objective | Mevcut public Walogamejam deposunu Unity'de açılabilir ve AI ekip çalışmasına uygun hale getirmek |
 | Scope | Universal 3D proje dosyaları, Git ignore/LFS kuralları, ortak proje kayıtları |
@@ -17,6 +17,6 @@
 | Acceptance criteria | Repo kökünde Unity projesi açılır; üretilen cache dosyaları Git'e girmez; doğru public origin'e gönderilir |
 | Testing requirements | Unity Editor açılışı ve Git durum/remote kontrolü |
 | Implementation notes | Oyun içeriği henüz kararlaştırılmadı. İnsanlar hedef/test/review, AI agent'ları geliştirme yapar. |
-| Verification results | Unity 6000.6.12f1 batchmode açılışı, paket yükleme ve script derlemesi başarılı; `Library/` ve `Temp/` Git ignore kontrolünden geçti; `origin` doğru depoyu gösteriyor |
-| Remaining work | Daldaki değişiklikleri GitHub'a gönderip PR ile ana dala birleştir |
+| Verification results | Unity 6000.6.12f1 batchmode açılışı, paket yükleme ve script derlemesi başarılı; `Library/` ve `Temp/` Git ignore kontrolünden geçti; `origin` doğru depoyu gösteriyor; PR #1 ana dala birleştirildi |
+| Remaining work | NONE |
 | Handoff requirements | Ekip aynı Unity Editor sürümünü kullanmalı |
