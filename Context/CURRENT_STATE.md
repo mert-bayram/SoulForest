@@ -11,11 +11,11 @@ Bu dosya changelog değildir; tasarımın kayda alınması ile gameplay uygulama
 | Engine | Unity 6000.6.12f1; Universal 3D (URP) |
 | Implementation | Unity başlangıç projesi mevcut; gameplay NOT_STARTED |
 | Infrastructure | Public Walogamejam deposu, Unity dosyaları ve Git LFS kuralları mevcut |
-| Network choice | NGO + Relay seçildi; Packages/manifest.json içinde henüz kurulu değil |
+| Network choice | NGO + Relay seçildi; NGO 2.14.0, Multiplayer Services 2.4.1, Multiplayer Play Mode 3.0.0 `claude/ag-ve-hareket`'te kurulu (main'de değil). Ana menü + Relay oturumu (Host kodu, kodla katılma, offline Single Player) aynı branch'te, commit edilmedi |
 | Current playable state | NONE |
 | Build status | Gameplay build NOT_TESTED; önceki kurulumda Editor batchmode açılışı doğrulanmış |
 | Implemented / verified gameplay systems | NONE |
-| Systems in development | NONE; uygulama sahipleri henüz atanmadı |
+| Systems in development | Oyuncu hareketi (commit 54d007f) + ana menü/Relay oturumu (commit edilmedi; Relay Host ve Single Player Play Mode'da çalıştı, kodla katılma ve iki bilgisayar testi bekliyor); combat/silah/wave sahibi belirlenecek |
 | Pending systems | GAME_DESIGN.md ve ROADMAP.md içindeki PLANNED mekanikler |
 | Current blockers | Slice içerik pasifleri/eklenti etkileri, cooldown başlangıcı, denge değerleri açık; yalnız seçilen kısmı engelleyen kararlar netleştirilir |
 | Integration status | NOT_STARTED |
