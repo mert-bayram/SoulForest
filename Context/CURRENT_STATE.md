@@ -15,7 +15,7 @@ Bu dosya changelog değildir; tasarımın kayda alınması ile gameplay uygulama
 | Current playable state | NONE |
 | Build status | Gameplay build NOT_TESTED; önceki kurulumda Editor batchmode açılışı doğrulanmış |
 | Implemented / verified gameplay systems | NONE |
-| Systems in development | NONE; uygulama sahipleri henüz atanmadı |
+| Systems in development | Oyuncu hareketi + yerel test ağı (`claude/ag-ve-hareket`, commit edilmedi; solo host Play Mode'da denendi, iki oyunculu test bekliyor); combat/silah/wave sahibi belirlenecek |
 | Pending systems | GAME_DESIGN.md ve ROADMAP.md içindeki PLANNED mekanikler |
 | Current blockers | Slice içerik pasifleri/eklenti etkileri, cooldown başlangıcı, denge değerleri açık; yalnız seçilen kısmı engelleyen kararlar netleştirilir |
 | Integration status | NOT_STARTED |

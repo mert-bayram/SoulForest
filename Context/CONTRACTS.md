@@ -5,35 +5,55 @@ Henüz sistem veya onaylanmış contract yok. Public interface, fonksiyon imzas�
 | Contract ID | Sistemler / sahipler | Arayüz veya veri | Sürüm / durum | İlgili görev |
 | --- | --- | --- | --- | --- |
 
+## Asset ve level design kuralı (C-ASSETS) — ACTIVE, kullanıcı kararı 2026-12-09
+
+Model, animasyon, texture, materyal ve world building/level design'ı ekip kendisi yapar. **Agent'lar bunları üretmez ve dışarıdan asset indirmez.**
+
+- Görsel yer tutucu olarak yalnız Unity primitive'leri (Capsule, Cube, Plane…) ve varsayılan materyal kullanılır. Yeni materyal, texture, Animator/Animator Controller veya animasyon klibi oluşturulmaz.
+- Agent'lar sahne, materyal veya görsel üretmez; yalnız kod ve gereken en az prefab ayarını yapar. Test sahnesi `Assets/_Game/Scenes/Test/PlayerTest.unity` (Plane, 4 SpawnPoint, NetworkManager, ışık) **gerçek harita değildir**; gerçek haritayı ekip ayrı bir sahnede yapar.
+- **Haritayı oynanır yapmak:** Haritaya `PlayerSpawnPoint` component'li boş objeler + NetworkManager (NetworkManager, UnityTransport, `NetworkTestHUD`, PlayerPrefab = `Player.prefab`) konunca oyun çalışır. Spawn noktası pivot'u zemin hizasında, ileri yönü (mavi ok) oyuncunun bakacağı yöndür.
+- Oyun mantığı sahne düzenine bağlı olmaz. Sahnedeki şeyler isim veya hiyerarşi yoluyla değil, eklenen component'lerle bulunur (ör. `PlayerSpawnPoint`; düşman spawn noktaları, pickup noktaları vb. aynı yolla).
+- Prefab'larda görsel model ayrı bir `Visual` child'ında durur, kod ona referans vermez veya yalnız kök referansı verir. Animasyon için kod, Animator'a bağlanabilecek veriyi dışarı açar (ör. `PlayerAnimationState`), Animator kurmaz.
+
 ## 2026-12-09 taslak: oyuncu, input ve ağ otoritesi (C-PLAYER-*)
 
 Durum: **DRAFT**: henüz uygulanmadı. Hazırlayan: ağ/hareket işi (LowPolyCube / Claude, `claude/ag-ve-hareket`). Kullanan: combat/silah/wave işi (sahibi belirlenecek arkadaş). Uygulanınca kod adlarıyla doğrulanır ve durum `ACTIVE` olur. Buradaki isimleri değiştirmek breaking change sayılır; önce bu dosyada öneri olarak yazılır.
 
 | Contract ID | Sahibi → kullanan | Arayüz | Durum |
 | --- | --- | --- | --- |
-| C-PLAYER-PREFAB | Ağ/hareket → combat | Oyuncu prefab'ı hiyerarşisi ve component yerleri | DRAFT |
+| C-PLAYER-PREFAB | Ağ/hareket → combat | Oyuncu prefab'ı hiyerarşisi ve component yerleri | DRAFT (prefab oluşturuldu, solo host Play Mode'da denendi) |
 | C-PLAYER-INPUT | Ağ/hareket → combat, UI | `Player` action map'indeki action isimleri ve tuşları | DRAFT (asset'te uygulandı) |
-| C-NET-AUTHORITY | Ağ/hareket → bütün sistemler | Sahiplik ve otorite modeli | DRAFT |
+| C-NET-AUTHORITY | Ağ/hareket → bütün sistemler | Sahiplik ve otorite modeli | DRAFT (hareket kısmı uygulandı) |
 | C-FOLDERS | Herkes | `Assets/_Game` klasör ayrımı | DRAFT (klasörler oluşturuldu) |
 
 ### C-PLAYER-PREFAB
 
-Yol: `Assets/_Game/Player/Prefabs/Player.prefab`. NetworkManager bu prefab'ı PlayerPrefab olarak spawn eder.
+Yol: `Assets/_Game/Player/Player.prefab`. Test sahnesi: `Assets/_Game/Scenes/Test/PlayerTest.unity`. NetworkManager bu prefab'ı PlayerPrefab olarak spawn eder.
 
 ```
 Player                 (root) NetworkObject, NetworkTransform (Owner authority), CharacterController,
-                              PlayerMovement, PlayerLook        ← ağ/hareket
+                              PlayerMovement, PlayerLook, PlayerAnimationState  ← ağ/hareket
                               [combat NetworkBehaviour'ları buraya: Health, Mana, WeaponHolder …]  ← combat
 ├─ CameraRoot          pitch dönüşü burada; pitch ağda senkron (diğer oyuncular silah açısını görür)
 │  └─ PlayerCamera     Camera + AudioListener; yalnız owner'da açık
 │     └─ WeaponSocket  boş Transform; eldeki silah görseli bunun altına konur
-└─ Body                üçüncü şahıs görseli; owner'da gizli
+└─ Visual              değiştirilebilir model kökü (şimdilik Capsule + Visor primitive); owner'da yalnız gölge
 ```
 
 - Combat NetworkBehaviour'ları **root**'a eklenir (NetworkObject ile aynı GameObject). Görsel/efekt için alt obje gerekirse `WeaponSocket` altında açılır.
 - `WeaponSocket` altına NetworkObject parent edilmez (NGO, NetworkObject'i yalnız NetworkObject altına parent eder). Eldeki silah her istemcide yerel, ağsız bir görseldir; hangi silahın elde olduğu combat tarafının host'a ait state'inden okunur.
 - Ağ/hareket tarafı prefab'ı oluşturup main'e alınca combat tarafı component ekleyebilir. Aynı prefab'ı iki branch'te aynı anda değiştirmeyin; eklemeden önce haber verin.
-- Hareket tarafının combat'a açacağı en küçük arayüz (taslak): `PlayerMovement.IsDashing` (dash bağışıklığı için, host'ta okunabilir) ve hareketi kilitlemek için bir giriş (down durumu, Archer nişan yavaşlaması). İmzalar uygulamada netleşip buraya yazılacak.
+- Root component sırası: `CharacterController`, `NetworkObject`, `PlayerMovement`, `PlayerLook`, `NetworkTransform`, `PlayerAnimationState`. `PlayerMovement`, `NetworkTransform`'dan önce kalmalı: spawn noktası NetworkTransform ilk state'i göndermeden uygulanır. Combat component'leri bunların **sonuna** eklenir.
+- Hareketin combat'a açtığı arayüz (namespace `Walogamejam.Player`, uygulandı):
+  - `PlayerMovement.IsDashing` (bool, owner-write NetworkVariable; host dahil herkes okur): dash bağışıklığı.
+  - `PlayerMovement.MovementLocked` (bool, yalnız owner'da yazılır): down durumu vb.
+  - `PlayerMovement.SpeedMultiplier` (float, varsayılan 1, owner): Archer nişan yavaşlaması.
+  - `PlayerMovement.DashCharges`, `MaxDashCharges`, `DashRechargeProgress` (0..1): HUD.
+  - `PlayerAnimationState` (her peer'de okunur, animasyon için): `Speed` (yatay m/s), `LocalVelocity` (x yan, z ileri), `VerticalSpeed`, `IsGrounded`, `IsSprinting`, `IsDashing`. Animator kurulmadı; ekip kendi Animator'unu bu değerlere bağlar.
+  - `PlayerLook.SensitivityMultiplier` (float, owner): nişan hassasiyeti. `PlayerLook.CameraRoot`, `PlayerLook.PlayerCamera`: nişan/raycast kaynağı (owner'da kamera, diğerlerinde pitch senkronlu CameraRoot).
+- Model değişimi: `Visual` altındaki her şey silinip yerine kendi modelinizi koyabilirsiniz; `PlayerLook` yalnız `Visual` köküne bakar ve altındaki bütün Renderer'ları owner'da gölgeye çevirir. Model collider taşımamalı (çarpışma root'taki CharacterController'da).
+- Owner'da `Visual` gölge dışında görünmez. Owner spawn olunca sahnedeki `MainCamera` etiketli genel kamera kapanır, despawn'da açılır.
+- Spawn: sahnedeki `PlayerSpawnPoint` component'leri, isim sırasıyla `OwnerClientId % sayı`.
 
 ### C-PLAYER-INPUT
 
