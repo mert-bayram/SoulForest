@@ -1,6 +1,6 @@
 # Sistemler arası sözleşmeler
 
-Henüz sistem veya onaylanmış contract yok. Public interface, fonksiyon imzası, event, veri yapısı, enum, ortak sınıf, sistem bağımlılığı ve iletişim yöntemini burada koordine edin. Gerçek uygulamayla uyumunu ilgili kodda kontrol edin.
+Ağ/hareket ve oturum arayüzleri PR #3 ile uygulandı; aşağıdaki DRAFT etiketleri ekip arayüz onayı durumunu gösterir. Public interface, fonksiyon imzası, event, veri yapısı, enum, ortak sınıf, sistem bağımlılığı ve iletişim yöntemini burada koordine edin. Gerçek uygulamayla uyumunu ilgili kodda kontrol edin.
 
 | Contract ID | Sistemler / sahipler | Arayüz veya veri | Sürüm / durum | İlgili görev |
 | --- | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ Model, animasyon, texture, materyal ve world building/level design'ı ekip kendi
 
 ## 2026-12-09 taslak: oyuncu, input ve ağ otoritesi (C-PLAYER-*)
 
-Durum: **DRAFT**: henüz uygulanmadı. Hazırlayan: ağ/hareket işi (LowPolyCube / Claude, `claude/ag-ve-hareket`). Kullanan: combat/silah/wave işi (sahibi belirlenecek arkadaş). Uygulanınca kod adlarıyla doğrulanır ve durum `ACTIVE` olur. Buradaki isimleri değiştirmek breaking change sayılır; önce bu dosyada öneri olarak yazılır.
+Durum: **DRAFT / IMPLEMENTED**: PR #3 ile kod main'e entegre edildi; arayüz koordinasyonu ve açık kararlar aşağıda korunur. Hazırlayan: ağ/hareket işi (LowPolyCube / Claude, `claude/ag-ve-hareket`). Kullanan: combat/silah/wave işi (sahibi belirlenecek arkadaş). Uygulanınca kod adlarıyla doğrulanır ve durum `ACTIVE` olur. Buradaki isimleri değiştirmek breaking change sayılır; önce bu dosyada öneri olarak yazılır.
 
 | Contract ID | Sahibi → kullanan | Arayüz | Durum |
 | --- | --- | --- | --- |
