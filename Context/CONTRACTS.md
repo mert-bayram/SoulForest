@@ -5,6 +5,91 @@ Henüz sistem veya onaylanmış contract yok. Public interface, fonksiyon imzas�
 | Contract ID | Sistemler / sahipler | Arayüz veya veri | Sürüm / durum | İlgili görev |
 | --- | --- | --- | --- | --- |
 
+## 2026-12-09 taslak: oyuncu, input ve ağ otoritesi (C-PLAYER-*)
+
+Durum: **DRAFT**: henüz uygulanmadı. Hazırlayan: ağ/hareket işi (LowPolyCube / Claude, `claude/ag-ve-hareket`). Kullanan: combat/silah/wave işi (sahibi belirlenecek arkadaş). Uygulanınca kod adlarıyla doğrulanır ve durum `ACTIVE` olur. Buradaki isimleri değiştirmek breaking change sayılır; önce bu dosyada öneri olarak yazılır.
+
+| Contract ID | Sahibi → kullanan | Arayüz | Durum |
+| --- | --- | --- | --- |
+| C-PLAYER-PREFAB | Ağ/hareket → combat | Oyuncu prefab'ı hiyerarşisi ve component yerleri | DRAFT |
+| C-PLAYER-INPUT | Ağ/hareket → combat, UI | `Player` action map'indeki action isimleri ve tuşları | DRAFT (asset'te uygulandı) |
+| C-NET-AUTHORITY | Ağ/hareket → bütün sistemler | Sahiplik ve otorite modeli | DRAFT |
+| C-FOLDERS | Herkes | `Assets/_Game` klasör ayrımı | DRAFT (klasörler oluşturuldu) |
+
+### C-PLAYER-PREFAB
+
+Yol: `Assets/_Game/Player/Prefabs/Player.prefab`. NetworkManager bu prefab'ı PlayerPrefab olarak spawn eder.
+
+```
+Player                 (root) NetworkObject, NetworkTransform (Owner authority), CharacterController,
+                              PlayerMovement, PlayerLook        ← ağ/hareket
+                              [combat NetworkBehaviour'ları buraya: Health, Mana, WeaponHolder …]  ← combat
+├─ CameraRoot          pitch dönüşü burada; pitch ağda senkron (diğer oyuncular silah açısını görür)
+│  └─ PlayerCamera     Camera + AudioListener; yalnız owner'da açık
+│     └─ WeaponSocket  boş Transform; eldeki silah görseli bunun altına konur
+└─ Body                üçüncü şahıs görseli; owner'da gizli
+```
+
+- Combat NetworkBehaviour'ları **root**'a eklenir (NetworkObject ile aynı GameObject). Görsel/efekt için alt obje gerekirse `WeaponSocket` altında açılır.
+- `WeaponSocket` altına NetworkObject parent edilmez (NGO, NetworkObject'i yalnız NetworkObject altına parent eder). Eldeki silah her istemcide yerel, ağsız bir görseldir; hangi silahın elde olduğu combat tarafının host'a ait state'inden okunur.
+- Ağ/hareket tarafı prefab'ı oluşturup main'e alınca combat tarafı component ekleyebilir. Aynı prefab'ı iki branch'te aynı anda değiştirmeyin; eklemeden önce haber verin.
+- Hareket tarafının combat'a açacağı en küçük arayüz (taslak): `PlayerMovement.IsDashing` (dash bağışıklığı için, host'ta okunabilir) ve hareketi kilitlemek için bir giriş (down durumu, Archer nişan yavaşlaması). İmzalar uygulamada netleşip buraya yazılacak.
+
+### C-PLAYER-INPUT
+
+Asset: `Assets/InputSystem_Actions.inputactions` (project-wide; kodda `InputSystem.actions`). Map: `Player`. Combat ve UI action'ları **yalnız okur**. Binding/isim değişikliği bu contract'ın sahibinden geçer.
+
+| Action | Tür | Tuş | Okuyan |
+| --- | --- | --- | --- |
+| Move | Value Vector2 | WASD | hareket |
+| Look | Value Vector2 | Fare | hareket |
+| Jump | Button | Space | hareket |
+| Sprint | Button (basılı) | Left Shift | hareket |
+| Dash | Button | Left Ctrl | hareket |
+| Attack | Button | Sol tık | combat (turret yerleştirmede onay) |
+| AltAttack | Button | Sağ tık | combat |
+| CharacterAbility | Button | Q | combat |
+| WeaponAbility | Button | E | combat |
+| Interact | Button (basılı tutma okunabilir) | F | combat (pickup, revive, tamir) |
+| Drop | Button | G | combat |
+| Shop | Button | B | UI/shop |
+| Stats | Button | Tab | UI/stat |
+| MoveTurret | Button | R | turret (slice sonrası) |
+
+- **Uygulandı (2026-12-09, commit edilmedi):** asset bu tabloyla aynı; Editor'de `InputSystem.actions` üzerinden doğrulandı. Starter'daki `Crouch` (C), `Previous`/`Next` (1/2) ve Attack'ın Enter tuşu kaldırıldı. `Interact` E'den F'ye taşındı; Hold interaction kaldırıldı, basılı tutma süresini combat kodu ölçer. Starter'ın gamepad/XR binding'leri korundu; yeni action'larda yalnız klavye/fare var.
+- Yerleştirme iptali (Esc) şimdilik mevcut `UI/Cancel` ile okunur; ayrı action gerekirse eklenir.
+- Okuma kuralı: yalnız `IsOwner` olan oyuncu input okur. Shop/stat paneli açıkken gameplay girdisini kapatmak için ortak bir kilit gerekecek. Biçimi ilk UI işinde burada netleşir.
+
+### C-NET-AUTHORITY
+
+Listen server (host = server + client). Jam için basit model:
+
+| State | Otorite | Yöntem |
+| --- | --- | --- |
+| Oyuncu pozisyonu/rotasyonu, kamera pitch'i | Owner (client) | Owner-authority NetworkTransform; pitch owner-write NetworkVariable |
+| Dash başlangıcı / bağışıklık | Owner başlatır, host bilir | Hareket owner'da; host'un hasar kontrolü için dash durumu ağda okunur |
+| Can, mana, hasar, down/revive | Host | Server-write NetworkVariable; owner isteği `Rpc(SendTo.Server)` ile gelir, host doğrular |
+| Silah sahipliği, pickup, drop | Host | Host doğrular, aynı silahın iki kez alınmasını engeller |
+| Düşman, wave, spawn | Host | Düşmanlar host'ta simüle edilir, NetworkObject olarak spawn edilir |
+| Oturum/lobi/Relay | Host | Multiplayer Services session |
+
+- Client hiçbir zaman başka oyuncunun veya düşmanın canını doğrudan yazmaz.
+- Owner-authority hareket hile koruması sağlamaz. Co-op jam oyununda bu kabul edildi (öneri, kullanıcı onayı bekliyor).
+
+### C-FOLDERS
+
+| Klasör | Sahibi |
+| --- | --- |
+| `Assets/_Game/Network` | Ağ/oturum: NetworkManager kurulumu, Relay/session, lobi/menü akışı |
+| `Assets/_Game/Player` | Oyuncu prefab'ı, hareket, kamera, input okuma |
+| `Assets/_Game/Combat` | Can, mana, hasar/modifier, down/revive |
+| `Assets/_Game/Weapons` | Silahlar, yetenekler, pickup/pool |
+| `Assets/_Game/Enemies` | Düşman AI ve prefab'ları; wave/spawn akışının yeri combat sahibinin kararı (ayrı klasör gerekirse eklenir) |
+| `Assets/_Game/UI` | HUD, menüler, shop/stat panelleri (ilgili sistemin sahibiyle koordineli) |
+| `Assets/_Game/Scenes` | Sahneler. Test sahneleri kişiye göre ayrılır (ör. `Test_Network`, `Test_Combat`), ortak arena sahnesi koordineli düzenlenir |
+
+Klasörler oluşturuldu (boş, `.gitkeep` ile). Her klasör kendi assembly'si olmadan başlar. Derleme süresi sorun olursa asmdef eklenir.
+
 ## Değişiklik önerisi şablonu
 
 - Contract ID: TBD

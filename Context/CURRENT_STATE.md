@@ -11,7 +11,7 @@ Bu dosya changelog değildir; tasarımın kayda alınması ile gameplay uygulama
 | Engine | Unity 6000.6.12f1; Universal 3D (URP) |
 | Implementation | Unity başlangıç projesi mevcut; gameplay NOT_STARTED |
 | Infrastructure | Public Walogamejam deposu, Unity dosyaları ve Git LFS kuralları mevcut |
-| Network choice | NGO + Relay seçildi; Packages/manifest.json içinde henüz kurulu değil |
+| Network choice | NGO + Relay seçildi; NGO 2.14.0, Multiplayer Services 2.4.1, Multiplayer Play Mode 3.0.0 `claude/ag-ve-hareket` çalışma kopyasında kurulu, derleniyor (henüz commit/main'de değil); ağ kodu yok |
 | Current playable state | NONE |
 | Build status | Gameplay build NOT_TESTED; önceki kurulumda Editor batchmode açılışı doğrulanmış |
 | Implemented / verified gameplay systems | NONE |
