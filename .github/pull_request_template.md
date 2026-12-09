@@ -1,6 +1,6 @@
 ## Görev ve kapsam
 
-- Task ID / sahip: TBD
+- İş adı / sorumlu: TBD
 - Yapılan değişiklik: TBD
 - Kapsam dışı: TBD
 

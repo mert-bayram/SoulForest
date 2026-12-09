@@ -2,7 +2,7 @@
 
 | Alan | Değer |
 | --- | --- |
-| Task ID | TBD |
+| Branch | TBD |
 | Title | TBD |
 | Owner | NOT_DECIDED |
 | Contributors | TBD |

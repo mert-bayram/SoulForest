@@ -6,7 +6,7 @@ labels: []
 assignees: []
 ---
 
-**Task ID / Owner / Priority:** TBD / NOT_DECIDED / TBD
+**İş adı / Sorumlu / Öncelik:** TBD / NOT_DECIDED / TBD
 
 **Amaç ve kapsam:** TBD
 

@@ -12,8 +12,9 @@ Bu repository sayısı önceden sınırlanmamış geliştiriciler ve bağımsız
 
 1. `AGENTS.md`, `Context/INDEX.md`, `Context/CURRENT_STATE.md` ve `Context/TASKS.md` dosyalarını oku.
 2. `git status --short --branch`, `git branch -vv` ve `git remote -v` ile yerel durumu kontrol et. Uygunsa `git fetch` yapıp uzak branch ile farkı incele; fetch yerel branch'i güncellemez.
-3. Görevi, Task ID'sini ve sahibini belirle. `INDEX.md` yardımıyla yalnızca ilgili bağlam dosyalarını, ardından ilgili kaynak kodu oku.
-4. Eksik veya çelişkili bilgi varsa geliştirmeden önce kullanıcıya bildir.
+3. `Context/DEVELOPMENT_ORDER.md` içindeki geliştirme sırasını kullanıcıya kısa ve anlaşılır biçimde anlat; mevcut kayıtlara göre biten, devam eden ve seçilebilir işleri ayır. Kullanıcıdan hangi kısmı yapmak istediğini seçmesini iste. Henüz seçim yoksa gameplay uygulamasına başlama. Kullanıcı zaten bir iş seçmişse tekrar seçim sorma; işin sıradaki yerini ve bağımlılıklarını belirtip devam et.
+4. Seçilen işi `Context/TASKS.md` içinde iş adı, sorumlu geliştirici/agent, durum ve branch ile kısaca kaydet. Görev ID'si oluşturma veya kullanıcıdan ID isteme. İlgili okuma rotasını `DEVELOPMENT_ORDER.md` ve `INDEX.md` üzerinden izle; yalnız o kısma ait tasarım bölümlerini, teknik talimatları ve kaynak kodu oku, ardından uygulamaya başla.
+5. Eksik bağımlılık veya başka geliştiriciyle çakışma varsa bildir; yalnız seçilen işi engelleyen kararı netleştir. Tüm oyunun açık kararlarının kapanmasını bekleme. Seçilmeyen işleri kendiliğinden üstlenme.
 
 ## Bilginin kaynağı
 
@@ -23,7 +24,7 @@ Bu repository sayısı önceden sınırlanmamış geliştiriciler ve bağımsız
 
 ## Sahiplik ve entegrasyon
 
-- Her görevin benzersiz ID'si ve bir sorumlu sahibi olmalı; katkıda bulunanlar ayrıca yazılabilir. Ekip büyüklüğüne veya sabit geliştirici kodlarına dayalı ID kullanma. Atanmış işi veya başka geliştiricinin sistemini izinsiz üstlenme; kapsam dışı refactoring ve gereksiz bağımlılık ekleme.
+- İşleri anlaşılır adlarıyla takip et; ID zorunluluğu yoktur. Kullanıcının seçtiği işi ve kimin çalıştığını agent kaydeder; kullanıcıya kayıt veya ID hazırlama işi yükleme. Atanmış işi veya başka geliştiricinin sistemini izinsiz üstlenme; kapsam dışı refactoring ve gereksiz bağımlılık ekleme.
 - Ortak dosya ve birden fazla sistemi etkileyen işleri ilgili bütün sahiplerle koordine et. Sahiplik erişim kilidi değildir.
 - Public interface, imza, event, veri yapısı, enum, ortak sınıf, bağımlılık ve iletişim değişikliklerini `CONTRACTS.md` üzerinden koordine et. Breaking change için ihtiyacı ve etkilenen sistemleri yaz, öneri olarak kaydet, kullanıcı onayı ve ekip koordinasyonu sonrası uygula; ardından contract ve sistem belgelerini güncelle.
 
@@ -43,15 +44,6 @@ Başlamadan önce status kontrol et. Kullanıcının commit edilmemiş değişik
 
 Çalışan oyun > temel gameplay loop > sistem uyumu > stabilite > teslim tarihi > sürdürülebilirlik > ek özellik/polish. Gereksiz karmaşıklık, erken optimizasyon ve kapsam büyümesinden kaçın.
 
-## Vertical slice uygulama sırası
+## Geliştirme sırası
 
-Bu bölüm vertical slice görevini üstlenen agent içindir. Onaylı kapsam ve kabul ölçütleri `Context/ROADMAP.md`, mekanikler `Context/GAME_DESIGN.md`, başlangıç yetenekleri `Context/CONTENT_CATALOG.md` içindedir. Buradaki sıra bir uygulama önerisidir; tamamlanmış iş veya otomatik görev sahipliği değildir. Başlamadan önce `Context/TASKS.md` içinde benzersiz görev ID'si, sorumlu kişi ve düzenlenecek ortak sahne/prefab sahipliğini kaydet.
-
-1. Güncel `main` üzerinden görev branch'i aç. Unity 6000.6.12f1 ile projeyi aç; Console ve derlemeyi kontrol et. NGO, Multiplayer Services/Relay ve çoklu oyuncu test paketlerini uygun sürümlerle kur; servis yapılandırmasını doğrula. Paket ve ortak arayüz değişikliklerini ilgili sahiplerle koordine et.
-2. Önce en küçük ağ döngüsünü çalıştır: Host oda açar ve kod gösterir, ikinci oyuncu kodla bağlanır, ikisi aynı arenada birbirini görür ve hareket eder. Solo akış da açılır. Bu aşamayı iki Editor oyuncusuyla ve sonra ayrı bilgisayarlarda Windows build ile doğrula.
-3. Tek orman açıklığını, oyuncu hareketi/koşma/zıplama/dash'i ve üç başlangıç class'ının birer karakter/silahını ekle. Knight/Broadsword, Archer/Shortbow, Mage/Wand aktiflerinin kesinleşen fayda ve yan etkilerini uygula. Henüz kararlaştırılmamış pasif, mana bedeli ve cooldown başlangıcını tasarım kararıymış gibi uydurma; engel oluşturanları görevde açıkça belirt.
-4. Planlı küçük düşman gruplarını, dalga ilerlemesini ve 5. dalga boss'unu ekle. Ardından hasar, yere düşme, takım arkadaşını kaldırma ve takım yenilgisini ağ üzerinde doğrula.
-5. Altın/XP paylaşımı, wave sonu level ve skill point, wave arası stat paneli ile küçük kişisel shop/eklenti havuzunu ekle. Yan Etki teması oynanışta gözlenebilir olsun. Hazırlık ve savaş geçişini test et.
-6. Maç sonu istatistikleri, en az bir kalıcı geliştirme, yerel kayıt ve yeni maçta etkisini ekle. Windows build'de iki gerçek bilgisayarla tam döngüyü tekrar oyna; ardından 1 ve 4 oyunculu durumları kontrol et.
-
-Her adımda çalışan parçayı commit/PR ile paylaş ve gerçek Editor/Play Mode/build sonucunu görev dosyasına yaz. Yetişmeyen ayrıntılar için `ROADMAP.md` önceliklerini kullan; turret, host devri, reconnect ve özel düşman itemleri ilk slice'ın koşulu değildir. `DONE` yalnız ilgili kabul ölçütleri test edildiğinde kullanılır.
+Tek uygulama sırası ve işe göre okuma rehberi [Context/DEVELOPMENT_ORDER.md](Context/DEVELOPMENT_ORDER.md) içindedir. İlk hedef çalışan vertical slice, sonra kalan sürede genişlemedir. Sıra bağımlılık rehberidir; geliştiricinin iş seçiminin veya tamamlanma kaydının yerini tutmaz. Kapsam/kabul ölçütleri `Context/ROADMAP.md`, mekanikler `Context/GAME_DESIGN.md`, içerik değerleri `Context/CONTENT_CATALOG.md` içindedir.

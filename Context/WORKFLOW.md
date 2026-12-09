@@ -1,8 +1,8 @@
 # Paralel çalışma akışı
 
 1. Her oturumda `AGENTS.md` başlangıç adımlarını uygula; `git status` ve uzak branch durumunu kontrol et. `git fetch` yalnız uzak referansları yeniler, yerel branch'i birleştirmez.
-2. `TASKS.md` içinden sahibi belli, kapsamı açık görevi seç. Eksik kararları ve sahiplik çakışmalarını ilgili kişilerle netleştir. Ayrıntı gerekiyorsa ayrı görev dosyası aç. Ekip sayısı sınırlı değildir.
-3. Her geliştirici kendi kısa ömürlü branch'inde çalışsın; örnek ad `task/<task-id>-<kisa-ad>`. Branch adları ve sahipler ekipçe belirlenir. Ortak dosya değişikliklerini önceden koordine edin.
+2. Agent `DEVELOPMENT_ORDER.md` sırasını ve güncel iş durumlarını kullanıcıya özetler; geliştirici çalışacağı kısmı seçer. Önceden seçilmiş işi tekrar sormaz. Agent seçimi iş adı, sorumlu, durum, branch ve ortak dosya kapsamıyla `TASKS.md` içine kaydeder; görev ID’si istenmez. Seçilen kısma ait talimatları ve kodu okuyup uygulamaya başlar; yalnız engelleyici eksik karar veya çakışmaları netleştirir.
+3. Ekibin ortak başlangıç noktası `main` branch’idir. Her geliştirici güncel main üzerinden kendi kısa ömürlü iş branch’inde çalışır; örnek `codex/oyuncu-hareketi`. Kullanıcı main’i alır, agent seçilen iş için branch açar. İş adı/branch kaydını erken paylaşın; TASKS kaydı otomatik bir kilit değildir. Ortak dosya değişikliklerini önceden koordine edin.
 4. Kodla ilgili task, contract ve sistem bağlamını aynı değişiklikte güncelle. Küçük, gözden geçirilebilir commit ve PR kullan. Secret ekleme.
 5. PR'de kapsamı, Unity Editor/Play Mode/build/test sonucunu, bilinmeyenleri, contract etkisini ve gerekli handoff'u yaz. Başka geliştiricilerin işine etkisi varsa `Handoffs/` altında kısa devir kaydı oluştur.
 6. Birleştirme öncesi güncel uzak durumu ve çakışmaları incele. Merge/rebase veya çözüm sırasında kullanıcı değişikliklerini koru. Birleştirme ve push için yetki kuralına uy.

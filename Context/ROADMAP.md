@@ -14,7 +14,7 @@ Onaylanan kapsam:
 - Down/revive, takım yenilgisi ve maç sonu ekranı.
 - Maç sonu XP'siyle en az bir kalıcı geliştirme satın alma, kayıt ve yeniden oynama.
 
-Uygulama sırası önerisi: bağlantı/arena → hareket ve üç başlangıç combat seti → wave/düşman → revive/yenilgi → ödül/stat/shop → kalıcı upgrade ve ikinci maç. Bu sıralama görev sahipliği ataması değildir.
+Uygulama sırası ve işe göre okuma rehberi [DEVELOPMENT_ORDER.md](DEVELOPMENT_ORDER.md) içindedir. Agent sırayı kullanıcıya anlatır; geliştirici çalışacağı kısmı seçer. Sıra otomatik sahiplik ataması değildir; iş adıyla takip yeterlidir.
 
 ### Kabul / doğrulama ölçütleri
 
@@ -44,4 +44,4 @@ Tam oyun tasarımı GAME_DESIGN.md'de korunur. Slice dışındaki öğeler otoma
 
 Host devri + reconnect + offline ödül, temel Relay bağlantısından ayrı geliştirme/test yüküdür. Sınırsız turret, düşman ölçeklemesi ve maç boyu kalan pickup'lar için performans doğrulaması gerekir; kullanıcı onayı olmadan tasarım sınırı eklenmez. Üç günde içerik sayısından önce co-op / yan etki / incremental döngüsü korunur.
 
-Uygulama görevleri ve sorumlu sahipleri henüz atanmadı. Bu belge bunların yerini tutmaz.
+Kimin hangi kısmı seçtiği ve iş durumu TASKS.md içinde tutulur; bu plan tamamlanma veya sahiplik kaydı değildir.
