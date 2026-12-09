@@ -1,6 +1,6 @@
 # Kararlar
 
-2026-12-09 onaylı tasarım kararları aşağıdadır. Ayrıntılar GAME_DESIGN.md ve CONTENT_CATALOG.md içinde; açık sorular kabul edilmiş karar değildir.
+2026-12-09 onaylı tasarım kararları aşağıdadır. Gerekçe/etki sütunundaki "henüz kurulmadı" gibi ifadeler karar anındaki tarihsel durumu anlatır; güncel uygulama için [CURRENT_STATE.md](CURRENT_STATE.md), paketler için `Packages/manifest.json` esas alınır. Ayrıntılar GAME_DESIGN.md ve CONTENT_CATALOG.md içinde; açık sorular kabul edilmiş karar değildir.
 
 | ID | Tarih | Karar | Gerekçe | Etki / ilgili görev | Durum |
 | --- | --- | --- | --- | --- | --- |

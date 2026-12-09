@@ -1,27 +1,27 @@
 # Teknik mimari
 
-Unity başlangıç projesi oluşturuldu. Hedef Windows indirilebilir oyun; ağ tercihi listen server NGO + Relay. Gameplay mimarisinin uygulanması ve sistem sahipleri henüz belirlenmedi. Kararlar alındıkça kısa ve doğrulanabilir bilgi girin. Bir sistemin ayrıntısı gerekiyorsa `Systems/` altında ayrı dosya açın.
+Hedef Windows indirilebilir oyun; ağ tercihi listen server NGO + Relay. Temel oturum, menü ve oyuncu hareketi PR #3 ile uygulandı. Combat, dalga, ekonomi ve kalıcı ilerleme mimarisi henüz uygulanmadı. Güncel doğrulama sınırları [CURRENT_STATE.md](CURRENT_STATE.md) içindedir. Bir sistemin ayrıntısı gerekiyorsa `Systems/` altında ayrı dosya açın.
 
 | Alan | Durum |
 | --- | --- |
 | Oyun motoru ve versiyonu | Unity 6000.6.12f1; Universal 3D (URP) |
 | Programlama dili | C# (Unity scriptleri); sürüm/ek araçlar TBD |
-| Kullanılan teknolojiler | Unity, URP; paket sürümleri `Packages/manifest.json` ve `Packages/packages-lock.json` içinde |
-| Proje klasör yapısı | `Assets/`, `Packages/`, `ProjectSettings/` depo kökünde; `Assets/` iç düzeni TBD |
-| Sistemlerin genel mimarisi | Hedef: 1–4 kişilik listen server; Unity NGO + Relay; henüz uygulanmadı |
-| Sistem sorumlulukları | TBD |
-| Sistem sahipleri | NOT_DECIDED |
-| Sistem bağımlılıkları | TBD |
-| Veri akışı | TBD |
-| Event ve iletişim mimarisi | TBD |
-| Scene veya level yönetimi | TBD |
-| Input yönetimi | TBD |
-| Game state yönetimi | TBD |
-| UI mimarisi | TBD |
+| Kullanılan teknolojiler | URP 17.6.0, Input System 1.20.1, NGO 2.14.0, Multiplayer Services 2.4.1 (Relay), Multiplayer Play Mode 3.0.0; kaynak `Packages/manifest.json` |
+| Proje klasör yapısı | `Assets/`, `Packages/`, `ProjectSettings/` kökte; oyun kodu ve sahneleri `Assets/_Game` altında, bölüm ayrımı `CONTRACTS.md` içinde |
+| Sistemlerin genel mimarisi | Temel 1–4 kişilik listen server oturumu NGO + Relay ile uygulandı; tam oyun döngüsü plan aşamasında |
+| Sistem sorumlulukları | Ağ/oturum `GameSession`; oyuncu hareketi/kamera `PlayerMovement` ve `PlayerLook`. Diğer sistemler henüz yok |
+| Sistem sahipleri | Ağ/hareket: LowPolyCube / Claude; diğer gameplay işleri için `TASKS.md` esas alınır |
+| Sistem bağımlılıkları | Ağ/hareket temeli ve oyuncu prefab'ı combat için hazır; sonraki bağımlılıklar `DEVELOPMENT_ORDER.md` içinde |
+| Veri akışı | Oyuncu hareketi owner tarafında simüle edilip NGO ile eşitlenir; ilerideki combat/ekonomi akışları henüz uygulanmadı |
+| Event ve iletişim mimarisi | Temel oturum `GameSession.Changed` event'ini ve NGO sahne/bağlantı callback'lerini kullanır; diğer sistemler TBD |
+| Scene veya level yönetimi | `MainMenu` → NGO sahne yüklemesiyle `PlayerTest`; gerçek orman haritası henüz eklenmedi |
+| Input yönetimi | `Assets/InputSystem_Actions.inputactions`; eylem adları `CONTRACTS.md` içinde |
+| Game state yönetimi | Temel oturum modu `GameSession` içinde; maç/wave state'i henüz yok |
+| UI mimarisi | Mevcut ana menü ve oturum paneli UI Toolkit (UXML/USS); gameplay HUD henüz yok |
 | Asset yönetimi | TBD |
-| Build ve packaging süreçleri | TBD |
+| Build ve packaging süreçleri | Windows Standalone build 2026-12-09 yerel denetimde oluşturuldu; dağıtım paketi ve iki bilgisayarlı çalışma NOT_TESTED |
 | Teknik kısıtlamalar | TBD |
-| Açık teknik sorular | Paket sürümleri, otorite sınırları, host devri/reconnect, offline ödül teslimi ve kayıt biçimi |
+| Açık teknik sorular | Combat/ekonomi otoritesi, host devri/reconnect, offline ödül teslimi ve kayıt biçimi |
 
 ## Unity ve Git çalışma kuralları
 
@@ -34,15 +34,15 @@ Unity başlangıç projesi oluşturuldu. Hedef Windows indirilebilir oyun; ağ t
 ## Onaylı teknik hedefler / mevcut durum
 
 - Unity 6000.6.12f1 URP korunur; Windows indirilebilir build.
-- NGO + Relay seçimi onaylıdır. 2026-12-09 Packages/manifest.json kontrolünde NGO ve Multiplayer Services paketleri yok; bu belge paket kurmaz.
-- Listen server: oyunculardan biri host olur. Single Player ayrı oyuncusuz bulut oturumu gerektirmeyen yerel akış hedefi olarak ele alınmalı; çevrimdışı çalışma ayrıca doğrulanmalı.
-- Yerel kalıcı gelişim ve nickname kaydı onaylı; dosya formatı ve oyuncu kimliği TBD.
+- NGO + Relay paketleri kurulu; private oturum oluşturma ve kodla katılma `GameSession` içinde uygulanmış durumda. Gerçek iki bilgisayarlı Windows bağlantısı henüz doğrulanmadı.
+- Listen server: oyunculardan biri host olur. Single Player yerel NGO host olarak Relay/Unity Services başlatmadan solo Play Mode'da doğrulandı; internet kapalı gerçek Windows çalışması ayrıca test edilmeli.
+- Nickname yerel `PlayerPrefs` kaydıyla uygulandı. Kalıcı gelişim tasarımı onaylı, ancak kaydı ve oyuncu kimliği henüz uygulanmadı.
 - Silah pickup pooling, yerde fizik ve cooldown durumunun korunması tasarım gereksinimidir; henüz sınıf/pool API'si yok.
 - Seçilen sistemlerin lisansı/asset listesi uygulama görevinde kaydedilir; bu belgede dış asset eklenmedi.
 
 ## Önerilen uygulama yaklaşımı — henüz contract değil
 
-- Multiplayer Services SDK üzerinden lobi/kod/Relay ve anonim kimlik doğrulama; uygun sürümler kurulum görevinde doğrulansın.
+- Mevcut private oda/kod/Relay ve anonim giriş temelini genişletirken public liste ve hazır lobi akışını ayrı kapsamda ele alın.
 - Düşman, wave, hasar, banka/shop, pickup ve revive işlemlerinde host doğrulaması; aynı para veya silahın iki kez kullanılması engellensin.
 - Yetenek/eklenti içeriği ile maç state'ini ayır; pasif stack, cooldown, down/revive ve oyuncu kimliği reconnect'e taşınabilir olsun.
 - API, event ve veri şemaları sistem sahipleriyle CONTRACTS.md'de koordine edilmeden ortak arayüz olarak kabul edilmez.

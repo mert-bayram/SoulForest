@@ -2,9 +2,6 @@
 
 Ağ/hareket ve oturum arayüzleri PR #3 ile uygulandı; aşağıdaki DRAFT etiketleri ekip arayüz onayı durumunu gösterir. Public interface, fonksiyon imzası, event, veri yapısı, enum, ortak sınıf, sistem bağımlılığı ve iletişim yöntemini burada koordine edin. Gerçek uygulamayla uyumunu ilgili kodda kontrol edin.
 
-| Contract ID | Sistemler / sahipler | Arayüz veya veri | Sürüm / durum | İlgili görev |
-| --- | --- | --- | --- | --- |
-
 ## Asset ve level design kuralı (C-ASSETS) — ACTIVE, kullanıcı kararı 2026-12-09
 
 Model, animasyon, texture, materyal ve world building/level design'ı ekip kendisi yapar. **Agent'lar bunları üretmez ve dışarıdan asset indirmez.**
@@ -76,7 +73,7 @@ Asset: `Assets/InputSystem_Actions.inputactions` (project-wide; kodda `InputSyst
 | Stats | Button | Tab | UI/stat |
 | MoveTurret | Button | R | turret (slice sonrası) |
 
-- **Uygulandı (2026-12-09, commit edilmedi):** asset bu tabloyla aynı; Editor'de `InputSystem.actions` üzerinden doğrulandı. Starter'daki `Crouch` (C), `Previous`/`Next` (1/2) ve Attack'ın Enter tuşu kaldırıldı. `Interact` E'den F'ye taşındı; Hold interaction kaldırıldı, basılı tutma süresini combat kodu ölçer. Starter'ın gamepad/XR binding'leri korundu; yeni action'larda yalnız klavye/fare var.
+- **Uygulandı (PR #3 ile main'e alındı):** asset bu tabloyla aynı; Editor'de `InputSystem.actions` üzerinden doğrulandı. Starter'daki `Crouch` (C), `Previous`/`Next` (1/2) ve Attack'ın Enter tuşu kaldırıldı. `Interact` E'den F'ye taşındı; Hold interaction kaldırıldı, basılı tutma süresini combat kodu ölçer. Starter'ın gamepad/XR binding'leri korundu; yeni action'larda yalnız klavye/fare var.
 - Yerleştirme iptali (Esc) şimdilik mevcut `UI/Cancel` ile okunur; ayrı action gerekirse eklenir.
 - Okuma kuralı: yalnız `IsOwner` olan oyuncu input okur. Shop/stat paneli açıkken gameplay girdisini kapatmak için ortak bir kilit gerekecek. Biçimi ilk UI işinde burada netleşir.
 
@@ -96,7 +93,7 @@ Listen server (host = server + client). Jam için basit model:
 - Client hiçbir zaman başka oyuncunun veya düşmanın canını doğrudan yazmaz.
 - Owner-authority hareket hile koruması sağlamaz. Co-op jam oyununda bu kabul edildi (öneri, kullanıcı onayı bekliyor).
 
-### C-SESSION (DRAFT, uygulandı 2026-12-09, commit edilmedi)
+### C-SESSION (DRAFT arayüz, PR #3 ile uygulandı)
 
 `Walogamejam.Network.GameSession` (MainMenu sahnesindeki NetworkManager objesinde, DontDestroyOnLoad). Diğer sistemler yalnız okur:
 
