@@ -42,3 +42,16 @@ Başlamadan önce status kontrol et. Kullanıcının commit edilmemiş değişik
 ## Game Jam önceliği
 
 Çalışan oyun > temel gameplay loop > sistem uyumu > stabilite > teslim tarihi > sürdürülebilirlik > ek özellik/polish. Gereksiz karmaşıklık, erken optimizasyon ve kapsam büyümesinden kaçın.
+
+## Vertical slice uygulama sırası
+
+Bu bölüm vertical slice görevini üstlenen agent içindir. Onaylı kapsam ve kabul ölçütleri `Context/ROADMAP.md`, mekanikler `Context/GAME_DESIGN.md`, başlangıç yetenekleri `Context/CONTENT_CATALOG.md` içindedir. Buradaki sıra bir uygulama önerisidir; tamamlanmış iş veya otomatik görev sahipliği değildir. Başlamadan önce `Context/TASKS.md` içinde benzersiz görev ID'si, sorumlu kişi ve düzenlenecek ortak sahne/prefab sahipliğini kaydet.
+
+1. Güncel `main` üzerinden görev branch'i aç. Unity 6000.6.12f1 ile projeyi aç; Console ve derlemeyi kontrol et. NGO, Multiplayer Services/Relay ve çoklu oyuncu test paketlerini uygun sürümlerle kur; servis yapılandırmasını doğrula. Paket ve ortak arayüz değişikliklerini ilgili sahiplerle koordine et.
+2. Önce en küçük ağ döngüsünü çalıştır: Host oda açar ve kod gösterir, ikinci oyuncu kodla bağlanır, ikisi aynı arenada birbirini görür ve hareket eder. Solo akış da açılır. Bu aşamayı iki Editor oyuncusuyla ve sonra ayrı bilgisayarlarda Windows build ile doğrula.
+3. Tek orman açıklığını, oyuncu hareketi/koşma/zıplama/dash'i ve üç başlangıç class'ının birer karakter/silahını ekle. Knight/Broadsword, Archer/Shortbow, Mage/Wand aktiflerinin kesinleşen fayda ve yan etkilerini uygula. Henüz kararlaştırılmamış pasif, mana bedeli ve cooldown başlangıcını tasarım kararıymış gibi uydurma; engel oluşturanları görevde açıkça belirt.
+4. Planlı küçük düşman gruplarını, dalga ilerlemesini ve 5. dalga boss'unu ekle. Ardından hasar, yere düşme, takım arkadaşını kaldırma ve takım yenilgisini ağ üzerinde doğrula.
+5. Altın/XP paylaşımı, wave sonu level ve skill point, wave arası stat paneli ile küçük kişisel shop/eklenti havuzunu ekle. Yan Etki teması oynanışta gözlenebilir olsun. Hazırlık ve savaş geçişini test et.
+6. Maç sonu istatistikleri, en az bir kalıcı geliştirme, yerel kayıt ve yeni maçta etkisini ekle. Windows build'de iki gerçek bilgisayarla tam döngüyü tekrar oyna; ardından 1 ve 4 oyunculu durumları kontrol et.
+
+Her adımda çalışan parçayı commit/PR ile paylaş ve gerçek Editor/Play Mode/build sonucunu görev dosyasına yaz. Yetişmeyen ayrıntılar için `ROADMAP.md` önceliklerini kullan; turret, host devri, reconnect ve özel düşman itemleri ilk slice'ın koşulu değildir. `DONE` yalnız ilgili kabul ölçütleri test edildiğinde kullanılır.
