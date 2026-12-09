@@ -28,3 +28,5 @@ Başlangıçta `AGENTS.md`, bu dosya, `CURRENT_STATE.md`, `TASKS.md` ve Git duru
 - Görev tamamlama: ilgili görev, `CURRENT_STATE`, gerekirse `Handoffs/`.
 
 2026-12-09 tasarım devri: [Handoffs/20261209-design-to-implementation.md](Handoffs/20261209-design-to-implementation.md). Gameplay henüz uygulanmadı; slice ve tam hedef ayrımı ROADMAP.md içindedir.
+
+Editor/agent kurulumu ve ekip tekrarı: [UNITY_CODEX_SETUP.md](UNITY_CODEX_SETUP.md).

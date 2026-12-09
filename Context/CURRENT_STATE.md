@@ -24,3 +24,5 @@ Bu dosya changelog değildir; tasarımın kayda alınması ile gameplay uygulama
 | Git verification | Kullanıcı izniyle fetch başarılı; başlangıç HEAD ve origin/main 2424301, aralarında fark yok. Paylaşım branch: codex/game-design-context |
 
 Belgeler yerelde hazırlandı; kullanıcı commit/push izni verdi. Paylaşım branch: codex/game-design-context. Main birleştirmesi kapsam dışındadır. Bu oturumda Unity çalıştırılmadı: yalnız Markdown değişikliği var; gameplay için VERIFIED iddiası yok.
+
+2026-12-09 entegrasyon güncellemesi: TASK-20261209-unity-ai-integration-d8a1 tamamlandı. Resmî Unity plugin 0.1.10-beta, CLI 1.3.0 ve Pipeline 1.0.1 kuruldu. Editor bağlantısı ready, C# okuma ve sıfır Console hatası doğrulandı; gameplay hâlâ NOT_STARTED. Ayrıntı: [UNITY_CODEX_SETUP.md](UNITY_CODEX_SETUP.md). Önceki yalnız belge oturumundan farklı olarak bu görevde Editor çalıştırıldı.

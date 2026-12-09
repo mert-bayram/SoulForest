@@ -52,3 +52,6 @@ Unity başlangıç projesi oluşturuldu. Hedef Windows indirilebilir oyun; ağ t
 Host devri yalnız lobi sahibini değiştirmek değildir: aktif gameplay state'i yeni host'a aktarılmalıdır. Oyuncu state'i, silah kimliği/cooldown, turret sahipliği/ortak tamir ilerlemesi, düşman/wave, shop/banka ve istatistikler gibi durumu kapsayan snapshot ihtiyacı araştırılacak. Kullanıcı davranışı onayladı; teknik yöntem veya uyumluluk doğrulanmadı.
 
 Offline oyuncuya sessiz maç sonu XP teslimi, bütün oyuncuların ayrılması ve başka maça girişte önceki bankaya anlık transfer, yalnız yerel kayıt seçimiyle kendiliğinden sağlanmaz. Kimlik, iletişim ve güvenilir/tekrarsız ödül teslimi çözümü açık; harici backend ekleme kararı alınmadı. Bu hedefler slice'ın ön koşulu değildir.
+
+## Editor otomasyonu (doğrulandı)
+Unity CLI 1.3.0 + com.unity.pipeline 1.0.1, Codex Unity plugin 0.1.10-beta ve unity-pipeline skill. Canlı Editor komutları CLI üzerinden; ek MCP server yok. Gameplay ağı değildir. Ekip kurulumu: [UNITY_CODEX_SETUP.md](UNITY_CODEX_SETUP.md).
