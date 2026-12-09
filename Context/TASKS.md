@@ -8,6 +8,7 @@ Durumlar: `BACKLOG`, `READY`, `IN_PROGRESS`, `BLOCKED`, `REVIEW`, `DONE`, `CANCE
 
 | İş | Sorumlu | Durum | Branch | Kapsam / sonuç |
 | --- | --- | --- | --- | --- |
+| Repo durum belgelerini güncelleme | Codex | DONE | codex/context-status-repair | Mimari, mevcut durum, contract, kararların tarihsel notları ve bilinen sorun ifadeleri kod/paket ve 2026-12-09 Windows build doğrulamasıyla eşleştirildi; yalnız belge değişikliği. [Devir notu](Handoffs/2026-12-09-context-status-repair.md). |
 | UI çizim ve HUD kararları | Codex (karar kaydı); çizim sahibi kullanıcı tarafından seçilecek | DONE (kararlar), çizim BACKLOG | main | [Çizim teslimi ve Unity göstergeleri](UI_ART_BRIEF.md). Stat gelişimindeki altı stat GAME_DESIGN.md dosyasında güncellendi. UI assetleri ve HUD henüz uygulanmadı. |
 | PR #3 inceleme ve entegrasyon | Codex | DONE | main | Kod incelemesi, Unity derlemesi ve solo Play Mode geçti; merge edildi. [Sonuç ve açık testler](Handoffs/2026-12-09-pr3-review.md). |
 | Kullanıcı seçimli geliştirme akışı | Codex (bu sohbet) | DONE | main | Geliştirme sırası ve okuma rotası eklendi; aktif protokol ve şablonlarda görev ID zorunluluğu kaldırıldı. Markdown bağlantıları ve git diff --check doğrulandı. Gameplay değiştirilmedi; Unity testi gerekmedi. |
