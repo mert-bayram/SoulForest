@@ -102,12 +102,13 @@ namespace Walogamejam.Player
                 return;
             }
 
-            // Esc frees the cursor; a click captures it again.
+            // Esc frees the cursor; a click on the game area (not on UI) captures it again.
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
                 SetCursorLocked(false);
-            else if (Cursor.lockState != CursorLockMode.Locked && mouse != null && mouse.leftButton.wasPressedThisFrame)
+            else if (Cursor.lockState != CursorLockMode.Locked && mouse != null && mouse.leftButton.wasPressedThisFrame
+                     && !Walogamejam.UI.UIPointer.IsOverUI)
                 SetCursorLocked(true);
 
             if (Cursor.lockState != CursorLockMode.Locked)

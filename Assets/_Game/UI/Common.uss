@@ -1,0 +1,41 @@
+/* Shared placeholder tokens. Visual design is done by the team; change values here. */
+:root {
+    --panel-bg: rgba(20, 20, 24, 0.92);
+    --text-color: rgb(235, 235, 235);
+    --muted-color: rgb(170, 170, 170);
+    --error-color: rgb(255, 120, 110);
+    --spacing: 8px;
+    --font-size: 18px;
+    --title-size: 32px;
+}
+
+.panel {
+    background-color: var(--panel-bg);
+    padding: 16px;
+    border-radius: 6px;
+}
+
+.label {
+    color: var(--text-color);
+    font-size: var(--font-size);
+}
+
+.muted {
+    color: var(--muted-color);
+}
+
+.error {
+    color: var(--error-color);
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: var(--spacing);
+}
+
+.button {
+    font-size: var(--font-size);
+    min-height: 36px;
+    margin: 0 0 var(--spacing) 0;
+}

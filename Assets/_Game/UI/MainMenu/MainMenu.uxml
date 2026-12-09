@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Common.uss" />
+    <ui:Style src="MainMenu.uss" />
+    <ui:VisualElement name="main-menu" class="main-menu">
+        <ui:VisualElement class="panel main-menu__panel">
+            <ui:Label text="Walogamejam" class="label main-menu__title" />
+            <ui:TextField name="nickname" label="Nickname" max-length="16" class="main-menu__field" />
+            <ui:Button name="host-button" text="Host" class="button" />
+            <ui:VisualElement class="row main-menu__join-row">
+                <ui:TextField name="join-code" label="Oda kodu" class="main-menu__field" />
+                <ui:Button name="join-button" text="Kodla Katıl" class="button" />
+            </ui:VisualElement>
+            <ui:Button name="single-button" text="Single Player" class="button" />
+            <ui:Button name="quit-button" text="Çıkış" class="button" />
+            <ui:Label name="status" text="" class="label main-menu__status" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

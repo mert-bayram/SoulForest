@@ -11,7 +11,7 @@ Model, animasyon, texture, materyal ve world building/level design'ı ekip kendi
 
 - Görsel yer tutucu olarak yalnız Unity primitive'leri (Capsule, Cube, Plane…) ve varsayılan materyal kullanılır. Yeni materyal, texture, Animator/Animator Controller veya animasyon klibi oluşturulmaz.
 - Agent'lar sahne, materyal veya görsel üretmez; yalnız kod ve gereken en az prefab ayarını yapar. Test sahnesi `Assets/_Game/Scenes/Test/PlayerTest.unity` (Plane, 4 SpawnPoint, NetworkManager, ışık) **gerçek harita değildir**; gerçek haritayı ekip ayrı bir sahnede yapar.
-- **Haritayı oynanır yapmak:** Haritaya `PlayerSpawnPoint` component'li boş objeler + NetworkManager (NetworkManager, UnityTransport, `NetworkTestHUD`, PlayerPrefab = `Player.prefab`) konunca oyun çalışır. Spawn noktası pivot'u zemin hizasında, ileri yönü (mavi ok) oyuncunun bakacağı yöndür.
+- **Haritayı oynanır yapmak:** Haritaya `PlayerSpawnPoint` component'li boş objeler konur, sahne Build listesine eklenir ve `MainMenu` sahnesindeki NetworkManager objesinin `GameSession.gameSceneName` alanına sahne adı yazılır (şimdilik `PlayerTest`). Haritayı menüsüz doğrudan denemek için ayrıca NetworkManager (NetworkManager, UnityTransport, `NetworkTestHUD`, PlayerPrefab = `Player.prefab`) konabilir; menüden gelindiğinde bu test NetworkManager'ı kendini siler. Spawn noktası pivot'u zemin hizasında, ileri yönü (mavi ok) oyuncunun bakacağı yöndür.
 - Oyun mantığı sahne düzenine bağlı olmaz. Sahnedeki şeyler isim veya hiyerarşi yoluyla değil, eklenen component'lerle bulunur (ör. `PlayerSpawnPoint`; düşman spawn noktaları, pickup noktaları vb. aynı yolla).
 - Prefab'larda görsel model ayrı bir `Visual` child'ında durur, kod ona referans vermez veya yalnız kök referansı verir. Animasyon için kod, Animator'a bağlanabilecek veriyi dışarı açar (ör. `PlayerAnimationState`), Animator kurmaz.
 
@@ -28,7 +28,7 @@ Durum: **DRAFT**: henüz uygulanmadı. Hazırlayan: ağ/hareket işi (LowPolyCub
 
 ### C-PLAYER-PREFAB
 
-Yol: `Assets/_Game/Player/Player.prefab`. Test sahnesi: `Assets/_Game/Scenes/Test/PlayerTest.unity`. NetworkManager bu prefab'ı PlayerPrefab olarak spawn eder.
+Yol: `Assets/_Game/Player/Player.prefab`. Test sahnesi: `Assets/_Game/Scenes/Test/PlayerTest.unity`. Menü akışında `GameSession` (MainMenu NetworkManager'ı, PlayerPrefab boş) oyun sahnesi yüklenince ve geç katılan istemci senkronlanınca bu prefab'ı `SpawnAsPlayerObject` ile spawn eder; doğrudan test sahnesinde NetworkManager PlayerPrefab olarak spawn eder.
 
 ```
 Player                 (root) NetworkObject, NetworkTransform (Owner authority), CharacterController,
@@ -95,6 +95,15 @@ Listen server (host = server + client). Jam için basit model:
 
 - Client hiçbir zaman başka oyuncunun veya düşmanın canını doğrudan yazmaz.
 - Owner-authority hareket hile koruması sağlamaz. Co-op jam oyununda bu kabul edildi (öneri, kullanıcı onayı bekliyor).
+
+### C-SESSION (DRAFT, uygulandı 2026-12-09, commit edilmedi)
+
+`Walogamejam.Network.GameSession` (MainMenu sahnesindeki NetworkManager objesinde, DontDestroyOnLoad). Diğer sistemler yalnız okur:
+
+- `GameSession.Instance` (menüsüz test sahnesinde `null`), `CurrentMode` (`None`, `SinglePlayer`, `Host`, `Client`), `SessionCode`, `Changed` event'i.
+- `LeaveAsync()`: oturumdan çıkar, menüye döner. NGO'yu kapatmak için `NetworkManager.Shutdown()` değil bu çağrılır (Multiplayer Services oturumu NGO'yu kendisi yönetir).
+- `PlayerProfile.Nickname`: yerel nickname (PlayerPrefs). Ağda yayınlanmıyor.
+- Sahne geçişi: host `NetworkManager.SceneManager.LoadScene(gameSceneName, Single)`; istemciler NGO senkronuyla aynı sahneye geçer.
 
 ### C-FOLDERS
 

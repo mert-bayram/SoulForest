@@ -24,5 +24,6 @@ Karar alındığında kısa bir satır ekleyin; daha sonra değişirse eski sat�
 | DEC-011 | 2026-12-09 | Shop satın alımında slot sonraki tura boş; wave arası 60 sn | Önceki hemen ürün yenileme ve 30 sn varsayılanın yerine geçer | ACCEPTED |
 | DEC-012 | 2026-12-09 | MVP/kalıcı XP gerçek düşman hasarı + wave'de ayakta süre | Öldürme sayısına dayalı ilk ödül fikrinin yerine geçer; dost ateşi ayrı | ACCEPTED |
 | DEC-013 | 2026-12-09 | Başlangıç aktifleri katalogdaki gerçek değerler | Başlangıçta önerilen genel 5 sn placeholder yalnız tanımlanmamış yeteneklerde kalır | ACCEPTED |
+| DEC-014 | 2026-12-09 | Oturum: Multiplayer Services Session API + Relay, anonim giriş; oda private (yalnız kodla), en çok 4. Single Player servis/Relay olmadan yerel host. Menü/oyun içi UI: UI Toolkit (UXML/USS ekipçe UI Builder'da düzenlenebilir) | Kullanıcı isteği; public liste/hazır/karakter seçimi slice sonrası (DEVELOPMENT_ORDER 9). Anonim kimlik her açılışta yenilenir (aynı PC'de iki kopya). Görev: Tasks/ag-ve-hareket.md | ACCEPTED |
 
 Bu kayıtların belgeleme görevi TASK-20261209-design-context-f6b2. Cooldown başlangıcı (Archer Q hariç), pasifler ve denge formülleri henüz ACCEPTED değildir.
