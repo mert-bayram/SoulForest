@@ -98,7 +98,7 @@ Her karakterin sabit başlangıç silahı vardır; diğer eşlemeler TBD. Her si
 - Öldüren/toplayan fark etmez: bağlı oyunculara eşit bölünür, sonra kişinin multiplier'ı kendi payına uygulanır. Yerdekiler pay alır, kopanlar almaz. 100/4 = 25; ×1,20 bonuslu 30 alır, diğerlerinin payı değişmez.
 - Wave sonunda yerde kalan altın/XP otomatik toplanır ve bölünür. Yuvarlama/bonus birleştirme TBD.
 - Wave sonunda kazanılan level sayısı hesaplanır; her level 1 skill point. Harcanmayan puan maç içinde birikir.
-- Sol panelde küçük oklarla max health, health regen, armor, mana, strength, ability power, attack speed, projectile speed geliştirilir. Değer/formüller TBD.
+- Sol panelde küçük oklarla yalnız max health, health regen, armor, mana, strength ve ability power geliştirilir. Attack speed ve projectile speed level/skill point ile geliştirilemez; başka kaynaklardan değişip değişmeyeceği ayrıca belirlenecek. Değer/formüller TBD.
 - Harcama yalnız wave arasında. Yükseltme sayısı sınırsız.
 - Her statın maliyeti ayrı ilerler: 1,1,1 → 2,2,2,2 → 3,3,3,3,3 → 4,4,4,4,4,4 → …; n maliyeti n+2 yükseltme boyunca.
 

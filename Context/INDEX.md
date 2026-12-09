@@ -6,6 +6,7 @@ Başlangıçta `AGENTS.md`, bu dosya, `CURRENT_STATE.md`, `TASKS.md` ve Git duru
 | --- | --- | --- | --- |
 | `GAME_DESIGN.md` | Onaylı oyun tasarımı ve açık sorular | Mekanik, seviye, tasarım | Tasarım kararı değişince |
 | `CONTENT_CATALOG.md` | Kesinleşen aktifler, karakter/silah ve 30 eklenti yer tutucusu | İçerik/yetenek tasarımı ve uygulaması | İçerik kararı değişince |
+| `UI_ART_BRIEF.md` | Çizilecek UI parçaları ve Unity'nin oluşturacağı göstergeler | UI çizimi veya uygulaması | Görsel karar değişince |
 | `ARCHITECTURE.md` | Teknik yapı, sistemler, bağımlılıklar | Yeni sistem, entegrasyon | Mimari değişince |
 | `CURRENT_STATE.md` | Kısa ve doğrulanmış mevcut durum | Her oturum | Anlamlı durum değişince |
 | `TASKS.md` | Görev index'i ve sahiplik | Her oturum, görev seçimi | Görev açılıp durumu değişince |
