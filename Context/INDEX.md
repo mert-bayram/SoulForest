@@ -5,6 +5,7 @@ Başlangıçta `AGENTS.md`, bu dosya, `CURRENT_STATE.md`, `TASKS.md` ve Git duru
 | Dosya | İçerik | Ne zaman oku | Ne zaman güncelle |
 | --- | --- | --- | --- |
 | `GAME_DESIGN.md` | Onaylı oyun tasarımı ve açık sorular | Mekanik, seviye, tasarım | Tasarım kararı değişince |
+| `CONTENT_CATALOG.md` | Kesinleşen aktifler, karakter/silah ve 30 eklenti yer tutucusu | İçerik/yetenek tasarımı ve uygulaması | İçerik kararı değişince |
 | `ARCHITECTURE.md` | Teknik yapı, sistemler, bağımlılıklar | Yeni sistem, entegrasyon | Mimari değişince |
 | `CURRENT_STATE.md` | Kısa ve doğrulanmış mevcut durum | Her oturum | Anlamlı durum değişince |
 | `TASKS.md` | Görev index'i ve sahiplik | Her oturum, görev seçimi | Görev açılıp durumu değişince |
@@ -25,3 +26,5 @@ Başlangıçta `AGENTS.md`, bu dosya, `CURRENT_STATE.md`, `TASKS.md` ve Git duru
 - Entegrasyon: `CONTRACTS`, ilgili `Systems/`, `Handoffs/`.
 - Yeni veya değişen mekanik / tasarım: `GAME_DESIGN`, `ROADMAP`, ilgili görev, gerekiyorsa `CONTRACTS` ve `DECISIONS`.
 - Görev tamamlama: ilgili görev, `CURRENT_STATE`, gerekirse `Handoffs/`.
+
+2026-12-09 tasarım devri: [Handoffs/20261209-design-to-implementation.md](Handoffs/20261209-design-to-implementation.md). Gameplay henüz uygulanmadı; slice ve tam hedef ayrımı ROADMAP.md içindedir.

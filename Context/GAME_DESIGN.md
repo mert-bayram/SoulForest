@@ -1,41 +1,195 @@
 # Oyun tasarımı
 
-Tema ve oyun tasarımı henüz belirlenmedi. İlk kararları kaydedin; Game Jam boyunca mekanikler, MVP ve öncelikler yeniden değerlendirilebilir. Planlanan, uygulanan ve doğrulanan durumları ayrı tutun.
+2026-12-09: Kullanıcı tarafından kesinleştirilen hedef tasarım. Bütün mekanikler PLANNED; gameplay henüz uygulanmış veya doğrulanmış değildir. Açık sorular onaylı karar değildir. Kapsam ve uygulama sırası [ROADMAP.md](ROADMAP.md), aktif yetenekler ve yer tutucular [CONTENT_CATALOG.md](CONTENT_CATALOG.md) içindedir.
 
-| Alan | Değer |
+## Konsept
+
+| Alan | Karar |
 | --- | --- |
-| Game Jam teması | NOT_DECIDED |
-| Temanın oyunla ilişkisi | TBD |
-| Oyun adı | NOT_DECIDED |
-| Genre | NOT_DECIDED |
-| High concept | TBD |
-| Elevator pitch | TBD |
-| Hedef platform | NOT_DECIDED |
-| Oyuncunun amacı | TBD |
-| Core gameplay loop | TBD |
-| Ana mekanikler | TBD |
-| İkincil mekanikler | TBD |
-| Oyuncu kontrolleri | TBD |
-| Kazanma koşulları | TBD |
-| Kaybetme koşulları | TBD |
-| Progression | TBD |
-| Level design yaklaşımı | TBD |
-| Görsel stil | TBD |
-| Ses tasarımı | TBD |
-| UI/UX yaklaşımı | TBD |
-| Minimum Viable Product | TBD |
-| Must Have | TBD |
-| Should Have | TBD |
-| Could Have | TBD |
-| Won't Have | TBD |
-| Scope sınırları | TBD |
-| Açık tasarım soruları | Tema ve konsept kararı bekleniyor. |
+| Tema | Yan Etki |
+| Yan görevler | Co-op ve incremental |
+| Tür | First person, dalga tabanlı co-op hayatta kalma, maçlar arası kalıcı ilerleme |
+| Platform / motor | Windows indirilebilir oyun; Unity 6000.6.12f1, URP |
+| Multiplayer | Listen server; Unity Netcode for GameObjects (NGO) + Relay |
+| Oyuncu | 1–4; multiplayer lobisi her zaman 4 kapasiteli |
+| Amaç | Kendini ve takımı hayatta tutup daha yüksek dalgalara ulaşmak; savunulacak merkez yok |
+| Bitiş | Sonsuz dalga, nihai zafer yok. Tüm bağlı oyuncular yerdeyse yenilgi; solo can sıfırda biter. Teslim olma veya herkesin ayrılması da maçı bitirir |
+| Oyun adı | TBD |
+| Takvim | Toplam 3 gün; yarına vertical slice, kalan sürede genişleme; yetişmeyen özelliklerde scope düşürülebilir |
 
-## Mekanik kayıtları
+Tema: silah, eklenti ve karakterlerin aktif/pasif özellikleri pozitif etki ile negatif etkiyi birlikte taşır. Henüz tasarlanmamış içerik de bu kurala uymalıdır. Eklenti yok etme, çakışan yan etkilerden kurtulma yoludur. Kalıcı ilerleme ile tekrar oynandıkça ulaşılabilir maksimum dalga artması hedeflenir.
 
-İlk kapsam belirlendiğinde her mekanik için kısa bir satır açın. Durum: `PROPOSED`, `PLANNED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED`, `CHANGED`, `REMOVED`. `IMPLEMENTED` kodun varlığını, `VERIFIED` çalışmasının kontrol edildiğini anlatır.
+Akış: ana menü → lobi/karakter/kalıcı gelişim → hazır → harita yükleme → wave → ödül/level → hazırlık/shop → sonraki wave → sonuç/kalıcı XP → aynı lobi.
 
-| Mekanik ID / ad | Oyuncu davranışı ve amaç | Öncelik | Durum | İlgili görev / sistem | Son değişiklik |
-| --- | --- | --- | --- | --- | --- |
+## Arena, düşmanlar ve dalgalar
 
-Mekanik ekleme, değiştirme veya çıkarma için `WORKFLOW.md` akışını kullanın. `REMOVED` kayıtlarının nedenini kısa tutun; artık geçerli olmayan tasarım metnini güncelleyin. İlk kapsam bir dondurma noktası değildir.
+- Gece, dolunay, sık ve karanlık ağaçlarla çevrili açıklık. Oyuncular yalnız açıklıkta hareket eder; düşmanlar karanlık çevreden gelir.
+- Çevrede sabit spawn noktaları rastgele seçilir; oyuncuya yakın noktalar dışlanmaz.
+- Her dalganın toplam düşman sayısı ve türü önceden belirlenir. Küçük gruplar hâlinde aralıklı spawn; tablolar ve aralıklar TBD.
+- Normal tür örnekleri zombi, iskelet, canlı mantar. Yakın dövüş ve menzilli türler var. Elite'ler ayrı türlerdir; normal düşmanın güçlendirilmiş kopyaları değildir. Elite tür sayısı sınırlandırılmadı.
+- Her 5. dalgada boss + normal düşmanlar. Boss başta, normaller küçük gruplarla gelir.
+- Tam içerik hedefi 3 boss: 5/10/15, 20'de ilk boss tekrar; sıra güç artışı korunarak sonsuza döner. Slice'ta yalnız bir boss.
+- Oyuncu sayısı arttıkça normal düşman sayısı, elite sayısı ve boss canı artar; katsayılar TBD. Oyuncu sayısına bağlı normal/elite can veya hasar artışı kararlaştırılmadı.
+- Wave ilerlemesiyle can/hasar yalnız boss dalgalarından sonra artar: 6,11,16… başlangıcında önceki can ×1,20, hasar ×1,10. Birikimli artış. Tür bazlı başlangıç değerleri dengelemede tanımlanır.
+- Oyuncu sayısına bağlı zorluk wave boyunca sabit; sonraki wave'de bağlı oyuncu sayısıyla yeniden hesaplanır.
+- Düşmanlar en yakın uygun oyuncu/çalışan turret'i hedefler. Yerdeki oyuncu ve kırık turret hedef değildir. Menzilli AI ayrıntıları TBD.
+
+## Ana menü ve lobi
+
+- Host, Find Game, Single Player. Nickname ana menüde lobiye girmeden belirlenir, yerelde kaydedilir ve sonraki açılışta doldurulur.
+- Host Public/Private seçer. İkisine de kodla katılım. Find Game kod girişi + Public listesi; Private listelenmez.
+- Public lobi maçta listede “Oynanıyor” görünür; yeni katılım kapalı. Maç sonunda “Lobide”, boş slotlara yeni oyuncu alınır.
+- Ayarları yalnız host değiştirir. Wave arası varsayılan 60 sn, min 10, max 120, adım 5 sn. Dost ateşi varsayılan kapalı, lobiden açılır.
+- Aynı karakteri birden fazla oyuncu seçebilir. Hazır oyuncuda karakter değiştirme ve kalıcı geliştirme menüsü kilitli/sönük. Host hazırken ayarlar da kilitli.
+- Hazır olmayan host ayar değiştirince diğerlerinin hazır durumları korunur.
+- Herkes hazır → 3 sn geri sayım. Biri hazır durumunu kaldırırsa iptal.
+- İlk wave herkesin haritayı yerelde yüklemesi ve bağlantısının hazır olması doğrulanınca başlar; ek hazırlık yok. Yükleme sırasında kopan 30 sn beklenir, dönmezse kalanlarla başlar. Bağlı ama yavaş yüklenen oyuncuya timeout henüz kararlaştırılmadı.
+- Kick yalnız host tarafından ve yalnız lobide. Ban yok, kick edilen tekrar katılabilir.
+- Host lobiden/maçtan ayrılınca bağlı kalanlar arasında lobide en uzun süredir bulunan devralır. Maçta geçiş boyunca duraklama, sonra durum korunarak devam.
+- Sonuç ekranını herkes bağımsız geçer. Lobidekiler sonuç ekranındaki oyuncunun slotunda “Oyuncu bekleniyor” görür.
+- Lobiye dönüşte karakter ve ayarlar korunur; herkesin hazır durumu sıfırlanır.
+
+## Class, karakter ve kontroller
+
+Tam hedef her class'ta 3 karakter. Aynı class içindekilerin stat, pasif, aktif ve görünüşleri farklı; animasyonları ortak. İsimler yer tutucudur.
+
+| Class | Geçici karakterler | Silahlar | İlk karakter silahı |
+| --- | --- | --- | --- |
+| Knight | Garen, Dante, Gus | Broadsword, katana, scythe | Broadsword |
+| Archer | Ishida, Ashe, Mia | Longbow, shortbow, crossbow | Shortbow |
+| Mage | Gandalf, Harry Potter, Bilgecan Dede | Asa, büyü kitabı, wand/değnek | Wand |
+
+Her karakterin sabit başlangıç silahı vardır; diğer eşlemeler TBD. Her silah aktif/pasif, her karakter özel aktif/pasif taşır. [İçerik kataloğu](CONTENT_CATALOG.md).
+
+| Kontrol | Davranış |
+| --- | --- |
+| Sol tık | Normal saldırı; mana tüketmez |
+| Sağ tık Knight | İşlevsiz; blok yok |
+| Sağ tık Archer | Klasik nişan: hareket hızı ve fare hassasiyeti azalır; yakınlaşma miktarı TBD |
+| Sağ tık Mage | Silaha bağlı alternatif saldırı; mana tüketir |
+| Q / E | Karakter / silah aktifi; ikisi de mana tüketir |
+| Shift basılı / Space | Sınırsız koşma / zıplama |
+| Ctrl | Dash |
+| F | Bakılan silahı alma; basılı tutarak revive/turret tamiri |
+| G | Silah bırakma |
+| B / Tab | Shop / soldaki stat paneli aç-kapat |
+| R | Wave arasında bakılan turret'i taşıma |
+| Sol tık / Esc (yerleştirme) | Yerleştir / iptal |
+
+- Dash: 2 hak; sırayla her 5 sn bir hak dolar. Hareket yönüne, hareketsizken bakışın yatay yönüne. Sağa/sola/geriye mümkün; yalnız yerde, yatay. Havada ve dikey dash yok.
+- Dash boyunca dost ateşi dâhil tüm hasarlara bağışıklık. Dash sırasında saldırı/yetenek kullanımı açık.
+- Mana otomatik yenilenir; mana regen skill point ile yükseltilemez. Bedeller/hız TBD. Archer cephanesi sınırsız.
+- Oyuncu kendi saldırılarından hasar almaz. Dost ateşi açıksa arkadaş yere düşürülebilir. Turretler oyunculara hasar vermez ve oyuncu saldırılarından hasar almaz.
+- Can regen hasar alırken sürer, yerde durur.
+- Q/E UI ikonları hazır durumunu ve kalan cooldown saniyesini gösterir. Genel cooldown başlangıcı açık; Archer Q zamanlaması kesin.
+
+## Silahlar ve özel drop'lar
+
+- Tek silah taşınır; yalnız kendi class'ının silahını kullanabilir. Yeni alınınca eskisi yere düşer. Shop'tan alınan doğrudan ele geçer.
+- Silahsız normal saldırı yok. Silaha bağımlı Q kullanılamaz; bağımsız Q kullanılabilir.
+- Yerde silah fizik simülasyonlu pickup olur; F ile alınınca pickup havuza döner, elde silah gösterimi spawn olur. Silah kimliği/durumu korunmalıdır; teknik pooling uygulanmadı.
+- Yere düşen silah maç boyu kalır. E cooldown'ı silah üzerinde korunur, yerde de akar; bırak/al sıfırlamaz.
+- Silah yalnız elite'den düşer. Silah dışı itemler daha sonra seçilecek bazı düşmanlardan. Oran/tablo TBD.
+- Düşman itemleri otomatik shop pasifi değildir; özgün mekanikler taşıyabilir. Örnek mantar: elde tutma, yeme, arkadaşa forcefeed. Ayrıntıları sonraya bırakıldı; tek silah kuralıyla taşıma ilişkisi açık.
+
+## Ödül ve stat gelişimi
+
+- Her düşman altın/XP düşürür; görsel olarak saçılır, yaklaşan oyuncuya uçar. Yerdeki oyuncu da toplar.
+- Öldüren/toplayan fark etmez: bağlı oyunculara eşit bölünür, sonra kişinin multiplier'ı kendi payına uygulanır. Yerdekiler pay alır, kopanlar almaz. 100/4 = 25; ×1,20 bonuslu 30 alır, diğerlerinin payı değişmez.
+- Wave sonunda yerde kalan altın/XP otomatik toplanır ve bölünür. Yuvarlama/bonus birleştirme TBD.
+- Wave sonunda kazanılan level sayısı hesaplanır; her level 1 skill point. Harcanmayan puan maç içinde birikir.
+- Sol panelde küçük oklarla max health, health regen, armor, mana, strength, ability power, attack speed, projectile speed geliştirilir. Değer/formüller TBD.
+- Harcama yalnız wave arasında. Yükseltme sayısı sınırsız.
+- Her statın maliyeti ayrı ilerler: 1,1,1 → 2,2,2,2 → 3,3,3,3,3 → 4,4,4,4,4,4 → …; n maliyeti n+2 yükseltme boyunca.
+
+## Hazırlık, shop, eklenti, banka
+
+- Kişisel shop: 4 rastgele slot + sabit turret + 3 sabit eklenti ürünü. Rastgele ürünler class'a uygun silahlar ve ortak kullanılabilir shop eşyaları.
+- Aynı ürün farklı slotlarda olabilir. Satın alınan rastgele slot sonraki wave arasına kadar boş kalır; hemen yenilenmez.
+- Kilitsiz ürünler her tur yenilenir. Kilitli item satın alınana/kilit kaldırılana kadar sınırsız tur korunur.
+- Kilitsiz slot başına turda 1 ücretsiz reroll; sonra altınla ek reroll. Ücret oyuncunun tüm slotlarına ortak ücretli kullanım sayacıyla logaritmik artar. Her yeni wave arasında sayaç/fiyat sıfırlanır. Formül/ilk fiyat TBD.
+- Reroll mevcut slottaki ürünü yeniden vermez; diğer slotlarla aynı olabilir.
+- Silah dışı shop eşyaları otomatik pasif bonus verir; ekipman slotu yok, sınırsız stack. Eşyalar ve eklentiler satılamaz.
+- Gümüş eklenti 500, altın 1000, prizmatik 2000 gold; yeterli altınla sınırsız satın alım.
+- Alımda ilgili nadirlikten 3 farklı rastgele seçenek, biri seçilir. Her seçenek için 1 ücretsiz reroll; ücretli yok. Reroll önceki seçeneği ve diğer iki seçeneği vermez. Önceden sahip olunan eklenti tekrar alınabilir, sınırsız stack olur.
+- Wave başladığında açık eklenti seçimi sunulan üç seçenekten rastgele biriyle tamamlanır.
+- Yalnız wave aralarında çarpı ile eklentinin 1 adedi yok edilir; iade yok.
+- Ortak bankada herkes yatırma/çekme yetkili. Yalnız wave arasında shop üzerinden. Satın alma kişisel altınla; banka parası önce çekilir.
+- Herkes hazırsa wave arası süre atlanır. Shop/stat panelinde imleç serbest, hareket/kamera kontrolü durur; maç sürer. Wave başında paneller kapanır.
+
+## Turret — slice sonrası
+
+- Sabit shop ürünü, sınırsız satın alma/yerleştirme. Fiyat/statlar TBD. Kendi statlarıyla çalışır, oyuncu statlarından bonus almaz. Sınırsız cephane; menzilde en yakın düşmana otomatik ateş.
+- Herkes tüm turretlerde tamir/taşıma yetkili. Satın alan kimliği hasar istatistiği için korunur.
+- Satın alım önizleme açar; açıklıkta düz/uygun zemine yerleştirme. Üst üste turret olmaz. Esc/wave başlangıcı iptal eder, bedel iade edilir.
+- Çalışan veya kırık hiçbir turret geçiş engelleyen collision taşımaz; oyuncu/düşman içinden geçer. Çalışan turret yine hedef alınabilir ve hasar alır. Yerleştirmede üst üste gelme kontrolü ayrı kalır.
+- Kırılınca yok olmaz; kırık hâlde kalır ve hedef alınmaz. Ücretsiz tamir her zaman mümkün: 1 kişi 4 sn F.
+- Hasar tamiri kesmez. Tuşu bırakma/uzaklaşma ortak ilerlemeyi silmez. Birlikte tamir doğrusal hızlanır (2 kişi 2 sn, 4 kişi 1 sn); tam canla çalışır.
+- Çalışan turret sabit health regen'e sahip, hasarda da sürer. Kırıkta regen yok, tamir gerekir.
+- Yalnız wave arasında R ile taşıma. Esc/wave başında iptal edilirse eski yer ve önceki can. Başarılı taşımada çalışan turret tam can olur; kırık kırık kalır.
+
+## Down/revive
+
+- Can sıfırda sürünme, bleedout yok. Düşman hedefi olmaz; saldırı/yetenek yok, altın/XP toplama/pay devam eder; regen durur.
+- Sınırsız revive: 1 kişi F ile 4 sn. Hasar kesmez, yarıda bırakma ilerlemeyi korur. Birden çok kurtarıcı doğrusal hızlandırır.
+- %50 maksimum canla kalkar. Wave sonunda yerdekiler otomatik %50 canla kalkar; ayaktakilerin canı aynı kalır.
+- Tüm bağlı oyuncular yerdeyse maç biter. Solo can sıfırda doğrudan biter.
+
+## Reconnect ve host devri — slice sonrası
+
+- Yeni katılım yalnız lobide. Kopan veya kendisi çıkan maç sürdükçe dönebilir; ana menüde “Maça Yeniden Bağlan”. Başka maça katılınca önceki dönüş hakkı biter.
+- Ayrılan karakter sahneden kalkar; altın (süre kuralı hariç), XP, stat/eşya/can/konum saklanır. Anında, aynı konum ve kayıtlı durumla döner.
+- Yerde ayrılan yerde döner; yokluğunda wave tamamlandıysa %50 canla ayakta döner. Turretleri çalışmayı sürdürür.
+- Bağlantısızken altın/XP payı yok. Kişisel altın 30 sn saklanır; dönmezse bankaya aktarılır, geç dönüşte kopyalanmaz. 30 sn dönüş hakkının sonu değildir. Başka maça katılırsa bankaya anında aktarılır.
+- Host devrinde duraklama; en eski bağlı lobi üyesi yeni host, durum korunur. Relay seçimi tek başına bu özelliğin uygulanması değildir.
+- Herkes ayrılırsa maç sonlanır; o ana kadarki istatistikler kalıcı XP kazandırır.
+- Oyuncu yokken maç biterse kalıcı XP sonraki bağlantısında sessiz eklenir, sonuç ekranı gösterilmez. Yerel kayıtla offline ödül tesliminin ve tüm host'lar ayrıldığında korunmasının teknik yöntemi açık.
+
+## Teslim olma — slice sonrası
+
+- Herkes başlatabilir; başlatan otomatik evet. Bağlı oyuncuların oybirliği; tek bağlı oyuncu doğrudan bitirir.
+- 30 sn; oy vermeyen kabul sayılmaz. Hayır anında başarısız. Oyun sürer.
+- Başarısızlıkta ortak 60 sn bekleme. Bağlanma/ayrılmada iptal, bu iptal bekleme başlatmaz.
+- Kabulde normal sonuç ekranı ve kazanılan kalıcı XP; lobi korunur.
+
+## Sonuç ve kalıcı ilerleme
+
+- MVP ve kalıcı XP kişisel ayakta kalma süresi + toplam verilen hasarla hesaplanır; ağırlık/formül sonra.
+- Süre yalnız aktif wave'de ayakta olunan zaman; hazırlık, down ve bağlantısız süre hariç.
+- Hasar gerçek can kaybı kadar: 10 cana 100 vuruş = 10. Turret hasarı satın alana. Friendly fire ayrı sonuç istatistiği, MVP/XP dışında.
+- Öldürme sayısına dayalı ilk ödül fikri toplam hasarla değiştirildi. Kill sayısının ayrıca gösterimi/atfı açık.
+- Kalıcı XP bütün class'ların katkısıyla ortak kişisel havuzda; kalıcı upgrade tüm class'lara ortak. Yerel bilgisayarda kayıt.
+- Örnek upgrade: maç içi XP ve gold kazanımı. XP bonusu maç sonu kalıcı XP'yi artırmaz. Tam liste/maliyet TBD.
+- Class'ın ilk karakteri açık, diğer ikisi o class ile kazanılan toplam maç sonu XP'siyle sırayla açılır. Sayaç harcanabilir XP'den ayrı; harcama açılmayı geciktirmez. Eşikler TBD.
+- Maç sonunda altın/banka, silah/item/eklenti/turret ve maç içi stat gelişimi sıfırlanır. Kalıcı gelişim ve karakter açma ilerlemesi korunur.
+
+## Açık kararlar
+
+- Archer Q dışındaki süreli yeteneklerde cooldown kullanımda mı etki bitiminde mi başlar? Son soru yanıtsız; varsayım kabul edilmez.
+- Mana bedelleri; Wand E'nin sıfır manada kullanılabilirliği ve genel E mana bedeliyle etkileşimi.
+- Karakter/silah pasifleri, Mage sağ tık, kalan aktifler ve eklentilerin gerçek etkileri.
+- Başlangıç statları, stat artışları, hasar/armor/regen, XP eğrileri, drop/ödül, turret parametreleri, shop fiyatları, reroll formülü.
+- Broadsword tek vuruş hedefinin ilerleyen wave ölçeklemesi, alan ve animasyon zamanı; dash süre/mesafe ve saldırı ilişkisi.
+- Dalga bitiş ölçütü: tüm planlı düşmanlar spawn olup ölünce bitmesi önerildi, ayrıca yanıtlanmadı.
+- Turret can dolduran taşımanın minimum mesafesi; özel düşman itemlerinin kullanım/taşıma ayrıntıları.
+- Host snapshot, kalıcı oyuncu kimliği, offline ödül teslimi, tüm bağlantılar kesildiğinde kayıt, başka maça geçiş bildirimi.
+- Nihai isim/görsel/ses/asset ve lisanslar; jam kesin teslim saati.
+
+## Mekanik index'i
+
+Bütün satırlar PLANNED. Belgeleme görevi [TASK-20261209-design-context-f6b2](Tasks/TASK-20261209-design-context-f6b2.md); uygulama sahipleri henüz atanmadı.
+
+| ID | Mekanik | Öncelik |
+| --- | --- | --- |
+| MECH-001 | Windows 1–4 co-op, host/kod, solo | Vertical slice |
+| MECH-002 | Arena, wave, 5. wave boss | Vertical slice |
+| MECH-003 | Üç başlangıç class'ı, hareket, yan etkili aktifler | Vertical slice |
+| MECH-004 | Ödül, level, stat | Vertical slice |
+| MECH-005 | Küçük shop/eklenti havuzu, build | Vertical slice |
+| MECH-006 | Down/revive, sonuç, bir kalıcı upgrade, tekrar oynama | Vertical slice |
+| MECH-007 | Turret | Slice sonrası |
+| MECH-008 | Host devri/reconnect/offline ödül | Slice sonrası |
+| MECH-009 | Public liste, banka/oylama ve ayrıntılı lobi akışları | Slice sonrası genişleme |
+| MECH-010 | Özel drop, karakter açma ve içerik genişlemesi | Slice sonrası |
+
+Kesinleşen tam oyun kuralları burada korunur; slice dışına bırakmak kaldırmak değildir. Ayrıntılı slice alt kapsamı uygulama görevlerinde görünür tutulmalıdır.

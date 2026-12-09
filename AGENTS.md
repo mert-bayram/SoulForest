@@ -1,6 +1,6 @@
 # AI çalışma protokolü
 
-Bu repository sayısı önceden sınırlanmamış geliştiriciler ve bağımsız AI agent'ları için ortak, sürümlü proje hafızasıdır. Önceki sohbetler veya yerel hafıza ortak bilgi sayılmaz. Oyun motoru Unity 6000.6.12f1 olarak seçildi; tema, tasarım ve görev sahipleri henüz kararlaştırılmadı.
+Bu repository sayısı önceden sınırlanmamış geliştiriciler ve bağımsız AI agent'ları için ortak, sürümlü proje hafızasıdır. Önceki sohbetler veya yerel hafıza ortak bilgi sayılmaz. Oyun motoru Unity 6000.6.12f1 olarak seçildi. Tema Yan Etki; Windows için 1–4 oyunculu co-op/incremental tasarım ve vertical slice kapsamı Context/GAME_DESIGN.md ile Context/ROADMAP.md içinde kayıtlıdır. Gameplay uygulama görevlerinin sahipleri henüz atanmadı.
 
 ## AI ile geliştirme
 

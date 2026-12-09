@@ -1,6 +1,6 @@
 # Kararlar
 
-Oyun tasarımı kararı henüz alınmadı. Önerileri alınmış karar olarak yazmayın.
+2026-12-09 onaylı tasarım kararları aşağıdadır. Ayrıntılar GAME_DESIGN.md ve CONTENT_CATALOG.md içinde; açık sorular kabul edilmiş karar değildir.
 
 | ID | Tarih | Karar | Gerekçe | Etki / ilgili görev | Durum |
 | --- | --- | --- | --- | --- | --- |
@@ -9,3 +9,20 @@ Oyun tasarımı kararı henüz alınmadı. Önerileri alınmış karar olarak ya
 | DEC-003 | 2026-12-08 | Mevcut public `mert-bayram/Walogamejam` deposu ve AI odaklı geliştirme akışı | Kullanıcı talebi | Unity proje dosyaları depo kökünde; AI agent'ları geliştirir, insanlar gözden geçirir ve test eder | ACCEPTED |
 
 Karar alındığında kısa bir satır ekleyin; daha sonra değişirse eski satırı silmeyip yeni karara bağlayın. `GAME_DESIGN.md`, `ARCHITECTURE.md` ve `CONTRACTS.md` ile tutarlı tutun.
+
+## Tasarım ve kapsam kararları — 2026-12-09
+
+| ID | Tarih | Karar | Gerekçe / etki | Durum |
+| --- | --- | --- | --- | --- |
+| DEC-004 | 2026-12-09 | Windows indirilebilir, 1–4 kişi, listen server NGO + Relay | Kullanıcı seçimi; ağ paketleri henüz kurulmadı | ACCEPTED |
+| DEC-005 | 2026-12-09 | Yan Etki: aktif/pasiflerde fayda + dezavantaj; co-op ve incremental | Jam teması ve yan görevler; içerik tasarımının temel kuralı | ACCEPTED |
+| DEC-006 | 2026-12-09 | Sonsuz dalga; her 5 dalgada boss; yalnız oyuncuların hayatta kalması | Merkez savunması yok; tam hedefte 3 döngülü boss | ACCEPTED |
+| DEC-007 | 2026-12-09 | Üç günlük geliştirme, yarına slice, sonra genişleme; scope düşürülebilir | Önce oynanabilir co-op/yan etki/kalıcı gelişim döngüsü | ACCEPTED |
+| DEC-008 | 2026-12-09 | Kalıcı gelişim class'lara ortak, yerel kayıt; class karakter açma ayrı sayaç | Harcanan XP karakter açmayı geciktirmez | ACCEPTED |
+| DEC-009 | 2026-12-09 | Maçta/lobide host devri; reconnect, offline ödül | Tam hedef; teknik çözüm ve testler slice sonrası | ACCEPTED |
+| DEC-010 | 2026-12-09 | Çalışan/kırık turret geçiş engellemez; üst üste yerleştirilmez | Önceki collision/etrafından dolaşma kararlarının yerine geçer | ACCEPTED |
+| DEC-011 | 2026-12-09 | Shop satın alımında slot sonraki tura boş; wave arası 60 sn | Önceki hemen ürün yenileme ve 30 sn varsayılanın yerine geçer | ACCEPTED |
+| DEC-012 | 2026-12-09 | MVP/kalıcı XP gerçek düşman hasarı + wave'de ayakta süre | Öldürme sayısına dayalı ilk ödül fikrinin yerine geçer; dost ateşi ayrı | ACCEPTED |
+| DEC-013 | 2026-12-09 | Başlangıç aktifleri katalogdaki gerçek değerler | Başlangıçta önerilen genel 5 sn placeholder yalnız tanımlanmamış yeteneklerde kalır | ACCEPTED |
+
+Bu kayıtların belgeleme görevi TASK-20261209-design-context-f6b2. Cooldown başlangıcı (Archer Q hariç), pasifler ve denge formülleri henüz ACCEPTED değildir.
