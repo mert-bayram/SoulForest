@@ -12,10 +12,14 @@ namespace Walogamejam.UI
     {
         static readonly HashSet<VisualElement> Hovered = new();
 
+        /// <summary>Set by an IMGUI panel (e.g. Tab player list) while it wants the free cursor.</summary>
+        public static bool PanelOpen { get; set; }
+
         public static bool IsOverUI
         {
             get
             {
+                if (PanelOpen) return true;
                 Hovered.RemoveWhere(e => e.panel == null);
                 foreach (var e in Hovered)
                     if (e.resolvedStyle.display != DisplayStyle.None && e.resolvedStyle.visibility == Visibility.Visible)

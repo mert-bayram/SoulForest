@@ -1,5 +1,6 @@
 using Unity.Collections;
 using Unity.Netcode;
+using UnityEngine;
 
 namespace Walogamejam.Network
 {
@@ -9,7 +10,22 @@ namespace Walogamejam.Network
         readonly NetworkVariable<FixedString64Bytes> value = new(default,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+        // Host measures each client's round trip; the host itself is 0.
+        readonly NetworkVariable<ushort> ping = new();
+        float nextPing;
+
+        public int PingMs => ping.Value;
+
         public string Value => value.Value.Length > 0 ? value.Value.ToString() : "Oyuncu " + (OwnerClientId + 1);
+
+        void Update()
+        {
+            if (!IsSpawned || !IsServer || Time.unscaledTime < nextPing) return;
+            nextPing = Time.unscaledTime + 1f;
+            ulong rtt = OwnerClientId == NetworkManager.ServerClientId ? 0
+                : NetworkManager.NetworkConfig.NetworkTransport.GetCurrentRtt(OwnerClientId);
+            ping.Value = (ushort)System.Math.Min(rtt, ushort.MaxValue);
+        }
 
         public override void OnNetworkSpawn()
         {

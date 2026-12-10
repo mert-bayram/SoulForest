@@ -32,6 +32,7 @@ Akış: ana menü → lobi/karakter/kalıcı gelişim → hazır → harita yük
 - Oyuncu sayısı arttıkça normal düşman sayısı, elite sayısı ve boss canı artar; katsayılar TBD. Oyuncu sayısına bağlı normal/elite can veya hasar artışı kararlaştırılmadı.
 - Wave ilerlemesiyle can/hasar yalnız boss dalgalarından sonra artar: 6,11,16… başlangıcında önceki can ×1,20, hasar ×1,10. Birikimli artış. Tür bazlı başlangıç değerleri dengelemede tanımlanır.
 - Oyuncu sayısına bağlı zorluk wave boyunca sabit; sonraki wave'de bağlı oyuncu sayısıyla yeniden hesaplanır.
+- Düşmanlar birbirinin içinden geçmez (basit itme; boss diğerlerini iter). Hareket hızı her dalga biraz artar (geçici: dalga başına +%3, en çok ×1,6; boss dahil).
 - Düşmanlar en yakın uygun oyuncu/çalışan turret'i hedefler. Yerdeki oyuncu ve kırık turret hedef değildir. Menzilli AI ayrıntıları TBD.
 
 ## Ana menü ve lobi
@@ -44,7 +45,7 @@ Akış: ana menü → lobi/karakter/kalıcı gelişim → hazır → harita yük
 - Hazır olmayan host ayar değiştirince diğerlerinin hazır durumları korunur.
 - Herkes hazır → 3 sn geri sayım. Biri hazır durumunu kaldırırsa iptal.
 - İlk wave herkesin haritayı yerelde yüklemesi ve bağlantısının hazır olması doğrulanınca başlar; ek hazırlık yok. Yükleme sırasında kopan 30 sn beklenir, dönmezse kalanlarla başlar. Bağlı ama yavaş yüklenen oyuncuya timeout henüz kararlaştırılmadı.
-- Kick yalnız host tarafından ve yalnız lobide. Ban yok, kick edilen tekrar katılabilir.
+- Kick lobide host tarafından. Maçta oylamayla kick (2026-12-11, kullanıcı kararı): Tab listesinden herhangi bir oyuncu başlatır, başlatan evet sayılır; hedef hariç bağlı oyuncuların çoğunluğu 30 sn içinde evet derse hedef oturumdan atılır, menüde “Oylamayla atıldın” görür. Host oyla atılamaz. Aynı anda tek oylama; diğerleri varsayılan Y evet / N hayır (tuş ayarlarından değişebilir; ekran güncel tuşu yazar). Ban yok, kick edilen tekrar katılabilir.
 - Host lobiden/maçtan ayrılınca bağlı kalanlar arasında lobide en uzun süredir bulunan devralır. Maçta geçiş boyunca duraklama, sonra durum korunarak devam.
 - Sonuç ekranını herkes bağımsız geçer. Lobidekiler sonuç ekranındaki oyuncunun slotunda “Oyuncu bekleniyor” görür.
 - Lobiye dönüşte karakter ve ayarlar korunur; herkesin hazır durumu sıfırlanır.
@@ -72,9 +73,13 @@ Her karakterin sabit başlangıç silahı vardır; diğer eşlemeler TBD. Her si
 | Ctrl | Dash |
 | F | Bakılan silahı alma; basılı tutarak revive/turret tamiri |
 | G | Silah bırakma |
-| B / Tab | Shop / soldaki stat paneli aç-kapat |
+| B / Tab | Shop / Tab basılı: sağda oyuncu listesi (isim, ping, ayakta/yerde, kick oyu), solda stat paneli (sonra); açıkken imleç serbest |
+| H | Wave arası hazırlıkta “Hazırım” aç-kapat |
 | R | Wave arasında bakılan turret'i taşıma |
 | Sol tık / Esc (yerleştirme) | Yerleştir / iptal |
+| Y / N | Kick oylamasında evet / hayır |
+
+Tablodaki tuşlar varsayılandır. Ana menüdeki “Tuş ayarları” ekranından klavye/fare tuşları değiştirilebilir (fareyle bakış sabit); ayarlar yalnız o bilgisayarda saklanır, “Varsayılana dön” ile sıfırlanır. Oyun içi ipuçları güncel tuşu gösterir.
 
 - Dash: 2 hak; sırayla her 5 sn bir hak dolar. Hareket yönüne, hareketsizken bakışın yatay yönüne. Sağa/sola/geriye mümkün; yalnız yerde, yatay. Havada ve dikey dash yok.
 - Dash boyunca dost ateşi dâhil tüm hasarlara bağışıklık. Dash sırasında saldırı/yetenek kullanımı açık.
@@ -96,14 +101,16 @@ Her karakterin sabit başlangıç silahı vardır; diğer eşlemeler TBD. Her si
 
 - Her düşman altın/XP düşürür; görsel olarak saçılır, yaklaşan oyuncuya uçar. Yerdeki oyuncu da toplar.
 - Öldüren/toplayan fark etmez: bağlı oyunculara eşit bölünür, sonra kişinin multiplier'ı kendi payına uygulanır. Yerdekiler pay alır, kopanlar almaz. 100/4 = 25; ×1,20 bonuslu 30 alır, diğerlerinin payı değişmez.
-- Wave sonunda yerde kalan altın/XP otomatik toplanır ve bölünür. Yuvarlama/bonus birleştirme TBD.
+- Wave sonunda yerde kalan altın/XP otomatik toplanır ve eşit bölünür; küreler görsel olarak onları düşüren düşmanı öldüren oyuncuya (ayrıldıysa en yakın oyuncuya) uçar. Yuvarlama/bonus birleştirme TBD.
 - Wave sonunda kazanılan level sayısı hesaplanır; her level 1 skill point. Harcanmayan puan maç içinde birikir.
 - Sol panelde küçük oklarla yalnız max health, health regen, armor, mana, strength ve ability power geliştirilir. Attack speed ve projectile speed level/skill point ile geliştirilemez; başka kaynaklardan değişip değişmeyeceği ayrıca belirlenecek. Değer/formüller TBD.
 - Harcama yalnız wave arasında. Yükseltme sayısı sınırsız.
 - Her statın maliyeti ayrı ilerler: 1,1,1 → 2,2,2,2 → 3,3,3,3,3 → 4,4,4,4,4,4 → …; n maliyeti n+2 yükseltme boyunca.
+- Uygulanan geçici değerler (2026-12-11, claude/dusman-dalga, `PlayerProgression` Inspector'ında): level L→L+1 için 50 + 25×(L−1) XP (maç içi toplam XP'den hesaplanır; level atlayınca “LEVEL UP” yazısı). Yükseltme başına max can +15, can yenileme +0,5/sn (yerdeyken durur), zırh +5 (alınan hasar × 100/(100+zırh)), mana +15, güç normal saldırı hasarı +%10, ability power yetenek hasarı +%10. Q (kalkan) hasar vermediği için ability power şimdilik yalnız E'ye etki eder. Panel Tab ekranının solunda.
 
 ## Hazırlık, shop, eklenti, banka
 
+- Hazırlıkta “Hazırım” (H): bağlı tüm oyuncular (ayakta ve yerdeki) hazırsa kalan süre atlanır, sonraki wave başlar. Ekranın üstünde “Hazır: 2/3”. Her yeni wave başında sıfırlanır.
 - Kişisel shop: 4 rastgele slot + sabit turret + 3 sabit eklenti ürünü. Rastgele ürünler class'a uygun silahlar ve ortak kullanılabilir shop eşyaları.
 - Aynı ürün farklı slotlarda olabilir. Satın alınan rastgele slot sonraki wave arasına kadar boş kalır; hemen yenilenmez.
 - Kilitsiz ürünler her tur yenilenir. Kilitli item satın alınana/kilit kaldırılana kadar sınırsız tur korunur.
@@ -161,6 +168,7 @@ Her karakterin sabit başlangıç silahı vardır; diğer eşlemeler TBD. Her si
 - Öldürme sayısına dayalı ilk ödül fikri toplam hasarla değiştirildi. Kill sayısının ayrıca gösterimi/atfı açık.
 - Kalıcı XP bütün class'ların katkısıyla ortak kişisel havuzda; kalıcı upgrade tüm class'lara ortak. Yerel bilgisayarda kayıt.
 - Örnek upgrade: maç içi XP ve gold kazanımı. XP bonusu maç sonu kalıcı XP'yi artırmaz. Tam liste/maliyet TBD.
+- Uygulanan geçici prestij (2026-12-11, incremental bonusu şartı): kalıcı XP = hasar × 0,1 + ayakta saniye × 0,5 (yuvarlanır), her peer kendi satırını yerelde (PlayerPrefs) kaydeder, sonuç ekranında “Kalıcı XP: +N” gösterilir. Ana menü ve lobide “Kalıcı gelişim” sayfası (lobide hazırken kilitli): maç içi altın kazancı +%10, maç içi XP kazancı +%10, başlangıç max can +%5 (kademe başına); her biri 5 kademe, maliyet 100/200/400/700/1100 kalıcı XP. Bonuslar sonraki maçta uygulanır; maç sonunda altın, XP, level, skill point ve statlar sıfırlanır, kalıcı gelişim korunur.
 - Class'ın ilk karakteri açık, diğer ikisi o class ile kazanılan toplam maç sonu XP'siyle sırayla açılır. Sayaç harcanabilir XP'den ayrı; harcama açılmayı geciktirmez. Eşikler TBD.
 - Maç sonunda altın/banka, silah/item/eklenti/turret ve maç içi stat gelişimi sıfırlanır. Kalıcı gelişim ve karakter açma ilerlemesi korunur.
 

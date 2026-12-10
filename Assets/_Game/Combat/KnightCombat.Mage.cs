@@ -69,7 +69,7 @@ namespace Walogamejam.Combat
             {
                 float cost = slamCost * (Empowered ? 1.3f : 1f);
                 if (Now < slamReady.Value || mana.Value < cost) return;
-                mana.Value = maxMana;
+                mana.Value = MaxMana;
                 lockEnd.Value = Now + 1;
                 slamReady.Value = Now + 10;
                 WandRefillRpc(Now);
@@ -91,7 +91,7 @@ namespace Walogamejam.Combat
                 target = hit.collider.GetComponentInParent<IKnightDamageTarget>();
                 ally = hit.collider.GetComponentInParent<KnightCombat>();
             }
-            float damage = boltDamage * (Empowered ? 1.5f : 1f);
+            float damage = boltDamage * strengthMultiplier * (Empowered ? 1.5f : 1f);
             if (target != null && (ally == null || CanHitAlly(ally)))
             {
                 target.ReceiveKnightHit(damage, OwnerClientId);

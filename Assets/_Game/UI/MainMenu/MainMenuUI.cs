@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Walogamejam.Economy;
 using Walogamejam.Network;
 
 namespace Walogamejam.UI
@@ -13,6 +14,8 @@ namespace Walogamejam.UI
         string page;
         bool working;
         string rosterKey;
+        KeyBindingsPage keys;
+        string progressReturn = "home";
         public VisualElement Root { get; private set; }
         GameSession Session => GameSession.Instance;
         T Get<T>(string name) where T : VisualElement => Root.Q<T>(name);
@@ -24,7 +27,11 @@ namespace Walogamejam.UI
             UnityEngine.Cursor.visible = true;
             panel.RegisterUIReloadCallback(Build);
         }
-        void OnDisable() => panel.UnregisterUIReloadCallback(Build);
+        void OnDisable()
+        {
+            panel.UnregisterUIReloadCallback(Build);
+            keys?.Cancel();
+        }
 
         void Build(PanelRenderer renderer, VisualElement root, int version)
         {
@@ -35,7 +42,12 @@ namespace Walogamejam.UI
             nick.RegisterValueChangedCallback(e => PlayerProfile.Nickname = e.newValue);
             Btn("create-page").clicked += () => { if (HasName()) Show("create"); };
             Btn("find-page").clicked += () => { if (HasName()) { Show("find"); RefreshRooms(); } };
-            Btn("back").clicked += () => Show("home");
+            Btn("back").clicked += () => Show(page == "progress" ? progressReturn : "home");
+            Btn("progress-page").clicked += () => ShowProgress("home");
+            Btn("lobby-progress").clicked += () => ShowProgress("lobby");
+            keys = new KeyBindingsPage(Get<VisualElement>("bindings"), Status);
+            Btn("keys-page").clicked += () => { Show("keys"); keys.Build(); };
+            Btn("reset-keys").clicked += () => keys.ResetAll();
             Btn("host-button").clicked += OnHostClicked;
             Btn("single-button").clicked += OnSingleClicked;
             Btn("join-button").clicked += OnJoinClicked;
@@ -55,13 +67,47 @@ namespace Walogamejam.UI
 
         void Show(string next)
         {
+            if (page == "keys" && next != "keys") keys?.Cancel();
             page = next;
-            foreach (var name in new[] { "home", "create", "find", "lobby" })
+            foreach (var name in new[] { "home", "create", "find", "lobby", "keys", "progress" })
                 Get<VisualElement>(name).style.display = name == page ? DisplayStyle.Flex : DisplayStyle.None;
-            Btn("back").style.display = page == "find" || page == "create" ? DisplayStyle.Flex : DisplayStyle.None;
-            Get<Label>("title").text = page switch { "create" => "Maç oluştur", "find" => "Maç bul", "lobby" => "Lobi", _ => "Walogamejam" };
+            Btn("back").style.display = page == "find" || page == "create" || page == "keys" || page == "progress" ? DisplayStyle.Flex : DisplayStyle.None;
+            Get<Label>("title").text = page switch { "create" => "Maç oluştur", "keys" => "Tuş ayarları", "progress" => "Kalıcı gelişim", "find" => "Maç bul", "lobby" => "Lobi", _ => "Walogamejam" };
             rosterKey = null;
             Status(null);
+        }
+
+        void ShowProgress(string from)
+        {
+            progressReturn = from;
+            Show("progress");
+            BuildProgress();
+        }
+
+        // Permanent upgrades (PersistentProgress). Locked while this player is ready in the lobby (GAME_DESIGN).
+        void BuildProgress()
+        {
+            bool locked = Session != null && Session.InLobby && Session.LocalReady;
+            Get<Label>("progress-xp").text = $"Kalıcı XP: {PersistentProgress.Xp}   ·   Toplam kazanılan: {PersistentProgress.TotalEarned}"
+                + (locked ? "   ·   Hazırken kilitli" : "");
+            var list = Get<VisualElement>("upgrades");
+            list.Clear();
+            foreach (PrestigeUpgrade upgrade in Enum.GetValues(typeof(PrestigeUpgrade)))
+            {
+                int rank = PersistentProgress.Rank(upgrade), cost = PersistentProgress.NextCost(upgrade);
+                var row = new VisualElement();
+                row.AddToClassList("row");
+                var label = new Label($"{PersistentProgress.Name(upgrade)}   +%{Mathf.RoundToInt(PersistentProgress.Bonus(upgrade, rank) * 100)}   ·   Kademe {rank}/{PersistentProgress.MaxRank}");
+                label.AddToClassList("slot");
+                row.Add(label);
+                var buy = new Button(() =>
+                {
+                    if (PersistentProgress.TryBuy(upgrade)) BuildProgress();
+                }) { text = cost < 0 ? "Tamamlandı" : $"Satın al ({cost} XP)" };
+                buy.SetEnabled(!locked && cost >= 0 && PersistentProgress.Xp >= cost);
+                row.Add(buy);
+                list.Add(row);
+            }
         }
 
         void Status(string text) => Get<Label>("status").text = text ?? "";

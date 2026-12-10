@@ -1,6 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
 using Walogamejam.Combat;
+using Walogamejam.Economy;
 using Walogamejam.Enemies;
 using Walogamejam.Network;
 
@@ -27,7 +28,7 @@ namespace Walogamejam.UI
             cell ??= new GUIStyle(GUI.skin.label) { fontSize = 18 };
             bold ??= new GUIStyle(cell) { fontStyle = FontStyle.Bold };
 
-            float w = 640, h = 230 + result.Players.Length * 30;
+            float w = 760, h = 290 + result.Players.Length * 30;
             var area = new Rect((Screen.width - w) / 2, (Screen.height - h) / 2, w, h);
             GUI.Box(area, GUIContent.none);
             GUI.Box(area, GUIContent.none);
@@ -39,6 +40,8 @@ namespace Walogamejam.UI
             foreach (var p in result.Players)
                 Row((p.Mvp ? "★ MVP  " : "") + p.Name, Mathf.RoundToInt(p.Damage).ToString(),
                     Mathf.RoundToInt(p.StandingSeconds).ToString(), Mathf.RoundToInt(p.FriendlyDamage).ToString(), p.Mvp ? bold : cell);
+            GUILayout.Space(8);
+            GUILayout.Label($"Kalıcı XP: +{PersistentProgress.LastAward}  (toplam {PersistentProgress.Xp})  ·  Altın, XP, level ve statlar sıfırlanır; kalıcı gelişim korunur.", cell);
             GUILayout.FlexibleSpace();
             var session = GameSession.Instance;
             var nm = NetworkManager.Singleton;

@@ -26,6 +26,9 @@ namespace Walogamejam.Network
         /// <summary>Message the main menu shows after returning (disconnect reason etc.).</summary>
         public static string PendingMenuMessage { get; set; }
 
+        /// <summary>Disconnect reason the host sends to a vote-kicked client; shown as-is in the menu.</summary>
+        public const string VoteKickReason = "Oylamayla atıldın.";
+
         [SerializeField] string gameSceneName = "ForestArena";
         [SerializeField] string menuSceneName = "MainMenu";
         [SerializeField] NetworkObject playerPrefab;
@@ -293,7 +296,8 @@ namespace Walogamejam.Network
             if (CurrentMode == Mode.Client)
             {
                 var reason = networkManager.DisconnectReason;
-                message = string.IsNullOrEmpty(reason)
+                message = reason == VoteKickReason ? VoteKickReason
+                    : string.IsNullOrEmpty(reason)
                     ? "Host ile bağlantı koptu. Host oyundan çıkmış veya internet kesilmiş olabilir."
                     : $"Host ile bağlantı koptu: {reason}";
             }
