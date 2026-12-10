@@ -12,7 +12,7 @@ namespace Walogamejam.Combat
         void ReceiveKnightHit(float damage, ulong attacker);
     }
 
-    public class KnightCombat : NetworkBehaviour
+    public class KnightCombat : NetworkBehaviour, IKnightDamageTarget
     {
         [Header("Prototype tuning")]
         [SerializeField, Min(1)] float maxHealth = 100, maxMana = 100;
@@ -73,6 +73,7 @@ namespace Walogamejam.Combat
         double Now => NetworkManager.ServerTime.Time;
         public bool ShieldActive => IsSpawned && Now < shieldEnd.Value;
         public bool SlamLocked => IsSpawned && Now < lockEnd.Value;
+        public bool IsDown => IsSpawned && health.Value <= 0;
         public float HealthFraction => Mathf.Clamp01(health.Value / maxHealth);
         public float ManaFraction => Mathf.Clamp01(mana.Value / maxMana);
         public float ShieldWait => (float)System.Math.Max(0, shieldReady.Value - Now);
@@ -161,6 +162,22 @@ namespace Walogamejam.Combat
                 var target = hit.GetComponentInParent<IKnightDamageTarget>();
                 if (target != null && struck.Add(target)) target.ReceiveKnightHit(damage, OwnerClientId);
             }
+        }
+
+        // Players had no IKnightDamageTarget, so swings never reached them: friendly fire goes through here.
+        public void ReceiveKnightHit(float damage, ulong attacker)
+        {
+            if (attacker == OwnerClientId || IsDown) return;
+            var session = Walogamejam.Network.GameSession.Instance;
+            if (session == null || !session.FriendlyFire) return;
+            TakeDamage(damage);
+        }
+
+        // Host only: stand back up with the given fraction of max health.
+        public void Revive(float fraction)
+        {
+            if (!IsSpawned || !IsServer || !IsDown) return;
+            health.Value = maxHealth * Mathf.Clamp01(fraction);
         }
 
         public void TakeDamage(float amount)

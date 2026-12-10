@@ -130,8 +130,9 @@ Her karakterin sabit başlangıç silahı vardır; diğer eşlemeler TBD. Her si
 
 ## Down/revive
 
-- Can sıfırda sürünme, bleedout yok. Düşman hedefi olmaz; saldırı/yetenek yok, altın/XP toplama/pay devam eder; regen durur.
-- Sınırsız revive: 1 kişi F ile 4 sn. Hasar kesmez, yarıda bırakma ilerlemeyi korur. Birden çok kurtarıcı doğrusal hızlandırır.
+- 2026-12-11 kullanıcı kararıyla değişti (eski: sürünme). Can sıfırda beden hareket etmez, yerde kalır; düşman hedefi olmaz. Bleedout yok. Saldırı/yetenek yok, altın/XP toplama/pay devam eder; regen durur.
+- Oyuncunun kontrolü şeffaf, herkesin gördüğü bir hayalete geçer: yürüyüşten hızlı, noclip serbest uçuş (Space yukarı, Ctrl aşağı); zeminin altına inemez. Hayalet saldıramaz, yetenek kullanamaz. Kaldırılınca kamera bedene döner.
+- Sınırsız revive: bedenin yanında 1 kişi F ile 4 sn. Hasar kesmez, yarıda bırakma ilerlemeyi korur. Birden çok kurtarıcı doğrusal hızlandırır.
 - %50 maksimum canla kalkar. Wave sonunda yerdekiler otomatik %50 canla kalkar; ayaktakilerin canı aynı kalır.
 - Tüm bağlı oyuncular yerdeyse maç biter. Solo can sıfırda doğrudan biter.
 

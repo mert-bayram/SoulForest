@@ -1,0 +1,230 @@
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Walogamejam.Enemies;
+using Walogamejam.Player;
+
+namespace Walogamejam.Combat
+{
+    // Down / ghost / revive. Body stays on the ground; the owner flies a see-through ghost that everyone sees.
+    // Revive: standing players hold Interact (F) near the body; host advances progress, several revivers stack linearly.
+    public sealed class PlayerDownState : NetworkBehaviour
+    {
+        [Header("Prototype tuning")]
+        [SerializeField, Min(.1f)] float reviveSeconds = 4f, reviveRadius = 2.5f;
+        [SerializeField, Range(.05f, 1f)] float reviveHealth = .5f;
+        [SerializeField, Min(.1f)] float ghostSpeed = 9f, ghostSensitivity = .1f;
+        [Tooltip("Optional transparent material made by the team. Empty: a runtime transparent copy of the body material.")]
+        [SerializeField] Material ghostMaterial;
+
+        readonly NetworkVariable<Vector3> ghostPosition = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        readonly NetworkVariable<bool> interactHeld = new(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        readonly NetworkVariable<float> reviveProgress = new();
+
+        KnightCombat knight;
+        PlayerMovement movement;
+        PlayerLook look;
+        Transform visual, ghost;
+        Camera ghostCamera;
+        Material runtimeMaterial;
+        InputAction move, lookAction, up, down, interact;
+        float yaw, pitch;
+        bool wasDown;
+        GUIStyle style;
+
+        public float ReviveProgress => reviveProgress.Value;
+
+        public override void OnNetworkSpawn()
+        {
+            knight = GetComponent<KnightCombat>();
+            movement = GetComponent<PlayerMovement>();
+            look = GetComponent<PlayerLook>();
+            visual = transform.Find("Visual");
+            if (!IsOwner) return;
+            var map = InputSystem.actions.FindActionMap("Player", true);
+            move = map.FindAction("Move", true);
+            lookAction = map.FindAction("Look", true);
+            up = map.FindAction("Jump", true);
+            down = map.FindAction("Dash", true);
+            interact = map.FindAction("Interact", true);
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            if (wasDown) SetDown(false);
+        }
+
+        public override void OnDestroy()
+        {
+            if (ghost != null) Destroy(ghost.gameObject);
+            if (runtimeMaterial != null) Destroy(runtimeMaterial);
+            base.OnDestroy();
+        }
+
+        void Update()
+        {
+            if (!IsSpawned || knight == null) return;
+            bool isDown = knight.IsDown;
+            if (isDown != wasDown) SetDown(isDown);
+            if (IsOwner)
+            {
+                bool held = !isDown && Cursor.lockState == CursorLockMode.Locked && interact.IsPressed();
+                if (interactHeld.Value != held) interactHeld.Value = held;
+                if (isDown) FlyGhost();
+            }
+            if (isDown && ghost != null && !IsOwner)
+                ghost.position = Vector3.Lerp(ghost.position, ghostPosition.Value, 1 - Mathf.Exp(-15 * Time.deltaTime));
+            if (IsServer && isDown) TickRevive();
+        }
+
+        void SetDown(bool isDown)
+        {
+            wasDown = isDown;
+            if (visual != null)
+            {
+                visual.localRotation = isDown ? Quaternion.Euler(-90, 0, 0) : Quaternion.identity;
+                visual.localPosition = isDown ? Vector3.up * .4f : Vector3.zero;
+            }
+            EnsureGhost();
+            if (isDown) ghost.position = IsOwner || ghostPosition.Value == default
+                ? transform.position + Vector3.up * 1.6f : ghostPosition.Value;
+            ghost.gameObject.SetActive(isDown);
+            if (!IsOwner) return;
+
+            movement.MovementLocked = isDown;
+            look.enabled = !isDown;
+            var bodyCam = look.PlayerCamera;
+            var listener = bodyCam.GetComponent<AudioListener>();
+            bodyCam.enabled = !isDown;
+            if (listener != null) listener.enabled = !isDown;
+            if (isDown)
+            {
+                ghostCamera.CopyFrom(bodyCam);
+                ghost.position = bodyCam.transform.position;
+                yaw = bodyCam.transform.eulerAngles.y;
+                pitch = Mathf.DeltaAngle(0, bodyCam.transform.eulerAngles.x);
+                ghost.rotation = Quaternion.Euler(pitch, yaw, 0);
+                ghostCamera.transform.localPosition = Vector3.zero;
+                ghostCamera.transform.localRotation = Quaternion.identity;
+                ghostPosition.Value = ghost.position;
+            }
+        }
+
+        void EnsureGhost()
+        {
+            if (ghost != null) return;
+            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            Destroy(body.GetComponent<Collider>());
+            body.name = "Ghost (" + OwnerClientId + ")";
+            body.transform.localScale = new Vector3(.7f, .55f, .7f);
+            var renderer = body.GetComponent<MeshRenderer>();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.sharedMaterial = ghostMaterial != null ? ghostMaterial : RuntimeGhostMaterial();
+            ghost = new GameObject("Ghost root").transform;
+            body.transform.SetParent(ghost, false);
+            renderer.enabled = !IsOwner; // the owner looks out of the ghost
+            if (IsOwner)
+            {
+                ghostCamera = new GameObject("Ghost camera").AddComponent<Camera>();
+                ghostCamera.transform.SetParent(ghost, false);
+                ghostCamera.gameObject.AddComponent<AudioListener>();
+            }
+            ghost.gameObject.SetActive(false);
+        }
+
+        Material RuntimeGhostMaterial()
+        {
+            var source = visual != null ? visual.GetComponentInChildren<Renderer>() : null;
+            runtimeMaterial = source != null ? new Material(source.sharedMaterial) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var m = runtimeMaterial;
+            m.SetFloat("_Surface", 1);
+            m.SetFloat("_Blend", 0);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            m.SetColor("_BaseColor", new Color(.7f, .85f, 1f, .35f));
+            return m;
+        }
+
+        void FlyGhost()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) LockCursor(false);
+            else if (Cursor.lockState != CursorLockMode.Locked && Mouse.current != null
+                     && Mouse.current.leftButton.wasPressedThisFrame && !Walogamejam.UI.UIPointer.IsOverUI) LockCursor(true);
+            if (Cursor.lockState != CursorLockMode.Locked) return;
+
+            var delta = lookAction.ReadValue<Vector2>() * ghostSensitivity;
+            yaw += delta.x;
+            pitch = Mathf.Clamp(pitch - delta.y, -89, 89);
+            var rotation = Quaternion.Euler(pitch, yaw, 0);
+            ghost.rotation = rotation;
+
+            var input = move.ReadValue<Vector2>();
+            var dir = rotation * new Vector3(input.x, 0, input.y);
+            if (up.IsPressed()) dir += Vector3.up;
+            if (down.IsPressed()) dir += Vector3.down;
+            if (dir.sqrMagnitude > 1) dir.Normalize();
+            var next = ghost.position + dir * ghostSpeed * Time.deltaTime;
+            // Noclip everywhere except below the arena floor.
+            float floor = WaveDirector.Instance != null && WaveDirector.Instance.TryGround(next, out var ground)
+                ? ground.y + .1f : transform.position.y + .5f;
+            next.y = Mathf.Max(next.y, floor);
+            ghost.position = next;
+            if ((ghostPosition.Value - next).sqrMagnitude > .0004f) ghostPosition.Value = next;
+        }
+
+        static void LockCursor(bool locked)
+        {
+            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !locked;
+        }
+
+        void TickRevive()
+        {
+            int helpers = 0;
+            foreach (var client in NetworkManager.ConnectedClientsList)
+            {
+                if (client.PlayerObject == null || client.ClientId == OwnerClientId) continue;
+                var other = client.PlayerObject.GetComponent<PlayerDownState>();
+                if (other == null || !other.interactHeld.Value || other.knight.IsDown) continue;
+                if ((other.transform.position - transform.position).sqrMagnitude <= reviveRadius * reviveRadius) helpers++;
+            }
+            if (helpers == 0) return; // progress is kept when nobody is reviving
+            reviveProgress.Value = Mathf.Min(1, reviveProgress.Value + helpers * Time.deltaTime / reviveSeconds);
+            if (reviveProgress.Value >= 1) ServerRevive();
+        }
+
+        // Host only: stand up with reviveHealth of max health (revive or wave-end auto revive).
+        public void ServerRevive()
+        {
+            if (!IsServer || !knight.IsDown) return;
+            reviveProgress.Value = 0;
+            knight.Revive(reviveHealth);
+        }
+
+        void OnGUI()
+        {
+            if (!IsSpawned || !IsOwner || knight == null) return;
+            style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 20, fontStyle = FontStyle.Bold };
+            style.normal.textColor = Color.white;
+            string text = null;
+            if (knight.IsDown)
+                text = $"Yerdesin: hayalet modu (WASD, Space yukarı, Ctrl aşağı)  ·  Kaldırılma %{Mathf.RoundToInt(reviveProgress.Value * 100)}";
+            else
+                foreach (var client in NetworkManager.ConnectedClientsList)
+                {
+                    if (client.PlayerObject == null || client.ClientId == OwnerClientId) continue;
+                    var other = client.PlayerObject.GetComponent<PlayerDownState>();
+                    if (other == null || !other.knight.IsDown) continue;
+                    if ((other.transform.position - transform.position).sqrMagnitude > reviveRadius * reviveRadius) continue;
+                    text = $"F basılı tut: kaldır  ·  %{Mathf.RoundToInt(other.reviveProgress.Value * 100)}";
+                    break;
+                }
+            if (text != null) GUI.Label(new Rect(0, Screen.height * .62f, Screen.width, 40), text, style);
+        }
+    }
+}

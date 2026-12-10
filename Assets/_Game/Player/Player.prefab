@@ -152,6 +152,7 @@ GameObject:
   - component: {fileID: 5378847219626397266}
   - component: {fileID: 7081002}
   - component: {fileID: 7081001}
+  - component: {fileID: 5934570507260389029}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -364,6 +365,25 @@ MonoBehaviour:
   swingReach: 1.8
   slamRadius: 2.5
   startShieldCooldownAfterEffect: 0
+--- !u!114 &5934570507260389029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3112167045280270617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4e115ce4337baf48af3a706e7e67d17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.PlayerDownState
+  ShowTopMostFoldoutHeaderGroup: 1
+  reviveSeconds: 4
+  reviveRadius: 2.5
+  reviveHealth: 0.5
+  ghostSpeed: 9
+  ghostSensitivity: 0.1
+  ghostMaterial: {fileID: 0}
 --- !u!1 &5072572349573635708
 GameObject:
   m_ObjectHideFlags: 0
@@ -701,11 +721,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: eac155f750d16624496df6168e82b512, type: 3}
---- !u!33 &4851171747666893160 stripped
-MeshFilter:
-  m_CorrespondingSourceObject: {fileID: -5754084199372789682, guid: eac155f750d16624496df6168e82b512, type: 3}
-  m_PrefabInstance: {fileID: 8320314447732863270}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8429903514525210317 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: eac155f750d16624496df6168e82b512, type: 3}
