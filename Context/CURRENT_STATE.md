@@ -5,15 +5,15 @@ Bu dosya changelog değildir; tasarımın kayda alınması ile gameplay uygulama
 | Alan | Durum |
 | --- | --- |
 | Project phase | VERTICAL_SLICE_IN_PROGRESS |
-| Last meaningful update | 2026-12-10: ForestArena, hazır lobisi, Knight, Broadsword, HUD ve geçici küp hedefleri eklendi |
+| Last meaningful update | 2026-12-11: Yerel Knight/Mage sürümü ile düşman, dalga ve maç döngüsü birleştirildi |
 | Theme | Yan Etki; co-op ve incremental yan görevleri |
 | Game concept | Windows 1–4 oyunculu first-person sonsuz dalga hayatta kalma; kalıcı ilerleme |
 | Engine | Unity 6000.6.12f1; Universal 3D (URP) |
-| Implementation | Ana menü, Relay oturumu, hazır lobisi, FPS hareketi, Knight ve Mage seçimi, Broadsword ve Starwand saldırıları ve HUD mevcut. Dalga ve ekonomi sistemleri bekliyor. |
+| Implementation | Ana menü, Relay oturumu, hazır lobisi, FPS hareketi, Knight ve Mage seçimi, Broadsword ve Starwand saldırıları ve HUD mevcut. Host otoriteli dalga, yakın dövüş düşmanları, hayalet/revive ve maç sonucu entegre edildi. Ekonomi sistemi bekliyor. |
 | Infrastructure | Public Walogamejam deposu, Unity dosyaları ve Git LFS kuralları mevcut |
 | Automated checks | Repoda otomatik test ve CI akışı yok; mevcut doğrulamalar yerel ve elle çalıştırıldı |
 | Network choice | NGO 2.14.0 + Multiplayer Services 2.4.1 (Relay), Multiplayer Play Mode 3.0.0 kurulu |
-| Current playable state | MainMenu → lobi → ForestArena. Solo Play Mode'da hazır verme, sahne yükleme, doğma ve küpe kılıçla hasar doğrulandı. |
+| Current playable state | MainMenu → lobi → ForestArena. Birleşik sürümde Knight ve Mage ile dalga 1, düşmana isabet (25/20 hasar), yenilgi, sonuç ve aynı lobiye dönüş solo host üzerinde doğrulandı. |
 | Build status | Önceki sürümün Windows build'i 2026-12-09 tarihinde geçti. Yeni orman/lobi sürümü için Windows build ve iki bilgisayarla Relay testi bekliyor. |
 | Implemented / verified gameplay systems | Codex: Unity derleme ve solo giriş/spawn/kamera/dash hakları/menü dönüşü, Console 0 hata/0 uyarı. PR yazarı: MPPM Relay host/client testi. Ayrı Windows bilgisayarları NOT_TESTED |
 | Systems in development | Ağ/hareket temeli main'de; kalan testler Tasks/ag-ve-hareket.md içinde. Combat/silah/wave işi seçilebilir |

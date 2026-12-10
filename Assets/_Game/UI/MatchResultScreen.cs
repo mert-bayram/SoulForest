@@ -1,0 +1,70 @@
+using Unity.Netcode;
+using UnityEngine;
+using Walogamejam.Combat;
+using Walogamejam.Enemies;
+using Walogamejam.Network;
+
+namespace Walogamejam.UI
+{
+    // Temporary end-of-match panel (IMGUI) until the UI art lands. Reads MatchResults.Last.
+    public sealed class MatchResultScreen : MonoBehaviour
+    {
+        GUIStyle title, cell, bold;
+        bool requested;
+
+        void Update()
+        {
+            if (Shown) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+        }
+
+        static bool Shown => WaveDirector.Instance != null && WaveDirector.Instance.Phase == WavePhase.Defeat && MatchResults.Last != null;
+
+        void OnGUI()
+        {
+            if (!Shown) return;
+            var result = MatchResults.Last;
+            title ??= new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            cell ??= new GUIStyle(GUI.skin.label) { fontSize = 18 };
+            bold ??= new GUIStyle(cell) { fontStyle = FontStyle.Bold };
+
+            float w = 640, h = 230 + result.Players.Length * 30;
+            var area = new Rect((Screen.width - w) / 2, (Screen.height - h) / 2, w, h);
+            GUI.Box(area, GUIContent.none);
+            GUI.Box(area, GUIContent.none);
+            GUILayout.BeginArea(new Rect(area.x + 20, area.y + 15, w - 40, h - 30));
+            GUILayout.Label("Maç bitti", title);
+            GUILayout.Label($"Ulaşılan dalga: {result.WaveReached}", bold);
+            GUILayout.Space(8);
+            Row("Oyuncu", "Hasar", "Ayakta (sn)", "Dost ateşi", bold);
+            foreach (var p in result.Players)
+                Row((p.Mvp ? "★ MVP  " : "") + p.Name, Mathf.RoundToInt(p.Damage).ToString(),
+                    Mathf.RoundToInt(p.StandingSeconds).ToString(), Mathf.RoundToInt(p.FriendlyDamage).ToString(), p.Mvp ? bold : cell);
+            GUILayout.FlexibleSpace();
+            var session = GameSession.Instance;
+            var nm = NetworkManager.Singleton;
+            if (session == null) GUILayout.Label("Menüsüz test sahnesi: lobi yok.", cell);
+            else if (nm != null && nm.IsServer)
+            {
+                GUI.enabled = !requested;
+                if (GUILayout.Button("Lobiye dön", GUILayout.Height(40)))
+                {
+                    requested = true;
+                    _ = session.ReturnToLobbyAsync();
+                }
+                GUI.enabled = true;
+            }
+            else GUILayout.Label("Host lobiye dönmeyi bekliyor…", cell);
+            GUILayout.EndArea();
+        }
+
+        static void Row(string a, string b, string c, string d, GUIStyle style)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(a, style, GUILayout.Width(250));
+            GUILayout.Label(b, style, GUILayout.Width(100));
+            GUILayout.Label(c, style, GUILayout.Width(120));
+            GUILayout.Label(d, style, GUILayout.Width(100));
+            GUILayout.EndHorizontal();
+        }
+    }
+}

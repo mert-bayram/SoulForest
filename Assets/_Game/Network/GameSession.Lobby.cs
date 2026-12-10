@@ -53,12 +53,16 @@ namespace Walogamejam.Network
 
         public static string MemberName(IReadOnlyPlayer p) =>
             p.Properties.TryGetValue("nickname", out var nick) ? nick.Value : "Oyuncu";
+        // "ready" holds the lobby round it was given in; returning from a match bumps the round, so old flags expire at once.
         public static bool Ready(IReadOnlyPlayer p) =>
-            p.Properties.TryGetValue("ready", out var flag) && flag.Value == "1";
+            p.Properties.TryGetValue("ready", out var flag) && flag.Value == CurrentRound;
+        static string CurrentRound => Instance != null ? Instance.Setting("round", "1") : "1";
+        bool lobbyReturn;
+        Unity.Netcode.NetworkSceneManager hookedScenes;
 
         string Setting(string key, string fallback)
         {
-            if (session == null) return key == "interval" ? soloInterval : soloFriendly;
+            if (session == null) return key == "interval" ? soloInterval : key == "friendly" ? soloFriendly : fallback;
             return session.Properties.TryGetValue(key, out var property) ? property.Value : fallback;
         }
 
@@ -76,7 +80,7 @@ namespace Walogamejam.Network
             await SaveLobbyChange(async () =>
             {
                 session.CurrentPlayer.SetProperty("client", new PlayerProperty(networkManager.LocalClientId.ToString()));
-                session.CurrentPlayer.SetProperty("ready", new PlayerProperty(ready ? "1" : "0"));
+                session.CurrentPlayer.SetProperty("ready", new PlayerProperty(ready ? CurrentRound : "0"));
                 await session.SaveCurrentPlayerDataAsync();
             });
         }
@@ -119,8 +123,61 @@ namespace Walogamejam.Network
             session.Players.Count > 0 && session.Players.All(Ready) &&
             (!networkManager.IsServer || networkManager.ConnectedClientsIds.Count == session.Players.Count);
 
+        /// <summary>Host / solo: after a match, move everyone back to the lobby. Characters and settings stay, ready resets.</summary>
+        public async Task ReturnToLobbyAsync()
+        {
+            if (!networkManager.IsServer || InLobby || lobbyReturn || returningToMenu) return;
+            if (session != null)
+            {
+                try
+                {
+                    var host = session.AsHost();
+                    int.TryParse(CurrentRound, out var round);
+                    host.SetProperty("round", new SessionProperty((round + 1).ToString()));
+                    host.IsLocked = false;
+                    await host.SavePropertiesAsync();
+                }
+                catch (Exception ex) { LobbyError = "Lobi güncellenemedi: " + ex.Message; }
+            }
+            var status = networkManager.SceneManager.LoadScene(menuSceneName, LoadSceneMode.Single);
+            if (status != SceneEventProgressStatus.Started) LobbyError = "Lobiye dönülemedi: " + status;
+        }
+
+        // Every peer: the host's load of the menu scene puts us back in the lobby before the menu UI enables.
+        void OnLobbySceneEvent(SceneEvent e)
+        {
+            if (e.SceneName != menuSceneName || e.ClientId != networkManager.LocalClientId) return;
+            if (e.SceneEventType == SceneEventType.Load)
+            {
+                lobbyReturn = true;
+                InLobby = true;
+                soloReady = false;
+                deadline = -1;
+                if (session != null) _ = ClearReadyAsync();
+                Changed?.Invoke();
+            }
+            else if (e.SceneEventType == SceneEventType.LoadComplete) lobbyReturn = false;
+        }
+
+        async Task ClearReadyAsync()
+        {
+            try
+            {
+                session.CurrentPlayer.SetProperty("ready", new PlayerProperty("0"));
+                await session.SaveCurrentPlayerDataAsync();
+            }
+            catch (Exception) { }
+        }
+
         void Update()
         {
+            if (networkManager.SceneManager != hookedScenes)
+            {
+                if (hookedScenes != null) hookedScenes.OnSceneEvent -= OnLobbySceneEvent;
+                hookedScenes = networkManager.SceneManager;
+                if (hookedScenes != null) hookedScenes.OnSceneEvent += OnLobbySceneEvent;
+            }
+            if (lobbyReturn) return;
             if (InLobby && SceneManager.GetActiveScene().name == gameSceneName) { InLobby = false; Changed?.Invoke(); }
             if (!InLobby || starting || returningToMenu) return;
             if (IsBusy || !EveryoneReady()) { deadline = -1; return; }

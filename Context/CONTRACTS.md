@@ -152,3 +152,24 @@ Player prefab kökünde KnightCombat ve KnightHud bulunur. Düşman can bileşen
 ### Maç öncesi lobi
 
 GameSession host ve solo girişinden sonra ana menü sahnesinde lobiyi açar. Oyuncular hazır olunca host üç saniye sonra yapılandırılmış oyun sahnesini yükler. GameSession.WaveInterval ve FriendlyFire maç sistemleri için okunabilir. Çevrimiçi oyuncu adı ve hazır durumu Multiplayer Services oyuncu özelliklerindedir. Lobide başlangıç Knight veya Mage seçilir. Host, hazır oyuncunun seçimini maç başlangıcında uygular.
+
+### Düşman ve dalga (claude/dusman-dalga, uygulandı, DRAFT)
+
+- `KnightCombat.IsDown` (bool, herkes okur): can 0; düşmanlar yerdeki oyuncuyu hedeflemez. `KnightCombat.Revive(float fraction)` yalnız host. `KnightCombat` artık `IKnightDamageTarget` uygular (dost ateşi; `GameSession.FriendlyFire` kapalıysa veya saldıran kendisiyse hasar yok). Eklemedir, mevcut imzalar değişmedi.
+- `PlayerDownState` (Player kökü, combat component'lerinin sonunda): hayalet ve revive. `ServerRevive()` (host), `ReviveProgress` (0..1). Down iken owner'da `PlayerMovement.MovementLocked=true` ve `PlayerLook.enabled=false` yazar; kamera geçici "Ghost camera"ya geçer.
+- Down iken `PlayerDownState`, `BroadswordMotion` altındaki renderer'ları gizler ve her peer'de yerel, NetworkObject'siz fizikli görsel kopya düşürür. Gerçek silah drop/pickup (G/F) bundan bağımsızdır.
+- `WavePhase.Defeat`: herkes yerde, maç bitti (sonuç ekranı henüz yok).
+- `Walogamejam.Enemies.WaveDirector.Instance` (host + istemcide okunur): `Wave` (int, 0 = başlamadı), `Phase` (`WavePhase`: `WaitingForPlayers`, `Active`, `Preparation`), `EnemiesRemaining`, `PrepRemaining` (sn). State server-write NetworkVariable; yalnız host yazar.
+- Düşman spawn noktaları sahnede `EnemySpawnPoint` component'li boş objelerdir; yoksa `ArenaBoundary` çemberi kullanılır.
+- Düşman prefab'ı `Assets/_Game/Enemies/MeleeEnemy.prefab` (eski PracticeCube; GUID korunarak yeniden adlandırıldı). Görsel ekip modeliyle değiştirilebilir.
+
+### C-MATCH-RESULT (taslak, uygulandı, claude/dusman-dalga)
+
+Maç sonu verisinin tek kaynağı `Walogamejam.Combat.MatchResults` (statik, sahne değişiminde korunur). Kalıcı XP/prestij bunu okur; yazmaz.
+
+- `MatchResults.Last` (`MatchResult` veya null): `WaveReached` (int), `Players` (`PlayerMatchResult[]`: `ClientId`, `Name`, `Damage` = düşmanlardan giden gerçek can, `FriendlyDamage` = ayrı istatistik, MVP/XP dışı, `StandingSeconds` = yalnız aktif dalgada ayakta, `Mvp`).
+- `MatchResults.Published` event'i: maç bittiğinde her peer'de (host dahil) bir kez tetiklenir. Kalıcı XP burada hesaplanmalı (offline XP kuralı: sessiz, tekrarsız).
+- Host yazıcıları: `BeginMatch()` (WaveDirector spawn), `AddDamage`, `AddFriendlyDamage`, `AddStanding`, `Build`. Yeni hasar kaynakları (turret vb.) `AddDamage(satın alanın clientId, gerçek hasar)` çağırır.
+- MVP formülü geçicidir (en iyiye göre hasar payı + süre payı); GAME_DESIGN ağırlığı kararlaştırınca yalnız `Build` değişir.
+- Lobiye dönüş: `GameSession.ReturnToLobbyAsync()` (host/solo). Lobi `ready` oyuncu özelliği artık tur numarasını tutar; `round` oturum özelliği her dönüşte artar, eski hazırlar geçersiz olur. `Ready(p)` imzası değişmedi.
+- `Walogamejam.Network.PlayerName.Value` (Player prefab'ında): ağda yayınlanan nickname.

@@ -92,10 +92,11 @@ namespace Walogamejam.Combat
                 ally = hit.collider.GetComponentInParent<KnightCombat>();
             }
             float damage = boltDamage * (Empowered ? 1.5f : 1f);
-            target?.ReceiveKnightHit(damage, OwnerClientId);
-            bool hitAlly = CanHitAlly(ally);
-            if (hitAlly) ally.TakeDamage(damage);
-            if (target != null || hitAlly) ConfirmHitRpc();
+            if (target != null && (ally == null || CanHitAlly(ally)))
+            {
+                target.ReceiveKnightHit(damage, OwnerClientId);
+                ConfirmHitRpc();
+            }
             ShowBoltRpc(end, Now);
         }
 

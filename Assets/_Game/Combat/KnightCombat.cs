@@ -12,7 +12,7 @@ namespace Walogamejam.Combat
         void ReceiveKnightHit(float damage, ulong attacker);
     }
 
-    public partial class KnightCombat : NetworkBehaviour
+    public partial class KnightCombat : NetworkBehaviour, IKnightDamageTarget
     {
         [Header("Prototype tuning")]
         [SerializeField, Min(1)] float maxHealth = 100, maxMana = 100;
@@ -75,6 +75,8 @@ namespace Walogamejam.Combat
         double Now => NetworkManager.ServerTime.Time;
         public bool ShieldActive => !IsMage && IsSpawned && Now < shieldEnd.Value;
         public bool SlamLocked => IsSpawned && Now < lockEnd.Value;
+        public Transform HeldWeapon => IsMage ? wandGrip : sword != null ? sword.transform : null;
+        public bool IsDown => IsSpawned && health.Value <= 0;
         public float HealthFraction => Mathf.Clamp01(health.Value / maxHealth);
         public float ManaFraction => Mathf.Clamp01(mana.Value / maxMana);
         public float ShieldWait => (float)System.Math.Max(0, shieldReady.Value - Now);
@@ -170,15 +172,16 @@ namespace Walogamejam.Combat
             {
                 var enemy = hit.GetComponentInParent<IKnightDamageTarget>();
                 var ally = hit.GetComponentInParent<KnightCombat>();
-                Component receiver = enemy as Component ?? ally;
+                Component receiver = enemy as Component;
                 if (receiver == null || receiver == this || struck.Contains(receiver)) continue;
                 var point = hit.ClosestPoint(origin);
                 var offset = point - origin;
                 if (!heavy && Vector3.Dot(forward, offset.normalized) < .45f && offset.sqrMagnitude > .01f) continue;
                 if (Obstructed(origin, point, receiver)) continue;
                 struck.Add(receiver);
-                if (enemy != null) { enemy.ReceiveKnightHit(damage, OwnerClientId); connected = true; }
-                else if (CanHitAlly(ally)) { ally.TakeDamage(damage); connected = true; }
+                if (ally != null && !CanHitAlly(ally)) continue;
+                enemy.ReceiveKnightHit(damage, OwnerClientId);
+                connected = true;
             }
             if (connected) ConfirmHitRpc();
         }
@@ -202,6 +205,25 @@ namespace Walogamejam.Combat
 
         [Rpc(SendTo.Owner)]
         void ConfirmHitRpc() => hitMarkerEnd = Now + .15;
+
+        // Players had no IKnightDamageTarget, so swings never reached them: friendly fire goes through here.
+        public void ReceiveKnightHit(float damage, ulong attacker)
+        {
+            if (attacker == OwnerClientId || IsDown) return;
+            var session = Walogamejam.Network.GameSession.Instance;
+            if (session == null || !session.FriendlyFire) return;
+            float before = health.Value;
+            TakeDamage(damage);
+            MatchResults.AddFriendlyDamage(attacker, before - health.Value);
+        }
+
+        // Host only: stand back up with the given fraction of max health.
+        public void Revive(float fraction)
+        {
+            if (!IsSpawned || !IsServer || !IsDown) return;
+            health.Value = maxHealth * Mathf.Clamp01(fraction);
+        }
+
         public void TakeDamage(float amount)
         {
             if (!IsSpawned || !IsServer || amount <= 0 || movement.IsDashing) return;
