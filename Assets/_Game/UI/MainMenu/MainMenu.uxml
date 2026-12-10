@@ -2,17 +2,44 @@
     <ui:Style src="../Common.uss" />
     <ui:Style src="MainMenu.uss" />
     <ui:VisualElement name="main-menu" class="main-menu">
-        <ui:VisualElement class="panel main-menu__panel">
-            <ui:Label text="Walogamejam" class="label main-menu__title" />
-            <ui:TextField name="nickname" label="Nickname" max-length="16" class="main-menu__field" />
-            <ui:Button name="host-button" text="Host" class="button" />
-            <ui:VisualElement class="row main-menu__join-row">
-                <ui:TextField name="join-code" label="Oda kodu" class="main-menu__field" />
-                <ui:Button name="join-button" text="Kodla Katıl" class="button" />
+        <ui:ScrollView class="panel main-menu__panel">
+            <ui:Label name="title" text="Walogamejam" class="label main-menu__title" />
+            <ui:VisualElement name="home">
+                <ui:TextField name="nickname" label="Oyuncu adı" max-length="16" class="main-menu__field" />
+                <ui:Button name="create-page" text="Maç oluştur" class="button" />
+                <ui:Button name="find-page" text="Maç bul" class="button" />
+                <ui:Button name="single-button" text="Tek oyunculu" class="button" />
+                <ui:Button name="quit-button" text="Çıkış" class="button" />
             </ui:VisualElement>
-            <ui:Button name="single-button" text="Single Player" class="button" />
-            <ui:Button name="quit-button" text="Çıkış" class="button" />
-            <ui:Label name="status" text="" class="label main-menu__status" />
-        </ui:VisualElement>
+            <ui:VisualElement name="create">
+                <ui:Toggle name="private" label="Özel oda (yalnızca kodla)" />
+                <ui:Button name="host-button" text="Lobiyi oluştur" class="button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="find">
+                <ui:TextField name="join-code" label="Oda kodu" />
+                <ui:Button name="join-button" text="Kodla katıl" class="button" />
+                <ui:Button name="refresh" text="Açık maçları yenile" class="button" />
+                <ui:VisualElement name="rooms" />
+            </ui:VisualElement>
+            <ui:VisualElement name="lobby">
+                <ui:Button name="copy" class="button" />
+                <ui:Label text="Oyuncular" class="section" />
+                <ui:VisualElement name="members" />
+                <ui:Label text="Başlangıç karakteri" class="section" />
+                <ui:Label text="Knight  ·  Garen  /  Broadsword" class="slot" />
+                <ui:Label text="Maç ayarları" class="section" />
+                <ui:VisualElement class="row">
+                    <ui:Label name="interval" class="setting" />
+                    <ui:Button name="minus" text="−5" />
+                    <ui:Button name="plus" text="+5" />
+                </ui:VisualElement>
+                <ui:Toggle name="friendly" label="Dost ateşi" />
+                <ui:Label name="countdown" class="section" />
+                <ui:Button name="ready" class="button primary" />
+                <ui:Button name="leave" text="Lobiden ayrıl" class="button" />
+            </ui:VisualElement>
+            <ui:Button name="back" text="Geri" class="button" />
+            <ui:Label name="status" class="label main-menu__status" />
+        </ui:ScrollView>
     </ui:VisualElement>
 </ui:UXML>

@@ -1,0 +1,92 @@
+using UnityEngine;
+using Walogamejam.Combat;
+using Walogamejam.Player;
+
+namespace Walogamejam.UI
+{
+    public class KnightHud : MonoBehaviour
+    {
+        KnightCombat knight;
+        PlayerMovement movement;
+        Texture2D disc;
+        GUIStyle centered;
+        static readonly Color Track = new Color(0.05f, 0.06f, 0.08f, 0.68f);
+
+        void Awake()
+        {
+            knight = GetComponent<KnightCombat>();
+            movement = GetComponent<PlayerMovement>();
+        }
+
+        void OnDestroy()
+        {
+            if (disc != null) Destroy(disc);
+        }
+
+        void OnGUI()
+        {
+            if (!knight.IsSpawned || !knight.IsOwner || Event.current.type != EventType.Repaint) return;
+            if (disc == null)
+            {
+                disc = new Texture2D(64, 64, TextureFormat.RGBA32, false);
+                for (int y = 0; y < 64; y++)
+                    for (int x = 0; x < 64; x++)
+                        disc.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(32 - Vector2.Distance(new Vector2(x,y), new Vector2(31.5f,31.5f)))));
+                disc.Apply();
+                centered = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = 19 };
+                centered.normal.textColor = Color.white;
+            }
+            var savedMatrix = GUI.matrix;
+            var savedColor = GUI.color;
+            float scale = Mathf.Min(Screen.width / 1000f, Screen.height / 600f);
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
+            float width = Screen.width / scale, bottom = Screen.height / scale, mid = width / 2;
+            Bar(new Rect(mid - 145, bottom - 38, 290, 13), knight.HealthFraction, new Color(0.8f,0.13f,0.16f));
+            for (int i = 0; i < movement.MaxDashCharges; i++)
+            {
+                float fill = i < movement.DashCharges ? 1 : i == movement.DashCharges ? movement.DashRechargeProgress : 0;
+                Bar(new Rect(mid - movement.MaxDashCharges * 16 + i * 32, bottom - 65, 28, 4), fill, new Color(1,1,1,0.7f));
+            }
+            var orb = new Rect(24, bottom - 78, 52, 52);
+            Paint(orb, Track, disc);
+            float fillHeight = orb.height * knight.ManaFraction;
+            if (fillHeight > 0)
+            {
+                GUI.BeginGroup(new Rect(orb.x, orb.yMax - fillHeight, orb.width, fillHeight));
+                Paint(new Rect(0, fillHeight - orb.height, orb.width, orb.height), new Color(0.12f,0.45f,0.9f), disc);
+                GUI.EndGroup();
+            }
+            Ability(width - 130, bottom - 76, "Q", knight.ShieldWait);
+            Ability(width - 70, bottom - 76, "E", knight.SlamWait);
+            if (knight.ShieldActive)
+                for (int i = -1; i <= 1; i++)
+                    GUI.Label(new Rect(mid + i * 20 - 10, bottom - 62, 20, 22), "⬟", centered);
+            GUI.matrix = savedMatrix;
+            GUI.color = savedColor;
+        }
+
+        void Ability(float x, float y, string key, float wait)
+        {
+            var rect = new Rect(x, y, 48, 48);
+            Paint(rect, new Color(1,1,1,0.48f), disc);
+            Paint(new Rect(x+2, y+2, 44, 44), Track, disc);
+            GUI.color = Color.white;
+            GUI.Label(rect, key, centered);
+            if (wait > 0) GUI.Label(new Rect(x, y+39, 48, 24), Mathf.CeilToInt(wait).ToString(), centered);
+        }
+
+        static void Bar(Rect rect, float fraction, Color color)
+        {
+            Paint(rect, Track, Texture2D.whiteTexture);
+            rect.width *= Mathf.Clamp01(fraction);
+            Paint(rect, color, Texture2D.whiteTexture);
+        }
+
+        static void Paint(Rect rect, Color color, Texture texture)
+        {
+            GUI.color = color;
+            GUI.DrawTexture(rect, texture);
+            GUI.color = Color.white;
+        }
+    }
+}

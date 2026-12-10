@@ -28,6 +28,7 @@ namespace Walogamejam.Player
         readonly NetworkVariable<bool> isDashing = new(false,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+        Walogamejam.Combat.KnightCombat knight;
         CharacterController controller;
         InputAction moveAction, sprintAction, jumpAction, dashAction;
 
@@ -53,9 +54,20 @@ namespace Walogamejam.Player
         /// <summary>Multiplier applied to walk/sprint speed (e.g. Archer aim slow). Owner-side only.</summary>
         public float SpeedMultiplier { get; set; } = 1f;
 
+        Walogamejam.Environment.ArenaBoundary arenaBoundary;
+
+        void MovePlayer(Vector3 motion)
+        {
+            if (arenaBoundary != null && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "ForestArena")
+                motion = arenaBoundary.LimitMove(controller, motion);
+            controller.Move(motion);
+        }
+
         void Awake()
         {
+            knight = GetComponent<Walogamejam.Combat.KnightCombat>();
             controller = GetComponent<CharacterController>();
+            arenaBoundary = Resources.Load<Walogamejam.Environment.ArenaBoundary>("ForestArenaBoundary");
         }
 
         public override void OnNetworkSpawn()
@@ -93,13 +105,19 @@ namespace Walogamejam.Player
 
             TickDashRecharge(Time.deltaTime);
 
+            bool locked = MovementLocked || (knight != null && knight.SlamLocked);
+            if (locked && dashTimeLeft > 0f)
+            {
+                dashTimeLeft = 0f;
+                isDashing.Value = false;
+            }
             if (dashTimeLeft > 0f)
             {
                 UpdateDash(Time.deltaTime);
                 return;
             }
 
-            Vector2 input = MovementLocked ? Vector2.zero : moveAction.ReadValue<Vector2>();
+            Vector2 input = locked ? Vector2.zero : moveAction.ReadValue<Vector2>();
             Vector3 wishDir = transform.right * input.x + transform.forward * input.y;
             if (wishDir.sqrMagnitude > 1f)
                 wishDir.Normalize();
@@ -108,7 +126,7 @@ namespace Walogamejam.Player
             if (grounded && verticalVelocity < 0f)
                 verticalVelocity = -2f; // keep the controller snapped to the ground
 
-            if (!MovementLocked && grounded)
+            if (!locked && grounded)
             {
                 if (dashAction.WasPressedThisFrame() && dashCharges > 0)
                 {
@@ -122,7 +140,7 @@ namespace Walogamejam.Player
             IsSprinting = sprintAction.IsPressed() && wishDir.sqrMagnitude > 0.01f;
             float speed = (IsSprinting ? sprintSpeed : walkSpeed) * SpeedMultiplier;
             verticalVelocity += gravity * Time.deltaTime;
-            controller.Move((wishDir * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
+            MovePlayer((wishDir * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
         }
 
         void StartDash(Vector3 wishDir)
@@ -143,7 +161,7 @@ namespace Walogamejam.Player
         void UpdateDash(float dt)
         {
             float step = Mathf.Min(dt, dashTimeLeft);
-            controller.Move(dashDirection * (dashDistance / Mathf.Max(0.01f, dashDuration)) * step);
+            MovePlayer(dashDirection * (dashDistance / Mathf.Max(0.01f, dashDuration)) * step);
             dashTimeLeft -= step;
             if (dashTimeLeft <= 0f)
             {

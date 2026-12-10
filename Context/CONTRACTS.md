@@ -8,7 +8,7 @@ Model, animasyon, texture, materyal ve world building/level design'ı ekip kendi
 
 - Görsel yer tutucu olarak yalnız Unity primitive'leri (Capsule, Cube, Plane…) ve varsayılan materyal kullanılır. Yeni materyal, texture, Animator/Animator Controller veya animasyon klibi oluşturulmaz.
 - Agent'lar sahne, materyal veya görsel üretmez; yalnız kod ve gereken en az prefab ayarını yapar. Test sahnesi `Assets/_Game/Scenes/Test/PlayerTest.unity` (Plane, 4 SpawnPoint, NetworkManager, ışık) **gerçek harita değildir**; gerçek haritayı ekip ayrı bir sahnede yapar.
-- **Haritayı oynanır yapmak:** Haritaya `PlayerSpawnPoint` component'li boş objeler konur, sahne Build listesine eklenir ve `MainMenu` sahnesindeki NetworkManager objesinin `GameSession.gameSceneName` alanına sahne adı yazılır (şimdilik `PlayerTest`). Haritayı menüsüz doğrudan denemek için ayrıca NetworkManager (NetworkManager, UnityTransport, `NetworkTestHUD`, PlayerPrefab = `Player.prefab`) konabilir; menüden gelindiğinde bu test NetworkManager'ı kendini siler. Spawn noktası pivot'u zemin hizasında, ileri yönü (mavi ok) oyuncunun bakacağı yöndür.
+- **Haritayı oynanır yapmak:** Haritaya `PlayerSpawnPoint` component'li boş objeler konur, sahne Build listesine eklenir ve `MainMenu` sahnesindeki NetworkManager objesinin `GameSession.gameSceneName` alanına sahne adı yazılır (`ForestArena`). Haritayı menüsüz doğrudan denemek için ayrıca NetworkManager (NetworkManager, UnityTransport, `NetworkTestHUD`, PlayerPrefab = `Player.prefab`) konabilir; menüden gelindiğinde bu test NetworkManager'ı kendini siler. Spawn noktası pivot'u zemin hizasında, ileri yönü (mavi ok) oyuncunun bakacağı yöndür.
 - Oyun mantığı sahne düzenine bağlı olmaz. Sahnedeki şeyler isim veya hiyerarşi yoluyla değil, eklenen component'lerle bulunur (ör. `PlayerSpawnPoint`; düşman spawn noktaları, pickup noktaları vb. aynı yolla).
 - Prefab'larda görsel model ayrı bir `Visual` child'ında durur, kod ona referans vermez veya yalnız kök referansı verir. Animasyon için kod, Animator'a bağlanabilecek veriyi dışarı açar (ör. `PlayerAnimationState`), Animator kurmaz.
 
@@ -144,3 +144,11 @@ Tasarım onaylandı, fakat aşağıdaki arayüzler henüz öneri/gündemdir; bu 
 | Host migration | Duraklama, snapshot, yeni host'ta state'in korunması; başarısız geçiş davranışı |
 
 Özellikle yerel kayıt ile offline ödül hedefi arasındaki teknik eksik çözümsüzdür; veri teslimi yapılmış gibi raporlanmamalıdır.
+
+### Başlangıç Knight prototipi
+
+Player prefab kökünde KnightCombat ve KnightHud bulunur. Düşman can bileşeni IKnightDamageTarget.ReceiveKnightHit(float damage, ulong attacker) uygular. Düşman yüzünden oyuncuya gelen hasar host üzerinde KnightCombat.TakeDamage(float amount) çağrısıyla işlenir. Broadsword E hareket kilidini KnightCombat.SlamLocked sağlar. Model geldiğinde eldeki görsel WeaponSocket altına bağlanır. Hasar, menzil, mana ayarları ve Q cooldown başlangıcı geçici Inspector değerleridir.
+
+### Maç öncesi lobi
+
+GameSession host ve solo girişinden sonra ana menü sahnesinde lobiyi açar. Oyuncular hazır olunca host üç saniye sonra yapılandırılmış oyun sahnesini yükler. GameSession.WaveInterval ve FriendlyFire maç sistemleri için okunabilir. Çevrimiçi oyuncu adı ve hazır durumu Multiplayer Services oyuncu özelliklerindedir. Şu an oynanabilir tek karakter başlangıç Knight’tır.

@@ -17,7 +17,7 @@ namespace Walogamejam.Network
     /// Returning to the menu destroys this object; the MainMenu scene creates a fresh one.
     /// </summary>
     [RequireComponent(typeof(NetworkManager))]
-    public class GameSession : MonoBehaviour
+    public partial class GameSession : MonoBehaviour
     {
         public enum Mode { None, SinglePlayer, Host, Client }
 
@@ -26,7 +26,7 @@ namespace Walogamejam.Network
         /// <summary>Message the main menu shows after returning (disconnect reason etc.).</summary>
         public static string PendingMenuMessage { get; set; }
 
-        [SerializeField] string gameSceneName = "PlayerTest";
+        [SerializeField] string gameSceneName = "ForestArena";
         [SerializeField] string menuSceneName = "MainMenu";
         [SerializeField] NetworkObject playerPrefab;
         [SerializeField, Range(1, 4)] int maxPlayers = 4;
@@ -85,7 +85,7 @@ namespace Walogamejam.Network
         }
 
         /// <summary>Creates an online session over Relay. Returns null on success, else a player-facing error.</summary>
-        public async Task<string> HostAsync()
+        public async Task<string> HostAsync(bool isPrivate = true)
         {
             if (IsBusy || CurrentMode != Mode.None)
                 return "Zaten bir oturum açık.";
@@ -97,7 +97,9 @@ namespace Walogamejam.Network
                 var options = new SessionOptions
                 {
                     MaxPlayers = maxPlayers,
-                    IsPrivate = true, // join by code only; public list comes later
+                    IsPrivate = isPrivate,
+                    Name = PlayerProfile.Nickname + " · Orman",
+                    PlayerProperties = LobbyPlayerProperties(),
                 }.WithRelayNetwork();
 
                 session = await MultiplayerService.Instance.CreateSessionAsync(options);
@@ -117,12 +119,12 @@ namespace Walogamejam.Network
         }
 
         /// <summary>Joins a session by its code. Returns null on success, else a player-facing error.</summary>
-        public async Task<string> JoinAsync(string code)
+        public async Task<string> JoinAsync(string code, bool byId = false)
         {
             if (IsBusy || CurrentMode != Mode.None)
                 return "Zaten bir oturum açık.";
 
-            code = (code ?? string.Empty).Trim().ToUpperInvariant();
+            code = (code ?? string.Empty).Trim();
             if (code.Length == 0)
                 return "Önce oda kodunu gir.";
 
@@ -131,7 +133,9 @@ namespace Walogamejam.Network
             {
                 await SignInAsync();
                 // Completes after the NGO client connected and synchronized (game scene loaded).
-                session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code);
+                var options = new JoinSessionOptions { PlayerProperties = LobbyPlayerProperties() };
+                session = byId ? await MultiplayerService.Instance.JoinSessionByIdAsync(code, options)
+                    : await MultiplayerService.Instance.JoinSessionByCodeAsync(code.ToUpperInvariant(), options);
                 EnterSession(Mode.Client);
                 return null;
             }
@@ -152,7 +156,14 @@ namespace Walogamejam.Network
 
         // ---------- Session lifecycle ----------
 
-        static async Task SignInAsync()
+        static Task signingIn;
+        static Task SignInAsync()
+        {
+            if (signingIn == null || signingIn.IsCompleted) signingIn = EnsureSignedInAsync();
+            return signingIn;
+        }
+
+        static async Task EnsureSignedInAsync()
         {
             if (UnityServices.State != ServicesInitializationState.Initialized)
                 await UnityServices.InitializeAsync();
@@ -173,12 +184,7 @@ namespace Walogamejam.Network
             HookNetwork();
             HookSession();
 
-            if (networkManager.IsServer)
-            {
-                var status = networkManager.SceneManager.LoadScene(gameSceneName, LoadSceneMode.Single);
-                if (status != SceneEventProgressStatus.Started)
-                    Debug.LogError($"[GameSession] '{gameSceneName}' yüklenemedi: {status}. Sahne Build Profiles listesinde mi?");
-            }
+            InLobby = true;
             Changed?.Invoke();
         }
 

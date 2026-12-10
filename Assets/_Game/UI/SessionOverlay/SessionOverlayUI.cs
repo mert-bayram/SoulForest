@@ -82,7 +82,7 @@ namespace Walogamejam.UI
                 return;
 
             var mode = session != null ? session.CurrentMode : GameSession.Mode.None;
-            panel.style.display = mode == GameSession.Mode.None ? DisplayStyle.None : DisplayStyle.Flex;
+            panel.style.display = mode == GameSession.Mode.None || session.InLobby ? DisplayStyle.None : DisplayStyle.Flex;
 
             modeLabel.text = mode switch
             {

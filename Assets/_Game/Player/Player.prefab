@@ -1,5 +1,50 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &248160392694036134
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1704364654612384703}
+  - component: {fileID: 269252052728588743}
+  m_Layer: 0
+  m_Name: Broadsword Grip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1704364654612384703
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 248160392694036134}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.19944964, y: -0.082210176, z: -0.082210176, w: 0.9729866}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8429903514525210317}
+  m_Father: {fileID: 606740566518592787}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &269252052728588743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 248160392694036134}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9b60ceaf53baf04aa6dfc8bfd1171be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.BroadswordMotion
 --- !u!1 &1697167462885093846
 GameObject:
   m_ObjectHideFlags: 0
@@ -105,6 +150,8 @@ GameObject:
   - component: {fileID: 6914032552874813439}
   - component: {fileID: 4722941595911905115}
   - component: {fileID: 5378847219626397266}
+  - component: {fileID: 7081002}
+  - component: {fileID: 7081001}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -282,6 +329,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerAnimationState
   ShowTopMostFoldoutHeaderGroup: 1
   speedSmoothing: 12
+--- !u!114 &7081002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3112167045280270617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6d9d03c092f475a876527a39b7432c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &7081001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3112167045280270617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23f29d5def2d431395bb622c217101f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  maxHealth: 100
+  maxMana: 100
+  manaPerSecond: 5
+  shieldCost: 20
+  slamCost: 15
+  swingDamage: 25
+  slamDamage: 100
+  swingReach: 1.8
+  slamRadius: 2.5
+  startShieldCooldownAfterEffect: 0
 --- !u!1 &5072572349573635708
 GameObject:
   m_ObjectHideFlags: 0
@@ -526,7 +608,8 @@ Transform:
   m_LocalPosition: {x: 0.3, y: -0.25, z: 0.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1704364654612384703}
   m_Father: {fileID: 6973810330408812958}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8363745391204079548
@@ -561,3 +644,70 @@ Transform:
   - {fileID: 6973810330408812958}
   m_Father: {fileID: 6458991978609815040}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &8320314447732863270
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1704364654612384703}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: eac155f750d16624496df6168e82b512, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: eac155f750d16624496df6168e82b512, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.07
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: eac155f750d16624496df6168e82b512, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: eac155f750d16624496df6168e82b512, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071067
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: eac155f750d16624496df6168e82b512, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: eac155f750d16624496df6168e82b512, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: eac155f750d16624496df6168e82b512, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: eac155f750d16624496df6168e82b512, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: eac155f750d16624496df6168e82b512, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: eac155f750d16624496df6168e82b512, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: eac155f750d16624496df6168e82b512, type: 3}
+      propertyPath: m_Name
+      value: Broadsword
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: eac155f750d16624496df6168e82b512, type: 3}
+--- !u!33 &4851171747666893160 stripped
+MeshFilter:
+  m_CorrespondingSourceObject: {fileID: -5754084199372789682, guid: eac155f750d16624496df6168e82b512, type: 3}
+  m_PrefabInstance: {fileID: 8320314447732863270}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8429903514525210317 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: eac155f750d16624496df6168e82b512, type: 3}
+  m_PrefabInstance: {fileID: 8320314447732863270}
+  m_PrefabAsset: {fileID: 0}

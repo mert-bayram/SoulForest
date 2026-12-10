@@ -5,16 +5,16 @@ Bu dosya changelog değildir; tasarımın kayda alınması ile gameplay uygulama
 | Alan | Durum |
 | --- | --- |
 | Project phase | VERTICAL_SLICE_IN_PROGRESS |
-| Last meaningful update | 2026-12-09: PR #3 ağ/menü ve hareket main'e alındı; Unity derlemesi, solo Play Mode ve Windows Standalone build yerel denetimde geçti |
+| Last meaningful update | 2026-12-10: ForestArena, hazır lobisi, Knight, Broadsword, HUD ve geçici küp hedefleri eklendi |
 | Theme | Yan Etki; co-op ve incremental yan görevleri |
 | Game concept | Windows 1–4 oyunculu first-person sonsuz dalga hayatta kalma; kalıcı ilerleme |
 | Engine | Unity 6000.6.12f1; Universal 3D (URP) |
-| Implementation | Ana menü, Relay oturumu, FPS oyuncu prefab'ı ve test sahnesi mevcut; combat/wave/ekonomi henüz yok |
+| Implementation | Ana menü, Relay oturumu, hazır lobisi, FPS hareketi, Knight saldırıları ve HUD mevcut. Dalga ve ekonomi sistemleri bekliyor. |
 | Infrastructure | Public Walogamejam deposu, Unity dosyaları ve Git LFS kuralları mevcut |
 | Automated checks | Repoda otomatik test ve CI akışı yok; mevcut doğrulamalar yerel ve elle çalıştırıldı |
 | Network choice | NGO 2.14.0 + Multiplayer Services 2.4.1 (Relay), Multiplayer Play Mode 3.0.0 kurulu |
-| Current playable state | MainMenu → PlayerTest: host/kodla katılma/solo, hareket ve menüye dönüş; tam oyun döngüsü değil |
-| Build status | Windows Standalone build 2026-12-09 yerel denetimde başarılı; dağıtım ve iki ayrı bilgisayarda çalıştırma NOT_TESTED |
+| Current playable state | MainMenu → lobi → ForestArena. Solo Play Mode'da hazır verme, sahne yükleme, doğma ve küpe kılıçla hasar doğrulandı. |
+| Build status | Önceki sürümün Windows build'i 2026-12-09 tarihinde geçti. Yeni orman/lobi sürümü için Windows build ve iki bilgisayarla Relay testi bekliyor. |
 | Implemented / verified gameplay systems | Codex: Unity derleme ve solo giriş/spawn/kamera/dash hakları/menü dönüşü, Console 0 hata/0 uyarı. PR yazarı: MPPM Relay host/client testi. Ayrı Windows bilgisayarları NOT_TESTED |
 | Systems in development | Ağ/hareket temeli main'de; kalan testler Tasks/ag-ve-hareket.md içinde. Combat/silah/wave işi seçilebilir |
 | Pending systems | GAME_DESIGN.md ve ROADMAP.md içindeki PLANNED mekanikler |
