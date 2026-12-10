@@ -153,6 +153,7 @@ GameObject:
   - component: {fileID: 7081002}
   - component: {fileID: 7081001}
   - component: {fileID: 5934570507260389029}
+  - component: {fileID: 6416527383162450259}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -384,6 +385,19 @@ MonoBehaviour:
   ghostSpeed: 9
   ghostSensitivity: 0.1
   ghostMaterial: {fileID: 0}
+--- !u!114 &6416527383162450259
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3112167045280270617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55601afad9fa9f64e9261708f3681cf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Network.PlayerName
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &5072572349573635708
 GameObject:
   m_ObjectHideFlags: 0

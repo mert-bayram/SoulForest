@@ -170,7 +170,9 @@ namespace Walogamejam.Combat
             if (attacker == OwnerClientId || IsDown) return;
             var session = Walogamejam.Network.GameSession.Instance;
             if (session == null || !session.FriendlyFire) return;
+            float before = health.Value;
             TakeDamage(damage);
+            MatchResults.AddFriendlyDamage(attacker, before - health.Value);
         }
 
         // Host only: stand back up with the given fraction of max health.

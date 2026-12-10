@@ -46,6 +46,7 @@ namespace Walogamejam.Enemies
         public override void OnNetworkSpawn()
         {
             Instance = this;
+            if (IsServer) MatchResults.BeginMatch();
             spawnPoints = FindObjectsByType<EnemySpawnPoint>(FindObjectsInactive.Exclude);
         }
 
@@ -108,7 +109,20 @@ namespace Walogamejam.Enemies
                 if (enemy != null && enemy.IsSpawned) enemy.NetworkObject.Despawn();
             live.Clear();
             remaining.Value = 0;
-            // Result screen / return to lobby is the next task.
+            var players = new List<(ulong, string)>();
+            foreach (var client in NetworkManager.ConnectedClientsList)
+            {
+                var tag = client.PlayerObject != null ? client.PlayerObject.GetComponent<PlayerName>() : null;
+                players.Add((client.ClientId, tag != null ? tag.Value : "Oyuncu " + (client.ClientId + 1)));
+            }
+            var result = MatchResults.Build(wave.Value, players);
+            PublishResultRpc(result.WaveReached, result.Players);
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        void PublishResultRpc(int waveReached, PlayerMatchResult[] players)
+        {
+            MatchResults.Publish(new MatchResult { WaveReached = waveReached, Players = players });
         }
 
         void StartWave(int number)
@@ -122,6 +136,12 @@ namespace Walogamejam.Enemies
 
         void TickActiveWave()
         {
+            // Standing time counts only during active waves and only while not down.
+            foreach (var client in NetworkManager.ConnectedClientsList)
+            {
+                var knight = client.PlayerObject != null ? client.PlayerObject.GetComponent<KnightCombat>() : null;
+                if (knight != null && !knight.IsDown) MatchResults.AddStanding(client.ClientId, Time.deltaTime);
+            }
             live.RemoveAll(enemy => enemy == null || !enemy.IsSpawned);
             if (toSpawn > 0 && Now >= nextGroup)
             {

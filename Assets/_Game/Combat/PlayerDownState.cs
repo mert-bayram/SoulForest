@@ -31,6 +31,8 @@ namespace Walogamejam.Combat
         float yaw, pitch;
         bool wasDown;
         GUIStyle style;
+        BroadswordMotion heldWeapon;
+        GameObject droppedWeapon;
 
         public float ReviveProgress => reviveProgress.Value;
 
@@ -40,6 +42,7 @@ namespace Walogamejam.Combat
             movement = GetComponent<PlayerMovement>();
             look = GetComponent<PlayerLook>();
             visual = transform.Find("Visual");
+            heldWeapon = GetComponentInChildren<BroadswordMotion>(true);
             if (!IsOwner) return;
             var map = InputSystem.actions.FindActionMap("Player", true);
             move = map.FindAction("Move", true);
@@ -56,6 +59,7 @@ namespace Walogamejam.Combat
 
         public override void OnDestroy()
         {
+            if (droppedWeapon != null) Destroy(droppedWeapon);
             if (ghost != null) Destroy(ghost.gameObject);
             if (runtimeMaterial != null) Destroy(runtimeMaterial);
             base.OnDestroy();
@@ -89,6 +93,7 @@ namespace Walogamejam.Combat
             if (isDown) ghost.position = IsOwner || ghostPosition.Value == default
                 ? transform.position + Vector3.up * 1.6f : ghostPosition.Value;
             ghost.gameObject.SetActive(isDown);
+            SetWeaponDropped(isDown);
             if (!IsOwner) return;
 
             movement.MovementLocked = isDown;
@@ -108,6 +113,41 @@ namespace Walogamejam.Combat
                 ghostCamera.transform.localRotation = Quaternion.identity;
                 ghostPosition.Value = ghost.position;
             }
+        }
+
+        // Local, non-networked prop: each peer drops its own physics copy of the held weapon and hides the real one.
+        // Not the weapon pickup system (G drop / F pick up); the weapon stays owned by the player.
+        void SetWeaponDropped(bool dropped)
+        {
+            if (heldWeapon == null) return;
+            foreach (var r in heldWeapon.GetComponentsInChildren<Renderer>(true)) r.enabled = !dropped;
+            if (droppedWeapon != null) Destroy(droppedWeapon);
+            droppedWeapon = null;
+            if (!dropped) return;
+
+            var source = heldWeapon.transform;
+            var start = source.position;
+            // Non-owners render the sword at the synced camera pose; keep the copy above the floor and near the body.
+            if ((start - transform.position).sqrMagnitude > 4) start = transform.position + transform.forward * .5f + Vector3.up * 1.2f;
+            droppedWeapon = Instantiate(source.gameObject, start, source.rotation);
+            droppedWeapon.name = "Dropped weapon (" + OwnerClientId + ")";
+            droppedWeapon.transform.localScale = source.lossyScale;
+            foreach (var motion in droppedWeapon.GetComponentsInChildren<BroadswordMotion>(true)) Destroy(motion);
+            foreach (var collider in droppedWeapon.GetComponentsInChildren<Collider>(true)) Destroy(collider);
+            foreach (var r in droppedWeapon.GetComponentsInChildren<Renderer>(true))
+            {
+                r.enabled = true;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                if (r.TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh != null)
+                    r.gameObject.AddComponent<BoxCollider>(); // auto-fits the mesh bounds
+            }
+            var body = droppedWeapon.AddComponent<Rigidbody>();
+            body.mass = 3;
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            // Flung out of the hand: forward and up with a random tumble.
+            body.linearVelocity = transform.forward * Random.Range(2f, 3.5f) + Vector3.up * Random.Range(2f, 3f) + transform.right * Random.Range(-1f, 1f);
+            body.angularVelocity = Random.onUnitSphere * Random.Range(4f, 8f);
         }
 
         void EnsureGhost()
@@ -151,6 +191,7 @@ namespace Walogamejam.Combat
 
         void FlyGhost()
         {
+            if (WaveDirector.Instance != null && WaveDirector.Instance.Phase == WavePhase.Defeat) return; // result screen owns the cursor
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) LockCursor(false);
             else if (Cursor.lockState != CursorLockMode.Locked && Mouse.current != null

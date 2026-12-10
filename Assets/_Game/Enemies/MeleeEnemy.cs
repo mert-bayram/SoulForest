@@ -81,6 +81,7 @@ namespace Walogamejam.Enemies
         public void ReceiveKnightHit(float amount, ulong attacker)
         {
             if (!IsSpawned || !IsServer || amount <= 0) return;
+            MatchResults.AddDamage(attacker, Mathf.Min(amount, health)); // real health removed
             health -= amount;
             if (health <= 0) NetworkObject.Despawn();
             else FlashRpc(Color.red);
