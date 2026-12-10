@@ -9,3 +9,4 @@
 .slot, .setting { color: rgb(231, 236, 230); font-size: 16px; flex-grow: 1; white-space: normal; }
 .slot { background-color: rgb(35, 52, 54); padding: 5px; }
 .main-menu__status { white-space: normal; }
+.key-button { min-width: 150px; background-color: rgb(46, 67, 68); color: rgb(238, 240, 231); }

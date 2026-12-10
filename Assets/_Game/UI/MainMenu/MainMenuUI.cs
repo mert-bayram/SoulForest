@@ -13,6 +13,7 @@ namespace Walogamejam.UI
         string page;
         bool working;
         string rosterKey;
+        KeyBindingsPage keys;
         public VisualElement Root { get; private set; }
         GameSession Session => GameSession.Instance;
         T Get<T>(string name) where T : VisualElement => Root.Q<T>(name);
@@ -24,7 +25,11 @@ namespace Walogamejam.UI
             UnityEngine.Cursor.visible = true;
             panel.RegisterUIReloadCallback(Build);
         }
-        void OnDisable() => panel.UnregisterUIReloadCallback(Build);
+        void OnDisable()
+        {
+            panel.UnregisterUIReloadCallback(Build);
+            keys?.Cancel();
+        }
 
         void Build(PanelRenderer renderer, VisualElement root, int version)
         {
@@ -36,6 +41,9 @@ namespace Walogamejam.UI
             Btn("create-page").clicked += () => { if (HasName()) Show("create"); };
             Btn("find-page").clicked += () => { if (HasName()) { Show("find"); RefreshRooms(); } };
             Btn("back").clicked += () => Show("home");
+            keys = new KeyBindingsPage(Get<VisualElement>("bindings"), Status);
+            Btn("keys-page").clicked += () => { Show("keys"); keys.Build(); };
+            Btn("reset-keys").clicked += () => keys.ResetAll();
             Btn("host-button").clicked += OnHostClicked;
             Btn("single-button").clicked += OnSingleClicked;
             Btn("join-button").clicked += OnJoinClicked;
@@ -54,11 +62,12 @@ namespace Walogamejam.UI
 
         void Show(string next)
         {
+            if (page == "keys" && next != "keys") keys?.Cancel();
             page = next;
-            foreach (var name in new[] { "home", "create", "find", "lobby" })
+            foreach (var name in new[] { "home", "create", "find", "lobby", "keys" })
                 Get<VisualElement>(name).style.display = name == page ? DisplayStyle.Flex : DisplayStyle.None;
-            Btn("back").style.display = page == "find" || page == "create" ? DisplayStyle.Flex : DisplayStyle.None;
-            Get<Label>("title").text = page switch { "create" => "Maç oluştur", "find" => "Maç bul", "lobby" => "Lobi", _ => "Walogamejam" };
+            Btn("back").style.display = page == "find" || page == "create" || page == "keys" ? DisplayStyle.Flex : DisplayStyle.None;
+            Get<Label>("title").text = page switch { "create" => "Maç oluştur", "keys" => "Tuş ayarları", "find" => "Maç bul", "lobby" => "Lobi", _ => "Walogamejam" };
             rosterKey = null;
             Status(null);
         }

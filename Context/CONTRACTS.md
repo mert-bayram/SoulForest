@@ -72,8 +72,12 @@ Asset: `Assets/InputSystem_Actions.inputactions` (project-wide; kodda `InputSyst
 | Shop | Button | B | UI/shop |
 | Stats | Button | Tab | UI/stat |
 | MoveTurret | Button | R | turret (slice sonrası) |
+| Ready | Button | H | UI/wave arası hazır |
+| VoteYes | Button | Y | UI/kick oylaması evet |
+| VoteNo | Button | N | UI/kick oylaması hayır |
 
 - **Uygulandı (PR #3 ile main'e alındı):** asset bu tabloyla aynı; Editor'de `InputSystem.actions` üzerinden doğrulandı. Starter'daki `Crouch` (C), `Previous`/`Next` (1/2) ve Attack'ın Enter tuşu kaldırıldı. `Interact` E'den F'ye taşındı; Hold interaction kaldırıldı, basılı tutma süresini combat kodu ölçer. Starter'ın gamepad/XR binding'leri korundu; yeni action'larda yalnız klavye/fare var.
+- **Tuş ayarları (uygulandı, claude/dusman-dalga, yerel):** oyuncu ana menüden `Player` map'inin klavye/fare binding'lerini değiştirebilir (`Look` fareye sabit). Override'lar `InputSystem.actions` üzerine uygulanır, `PlayerPrefs` (`input.bindingOverrides`) ile yalnız o bilgisayarda saklanır, `KeyBindings` sahne yüklenmeden önce yükler. Bu yüzden action'ları her zaman `InputSystem.actions` üzerinden okuyun (kopya asset/instance kullanmayın); ekrandaki tuş ipuçları için `KeyBindings.Display("ActionAdı")` kullanın, sabit tuş harfi yazmayın.
 - Yerleştirme iptali (Esc) şimdilik mevcut `UI/Cancel` ile okunur; ayrı action gerekirse eklenir.
 - Okuma kuralı: yalnız `IsOwner` olan oyuncu input okur. Shop/stat paneli açıkken gameplay girdisini kapatmak için ortak bir kilit gerekecek. Biçimi ilk UI işinde burada netleşir.
 
@@ -181,5 +185,13 @@ Maç içi altın ve XP'nin tek kaynağı `Walogamejam.Economy.PlayerWallet` (Pla
 - Okuma (her peer): `PlayerWallet.Local`, `PlayerWallet.For(clientId)`, `Gold` (int), `Xp` (int, maç içi toplam; level hesabı stat sistemine aittir). `PlayerWallet.Changed` event'i (değişen cüzdan) her peer'de tetiklenir.
 - Yazma yalnız host: `ServerShare(totalGold, totalXp)` toplamı bağlı oyunculara (PlayerObject'i olan, yerdekiler dahil) eşit böler ve kişinin `GoldMultiplier` / `XpMultiplier` değerini kendi payına uygular. `ServerAdd(goldShare, xpShare)` tek oyuncuya pay ekler, `ServerSpendGold(amount)` yetersizse false döner. Kesirli kalan host'ta kişi başına birikir (yuvarlama kuralı TBD). `ServerResetAll()` dalga 1 başında çağrılır.
 - Multiplier'lar şimdilik yalnız host'ta tutulan property'lerdir (varsayılan 1); eşya/eklenti sistemi host'ta yazar.
-- Ganimet: `WaveDirector.DropLoot(position, gold, xp, boss)` (host) düşman ölümünde çağrılır. Küreler yalnız yerel görseldir (`LootOrb`); pickup kararı host'ta, mıknatıs yarıçapı içindeki en yakın oyuncu (yerdeki beden dahil). Dalga sonunda kalanlar `ServerShare` ile toplanır; yenilgide silinir. Düşman başına değerler `MeleeEnemy` Inspector'ındadır (geçici: normal 5 altın/10 XP, boss 100/200).
-- Zorluk: `WaveDirector.IsBossWave` (her peer). Boss her `bossEvery` (5) dalgada `MeleeEnemy.Configure(isBoss, ...)` ile aynı prefab'tan doğar; `MeleeEnemy.IsBoss`, `HealthFraction` her peer'de okunur. Dalga can/hasar çarpanı ve oyuncu sayısı katsayıları dalga başında sabitlenir.
+- Ganimet: `WaveDirector.DropLoot(position, gold, xp, boss, killerClientId)` (host) düşman ölümünde çağrılır. Küreler yalnız yerel görseldir (`LootOrb`); pickup kararı host'ta, mıknatıs yarıçapı içindeki en yakın oyuncu (yerdeki beden dahil). Dalga sonunda kalanlar `ServerShare` ile eşit toplanır; küreler görsel olarak öldürenin oyuncusuna (ayrıldıysa en yakın oyuncuya) uçar. Yenilgide silinir. Düşman başına değerler `MeleeEnemy` Inspector'ındadır (geçici: normal 5 altın/10 XP, boss 100/200).
+- Zorluk: `WaveDirector.IsBossWave` (her peer). Boss her `bossEvery` (5) dalgada `MeleeEnemy.Configure(isBoss, health, damage, bossHealth, speedMultiplier = 1)` ile aynı prefab'tan doğar; hız çarpanı `1 + speedGrowthPerWave × (dalga − 1)`, üst sınır `maxSpeedMultiplier` (geçici 0,03 / 1,6, boss dahil). Düşmanlar host'ta `WaveDirector.LiveEnemies` ile basit ayrışma (separation) uygular, ağır gövde (boss) hafifleri iter; `MeleeEnemy.IsBoss`, `HealthFraction` her peer'de okunur. Dalga can/hasar çarpanı ve oyuncu sayısı katsayıları dalga başında sabitlenir.
+
+### Hazır atlama ve oylamayla kick (taslak, uygulandı, claude/dusman-dalga)
+
+- `WaveDirector` (Votes partial, host otoriteli): `ReadyCount`, `ReadyTotal`, `IsReady(id)`, `RequestToggleReady()` (yalnız `Preparation`); hepsi hazırsa sonraki dalga hemen başlar, `StartWave` listeyi sıfırlar.
+- Kick: `KickActive`, `KickTarget`, `KickRemaining`, `KickYes/KickNo`, `HasVoted(id)`, `RequestStartKick(id)`, `RequestVote(bool)`. Host (`ServerClientId`) ve kendini hedefleme reddedilir. Çoğunluk = (bağlı − 1)/2 + 1. Kabulde `NetworkManager.DisconnectClient(id, GameSession.VoteKickReason)`; istemci menüde bu metni görür ve oturumdan kendisi çıkar (ban yok).
+- `PlayerName.PingMs`: host'un ölçtüğü RTT (server-write, 1 sn); host'ta 0.
+- `UIPointer.PanelOpen`: IMGUI paneli imleci serbest istediğinde true; `IsOverUI` true döner, tıklama imleci yeniden kilitlemez.
+- Tuşlar `Player` map'inden okunur: `Ready` (H), `VoteYes` (Y), `VoteNo` (N) (ekrandaki metin güncel binding'i gösterir), Tab için mevcut `Stats` (C-PLAYER-INPUT).

@@ -36,6 +36,12 @@ namespace Walogamejam.Enemies
         [SerializeField, Min(1)] float healthGrowth = 1.2f;
         [SerializeField, Min(1)] float damageGrowth = 1.1f;
 
+        [Header("Move speed growth (every wave, bosses included)")]
+        [Tooltip("Enemy move speed x (1 + this x (wave - 1)). 0.03 = +3% per wave.")]
+        [SerializeField, Min(0)] float speedGrowthPerWave = .03f;
+        [Tooltip("Upper limit for the move speed multiplier.")]
+        [SerializeField, Min(1)] float maxSpeedMultiplier = 1.6f;
+
         [Header("Player count scaling (per player beyond the first; fixed for the wave)")]
         [Tooltip("Normal enemy count x (1 + this x (players - 1)).")]
         [SerializeField, Min(0)] float normalCountPerExtraPlayer = .5f;
@@ -55,12 +61,14 @@ namespace Walogamejam.Enemies
         int toSpawn;
         double nextGroup;
         bool bossPending;
-        float waveHealthMul = 1, waveDamageMul = 1, waveBossHealthMul = 1;
+        float waveHealthMul = 1, waveDamageMul = 1, waveBossHealthMul = 1, waveSpeedMul = 1;
 
         public int Wave => wave.Value;
         public WavePhase Phase => phase.Value;
         public int EnemiesRemaining => remaining.Value;
         public bool IsBossWave => bossWave.Value;
+        // Host: enemies currently alive (used by MeleeEnemy separation). May contain despawned entries until the next tick.
+        public IReadOnlyList<MeleeEnemy> LiveEnemies => live;
         public float PrepRemaining => IsSpawned ? (float)System.Math.Max(0, phaseEnd.Value - Now) : 0;
         double Now => NetworkManager.ServerTime.Time;
 
@@ -79,7 +87,9 @@ namespace Walogamejam.Enemies
 
         void Update()
         {
-            if (!IsSpawned || !IsServer || phase.Value == WavePhase.Defeat) return;
+            if (!IsSpawned || !IsServer) return;
+            TickVotes();
+            if (phase.Value == WavePhase.Defeat) return;
             if (phase.Value != WavePhase.WaitingForPlayers && AllPlayersDown())
             {
                 Defeat();
@@ -92,7 +102,7 @@ namespace Walogamejam.Enemies
                     if (AllPlayersPresent()) StartWave(1);
                     break;
                 case WavePhase.Preparation:
-                    if (Now >= phaseEnd.Value) StartWave(wave.Value + 1);
+                    if (Now >= phaseEnd.Value || ServerAllReady()) StartWave(wave.Value + 1);
                     break;
                 case WavePhase.Active:
                     TickActiveWave();
@@ -158,10 +168,12 @@ namespace Walogamejam.Enemies
             waveHealthMul = Mathf.Pow(healthGrowth, growthSteps);
             waveDamageMul = Mathf.Pow(damageGrowth, growthSteps);
             waveBossHealthMul = 1 + bossHealthPerExtraPlayer * (players - 1);
+            waveSpeedMul = Mathf.Min(1 + speedGrowthPerWave * (number - 1), maxSpeedMultiplier);
             bool isBoss = number % bossEvery == 0;
             float normals = (baseEnemies + extraEnemiesPerWave * (number - 1)) * (1 + normalCountPerExtraPlayer * (players - 1));
             if (isBoss) normals *= bossWaveNormalScale;
 
+            readyIds.Clear(); // ready resets every wave
             wave.Value = number;
             phase.Value = WavePhase.Active;
             bossWave.Value = isBoss;
@@ -231,7 +243,7 @@ namespace Walogamejam.Enemies
             }
             origin += new Vector3(Random.Range(-1.5f, 1.5f), 0, Random.Range(-1.5f, 1.5f));
             var enemy = Instantiate(prefab, origin, Quaternion.identity);
-            enemy.Configure(isBoss, waveHealthMul, waveDamageMul, waveBossHealthMul);
+            enemy.Configure(isBoss, waveHealthMul, waveDamageMul, waveBossHealthMul, waveSpeedMul);
             if (!TryGround(origin, out var point, enemy.HalfHeight))
             {
                 Destroy(enemy.gameObject);

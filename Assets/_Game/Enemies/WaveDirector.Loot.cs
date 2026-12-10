@@ -26,6 +26,7 @@ namespace Walogamejam.Enemies
             public float Amount;
             public Vector3 Position;
             public double ReadyAt;
+            public ulong Killer; // client id; wave-end leftovers fly to this player (visual only)
         }
 
         readonly Dictionary<int, Orb> orbs = new();          // host
@@ -35,7 +36,7 @@ namespace Walogamejam.Enemies
         int nextOrbId;
 
         // Host only: called by an enemy when it dies.
-        public void DropLoot(Vector3 at, float gold, float xp, bool boss)
+        public void DropLoot(Vector3 at, float gold, float xp, bool boss, ulong killer)
         {
             if (!IsServer || phase.Value == WavePhase.Defeat) return;
             int perKind = boss ? bossOrbsPerDrop : orbsPerDrop;
@@ -43,12 +44,12 @@ namespace Walogamejam.Enemies
             var ids = new List<int>();
             var kinds = new List<byte>();
             var landings = new List<Vector3>();
-            AddOrbs(LootKind.Gold, gold, perKind, at, radius, ids, kinds, landings);
-            AddOrbs(LootKind.Xp, xp, perKind, at, radius, ids, kinds, landings);
+            AddOrbs(LootKind.Gold, gold, perKind, at, radius, killer, ids, kinds, landings);
+            AddOrbs(LootKind.Xp, xp, perKind, at, radius, killer, ids, kinds, landings);
             if (ids.Count > 0) SpawnLootRpc(at, ids.ToArray(), kinds.ToArray(), landings.ToArray());
         }
 
-        void AddOrbs(LootKind kind, float total, int count, Vector3 at, float radius, List<int> ids, List<byte> kinds, List<Vector3> landings)
+        void AddOrbs(LootKind kind, float total, int count, Vector3 at, float radius, ulong killer, List<int> ids, List<byte> kinds, List<Vector3> landings)
         {
             if (total <= 0) return;
             for (int i = 0; i < count; i++)
@@ -57,7 +58,7 @@ namespace Walogamejam.Enemies
                 var landing = at + new Vector3(offset.x, 0, offset.y);
                 if (!TryGround(landing, out landing, .25f)) landing = at;
                 int id = nextOrbId++;
-                orbs[id] = new Orb { Kind = kind, Amount = total / count, Position = landing, ReadyAt = Now + settleSeconds };
+                orbs[id] = new Orb { Kind = kind, Amount = total / count, Position = landing, ReadyAt = Now + settleSeconds, Killer = killer };
                 ids.Add(id);
                 kinds.Add((byte)kind);
                 landings.Add(landing);
@@ -97,17 +98,45 @@ namespace Walogamejam.Enemies
             CollectLootRpc(collectedIds.ToArray(), collectedTargets.ToArray());
         }
 
-        // Host, at wave end: everything left on the ground is collected and split.
+        // Host, at wave end: everything left on the ground is collected and split equally (value unchanged).
+        // Visually each orb flies to the player who killed its enemy; if that player left, to the nearest player.
         void ServerCollectAllLoot()
         {
             if (orbs.Count == 0) return;
             float gold = 0, xp = 0;
-            foreach (var orb in orbs.Values)
+            collectedIds.Clear();
+            collectedTargets.Clear();
+            foreach (var pair in orbs)
+            {
+                var orb = pair.Value;
                 if (orb.Kind == LootKind.Gold) gold += orb.Amount;
                 else xp += orb.Amount;
+                var target = NetworkManager.ConnectedClients.TryGetValue(orb.Killer, out var killer) && killer.PlayerObject != null
+                    ? killer.PlayerObject
+                    : NearestPlayer(orb.Position);
+                if (target == null) continue; // nobody left to fly to; the view is cleared below
+                collectedIds.Add(pair.Key);
+                collectedTargets.Add(target.NetworkObjectId);
+            }
             orbs.Clear();
             PlayerWallet.ServerShare(gold, xp);
-            CollectAllLootRpc();
+            if (collectedIds.Count > 0) CollectLootRpc(collectedIds.ToArray(), collectedTargets.ToArray());
+            ClearLootRpc(); // drops any view that had no target
+        }
+
+        NetworkObject NearestPlayer(Vector3 position)
+        {
+            NetworkObject nearest = null;
+            float best = float.PositiveInfinity;
+            foreach (var client in NetworkManager.ConnectedClientsList)
+            {
+                if (client.PlayerObject == null) continue;
+                float sqr = (client.PlayerObject.transform.position - position).sqrMagnitude;
+                if (sqr >= best) continue;
+                best = sqr;
+                nearest = client.PlayerObject;
+            }
+            return nearest;
         }
 
         void ServerClearLoot()
@@ -132,25 +161,6 @@ namespace Walogamejam.Enemies
                 if (!views.Remove(ids[i], out var view) || view == null) continue;
                 view.FlyTo(spawned.TryGetValue(targets[i], out var target) ? target.transform : null);
             }
-        }
-
-        [Rpc(SendTo.ClientsAndHost)]
-        void CollectAllLootRpc()
-        {
-            var players = FindObjectsByType<PlayerWallet>(FindObjectsInactive.Exclude);
-            foreach (var view in views.Values)
-            {
-                if (view == null) continue;
-                Transform nearest = null;
-                float best = float.PositiveInfinity;
-                foreach (var player in players)
-                {
-                    float sqr = (player.transform.position - view.transform.position).sqrMagnitude;
-                    if (sqr < best) { best = sqr; nearest = player.transform; }
-                }
-                view.FlyTo(nearest);
-            }
-            views.Clear();
         }
 
         [Rpc(SendTo.ClientsAndHost)]
