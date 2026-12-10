@@ -1,4 +1,5 @@
 using UnityEngine;
+using Walogamejam.Economy;
 using Walogamejam.Enemies;
 
 namespace Walogamejam.UI
@@ -16,11 +17,13 @@ namespace Walogamejam.UI
             style.normal.textColor = Color.white;
             string text = director.Phase switch
             {
-                WavePhase.Active => $"Dalga {director.Wave}  ·  Kalan düşman: {director.EnemiesRemaining}",
+                WavePhase.Active => $"Dalga {director.Wave}{(director.IsBossWave ? "  ·  BOSS" : "")}  ·  Kalan düşman: {director.EnemiesRemaining}",
                 WavePhase.Defeat => $"YENİLGİ  ·  Herkes yerde  ·  Ulaşılan dalga: {director.Wave}",
                 _ => $"Dalga {director.Wave} tamamlandı  ·  Sonraki dalga: {Mathf.CeilToInt(director.PrepRemaining)} sn",
             };
             GUI.Label(new Rect(0, 12, Screen.width, 40), text, style);
+            var wallet = PlayerWallet.Local;
+            if (wallet != null) GUI.Label(new Rect(0, 44, Screen.width, 32), $"Altın: {wallet.Gold}  ·  XP: {wallet.Xp}", style);
         }
     }
 }

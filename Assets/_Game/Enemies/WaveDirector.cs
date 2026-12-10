@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using Walogamejam.Combat;
+using Walogamejam.Economy;
 using Walogamejam.Environment;
 using Walogamejam.Network;
 
@@ -10,7 +11,7 @@ namespace Walogamejam.Enemies
     public enum WavePhase : byte { WaitingForPlayers, Active, Preparation, Defeat }
 
     // Host-authoritative wave flow. Scene object with NetworkObject; clients only read the synced state.
-    public sealed class WaveDirector : NetworkBehaviour
+    public sealed partial class WaveDirector : NetworkBehaviour
     {
         [SerializeField] ArenaBoundary boundary;
         [SerializeField] MeshCollider ground;
@@ -25,21 +26,41 @@ namespace Walogamejam.Enemies
         [Tooltip("Used when there is no GameSession (direct scene test).")]
         [SerializeField, Min(1)] int fallbackPrepSeconds = 20;
 
+        [Header("Boss waves")]
+        [Tooltip("Every Nth wave starts with a boss (5, 10, 15...).")]
+        [SerializeField, Min(1)] int bossEvery = 5;
+        [Tooltip("Normal enemy count on a boss wave = regular count x this.")]
+        [SerializeField, Min(0)] float bossWaveNormalScale = .5f;
+
+        [Header("Wave growth (after each boss wave: 6, 11, 16...; cumulative)")]
+        [SerializeField, Min(1)] float healthGrowth = 1.2f;
+        [SerializeField, Min(1)] float damageGrowth = 1.1f;
+
+        [Header("Player count scaling (per player beyond the first; fixed for the wave)")]
+        [Tooltip("Normal enemy count x (1 + this x (players - 1)).")]
+        [SerializeField, Min(0)] float normalCountPerExtraPlayer = .5f;
+        [Tooltip("Boss health x (1 + this x (players - 1)).")]
+        [SerializeField, Min(0)] float bossHealthPerExtraPlayer = .75f;
+
         public static WaveDirector Instance { get; private set; }
 
         readonly NetworkVariable<int> wave = new();
         readonly NetworkVariable<WavePhase> phase = new();
         readonly NetworkVariable<int> remaining = new();
         readonly NetworkVariable<double> phaseEnd = new();
+        readonly NetworkVariable<bool> bossWave = new();
 
         readonly List<MeleeEnemy> live = new();
         EnemySpawnPoint[] spawnPoints;
         int toSpawn;
         double nextGroup;
+        bool bossPending;
+        float waveHealthMul = 1, waveDamageMul = 1, waveBossHealthMul = 1;
 
         public int Wave => wave.Value;
         public WavePhase Phase => phase.Value;
         public int EnemiesRemaining => remaining.Value;
+        public bool IsBossWave => bossWave.Value;
         public float PrepRemaining => IsSpawned ? (float)System.Math.Max(0, phaseEnd.Value - Now) : 0;
         double Now => NetworkManager.ServerTime.Time;
 
@@ -53,6 +74,7 @@ namespace Walogamejam.Enemies
         public override void OnNetworkDespawn()
         {
             if (Instance == this) Instance = null;
+            ClearLootViews();
         }
 
         void Update()
@@ -108,7 +130,9 @@ namespace Walogamejam.Enemies
             foreach (var enemy in live)
                 if (enemy != null && enemy.IsSpawned) enemy.NetworkObject.Despawn();
             live.Clear();
+            bossPending = false;
             remaining.Value = 0;
+            ServerClearLoot();
             var players = new List<(ulong, string)>();
             foreach (var client in NetworkManager.ConnectedClientsList)
             {
@@ -127,11 +151,32 @@ namespace Walogamejam.Enemies
 
         void StartWave(int number)
         {
+            if (number == 1) PlayerWallet.ServerResetAll();
+            // Difficulty is fixed for the whole wave; recomputed next wave from the connected player count.
+            int players = Mathf.Max(1, CountPlayers());
+            int growthSteps = (number - 1) / bossEvery; // 1-5: 0, 6-10: 1, 11-15: 2 ...
+            waveHealthMul = Mathf.Pow(healthGrowth, growthSteps);
+            waveDamageMul = Mathf.Pow(damageGrowth, growthSteps);
+            waveBossHealthMul = 1 + bossHealthPerExtraPlayer * (players - 1);
+            bool isBoss = number % bossEvery == 0;
+            float normals = (baseEnemies + extraEnemiesPerWave * (number - 1)) * (1 + normalCountPerExtraPlayer * (players - 1));
+            if (isBoss) normals *= bossWaveNormalScale;
+
             wave.Value = number;
             phase.Value = WavePhase.Active;
-            toSpawn = baseEnemies + extraEnemiesPerWave * (number - 1);
-            remaining.Value = toSpawn;
+            bossWave.Value = isBoss;
+            bossPending = isBoss;
+            toSpawn = Mathf.RoundToInt(normals);
+            remaining.Value = toSpawn + (isBoss ? 1 : 0);
             nextGroup = Now;
+        }
+
+        int CountPlayers()
+        {
+            int n = 0;
+            foreach (var client in NetworkManager.ConnectedClientsList)
+                if (client.PlayerObject != null) n++;
+            return n;
         }
 
         void TickActiveWave()
@@ -143,14 +188,21 @@ namespace Walogamejam.Enemies
                 if (knight != null && !knight.IsDown) MatchResults.AddStanding(client.ClientId, Time.deltaTime);
             }
             live.RemoveAll(enemy => enemy == null || !enemy.IsSpawned);
-            if (toSpawn > 0 && Now >= nextGroup)
+            // Boss arrives first; normal groups follow one interval later.
+            if (bossPending)
+            {
+                if (SpawnOne(true)) bossPending = false;
+                nextGroup = Now + groupInterval;
+            }
+            else if (toSpawn > 0 && Now >= nextGroup)
             {
                 nextGroup = Now + groupInterval;
                 int count = Mathf.Min(groupSize, toSpawn, maxAlive - live.Count);
                 for (int i = 0; i < count; i++)
-                    if (SpawnOne()) toSpawn--;
+                    if (SpawnOne(false)) toSpawn--;
             }
-            remaining.Value = toSpawn + live.Count;
+            TickLoot();
+            remaining.Value = toSpawn + live.Count + (bossPending ? 1 : 0);
             // Proposed end rule (GAME_DESIGN open question): every planned enemy spawned and killed.
             if (remaining.Value == 0) EndWave();
         }
@@ -158,6 +210,7 @@ namespace Walogamejam.Enemies
         void EndWave()
         {
             phase.Value = WavePhase.Preparation;
+            ServerCollectAllLoot(); // leftovers are auto-collected and split at wave end
             foreach (var client in NetworkManager.ConnectedClientsList)
                 if (client.PlayerObject != null && client.PlayerObject.TryGetComponent<PlayerDownState>(out var downed))
                     downed.ServerRevive();
@@ -165,7 +218,7 @@ namespace Walogamejam.Enemies
             phaseEnd.Value = Now + seconds;
         }
 
-        bool SpawnOne()
+        bool SpawnOne(bool isBoss)
         {
             Vector3 origin;
             if (spawnPoints != null && spawnPoints.Length > 0)
@@ -177,21 +230,29 @@ namespace Walogamejam.Enemies
                 origin = new Vector3(edge.x, 0, edge.y);
             }
             origin += new Vector3(Random.Range(-1.5f, 1.5f), 0, Random.Range(-1.5f, 1.5f));
-            if (!TryGround(origin, out var point)) return false;
-            var enemy = Instantiate(prefab, point, Quaternion.identity);
+            var enemy = Instantiate(prefab, origin, Quaternion.identity);
+            enemy.Configure(isBoss, waveHealthMul, waveDamageMul, waveBossHealthMul);
+            if (!TryGround(origin, out var point, enemy.HalfHeight))
+            {
+                Destroy(enemy.gameObject);
+                return false;
+            }
+            enemy.transform.position = point;
             enemy.Arena = this;
             enemy.NetworkObject.Spawn(true);
             live.Add(enemy);
             return true;
         }
 
-        public bool TryGround(Vector3 position, out Vector3 center)
+        public bool TryGround(Vector3 position, out Vector3 center) => TryGround(position, out center, .5f);
+
+        public bool TryGround(Vector3 position, out Vector3 center, float halfHeight)
         {
             var bounds = ground.bounds;
             position.y = bounds.max.y + 1;
             if (ground.Raycast(new Ray(position, Vector3.down), out var hit, bounds.size.y + 2))
             {
-                center = hit.point + Vector3.up * .5f;
+                center = hit.point + Vector3.up * halfHeight;
                 return true;
             }
             center = default;

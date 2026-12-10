@@ -173,3 +173,13 @@ Maç sonu verisinin tek kaynağı `Walogamejam.Combat.MatchResults` (statik, sah
 - MVP formülü geçicidir (en iyiye göre hasar payı + süre payı); GAME_DESIGN ağırlığı kararlaştırınca yalnız `Build` değişir.
 - Lobiye dönüş: `GameSession.ReturnToLobbyAsync()` (host/solo). Lobi `ready` oyuncu özelliği artık tur numarasını tutar; `round` oturum özelliği her dönüşte artar, eski hazırlar geçersiz olur. `Ready(p)` imzası değişmedi.
 - `Walogamejam.Network.PlayerName.Value` (Player prefab'ında): ağda yayınlanan nickname.
+
+### C-ECONOMY (taslak, uygulandı, claude/dusman-dalga)
+
+Maç içi altın ve XP'nin tek kaynağı `Walogamejam.Economy.PlayerWallet` (Player prefab kökünde, NetworkBehaviour). Stat/level paneli, shop ve banka buradan okur; kendi kopyalarını tutmaz.
+
+- Okuma (her peer): `PlayerWallet.Local`, `PlayerWallet.For(clientId)`, `Gold` (int), `Xp` (int, maç içi toplam; level hesabı stat sistemine aittir). `PlayerWallet.Changed` event'i (değişen cüzdan) her peer'de tetiklenir.
+- Yazma yalnız host: `ServerShare(totalGold, totalXp)` toplamı bağlı oyunculara (PlayerObject'i olan, yerdekiler dahil) eşit böler ve kişinin `GoldMultiplier` / `XpMultiplier` değerini kendi payına uygular. `ServerAdd(goldShare, xpShare)` tek oyuncuya pay ekler, `ServerSpendGold(amount)` yetersizse false döner. Kesirli kalan host'ta kişi başına birikir (yuvarlama kuralı TBD). `ServerResetAll()` dalga 1 başında çağrılır.
+- Multiplier'lar şimdilik yalnız host'ta tutulan property'lerdir (varsayılan 1); eşya/eklenti sistemi host'ta yazar.
+- Ganimet: `WaveDirector.DropLoot(position, gold, xp, boss)` (host) düşman ölümünde çağrılır. Küreler yalnız yerel görseldir (`LootOrb`); pickup kararı host'ta, mıknatıs yarıçapı içindeki en yakın oyuncu (yerdeki beden dahil). Dalga sonunda kalanlar `ServerShare` ile toplanır; yenilgide silinir. Düşman başına değerler `MeleeEnemy` Inspector'ındadır (geçici: normal 5 altın/10 XP, boss 100/200).
+- Zorluk: `WaveDirector.IsBossWave` (her peer). Boss her `bossEvery` (5) dalgada `MeleeEnemy.Configure(isBoss, ...)` ile aynı prefab'tan doğar; `MeleeEnemy.IsBoss`, `HealthFraction` her peer'de okunur. Dalga can/hasar çarpanı ve oyuncu sayısı katsayıları dalga başında sabitlenir.
