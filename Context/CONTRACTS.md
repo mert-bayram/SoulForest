@@ -151,4 +151,4 @@ Player prefab kökünde KnightCombat ve KnightHud bulunur. Düşman can bileşen
 
 ### Maç öncesi lobi
 
-GameSession host ve solo girişinden sonra ana menü sahnesinde lobiyi açar. Oyuncular hazır olunca host üç saniye sonra yapılandırılmış oyun sahnesini yükler. GameSession.WaveInterval ve FriendlyFire maç sistemleri için okunabilir. Çevrimiçi oyuncu adı ve hazır durumu Multiplayer Services oyuncu özelliklerindedir. Şu an oynanabilir tek karakter başlangıç Knight’tır.
+GameSession host ve solo girişinden sonra ana menü sahnesinde lobiyi açar. Oyuncular hazır olunca host üç saniye sonra yapılandırılmış oyun sahnesini yükler. GameSession.WaveInterval ve FriendlyFire maç sistemleri için okunabilir. Çevrimiçi oyuncu adı ve hazır durumu Multiplayer Services oyuncu özelliklerindedir. Lobide başlangıç Knight veya Mage seçilir. Host, hazır oyuncunun seçimini maç başlangıcında uygular.

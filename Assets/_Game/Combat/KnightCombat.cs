@@ -12,7 +12,7 @@ namespace Walogamejam.Combat
         void ReceiveKnightHit(float damage, ulong attacker);
     }
 
-    public class KnightCombat : NetworkBehaviour
+    public partial class KnightCombat : NetworkBehaviour
     {
         [Header("Prototype tuning")]
         [SerializeField, Min(1)] float maxHealth = 100, maxMana = 100;
@@ -70,8 +70,10 @@ namespace Walogamejam.Combat
         double impactAt;
         bool visualSlam, pendingImpact, pendingSlam;
         double swingReady, nextManaTick;
+        double hitMarkerEnd;
+        public bool HitConfirmed => IsSpawned && Now < hitMarkerEnd;
         double Now => NetworkManager.ServerTime.Time;
-        public bool ShieldActive => IsSpawned && Now < shieldEnd.Value;
+        public bool ShieldActive => !IsMage && IsSpawned && Now < shieldEnd.Value;
         public bool SlamLocked => IsSpawned && Now < lockEnd.Value;
         public float HealthFraction => Mathf.Clamp01(health.Value / maxHealth);
         public float ManaFraction => Mathf.Clamp01(mana.Value / maxMana);
@@ -88,6 +90,7 @@ namespace Walogamejam.Combat
                 mana.Value = maxMana;
                 nextManaTick = Now + 0.25;
             }
+            InitializeLoadout();
             if (!IsOwner) return;
             var map = InputSystem.actions.FindActionMap("Player", true);
             attack = map.FindAction("Attack", true);
@@ -99,7 +102,8 @@ namespace Walogamejam.Combat
         {
             if (!IsSpawned) return;
             ShowShields();
-            if (sword != null) sword.Sample(visualSlam, (float)(Now - attackStarted));
+            if (IsMage) UpdateWandPose();
+            if (!IsMage && sword != null) sword.Sample(visualSlam, (float)(Now - attackStarted));
             if (IsServer && pendingImpact && Now >= impactAt)
             {
                 pendingImpact = false;
@@ -119,6 +123,7 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.Server, RequireOwnership = true)]
         void UseShieldRpc()
         {
+            if (IsMage) { EmpowerMage(); return; }
             if (health.Value <= 0 || ShieldActive || Now < shieldReady.Value || mana.Value < shieldCost) return;
             mana.Value -= shieldCost;
             shieldEnd.Value = Now + 8;
@@ -129,9 +134,10 @@ namespace Walogamejam.Combat
         void AttackRpc(bool heavy)
         {
             if (health.Value <= 0 || SlamLocked || Now < swingReady) return;
+            if (IsMage) { CastWand(heavy); return; }
             if (heavy)
             {
-                if (Now < slamReady.Value || mana.Value < slamCost || movement.IsDashing) return;
+                if (Now < slamReady.Value || mana.Value < slamCost) return;
                 mana.Value -= slamCost;
                 slamReady.Value = Now + 5;
                 lockEnd.Value = Now + BroadswordMotion.SlamImpact + 1;
@@ -152,17 +158,50 @@ namespace Walogamejam.Combat
 
         void ApplyHit(bool heavy)
         {
-            var center = transform.position + Vector3.up * 0.8f + transform.forward * (heavy ? 1.5f : swingReach * 0.5f);
-            var hits = Physics.OverlapSphere(center, heavy ? slamRadius : swingReach * 0.5f);
-            var struck = new HashSet<IKnightDamageTarget>();
-            var damage = (heavy ? slamDamage : swingDamage) * (ShieldActive ? 0.8f : 1f);
+            Vector3 origin = transform.position + Vector3.up * 0.95f;
+            Vector3 forward = aimCamera.transform.forward;
+            Vector3 center = heavy ? origin + transform.forward * 1.5f : origin;
+            var hits = Physics.OverlapSphere(center, heavy ? slamRadius : swingReach,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            var struck = new HashSet<Component>();
+            float damage = (heavy ? slamDamage : swingDamage) * (ShieldActive ? .8f : 1f);
+            bool connected = false;
             foreach (var hit in hits)
             {
-                var target = hit.GetComponentInParent<IKnightDamageTarget>();
-                if (target != null && struck.Add(target)) target.ReceiveKnightHit(damage, OwnerClientId);
+                var enemy = hit.GetComponentInParent<IKnightDamageTarget>();
+                var ally = hit.GetComponentInParent<KnightCombat>();
+                Component receiver = enemy as Component ?? ally;
+                if (receiver == null || receiver == this || struck.Contains(receiver)) continue;
+                var point = hit.ClosestPoint(origin);
+                var offset = point - origin;
+                if (!heavy && Vector3.Dot(forward, offset.normalized) < .45f && offset.sqrMagnitude > .01f) continue;
+                if (Obstructed(origin, point, receiver)) continue;
+                struck.Add(receiver);
+                if (enemy != null) { enemy.ReceiveKnightHit(damage, OwnerClientId); connected = true; }
+                else if (CanHitAlly(ally)) { ally.TakeDamage(damage); connected = true; }
             }
+            if (connected) ConfirmHitRpc();
         }
 
+        bool CanHitAlly(KnightCombat ally) => ally != null && ally != this && ally.health.Value > 0 &&
+            !ally.movement.IsDashing && Walogamejam.Network.GameSession.Instance != null &&
+            Walogamejam.Network.GameSession.Instance.FriendlyFire;
+
+        bool Obstructed(Vector3 origin, Vector3 point, Component receiver)
+        {
+            var delta = point - origin;
+            foreach (var hit in Physics.RaycastAll(origin, delta.normalized, delta.magnitude,
+                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.transform.IsChildOf(transform) || hit.transform.IsChildOf(receiver.transform)) continue;
+                if (hit.collider.GetComponentInParent<IKnightDamageTarget>() == null &&
+                    hit.collider.GetComponentInParent<KnightCombat>() == null) return true;
+            }
+            return false;
+        }
+
+        [Rpc(SendTo.Owner)]
+        void ConfirmHitRpc() => hitMarkerEnd = Now + .15;
         public void TakeDamage(float amount)
         {
             if (!IsSpawned || !IsServer || amount <= 0 || movement.IsDashing) return;

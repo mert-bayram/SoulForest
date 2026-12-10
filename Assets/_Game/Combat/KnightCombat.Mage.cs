@@ -1,0 +1,131 @@
+using Unity.Netcode;
+using UnityEngine;
+using Walogamejam.Network;
+
+namespace Walogamejam.Combat
+{
+    public partial class KnightCombat
+    {
+        [Header("Starwand prototype")]
+        [SerializeField] Transform wandGrip;
+        [SerializeField] Material boltMaterial;
+        [SerializeField, Min(1)] float boltDamage = 20, boltRange = 45;
+        readonly NetworkVariable<bool> mage = new();
+        LineRenderer bolt;
+        Camera aimCamera;
+        double flashUntil, castStarted = double.NegativeInfinity;
+        Quaternion wandRest;
+        bool refilling;
+
+        void UpdateWandPose()
+        {
+            if (wandGrip == null) return;
+            float t = (float)(Now - castStarted);
+            float angle = refilling
+                ? 28f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t))
+                : -14f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / .24f));
+            wandGrip.localRotation = wandRest * Quaternion.Euler(angle, 0, 0);
+            if (bolt != null && bolt.enabled)
+            {
+                bolt.SetPosition(0, wandGrip.TransformPoint(Vector3.up * .95f));
+                if (Now >= flashUntil) bolt.enabled = false;
+            }
+        }
+        public bool IsMage => mage.Value;
+        public bool Empowered => IsMage && IsSpawned && Now < shieldEnd.Value;
+
+        void InitializeLoadout()
+        {
+            if (IsServer) mage.Value = GameSession.Instance != null && GameSession.Instance.SpawnAsMage(OwnerClientId);
+            if (wandGrip != null) wandRest = wandGrip.localRotation;
+            aimCamera = GetComponentInChildren<Camera>(true);
+            mage.OnValueChanged += LoadoutChanged;
+            LoadoutChanged(false, IsMage);
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            mage.OnValueChanged -= LoadoutChanged;
+            base.OnNetworkDespawn();
+        }
+
+        void LoadoutChanged(bool previous, bool selected)
+        {
+            if (sword != null) sword.gameObject.SetActive(!selected);
+            if (wandGrip != null) wandGrip.gameObject.SetActive(selected);
+        }
+
+        void EmpowerMage()
+        {
+            if (health.Value <= 0 || Now < shieldReady.Value || mana.Value < shieldCost) return;
+            mana.Value -= shieldCost;
+            shieldEnd.Value = Now + 8;
+            shieldReady.Value = (startShieldCooldownAfterEffect ? shieldEnd.Value : Now) + 12;
+        }
+
+        void CastWand(bool refill)
+        {
+            if (refill)
+            {
+                float cost = slamCost * (Empowered ? 1.3f : 1f);
+                if (Now < slamReady.Value || mana.Value < cost) return;
+                mana.Value = maxMana;
+                lockEnd.Value = Now + 1;
+                slamReady.Value = Now + 10;
+                WandRefillRpc(Now);
+                return;
+            }
+
+            swingReady = Now + .45;
+            var origin = aimCamera.transform.position;
+            var direction = aimCamera.transform.forward;
+            var end = origin + direction * boltRange;
+            float nearest = boltRange;
+            IKnightDamageTarget target = null;
+            KnightCombat ally = null;
+            foreach (var hit in Physics.RaycastAll(origin, direction, boltRange, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.distance >= nearest || hit.transform.IsChildOf(transform)) continue;
+                nearest = hit.distance;
+                end = hit.point;
+                target = hit.collider.GetComponentInParent<IKnightDamageTarget>();
+                ally = hit.collider.GetComponentInParent<KnightCombat>();
+            }
+            float damage = boltDamage * (Empowered ? 1.5f : 1f);
+            target?.ReceiveKnightHit(damage, OwnerClientId);
+            bool hitAlly = CanHitAlly(ally);
+            if (hitAlly) ally.TakeDamage(damage);
+            if (target != null || hitAlly) ConfirmHitRpc();
+            ShowBoltRpc(end, Now);
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        void WandRefillRpc(double started)
+        {
+            castStarted = started;
+            refilling = true;
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        void ShowBoltRpc(Vector3 end, double started)
+        {
+            if (wandGrip == null) return;
+            castStarted = started;
+            refilling = false;
+            if (bolt == null)
+            {
+                var effect = new GameObject("Wand bolt");
+                effect.transform.SetParent(wandGrip, false);
+                bolt = effect.AddComponent<LineRenderer>();
+                bolt.sharedMaterial = boltMaterial;
+                bolt.startWidth = .038f;
+                bolt.endWidth = .012f;
+                bolt.positionCount = 2;
+            }
+            bolt.SetPosition(0, wandGrip.TransformPoint(Vector3.up * .95f));
+            bolt.SetPosition(1, end);
+            bolt.enabled = true;
+            flashUntil = Now + .10;
+        }
+    }
+}

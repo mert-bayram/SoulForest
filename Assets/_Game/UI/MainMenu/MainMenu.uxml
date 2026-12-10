@@ -26,7 +26,7 @@
                 <ui:Label text="Oyuncular" class="section" />
                 <ui:VisualElement name="members" />
                 <ui:Label text="Başlangıç karakteri" class="section" />
-                <ui:Label text="Knight  ·  Garen  /  Broadsword" class="slot" />
+                <ui:Button name="character" class="button" />
                 <ui:Label text="Maç ayarları" class="section" />
                 <ui:VisualElement class="row">
                     <ui:Label name="interval" class="setting" />

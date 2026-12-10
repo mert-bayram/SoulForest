@@ -20,7 +20,28 @@ namespace Walogamejam.Network
         public int Countdown => deadline < 0 ? 0 : Mathf.Max(1, Mathf.CeilToInt(deadline - Time.unscaledTime));
         public IReadOnlyList<IReadOnlyPlayer> Members => session?.Players;
         public string HostId => session?.Host;
-        bool soloReady, starting;
+        bool soloReady, starting, soloMage;
+        public bool LocalMage => session == null ? soloMage : MageSelected(session.CurrentPlayer);
+        public static bool MageSelected(IReadOnlyPlayer player) =>
+            player.Properties.TryGetValue("character", out var value) && value.Value == "mage";
+
+        public bool SpawnAsMage(ulong clientId)
+        {
+            if (session == null) return soloMage;
+            return session.Players.Any(p => MageSelected(p) && p.Properties.TryGetValue("client", out var value)
+                && ulong.TryParse(value.Value, out var id) && id == clientId);
+        }
+
+        public async Task SelectMageAsync(bool mage)
+        {
+            if (!InLobby || IsBusy || starting || LocalReady) return;
+            if (session == null) { soloMage = mage; return; }
+            await SaveLobbyChange(async () =>
+            {
+                session.CurrentPlayer.SetProperty("character", new PlayerProperty(mage ? "mage" : "knight"));
+                await session.SaveCurrentPlayerDataAsync();
+            });
+        }
         string soloInterval = "60", soloFriendly = "0";
         float deadline = -1;
 
@@ -54,6 +75,7 @@ namespace Walogamejam.Network
             if (session == null) { soloReady = ready; return; }
             await SaveLobbyChange(async () =>
             {
+                session.CurrentPlayer.SetProperty("client", new PlayerProperty(networkManager.LocalClientId.ToString()));
                 session.CurrentPlayer.SetProperty("ready", new PlayerProperty(ready ? "1" : "0"));
                 await session.SaveCurrentPlayerDataAsync();
             });

@@ -354,6 +354,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
+  wandGrip: {fileID: 3658248192717489979}
+  boltMaterial: {fileID: 2100000, guid: ce26b322a26d7d54da30ae5276938038, type: 2}
+  boltDamage: 20
+  boltRange: 45
   maxHealth: 100
   maxMana: 100
   manaPerSecond: 5
@@ -396,6 +400,38 @@ Transform:
   - {fileID: 5230320715385811094}
   - {fileID: 5808720690527731241}
   m_Father: {fileID: 6458991978609815040}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5955188560282421959
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3658248192717489979}
+  m_Layer: 0
+  m_Name: Starwand Grip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &3658248192717489979
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5955188560282421959}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.25116372, y: -0.07134617, z: -0.0925023, w: 0.9608693}
+  m_LocalPosition: {x: -0.03, y: -0.09, z: 0.09}
+  m_LocalScale: {x: 0.72, y: 0.72, z: 0.72}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7320993872925373767}
+  m_Father: {fileID: 606740566518592787}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6285455825942086923
 GameObject:
@@ -610,6 +646,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1704364654612384703}
+  - {fileID: 3658248192717489979}
   m_Father: {fileID: 6973810330408812958}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8363745391204079548
@@ -644,6 +681,68 @@ Transform:
   - {fileID: 6973810330408812958}
   m_Father: {fileID: 6458991978609815040}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &7067234540321395372
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3658248192717489979}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 80a8a20ae9aaed140b126366217e9407, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.000000022351742
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 80a8a20ae9aaed140b126366217e9407, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.0007494688
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 80a8a20ae9aaed140b126366217e9407, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.000034339726
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 80a8a20ae9aaed140b126366217e9407, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071067
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 80a8a20ae9aaed140b126366217e9407, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 80a8a20ae9aaed140b126366217e9407, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 80a8a20ae9aaed140b126366217e9407, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 80a8a20ae9aaed140b126366217e9407, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 80a8a20ae9aaed140b126366217e9407, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 80a8a20ae9aaed140b126366217e9407, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 80a8a20ae9aaed140b126366217e9407, type: 3}
+      propertyPath: m_Name
+      value: Starwand
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 80a8a20ae9aaed140b126366217e9407, type: 3}
+--- !u!4 &7320993872925373767 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 80a8a20ae9aaed140b126366217e9407, type: 3}
+  m_PrefabInstance: {fileID: 7067234540321395372}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8320314447732863270
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -701,11 +800,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: eac155f750d16624496df6168e82b512, type: 3}
---- !u!33 &4851171747666893160 stripped
-MeshFilter:
-  m_CorrespondingSourceObject: {fileID: -5754084199372789682, guid: eac155f750d16624496df6168e82b512, type: 3}
-  m_PrefabInstance: {fileID: 8320314447732863270}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8429903514525210317 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: eac155f750d16624496df6168e82b512, type: 3}

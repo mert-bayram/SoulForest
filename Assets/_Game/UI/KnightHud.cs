@@ -41,6 +41,16 @@ namespace Walogamejam.UI
             float scale = Mathf.Min(Screen.width / 1000f, Screen.height / 600f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float width = Screen.width / scale, bottom = Screen.height / scale, mid = width / 2;
+            float aimY = bottom * .5f;
+            Paint(new Rect(mid - 1.5f, aimY - 1.5f, 3, 3), Color.white, disc);
+            if (knight.HitConfirmed)
+            {
+                var color = new Color(1f, .83f, .52f);
+                Paint(new Rect(mid - 10, aimY - 1, 5, 2), color, Texture2D.whiteTexture);
+                Paint(new Rect(mid + 5, aimY - 1, 5, 2), color, Texture2D.whiteTexture);
+                Paint(new Rect(mid - 1, aimY - 10, 2, 5), color, Texture2D.whiteTexture);
+                Paint(new Rect(mid - 1, aimY + 5, 2, 5), color, Texture2D.whiteTexture);
+            }
             Bar(new Rect(mid - 145, bottom - 38, 290, 13), knight.HealthFraction, new Color(0.8f,0.13f,0.16f));
             for (int i = 0; i < movement.MaxDashCharges; i++)
             {
@@ -58,6 +68,7 @@ namespace Walogamejam.UI
             }
             Ability(width - 130, bottom - 76, "Q", knight.ShieldWait);
             Ability(width - 70, bottom - 76, "E", knight.SlamWait);
+            if (knight.Empowered) GUI.Label(new Rect(mid - 30, bottom - 64, 60, 24), "+50%", centered);
             if (knight.ShieldActive)
                 for (int i = -1; i <= 1; i++)
                     GUI.Label(new Rect(mid + i * 20 - 10, bottom - 62, 20, 22), "⬟", centered);
