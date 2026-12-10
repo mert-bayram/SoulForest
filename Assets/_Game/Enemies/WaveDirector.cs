@@ -161,7 +161,11 @@ namespace Walogamejam.Enemies
 
         void StartWave(int number)
         {
-            if (number == 1) PlayerWallet.ServerResetAll();
+            if (number == 1)
+            {
+                PlayerWallet.ServerResetAll();
+                PlayerProgression.ServerResetAll(); // after the wallet: re-applies permanent gold/XP multipliers
+            }
             // Difficulty is fixed for the whole wave; recomputed next wave from the connected player count.
             int players = Mathf.Max(1, CountPlayers());
             int growthSteps = (number - 1) / bossEvery; // 1-5: 0, 6-10: 1, 11-15: 2 ...
@@ -223,6 +227,7 @@ namespace Walogamejam.Enemies
         {
             phase.Value = WavePhase.Preparation;
             ServerCollectAllLoot(); // leftovers are auto-collected and split at wave end
+            PlayerProgression.ServerAwardAll(); // one skill point per level gained this wave
             foreach (var client in NetworkManager.ConnectedClientsList)
                 if (client.PlayerObject != null && client.PlayerObject.TryGetComponent<PlayerDownState>(out var downed))
                     downed.ServerRevive();

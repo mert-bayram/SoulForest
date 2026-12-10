@@ -91,7 +91,11 @@ namespace Walogamejam.UI
             }
 
             if (director.KickActive) DrawVote(director, me);
-            if (open) DrawList(director, me);
+            if (open)
+            {
+                StatPanel.Draw();
+                DrawList(director, me);
+            }
         }
 
         void DrawVote(WaveDirector director, ulong me)

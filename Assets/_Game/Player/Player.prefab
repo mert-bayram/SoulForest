@@ -155,6 +155,7 @@ GameObject:
   - component: {fileID: 5934570507260389029}
   - component: {fileID: 6416527383162450259}
   - component: {fileID: 5297091477196639607}
+  - component: {fileID: 8547461978409673221}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -412,6 +413,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Economy.PlayerWallet
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &8547461978409673221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3112167045280270617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a7b7f096b6841542bd86f72cb2456a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Economy.PlayerProgression
+  ShowTopMostFoldoutHeaderGroup: 1
+  firstLevelXp: 50
+  extraXpPerLevel: 25
+  maxHealthPerPoint: 15
+  regenPerPoint: 0.5
+  armorPerPoint: 5
+  armorScale: 100
+  manaPerPoint: 15
+  strengthPerPoint: 0.1
+  abilityPowerPerPoint: 0.1
 --- !u!1 &5072572349573635708
 GameObject:
   m_ObjectHideFlags: 0

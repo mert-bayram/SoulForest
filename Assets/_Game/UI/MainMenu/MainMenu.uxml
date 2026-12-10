@@ -9,6 +9,7 @@
                 <ui:Button name="create-page" text="Maç oluştur" class="button" />
                 <ui:Button name="find-page" text="Maç bul" class="button" />
                 <ui:Button name="single-button" text="Tek oyunculu" class="button" />
+                <ui:Button name="progress-page" text="Kalıcı gelişim" class="button" />
                 <ui:Button name="keys-page" text="Tuş ayarları" class="button" />
                 <ui:Button name="quit-button" text="Çıkış" class="button" />
             </ui:VisualElement>
@@ -37,12 +38,18 @@
                 <ui:Toggle name="friendly" label="Dost ateşi" />
                 <ui:Label name="countdown" class="section" />
                 <ui:Button name="ready" class="button primary" />
+                <ui:Button name="lobby-progress" text="Kalıcı gelişim" class="button" />
                 <ui:Button name="leave" text="Lobiden ayrıl" class="button" />
             </ui:VisualElement>
             <ui:VisualElement name="keys">
                 <ui:Label text="Değiştirmek için tuşa tıkla, sonra yeni tuşa bas. Ayarlar yalnız bu bilgisayarda saklanır." class="slot" />
                 <ui:VisualElement name="bindings" />
                 <ui:Button name="reset-keys" text="Varsayılana dön" class="button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="progress">
+                <ui:Label name="progress-xp" class="section" />
+                <ui:Label text="Maç sonunda verdiğin hasar ve ayakta kaldığın süreden kalıcı XP kazanırsın. Bonuslar sonraki maçlarda uygulanır; yalnız bu bilgisayarda saklanır." class="slot" />
+                <ui:VisualElement name="upgrades" />
             </ui:VisualElement>
             <ui:Button name="back" text="Geri" class="button" />
             <ui:Label name="status" class="label main-menu__status" />

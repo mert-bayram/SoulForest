@@ -106,6 +106,7 @@ Tablodaki tuşlar varsayılandır. Ana menüdeki “Tuş ayarları” ekranında
 - Sol panelde küçük oklarla yalnız max health, health regen, armor, mana, strength ve ability power geliştirilir. Attack speed ve projectile speed level/skill point ile geliştirilemez; başka kaynaklardan değişip değişmeyeceği ayrıca belirlenecek. Değer/formüller TBD.
 - Harcama yalnız wave arasında. Yükseltme sayısı sınırsız.
 - Her statın maliyeti ayrı ilerler: 1,1,1 → 2,2,2,2 → 3,3,3,3,3 → 4,4,4,4,4,4 → …; n maliyeti n+2 yükseltme boyunca.
+- Uygulanan geçici değerler (2026-12-11, claude/dusman-dalga, `PlayerProgression` Inspector'ında): level L→L+1 için 50 + 25×(L−1) XP (maç içi toplam XP'den hesaplanır; level atlayınca “LEVEL UP” yazısı). Yükseltme başına max can +15, can yenileme +0,5/sn (yerdeyken durur), zırh +5 (alınan hasar × 100/(100+zırh)), mana +15, güç normal saldırı hasarı +%10, ability power yetenek hasarı +%10. Q (kalkan) hasar vermediği için ability power şimdilik yalnız E'ye etki eder. Panel Tab ekranının solunda.
 
 ## Hazırlık, shop, eklenti, banka
 
@@ -167,6 +168,7 @@ Tablodaki tuşlar varsayılandır. Ana menüdeki “Tuş ayarları” ekranında
 - Öldürme sayısına dayalı ilk ödül fikri toplam hasarla değiştirildi. Kill sayısının ayrıca gösterimi/atfı açık.
 - Kalıcı XP bütün class'ların katkısıyla ortak kişisel havuzda; kalıcı upgrade tüm class'lara ortak. Yerel bilgisayarda kayıt.
 - Örnek upgrade: maç içi XP ve gold kazanımı. XP bonusu maç sonu kalıcı XP'yi artırmaz. Tam liste/maliyet TBD.
+- Uygulanan geçici prestij (2026-12-11, incremental bonusu şartı): kalıcı XP = hasar × 0,1 + ayakta saniye × 0,5 (yuvarlanır), her peer kendi satırını yerelde (PlayerPrefs) kaydeder, sonuç ekranında “Kalıcı XP: +N” gösterilir. Ana menü ve lobide “Kalıcı gelişim” sayfası (lobide hazırken kilitli): maç içi altın kazancı +%10, maç içi XP kazancı +%10, başlangıç max can +%5 (kademe başına); her biri 5 kademe, maliyet 100/200/400/700/1100 kalıcı XP. Bonuslar sonraki maçta uygulanır; maç sonunda altın, XP, level, skill point ve statlar sıfırlanır, kalıcı gelişim korunur.
 - Class'ın ilk karakteri açık, diğer ikisi o class ile kazanılan toplam maç sonu XP'siyle sırayla açılır. Sayaç harcanabilir XP'den ayrı; harcama açılmayı geciktirmez. Eşikler TBD.
 - Maç sonunda altın/banka, silah/item/eklenti/turret ve maç içi stat gelişimi sıfırlanır. Kalıcı gelişim ve karakter açma ilerlemesi korunur.
 

@@ -1,0 +1,217 @@
+using System;
+using Unity.Netcode;
+using UnityEngine;
+using Walogamejam.Combat;
+using Walogamejam.Enemies;
+
+namespace Walogamejam.Economy
+{
+    public enum PlayerStat : byte { MaxHealth, HealthRegen, Armor, Mana, Strength, AbilityPower }
+
+    // Match level, skill points and the six stat upgrades (CONTRACTS.md, C-PROGRESSION). Player prefab root, after PlayerWallet.
+    // Level is derived from PlayerWallet.Xp on every peer; skill points are granted by the host at wave end.
+    // Spending: owner asks, host checks (preparation only, enough points) and pushes the result into KnightCombat.
+    // Also receives the owner's permanent (prestige) bonuses at spawn and applies them on the host.
+    public sealed class PlayerProgression : NetworkBehaviour
+    {
+        public const int StatCount = 6;
+
+        [Header("Level curve: XP for level L -> L+1 = first + extra x (L - 1)")]
+        [SerializeField, Min(1)] int firstLevelXp = 50;
+        [SerializeField, Min(0)] int extraXpPerLevel = 25;
+
+        [Header("Gain per upgrade (balance TBD)")]
+        [SerializeField, Min(0)] float maxHealthPerPoint = 15;
+        [Tooltip("Health per second.")]
+        [SerializeField, Min(0)] float regenPerPoint = .5f;
+        [Tooltip("Armor points; damage taken x armorScale / (armorScale + armor).")]
+        [SerializeField, Min(0)] float armorPerPoint = 5;
+        [SerializeField, Min(1)] float armorScale = 100;
+        [SerializeField, Min(0)] float manaPerPoint = 15;
+        [Tooltip("Normal attack damage +x per upgrade (0.1 = +10%).")]
+        [SerializeField, Min(0)] float strengthPerPoint = .1f;
+        [Tooltip("Ability (E) damage +x per upgrade (0.1 = +10%).")]
+        [SerializeField, Min(0)] float abilityPowerPerPoint = .1f;
+
+        public static PlayerProgression Local { get; private set; }
+        // Owner side: Time.unscaledTime until which the "LEVEL UP" banner shows.
+        public static float LevelUpUntil { get; private set; }
+
+        readonly NetworkVariable<int> awardedLevel = new(1);
+        readonly NetworkVariable<int> skillPoints = new();
+        NetworkList<int> ranks;
+
+        PlayerWallet wallet;
+        KnightCombat knight;
+        int shownLevel = 1;
+        // Host: permanent bonus ranks reported by the owner.
+        int prestigeGold, prestigeXp, prestigeHealth;
+
+        public int Level => LevelFor(wallet != null ? wallet.Xp : 0, out _, out _);
+        public int SkillPoints => skillPoints.Value;
+        public int Rank(PlayerStat stat) => ranks != null && ranks.Count > (int)stat ? ranks[(int)stat] : 0;
+        public int Cost(PlayerStat stat) => CostForRank(Rank(stat));
+        public static bool SpendingOpen => WaveDirector.Instance != null && WaveDirector.Instance.IsSpawned
+                                           && WaveDirector.Instance.Phase == WavePhase.Preparation;
+
+        void Awake() => ranks = new NetworkList<int>();
+
+        public override void OnNetworkSpawn()
+        {
+            wallet = GetComponent<PlayerWallet>();
+            knight = GetComponent<KnightCombat>();
+            if (IsServer)
+            {
+                ranks.Clear();
+                for (int i = 0; i < StatCount; i++) ranks.Add(0);
+                ServerApply();
+            }
+            if (IsOwner)
+            {
+                Local = this;
+                shownLevel = Level;
+                ReportPrestigeRpc(PersistentProgress.Rank(PrestigeUpgrade.GoldGain),
+                    PersistentProgress.Rank(PrestigeUpgrade.XpGain), PersistentProgress.Rank(PrestigeUpgrade.StartHealth));
+            }
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            if (Local == this) Local = null;
+        }
+
+        void Update()
+        {
+            if (!IsSpawned || !IsOwner) return;
+            int level = Level;
+            if (level > shownLevel) LevelUpUntil = Time.unscaledTime + 2.5f;
+            shownLevel = level;
+        }
+
+        // XP needed from `level` to the next one.
+        public int XpForNext(int level) => firstLevelXp + extraXpPerLevel * Mathf.Max(0, level - 1);
+
+        public int LevelFor(int xp, out int intoLevel, out int needed)
+        {
+            int level = 1;
+            needed = XpForNext(level);
+            while (xp >= needed)
+            {
+                xp -= needed;
+                level++;
+                needed = XpForNext(level);
+            }
+            intoLevel = xp;
+            return level;
+        }
+
+        // Cost of the next upgrade of a stat already upgraded `rank` times: 1,1,1 -> 2,2,2,2 -> 3 x5 -> ...
+        public static int CostForRank(int rank)
+        {
+            int cost = 1;
+            while (rank >= cost + 2)
+            {
+                rank -= cost + 2;
+                cost++;
+            }
+            return cost;
+        }
+
+        // Value shown in the panel for a stat (same Inspector values on every peer).
+        public string Describe(PlayerStat stat)
+        {
+            int r = Rank(stat);
+            return stat switch
+            {
+                PlayerStat.MaxHealth => knight != null ? Mathf.RoundToInt(knight.MaxHealth).ToString() : "-",
+                PlayerStat.HealthRegen => $"{regenPerPoint * r:0.#}/sn",
+                PlayerStat.Armor => $"{armorPerPoint * r:0} (%{Mathf.RoundToInt(ArmorReduction(r) * 100)})",
+                PlayerStat.Mana => knight != null ? Mathf.RoundToInt(knight.MaxMana).ToString() : "-",
+                PlayerStat.Strength => $"%{Mathf.RoundToInt((1 + strengthPerPoint * r) * 100)} vuruş",
+                _ => $"%{Mathf.RoundToInt((1 + abilityPowerPerPoint * r) * 100)} E",
+            };
+        }
+
+        float ArmorReduction(int rank)
+        {
+            float armor = armorPerPoint * rank;
+            return armor / (armor + armorScale);
+        }
+
+        // Owner (UI): ask the host for one upgrade.
+        public void RequestUpgrade(PlayerStat stat)
+        {
+            if (IsOwner && SpendingOpen && SkillPoints >= Cost(stat)) UpgradeRpc(stat);
+        }
+
+        [Rpc(SendTo.Server, RequireOwnership = true)]
+        void UpgradeRpc(PlayerStat stat)
+        {
+            if ((int)stat >= StatCount || !SpendingOpen) return;
+            int cost = Cost(stat);
+            if (skillPoints.Value < cost) return;
+            skillPoints.Value -= cost;
+            ranks[(int)stat] = ranks[(int)stat] + 1;
+            ServerApply();
+        }
+
+        // Permanent bonuses live in the owner's local save; the host trusts the reported ranks after clamping (co-op).
+        [Rpc(SendTo.Server, RequireOwnership = true)]
+        void ReportPrestigeRpc(int gold, int xp, int health)
+        {
+            prestigeGold = Mathf.Clamp(gold, 0, PersistentProgress.MaxRank);
+            prestigeXp = Mathf.Clamp(xp, 0, PersistentProgress.MaxRank);
+            prestigeHealth = Mathf.Clamp(health, 0, PersistentProgress.MaxRank);
+            ServerApply();
+        }
+
+        void ServerApply()
+        {
+            if (!IsServer) return;
+            if (wallet != null)
+            {
+                wallet.GoldMultiplier = 1 + PersistentProgress.Bonus(PrestigeUpgrade.GoldGain, prestigeGold);
+                wallet.XpMultiplier = 1 + PersistentProgress.Bonus(PrestigeUpgrade.XpGain, prestigeXp);
+            }
+            if (knight == null || !knight.IsSpawned) return;
+            float health = knight.BaseMaxHealth * (1 + PersistentProgress.Bonus(PrestigeUpgrade.StartHealth, prestigeHealth))
+                           + maxHealthPerPoint * Rank(PlayerStat.MaxHealth);
+            knight.ServerSetStats(health,
+                knight.BaseMaxMana + manaPerPoint * Rank(PlayerStat.Mana),
+                regenPerPoint * Rank(PlayerStat.HealthRegen),
+                ArmorReduction(Rank(PlayerStat.Armor)),
+                1 + strengthPerPoint * Rank(PlayerStat.Strength),
+                1 + abilityPowerPerPoint * Rank(PlayerStat.AbilityPower));
+        }
+
+        // Host: wave end, one skill point per level gained since the last award.
+        void ServerAward()
+        {
+            int level = Level;
+            if (level <= awardedLevel.Value) return;
+            skillPoints.Value += level - awardedLevel.Value;
+            awardedLevel.Value = level;
+        }
+
+        // Host: match start. Level, points and stats back to zero; permanent bonuses are kept and re-applied.
+        void ServerReset()
+        {
+            skillPoints.Value = 0;
+            awardedLevel.Value = 1;
+            for (int i = 0; i < ranks.Count; i++) ranks[i] = 0;
+            ServerApply();
+        }
+
+        public static void ServerAwardAll() => ForEach(p => p.ServerAward());
+        public static void ServerResetAll() => ForEach(p => p.ServerReset());
+
+        static void ForEach(Action<PlayerProgression> action)
+        {
+            var nm = NetworkManager.Singleton;
+            if (nm == null || !nm.IsServer) return;
+            foreach (var client in nm.ConnectedClientsList)
+                if (client.PlayerObject != null && client.PlayerObject.TryGetComponent<PlayerProgression>(out var p) && p.IsSpawned)
+                    action(p);
+        }
+    }
+}

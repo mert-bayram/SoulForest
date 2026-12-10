@@ -22,6 +22,10 @@ namespace Walogamejam.Combat
         [SerializeField] bool startShieldCooldownAfterEffect;
 
         readonly NetworkVariable<float> health = new(), mana = new();
+        // Effective maxima after stat upgrades / permanent bonus (server-write, everyone reads).
+        readonly NetworkVariable<float> maxHealthNow = new(), maxManaNow = new();
+        // Host-only stat modifiers written by PlayerProgression (C-PROGRESSION).
+        float healthRegen, armorReduction, strengthMultiplier = 1, abilityMultiplier = 1;
         readonly NetworkVariable<double> shieldEnd = new(), shieldReady = new(), slamReady = new(), lockEnd = new();
         Transform shieldRing;
         Mesh shieldMesh;
@@ -74,8 +78,15 @@ namespace Walogamejam.Combat
         public bool ShieldActive => IsSpawned && Now < shieldEnd.Value;
         public bool SlamLocked => IsSpawned && Now < lockEnd.Value;
         public bool IsDown => IsSpawned && health.Value <= 0;
-        public float HealthFraction => Mathf.Clamp01(health.Value / maxHealth);
-        public float ManaFraction => Mathf.Clamp01(mana.Value / maxMana);
+        public float MaxHealth => maxHealthNow.Value > 0 ? maxHealthNow.Value : maxHealth;
+        public float MaxMana => maxManaNow.Value > 0 ? maxManaNow.Value : maxMana;
+        public float Health => health.Value;
+        public float HealthFraction => Mathf.Clamp01(health.Value / MaxHealth);
+        public float ManaFraction => Mathf.Clamp01(mana.Value / MaxMana);
+        public float BaseMaxHealth => maxHealth;
+        public float BaseMaxMana => maxMana;
+        public float SwingDamage => swingDamage * strengthMultiplier;
+        public float SlamDamage => slamDamage * abilityMultiplier;
         public float ShieldWait => (float)System.Math.Max(0, shieldReady.Value - Now);
         public float SlamWait => (float)System.Math.Max(0, slamReady.Value - Now);
 
@@ -85,6 +96,8 @@ namespace Walogamejam.Combat
             movement = GetComponent<PlayerMovement>();
             if (IsServer)
             {
+                maxHealthNow.Value = maxHealth;
+                maxManaNow.Value = maxMana;
                 health.Value = maxHealth;
                 mana.Value = maxMana;
                 nextManaTick = Now + 0.25;
@@ -108,7 +121,11 @@ namespace Walogamejam.Combat
             }
             if (IsServer && Now >= nextManaTick)
             {
-                mana.Value = Mathf.Min(maxMana, mana.Value + manaPerSecond * (float)(Now - nextManaTick + 0.25));
+                float dt = (float)(Now - nextManaTick + 0.25);
+                mana.Value = Mathf.Min(MaxMana, mana.Value + manaPerSecond * dt);
+                // Regen stops while down (GAME_DESIGN, Down/revive).
+                if (healthRegen > 0 && health.Value > 0 && health.Value < MaxHealth)
+                    health.Value = Mathf.Min(MaxHealth, health.Value + healthRegen * dt);
                 nextManaTick = Now + 0.25;
             }
             if (!IsOwner || Cursor.lockState != CursorLockMode.Locked) return;
@@ -156,7 +173,7 @@ namespace Walogamejam.Combat
             var center = transform.position + Vector3.up * 0.8f + transform.forward * (heavy ? 1.5f : swingReach * 0.5f);
             var hits = Physics.OverlapSphere(center, heavy ? slamRadius : swingReach * 0.5f);
             var struck = new HashSet<IKnightDamageTarget>();
-            var damage = (heavy ? slamDamage : swingDamage) * (ShieldActive ? 0.8f : 1f);
+            var damage = (heavy ? SlamDamage : SwingDamage) * (ShieldActive ? 0.8f : 1f);
             foreach (var hit in hits)
             {
                 var target = hit.GetComponentInParent<IKnightDamageTarget>();
@@ -179,13 +196,29 @@ namespace Walogamejam.Combat
         public void Revive(float fraction)
         {
             if (!IsSpawned || !IsServer || !IsDown) return;
-            health.Value = maxHealth * Mathf.Clamp01(fraction);
+            health.Value = MaxHealth * Mathf.Clamp01(fraction);
+        }
+
+        // Host only (PlayerProgression): effective stats. A higher maximum also adds the difference to the current value
+        // (not while down); a lower one clamps. armor is a 0..1 damage reduction; multipliers scale swing (strength) and E (ability power).
+        public void ServerSetStats(float maxHealthValue, float maxManaValue, float regenPerSecond, float armor, float strength, float abilityPower)
+        {
+            if (!IsSpawned || !IsServer) return;
+            float healthGain = maxHealthValue - MaxHealth, manaGain = maxManaValue - MaxMana;
+            maxHealthNow.Value = Mathf.Max(1, maxHealthValue);
+            maxManaNow.Value = Mathf.Max(1, maxManaValue);
+            if (health.Value > 0) health.Value = Mathf.Clamp(health.Value + Mathf.Max(0, healthGain), 1, MaxHealth);
+            mana.Value = Mathf.Clamp(mana.Value + Mathf.Max(0, manaGain), 0, MaxMana);
+            healthRegen = Mathf.Max(0, regenPerSecond);
+            armorReduction = Mathf.Clamp(armor, 0, .9f);
+            strengthMultiplier = Mathf.Max(0, strength);
+            abilityMultiplier = Mathf.Max(0, abilityPower);
         }
 
         public void TakeDamage(float amount)
         {
             if (!IsSpawned || !IsServer || amount <= 0 || movement.IsDashing) return;
-            health.Value = Mathf.Max(0, health.Value - amount * (ShieldActive ? 0.2f : 1f));
+            health.Value = Mathf.Max(0, health.Value - amount * (1 - armorReduction) * (ShieldActive ? 0.2f : 1f));
         }
     }
 }
