@@ -95,7 +95,7 @@ namespace Walogamejam.Combat
         double Now => NetworkManager.ServerTime.Time;
         public bool ShieldActive => Character == Walogamejam.Network.CharacterClass.Knight && IsSpawned && Now < shieldEnd.Value;
         public bool SlamLocked => IsSpawned && Now < lockEnd.Value;
-        public Transform HeldWeapon => IsMage ? wandGrip : IsArcher ? bowGrip : sword != null ? sword.transform : null;
+        public Transform HeldWeapon => !HasWeapon ? null : IsMage ? wandGrip : IsArcher ? bowGrip : sword != null ? sword.transform : null;
         public bool IsDown => IsSpawned && health.Value <= 0;
         public float MaxHealth => maxHealthNow.Value > 0 ? maxHealthNow.Value : maxHealth;
         public float MaxMana => maxManaNow.Value > 0 ? maxManaNow.Value : maxMana;
@@ -151,8 +151,10 @@ namespace Walogamejam.Combat
                     health.Value = Mathf.Min(MaxHealth, health.Value + healthRegen * dt);
                 nextManaTick = Now + 0.25;
             }
-            if (!IsOwner || Cursor.lockState != CursorLockMode.Locked) return;
+            if (!IsOwner || Cursor.lockState != CursorLockMode.Locked) { if (IsOwner) LookedAtPickup = null; return; }
+            UpdateWeaponInput();
             if (shield.WasPressedThisFrame()) UseShieldRpc();
+            if (!HasWeapon) return; // no normal attack and no weapon E without a weapon
             if (IsArcher)
             {
                 if (slam.WasPressedThisFrame()) AttackRpc(true);
@@ -177,6 +179,7 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void AttackRpc(bool heavy)
         {
+            if (!HasWeapon) return;
             if (IsArcher) { if (heavy) QuickShot(); return; }
             if (health.Value <= 0 || SlamLocked || Now < swingReady) return;
             if (IsMage) { CastWand(heavy); return; }

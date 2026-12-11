@@ -219,3 +219,11 @@ Maç içi level/stat ve kalıcı gelişim (prestij). Kod `Assets/_Game/Economy`.
 - **Değişti:** `WaveDirector.LiveEnemies` artık `IReadOnlyList<EnemyBase>` (önceden `MeleeEnemy`; tek kullanıcı ayrışma kodu). `KnightCombat` boss bonusu ve can emme için `EnemyBase` kontrol eder.
 - `WaveDirector.ServerFireProjectile(origin, direction, speed, range, damage)` (host): NetworkObject'siz düşman mermisi; host raycast/segment ile oyuncuya (`KnightCombat.TakeDamage`) uygular, dash ve yerdeki oyuncuyu atlar; her peer `enemyProjectilePrefab` görselini yerel taşır. Mermi prefab'ı collider taşımamalı.
 - Menzilli karışım: `rangedFromWave`, `rangedShare` (dalga başında normal sayının payı, gruplara rastgele dağılır). Yeni düşman prefab'ları `Assets/DefaultNetworkPrefabs.asset` listesine eklenmeli.
+
+### Silah taşıma ve pickup (taslak, uygulandı, claude/elite-silah)
+
+- `Walogamejam.Combat.WeaponKind` (`None, Broadsword, Shortbow, Wand`; ağda senkron, yenisi sona eklenir). `Weapons.ClassOf(kind)`, `StarterOf(class)`, `Name(kind)`, `ClassName(class)`.
+- `KnightCombat` (eklemedir, `KnightCombat.Weapon.cs`): host-yazar `weapon` NetworkVariable'ı; `Weapon`, `HasWeapon` (silah var ve class'a uygun), owner'da `LookedAtPickup`. Spawn'da class'ın başlangıç silahı verilir. Silahsız: sol tık, E ve Archer nişanı yok; Q (karakter aktifi) çalışır. `HeldWeapon` silah yokken `null` döner (`PlayerDownState` yerel düşme kopyası bununla çakışmaz; down iken G/F reddedilir).
+- E cooldown'ı silahındır: `slamReady` (mutlak sunucu zamanı) bırakınca pickup'a, alınca oyuncuya taşınır; yerdeyken akar. Shortbow E etkisi silah bırakılınca biter.
+- `WeaponPickup` (NetworkBehaviour, `Assets/_Game/Weapons/WeaponPickup.prefab`, DefaultNetworkPrefabs'ta): `Kind`, `AbilityReady`, `Available`; host `WeaponPickup.ServerSpawn(prefab, kind, abilityReady, pos, rot, vel, angVel)` ve `ServerTake()` (ilk gelen alır, ikinci istek false). Rigidbody + NetworkTransform + NetworkRigidbody, host simülasyonu; collider'lar `Ignore Raycast` katmanında (saldırı/zemin raycast'lerini kesmez). `Spawn(destroyWithScene: true)`: maç sahnesi boyunca kalır. Elite düşüşü (parça 2) aynı `ServerSpawn`'u kullanacak.
+- Input: `Drop` (G) bırakır; `Interact` (F) basışı bakılan uygun silahı alır, eldeki yere düşer. F basılı tutma revive aynen sürer.

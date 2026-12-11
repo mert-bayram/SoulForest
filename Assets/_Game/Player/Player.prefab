@@ -432,14 +432,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2003939100
+  GlobalObjectIdHash: 1670774068
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  m_InScenePlaced: 1
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
@@ -589,10 +589,15 @@ MonoBehaviour:
   quickShotSeconds: 4
   quickShotCooldown: 4
   quickShotSpeedMultiplier: 5
+  quickShotCooldownAfterEffect: 0
   wandGrip: {fileID: 3658248192717489979}
   boltMaterial: {fileID: 2100000, guid: ce26b322a26d7d54da30ae5276938038, type: 2}
   boltDamage: 20
   boltRange: 45
+  weaponPickupPrefab: {fileID: 4604229744843113587, guid: 5689e0a7e8d165b41b0d875981f8c515, type: 3}
+  pickupRange: 3
+  dropThrowSpeed: 3
+  dropLiftSpeed: 1.5
   maxHealth: 100
   maxMana: 100
   manaPerSecond: 5

@@ -92,7 +92,17 @@ namespace Walogamejam.UI
                 GUI.EndGroup();
             }
             Ability(width - 130, bottom - 76, "Q", knight.ShieldWait);
-            Ability(width - 70, bottom - 76, "E", knight.SlamWait);
+            Ability(width - 70, bottom - 76, knight.HasWeapon ? "E" : "–", knight.HasWeapon ? knight.SlamWait : 0);
+            GUI.Label(new Rect(width - 160, bottom - 104, 150, 24), Walogamejam.Combat.Weapons.Name(knight.HasWeapon ? knight.Weapon : Walogamejam.Combat.WeaponKind.None), centered);
+            var pickup = knight.LookedAtPickup;
+            if (pickup != null && pickup.IsSpawned)
+            {
+                var owner = Walogamejam.Combat.Weapons.ClassOf(pickup.Kind);
+                string prompt = owner == knight.Character
+                    ? $"{KeyBindings.Display("Interact")} · Al: {Walogamejam.Combat.Weapons.Name(pickup.Kind)}"
+                    : $"{Walogamejam.Combat.Weapons.Name(pickup.Kind)} · yalnız {Walogamejam.Combat.Weapons.ClassName(owner)}";
+                GUI.Label(new Rect(mid - 160, aimY + 24, 320, 26), prompt, centered);
+            }
             if (knight.Empowered) GUI.Label(new Rect(mid - 30, bottom - 64, 60, 24), "+50%", centered);
             string archerState = knight.ArcherHasted ? "HIZ +50%" : knight.ArcherSlowed ? "YAVAŞ −50%" : null;
             if (knight.QuickShotActive) archerState = archerState == null ? "HIZLI OK" : archerState + " · HIZLI OK";

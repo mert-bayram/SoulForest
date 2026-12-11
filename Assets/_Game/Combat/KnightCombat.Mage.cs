@@ -44,6 +44,7 @@ namespace Walogamejam.Combat
             aimCamera = GetComponentInChildren<Camera>(true);
             character.OnValueChanged += LoadoutChanged;
             InitializeArcher();
+            InitializeWeapon();
             LoadoutChanged(CharacterClass.Knight, Character);
         }
 
@@ -51,14 +52,15 @@ namespace Walogamejam.Combat
         {
             character.OnValueChanged -= LoadoutChanged;
             ReleaseArcher();
+            ReleaseWeapon();
             base.OnNetworkDespawn();
         }
 
         void LoadoutChanged(CharacterClass previous, CharacterClass selected)
         {
-            if (sword != null) sword.gameObject.SetActive(selected == CharacterClass.Knight);
-            if (wandGrip != null) wandGrip.gameObject.SetActive(selected == CharacterClass.Mage);
-            if (bowGrip != null) bowGrip.gameObject.SetActive(selected == CharacterClass.Archer);
+            if (sword != null) sword.gameObject.SetActive(Holds(selected, WeaponKind.Broadsword));
+            if (wandGrip != null) wandGrip.gameObject.SetActive(Holds(selected, WeaponKind.Wand));
+            if (bowGrip != null) bowGrip.gameObject.SetActive(Holds(selected, WeaponKind.Shortbow));
         }
 
         void EmpowerMage()

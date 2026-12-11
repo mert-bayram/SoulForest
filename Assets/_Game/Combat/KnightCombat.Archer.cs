@@ -81,7 +81,7 @@ namespace Walogamejam.Combat
                 bowGrip.localPosition = bowRest - Vector3.forward * (.06f * Mathf.Sin(Mathf.PI * Mathf.Clamp01((float)(Now - bowShot) / .18f)));
             if (!IsOwner) return;
 
-            Aiming = !IsDown && aimAction.IsPressed() && Cursor.lockState == CursorLockMode.Locked && !Walogamejam.UI.UIPointer.PanelOpen;
+            Aiming = !IsDown && HasWeapon && aimAction.IsPressed() && Cursor.lockState == CursorLockMode.Locked && !Walogamejam.UI.UIPointer.PanelOpen;
             float speed = ArcherHasted ? 1.5f : ArcherSlowed ? .5f : 1f;
             movement.SpeedMultiplier = speed * (Aiming ? aimMoveMultiplier : 1f);
             movement.DashRechargeOverride = ArcherHasted ? hasteDashRecharge : 0f;
@@ -114,7 +114,7 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void ShootArrowRpc(Vector3 direction)
         {
-            if (!IsArcher || health.Value <= 0 || SlamLocked || Now < swingReady || aimCamera == null) return;
+            if (!IsArcher || !HasWeapon || health.Value <= 0 || SlamLocked || Now < swingReady || aimCamera == null) return;
             var reference = aimCamera.transform.forward;
             direction = direction.sqrMagnitude > .01f ? direction.normalized : reference;
             if (Vector3.Dot(direction, reference) < .8f) direction = reference;
