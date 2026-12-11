@@ -10,6 +10,14 @@ namespace Walogamejam.UI
         PlayerMovement movement;
         Texture2D disc;
         GUIStyle centered;
+        float previousHealth = -1, hurtUntil;
+        void Update()
+        {
+            if (!knight.IsSpawned || !knight.IsOwner) return;
+            float hp = knight.HealthFraction;
+            if (previousHealth > hp && Walogamejam.Enemies.WaveDirector.Instance?.Phase == Walogamejam.Enemies.WavePhase.Active) hurtUntil = Time.unscaledTime + .32f;
+            previousHealth = hp;
+        }
         static readonly Color Track = new Color(0.05f, 0.06f, 0.08f, 0.68f);
 
         void Awake()
@@ -41,6 +49,23 @@ namespace Walogamejam.UI
             float scale = Mathf.Min(Screen.width / 1000f, Screen.height / 600f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float width = Screen.width / scale, bottom = Screen.height / scale, mid = width / 2;
+            float hurt = Mathf.Clamp01((hurtUntil - Time.unscaledTime) / .32f);
+            if (hurt > 0)
+            {
+                var red = new Color(.85f,.10f,.12f,.58f * hurt);
+                Paint(new Rect(0,0,width,7),red,Texture2D.whiteTexture);
+                Paint(new Rect(0,bottom-7,width,7),red,Texture2D.whiteTexture);
+                Paint(new Rect(0,0,7,bottom),red,Texture2D.whiteTexture);
+                Paint(new Rect(width-7,0,7,bottom),red,Texture2D.whiteTexture);
+            }
+            var progress = Walogamejam.Economy.PlayerProgression.Local;
+            var wallet = Walogamejam.Economy.PlayerWallet.Local;
+            if (progress != null && wallet != null)
+            {
+                int level = progress.LevelFor(wallet.Xp, out int earned, out int needed);
+                GUI.Label(new Rect(mid - 184,bottom - 48,36,30),level.ToString(),centered);
+                Bar(new Rect(mid - 145,bottom - 21,290,3),earned / (float)Mathf.Max(1,needed),new Color(.88f,.73f,.34f));
+            }
             float aimY = bottom * .5f;
             Paint(new Rect(mid - 1.5f, aimY - 1.5f, 3, 3), Color.white, disc);
             if (knight.HitConfirmed)

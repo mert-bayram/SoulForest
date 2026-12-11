@@ -6,7 +6,7 @@ namespace Walogamejam.Economy
 {
     // Single source of a player's match gold and XP (CONTRACTS.md, C-ECONOMY).
     // Host writes, everyone reads. Stat panel / shop / bank read from here and spend through the host methods.
-    public sealed class PlayerWallet : NetworkBehaviour
+    public sealed partial class PlayerWallet : NetworkBehaviour
     {
         readonly NetworkVariable<int> gold = new();
         readonly NetworkVariable<int> xp = new();
@@ -76,6 +76,8 @@ namespace Walogamejam.Economy
         public void ServerReset()
         {
             if (!IsServer) return;
+            ResetShop();
+            ResetAugments();
             gold.Value = 0;
             xp.Value = 0;
             goldCarry = xpCarry = 0;

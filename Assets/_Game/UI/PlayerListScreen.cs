@@ -12,8 +12,8 @@ namespace Walogamejam.UI
     // and the vote-kick prompt (VoteYes / VoteNo, default Y / N). Prompts show the player's current bindings. State lives in WaveDirector; this only reads and sends requests.
     public sealed class PlayerListScreen : MonoBehaviour
     {
-        InputAction stats, ready, voteYes, voteNo;
-        bool open;
+        InputAction shop, stats, ready, voteYes, voteNo;
+        bool open, shopOpen;
         GUIStyle center, cell, bold;
         PlayerName[] players = Array.Empty<PlayerName>();
         float nextRefresh;
@@ -22,6 +22,7 @@ namespace Walogamejam.UI
         void Start()
         {
             var actions = InputSystem.actions;
+            shop = actions.FindAction("Player/Shop", true);
             stats = actions.FindAction("Player/Stats", true);
             ready = actions.FindAction("Player/Ready", true);
             voteYes = actions.FindAction("Player/VoteYes", true);
@@ -35,6 +36,7 @@ namespace Walogamejam.UI
             var director = WaveDirector.Instance;
             if (director == null || !director.IsSpawned || stats == null)
             {
+                shopOpen = false;
                 SetOpen(false);
                 return;
             }
@@ -51,13 +53,17 @@ namespace Walogamejam.UI
                 else if (voteNo.WasPressedThisFrame()) director.RequestVote(false);
             }
 
-            SetOpen(stats.IsPressed());
+            if (director.Phase != WavePhase.Preparation) shopOpen = false;
+            else if (Walogamejam.Economy.PlayerWallet.Local?.Choosing == true) shopOpen = true;
+            else if (stats.IsPressed()) shopOpen = false;
+            else if (shop.WasPressedThisFrame()) shopOpen = !shopOpen;
+            SetOpen(stats.IsPressed() || shopOpen);
             if (open)
             {
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
             }
-            if ((open || director.KickActive) && Time.unscaledTime >= nextRefresh)
+            if (Time.unscaledTime >= nextRefresh)
             {
                 nextRefresh = Time.unscaledTime + .5f;
                 players = FindObjectsByType<PlayerName>(FindObjectsInactive.Exclude);
@@ -71,7 +77,11 @@ namespace Walogamejam.UI
             open = value;
             UIPointer.PanelOpen = value;
             nextRefresh = 0;
-            // Closing hands the cursor back to gameplay (a click captures it again, like after Esc).
+            if (!open && WaveDirector.Instance != null && WaveDirector.Instance.Phase != WavePhase.Defeat)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
         }
 
         void OnGUI()
@@ -87,15 +97,39 @@ namespace Walogamejam.UI
             {
                 string key = KeyBindings.Display("Ready");
                 string mine = director.IsReady(me) ? $"Hazırsın ({key}: iptal)" : $"{key}: Hazırım";
-                GUI.Label(new Rect(0, 76, Screen.width, 30), $"Hazır: {director.ReadyCount}/{director.ReadyTotal}  ·  {mine}", center);
+                GUI.Label(new Rect(0, 76, Screen.width, 30), $"Hazır: {director.ReadyCount}/{director.ReadyTotal}  ·  {mine}   ·   {KeyBindings.Display("Shop")}: Dükkân", center);
             }
 
+            if (!open && director.Phase == WavePhase.Active && Event.current.type == EventType.Repaint)
+                DrawTeamHealth(me);
             if (director.KickActive) DrawVote(director, me);
-            if (open)
+            if (shopOpen) PreparationShop.Draw();
+            else if (open)
             {
                 StatPanel.Draw();
                 DrawList(director, me);
             }
+        }
+
+        void DrawTeamHealth(ulong me)
+        {
+            float x = Screen.width - 190f;
+            float y = Screen.height * .33f;
+            var saved = GUI.color;
+            foreach (var player in players)
+            {
+                if (player == null || !player.IsSpawned || player.OwnerClientId == me ||
+                    !player.TryGetComponent<KnightCombat>(out var combat)) continue;
+                GUI.color = combat.IsDown ? Color.gray : Color.white;
+                GUI.Label(new Rect(x, y, 180, 24), player.Value, bold);
+                GUI.color = Color.gray;
+                GUI.DrawTexture(new Rect(x, y + 26, 160, 6), Texture2D.whiteTexture);
+                GUI.color = new Color(.8f, .13f, .16f);
+                if (!combat.IsDown)
+                    GUI.DrawTexture(new Rect(x, y + 26, 160 * combat.HealthFraction, 6), Texture2D.whiteTexture);
+                y += 44;
+            }
+            GUI.color = saved;
         }
 
         void DrawVote(WaveDirector director, ulong me)

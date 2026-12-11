@@ -249,23 +249,37 @@ namespace Walogamejam.Combat
 
         void OnGUI()
         {
-            if (!IsSpawned || !IsOwner || knight == null) return;
+            if (!IsSpawned || !IsOwner || knight == null || Event.current.type != EventType.Repaint ||
+                Walogamejam.UI.UIPointer.PanelOpen || WaveDirector.Instance?.Phase == WavePhase.Defeat) return;
             style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 20, fontStyle = FontStyle.Bold };
             style.normal.textColor = Color.white;
             string text = null;
+            float progress = 0;
             if (knight.IsDown)
-                text = $"Yerdesin: hayalet modu (WASD, Space yukarı, Ctrl aşağı)  ·  Kaldırılma %{Mathf.RoundToInt(reviveProgress.Value * 100)}";
+            {
+                text = $"Hayalet modu  ·  Kaldırılma %{Mathf.RoundToInt(reviveProgress.Value * 100)}";
+                progress = reviveProgress.Value;
+            }
             else
-                foreach (var client in NetworkManager.ConnectedClientsList)
+                foreach (var obj in NetworkManager.SpawnManager.SpawnedObjectsList)
                 {
-                    if (client.PlayerObject == null || client.ClientId == OwnerClientId) continue;
-                    var other = client.PlayerObject.GetComponent<PlayerDownState>();
-                    if (other == null || !other.knight.IsDown) continue;
-                    if ((other.transform.position - transform.position).sqrMagnitude > reviveRadius * reviveRadius) continue;
-                    text = $"F basılı tut: kaldır  ·  %{Mathf.RoundToInt(other.reviveProgress.Value * 100)}";
+                    if (!obj.IsPlayerObject || obj.IsOwner || !obj.TryGetComponent<PlayerDownState>(out var other) ||
+                        other.knight == null || !other.knight.IsDown) continue;
+                    if ((other.transform.position - transform.position).sqrMagnitude > other.reviveRadius * other.reviveRadius) continue;
+                    progress = other.ReviveProgress;
+                    text = $"{Walogamejam.UI.KeyBindings.Display("Interact")} basılı tut · Kaldır  %{Mathf.RoundToInt(progress * 100)}";
                     break;
                 }
-            if (text != null) GUI.Label(new Rect(0, Screen.height * .62f, Screen.width, 40), text, style);
+            if (text == null) return;
+            GUI.Label(new Rect(0, Screen.height * .62f, Screen.width, 40), text, style);
+            var bar = new Rect(Screen.width * .5f - 90, Screen.height * .62f + 38, 180, 5);
+            var color = GUI.color;
+            GUI.color = Color.gray;
+            GUI.DrawTexture(bar, Texture2D.whiteTexture);
+            bar.width *= progress;
+            GUI.color = Color.white;
+            if (progress > 0) GUI.DrawTexture(bar, Texture2D.whiteTexture);
+            GUI.color = color;
         }
     }
 }

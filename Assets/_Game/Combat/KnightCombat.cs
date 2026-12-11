@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unity.Netcode;
+using Walogamejam.Economy;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Walogamejam.Player;
@@ -76,6 +77,21 @@ namespace Walogamejam.Combat
         double swingReady, nextManaTick;
         double hitMarkerEnd;
         public bool HitConfirmed => IsSpawned && Now < hitMarkerEnd;
+        PlayerWallet wallet;
+        float AugScale(AugStat stat) => Mathf.Max(.1f, 1f + .01f * (wallet != null ? wallet.Bonus(stat) : 0));
+        float Cooldown(float seconds, AugStat stat) => seconds / Mathf.Max(.1f, 1f + .01f * (wallet.Bonus(AugStat.Haste) + wallet.Bonus(stat)));
+        float AttackInterval => Mathf.Max(.18f, .45f / AugScale(AugStat.Tempo));
+
+        void DealHit(IKnightDamageTarget target, float damage, float distance)
+        {
+            int bonus = wallet.Bonus(AugStat.Damage) + wallet.Bonus(distance < 1.5f ? AugStat.Close : AugStat.Distant);
+            if (HealthFraction < .4f) bonus += wallet.Bonus(AugStat.Desperate);
+            if (target is Walogamejam.Enemies.MeleeEnemy enemy && enemy.IsBoss) bonus += wallet.Bonus(AugStat.Boss);
+            target.ReceiveKnightHit(damage * Mathf.Max(.1f, 1f + bonus * .01f), OwnerClientId);
+            if (target is Walogamejam.Enemies.MeleeEnemy && !IsDown)
+                health.Value = Mathf.Min(MaxHealth, health.Value + wallet.Bonus(AugStat.Siphon));
+        }
+
         double Now => NetworkManager.ServerTime.Time;
         public bool ShieldActive => !IsMage && IsSpawned && Now < shieldEnd.Value;
         public bool SlamLocked => IsSpawned && Now < lockEnd.Value;
@@ -97,6 +113,7 @@ namespace Walogamejam.Combat
         {
             sword = GetComponentInChildren<BroadswordMotion>();
             movement = GetComponent<PlayerMovement>();
+            wallet = GetComponent<PlayerWallet>();
             if (IsServer)
             {
                 maxHealthNow.Value = maxHealth;
@@ -139,17 +156,17 @@ namespace Walogamejam.Combat
             else if (attack.WasPressedThisFrame()) AttackRpc(false);
         }
 
-        [Rpc(SendTo.Server, RequireOwnership = true)]
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void UseShieldRpc()
         {
             if (IsMage) { EmpowerMage(); return; }
             if (health.Value <= 0 || ShieldActive || Now < shieldReady.Value || mana.Value < shieldCost) return;
             mana.Value -= shieldCost;
             shieldEnd.Value = Now + 8;
-            shieldReady.Value = (startShieldCooldownAfterEffect ? shieldEnd.Value : Now) + 12;
+            shieldReady.Value = (startShieldCooldownAfterEffect ? shieldEnd.Value : Now) + Cooldown(12, AugStat.QHaste);
         }
 
-        [Rpc(SendTo.Server, RequireOwnership = true)]
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void AttackRpc(bool heavy)
         {
             if (health.Value <= 0 || SlamLocked || Now < swingReady) return;
@@ -158,10 +175,10 @@ namespace Walogamejam.Combat
             {
                 if (Now < slamReady.Value || mana.Value < slamCost) return;
                 mana.Value -= slamCost;
-                slamReady.Value = Now + 5;
+                slamReady.Value = Now + Cooldown(5, AugStat.EHaste);
                 lockEnd.Value = Now + BroadswordMotion.SlamImpact + 1;
             }
-            swingReady = Now + 0.45;
+            swingReady = Now + AttackInterval;
             pendingSlam = heavy;
             pendingImpact = true;
             impactAt = Now + (heavy ? BroadswordMotion.SlamImpact : BroadswordMotion.SwingImpact);
@@ -180,7 +197,7 @@ namespace Walogamejam.Combat
             Vector3 origin = transform.position + Vector3.up * 0.95f;
             Vector3 forward = aimCamera.transform.forward;
             Vector3 center = heavy ? origin + transform.forward * 1.5f : origin;
-            var hits = Physics.OverlapSphere(center, heavy ? slamRadius : swingReach,
+            var hits = Physics.OverlapSphere(center, heavy ? slamRadius : swingReach * AugScale(AugStat.Range),
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             var struck = new HashSet<Component>();
             float damage = (heavy ? SlamDamage : SwingDamage) * (ShieldActive ? .8f : 1f);
@@ -197,7 +214,7 @@ namespace Walogamejam.Combat
                 if (Obstructed(origin, point, receiver)) continue;
                 struck.Add(receiver);
                 if (ally != null && !CanHitAlly(ally)) continue;
-                enemy.ReceiveKnightHit(damage, OwnerClientId);
+                DealHit(enemy, damage, offset.magnitude);
                 connected = true;
             }
             if (connected) ConfirmHitRpc();
@@ -260,7 +277,7 @@ namespace Walogamejam.Combat
         public void TakeDamage(float amount)
         {
             if (!IsSpawned || !IsServer || amount <= 0 || movement.IsDashing) return;
-            health.Value = Mathf.Max(0, health.Value - amount * (1 - armorReduction) * (ShieldActive ? 0.2f : 1f));
+            health.Value = Mathf.Max(0, health.Value - amount * Mathf.Max(.1f, 1 - .01f * wallet.Bonus(AugStat.Ward)) * (1 - armorReduction) * (ShieldActive ? 0.2f : 1f));
         }
     }
 }

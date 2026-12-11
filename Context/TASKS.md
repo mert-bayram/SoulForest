@@ -8,6 +8,10 @@ Durumlar: `BACKLOG`, `READY`, `IN_PROGRESS`, `BLOCKED`, `REVIEW`, `DONE`, `CANCE
 
 | İş | Sorumlu | Durum | Branch | Kapsam / sonuç |
 | --- | --- | --- | --- | --- |
+| Takım can göstergesi ve canlandırma istemi | Codex | REVIEW | main (yerel) | Sağda takım adı/canı, yerde gri bar. Canlandırma istemi yerel ağ nesnelerini ve atanmış etkileşim tuşunu kullanır, ilerlemeyi gösterir. Unity derlendi. İki istemciyle oynanış testi açık. |
+| Dalga geliri ve kişisel dükkân dengesi | Codex | REVIEW | main (yerel) | İlk dalgada kişi başı 500 temel altın, sonraki her dalgada +100. Artış boss dalgalarında da sürer. Oynanış dengesi ekip testi bekliyor. |
+| Saldırı uyarısı, maç HUD ve kişisel dükkân | Codex | REVIEW | main (yerel) | ForestArena solo Play Mode: iki dalga, kaçınma, ganimetle alım, tekrar istek koruması, ücretsiz yenileme, slot kilidi ve savaşta satın alma reddi doğrulandı. Dükkân Game görünümünde kontrol edildi. İki istemci ve Windows build bekliyor. |
+| Maç içi eklentiler | Codex | REVIEW | main (yerel) | Üç nadirlikte 10 kart, kişisel çekiliş ve stoklar. Solo Play Mode: 30 kart × 2 birikim, tek tek silme, üç satın alma, dokuz yenileme, bakiye ve otomatik seçim doğrulandı. Denge ve iki istemci testi açık. |
 | Ana menü ve hazır lobisi | Codex | IN_PROGRESS | main (yerel) | Host, Find Game, offline solo, dört slot ve maça geçiş. Unity derlemesi ve solo Play Mode testi geçti: dört slot, 75 sn / dost ateşi açık, hazır iptali, ayar kilidi ve maç başlangıcında ForestArena yüklemesi doğrulandı. Arenada dört doğma noktası mevcut; solo host oyuncusu zeminde doğrulandı. Relay iki istemci testi ve nihai çizimler bekliyor. |
 | Knight ve Mage vuruş hissi | Codex | REVIEW | main (yerel) | Knight öne yay çizerek vurur, katı engeller vuruşu keser. Mage atış ve mana dolumu pozu, iki sınıfta nişangah ve host onaylı isabet göstergesi eklendi. ForestArena solo testleri geçti; ağda ikinci istemci testi bekliyor. |
 | Başlangıç Mage ve Starwand | Codex | REVIEW | main (yerel) | Lobi seçimi, güncel ekip FBX modeli, menzilli saldırı, Q ve E. Solo ForestArena testi geçti. Çoklu istemci doğrulaması bekliyor. |

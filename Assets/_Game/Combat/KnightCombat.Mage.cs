@@ -1,4 +1,5 @@
 using Unity.Netcode;
+using Walogamejam.Economy;
 using UnityEngine;
 using Walogamejam.Network;
 
@@ -60,7 +61,7 @@ namespace Walogamejam.Combat
             if (health.Value <= 0 || Now < shieldReady.Value || mana.Value < shieldCost) return;
             mana.Value -= shieldCost;
             shieldEnd.Value = Now + 8;
-            shieldReady.Value = (startShieldCooldownAfterEffect ? shieldEnd.Value : Now) + 12;
+            shieldReady.Value = (startShieldCooldownAfterEffect ? shieldEnd.Value : Now) + Cooldown(12, AugStat.QHaste);
         }
 
         void CastWand(bool refill)
@@ -71,19 +72,20 @@ namespace Walogamejam.Combat
                 if (Now < slamReady.Value || mana.Value < cost) return;
                 mana.Value = MaxMana;
                 lockEnd.Value = Now + 1;
-                slamReady.Value = Now + 10;
+                slamReady.Value = Now + Cooldown(10, AugStat.EHaste);
                 WandRefillRpc(Now);
                 return;
             }
 
-            swingReady = Now + .45;
+            swingReady = Now + AttackInterval;
             var origin = aimCamera.transform.position;
             var direction = aimCamera.transform.forward;
-            var end = origin + direction * boltRange;
-            float nearest = boltRange;
+            float range = boltRange * AugScale(AugStat.Range);
+            var end = origin + direction * range;
+            float nearest = range;
             IKnightDamageTarget target = null;
             KnightCombat ally = null;
-            foreach (var hit in Physics.RaycastAll(origin, direction, boltRange, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            foreach (var hit in Physics.RaycastAll(origin, direction, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
                 if (hit.distance >= nearest || hit.transform.IsChildOf(transform)) continue;
                 nearest = hit.distance;
@@ -94,7 +96,7 @@ namespace Walogamejam.Combat
             float damage = boltDamage * strengthMultiplier * (Empowered ? 1.5f : 1f);
             if (target != null && (ally == null || CanHitAlly(ally)))
             {
-                target.ReceiveKnightHit(damage, OwnerClientId);
+                DealHit(target, damage, nearest);
                 ConfirmHitRpc();
             }
             ShowBoltRpc(end, Now);

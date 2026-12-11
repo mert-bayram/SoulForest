@@ -47,42 +47,44 @@ Başlangıç karakterleri class'ın ilk karakteridir. Aşağıdaki eşleme içer
 
 Mage sağ tık her silah için ayrı tasarlanacak. Bütün boş pasif/aktiflere olumlu ve olumsuz özellik birlikte tanımlanmalı; 5 sn yalnız henüz tanımlanmamış aktiflerin geçici cooldown'ıdır, gerçek tasarımın üzerine yazılmaz.
 
-## Eklenti yer tutucuları
+## Eklenti prototipleri
 
-Her nadirlikte 10 boş kayıt. Satın alma fiyatları nadirliğin sabit shop ürününe aittir; oyuncu alım başına 3 seçenekten birini seçer. Etkiler boş, slice için küçük bir alt havuz tasarlanacak.
+Kişisel dükkânda üç seçenek açılır. Bedeller gümüş 500, altın 1000, prizmatik 2000 altındır. Her etki maç boyunca birikir. Sayılar ilk oyun testi içindir. Yetenek hızı pozitifken bekleme süresi kısalır. Yakınlık hedef gövdesinin oyuncuya en yakın noktasına göre hesaplanır.
 
-| ID | İsim | Nadirlik / satın alma bedeli | Pozitif etki | Yan etki |
+İlham alınan eklentiler ve nadirlik listeleri. [Arena](https://wiki.leagueoflegends.com/en-us/Arena/Augments) · [ARAM Mayhem](https://arammayhem.com/augments/)
+
+| Kayıt | Eklenti | İlham | Fayda | Yan etki |
 | --- | --- | --- | --- | --- |
-| AUG-SILVER-01 | Gümüş Eklenti 1 | Gümüş / 500 gold | TBD | TBD |
-| AUG-SILVER-02 | Gümüş Eklenti 2 | Gümüş / 500 gold | TBD | TBD |
-| AUG-SILVER-03 | Gümüş Eklenti 3 | Gümüş / 500 gold | TBD | TBD |
-| AUG-SILVER-04 | Gümüş Eklenti 4 | Gümüş / 500 gold | TBD | TBD |
-| AUG-SILVER-05 | Gümüş Eklenti 5 | Gümüş / 500 gold | TBD | TBD |
-| AUG-SILVER-06 | Gümüş Eklenti 6 | Gümüş / 500 gold | TBD | TBD |
-| AUG-SILVER-07 | Gümüş Eklenti 7 | Gümüş / 500 gold | TBD | TBD |
-| AUG-SILVER-08 | Gümüş Eklenti 8 | Gümüş / 500 gold | TBD | TBD |
-| AUG-SILVER-09 | Gümüş Eklenti 9 | Gümüş / 500 gold | TBD | TBD |
-| AUG-SILVER-10 | Gümüş Eklenti 10 | Gümüş / 500 gold | TBD | TBD |
-| AUG-GOLD-01 | Altın Eklenti 1 | Altın / 1000 gold | TBD | TBD |
-| AUG-GOLD-02 | Altın Eklenti 2 | Altın / 1000 gold | TBD | TBD |
-| AUG-GOLD-03 | Altın Eklenti 3 | Altın / 1000 gold | TBD | TBD |
-| AUG-GOLD-04 | Altın Eklenti 4 | Altın / 1000 gold | TBD | TBD |
-| AUG-GOLD-05 | Altın Eklenti 5 | Altın / 1000 gold | TBD | TBD |
-| AUG-GOLD-06 | Altın Eklenti 6 | Altın / 1000 gold | TBD | TBD |
-| AUG-GOLD-07 | Altın Eklenti 7 | Altın / 1000 gold | TBD | TBD |
-| AUG-GOLD-08 | Altın Eklenti 8 | Altın / 1000 gold | TBD | TBD |
-| AUG-GOLD-09 | Altın Eklenti 9 | Altın / 1000 gold | TBD | TBD |
-| AUG-GOLD-10 | Altın Eklenti 10 | Altın / 1000 gold | TBD | TBD |
-| AUG-PRISMATIC-01 | Prizmatik Eklenti 1 | Prizmatik / 2000 gold | TBD | TBD |
-| AUG-PRISMATIC-02 | Prizmatik Eklenti 2 | Prizmatik / 2000 gold | TBD | TBD |
-| AUG-PRISMATIC-03 | Prizmatik Eklenti 3 | Prizmatik / 2000 gold | TBD | TBD |
-| AUG-PRISMATIC-04 | Prizmatik Eklenti 4 | Prizmatik / 2000 gold | TBD | TBD |
-| AUG-PRISMATIC-05 | Prizmatik Eklenti 5 | Prizmatik / 2000 gold | TBD | TBD |
-| AUG-PRISMATIC-06 | Prizmatik Eklenti 6 | Prizmatik / 2000 gold | TBD | TBD |
-| AUG-PRISMATIC-07 | Prizmatik Eklenti 7 | Prizmatik / 2000 gold | TBD | TBD |
-| AUG-PRISMATIC-08 | Prizmatik Eklenti 8 | Prizmatik / 2000 gold | TBD | TBD |
-| AUG-PRISMATIC-09 | Prizmatik Eklenti 9 | Prizmatik / 2000 gold | TBD | TBD |
-| AUG-PRISMATIC-10 | Prizmatik Eklenti 10 | Prizmatik / 2000 gold | TBD | TBD |
+| AUG-SILVER-01 | Küt Çelik | Blunt Force | +%12 normal saldırı hasarı | −8 azami mana |
+| AUG-SILVER-02 | Hafif Kabza | Deft | +%12 normal saldırı hızı | −%5 normal saldırı hasarı |
+| AUG-SILVER-03 | Ufuk Çentiği | Scoped Weapons | +%15 normal saldırı menzili | −8 azami can |
+| AUG-SILVER-04 | Ağır Yumruk | Heavy Hitter | +%16 yakın hasar (<1,5 m) | −%6 normal saldırı hızı |
+| AUG-SILVER-05 | Kan Yudumu | Goredrink | +2 düşmana isabet başına can | −10 azami mana |
+| AUG-SILVER-06 | Yağmur Ruhu | Ocean Soul | +1 can/sn | −%5 normal saldırı hasarı |
+| AUG-SILVER-07 | Zihinden Bedene | Mind to Matter | +20 azami can | −10 azami mana |
+| AUG-SILVER-08 | Son Çare | Escape Plan | +%20 can %40 altındayken hasar | −%8 normal saldırı menzili |
+| AUG-SILVER-09 | Gök Mührü | Blue Barrier | +%8 hasar direnci | −8 azami mana |
+| AUG-SILVER-10 | Son Dua | Ultimate Recursion | +%15 E yetenek hızı | −%8 Q yetenek hızı |
+| AUG-GOLD-01 | Yankı Halkası | Recursion | +%22 Q ve E yetenek hızı | −15 azami mana |
+| AUG-GOLD-02 | Yıldız Nişancısı | Skilled Sniper | +%32 dış menzil hasarı (≥1,5 m) | −%12 yakın hasar (<1,5 m) |
+| AUG-GOLD-03 | Geniş Kabza | Scopier Weapons | +%28 normal saldırı menzili | −%10 normal saldırı hızı |
+| AUG-GOLD-04 | Ay Bedeni | Celestial Body | +45 azami can | −%12 normal saldırı hasarı |
+| AUG-GOLD-05 | Ruh Emici | Soul Siphon | +4 düşmana isabet başına can | −%10 hasar direnci |
+| AUG-GOLD-06 | Taş Darbe | Armored Impact | +%30 yakın hasar (<1,5 m) | −%12 normal saldırı menzili |
+| AUG-GOLD-07 | Bereket Kesesi | Donation | +%30 kişisel altın | −%12 kişisel XP |
+| AUG-GOLD-08 | İlk Büyü | Bread and Butter | +%35 Q yetenek hızı | −%15 E yetenek hızı |
+| AUG-GOLD-09 | Son Büyü | Bread and Cheese | +%35 E yetenek hızı | −%15 Q yetenek hızı |
+| AUG-GOLD-10 | Taşan Pınar | Overflow | +50 azami mana | −18 azami can |
+| AUG-PRISMATIC-01 | Orman Devi | Goliath | +85 azami can | −%18 normal saldırı hızı |
+| AUG-PRISMATIC-02 | Cam Yürek | Glass Cannon | +%45 verilen hasar | −%28 hasar direnci |
+| AUG-PRISMATIC-03 | İkiz Vuruş | Dual Wield | +%65 normal saldırı hızı | −%22 normal saldırı hasarı |
+| AUG-PRISMATIC-04 | Dev Avcısı | Giant Slayer | +%85 boss hasarı | −22 azami can |
+| AUG-PRISMATIC-05 | Göğün Gözü | Scopiest Weapons | +%60 normal saldırı menzili | −%25 yakın hasar (<1,5 m) |
+| AUG-PRISMATIC-06 | Kadim Tekrar | Infinite Recursion | +%55 Q ve E yetenek hızı | −%18 normal saldırı hasarı |
+| AUG-PRISMATIC-07 | Yalın Güç | Back To Basics | +%65 normal saldırı hasarı | −%30 Q ve E yetenek hızı |
+| AUG-PRISMATIC-08 | Savaş Senfonisi | Symphony of War | +%65 yakın hasar (<1,5 m) | −%25 dış menzil hasarı (≥1,5 m) |
+| AUG-PRISMATIC-09 | Altın Yarığı | Goldrend | +%65 kişisel altın | −%18 hasar direnci |
+| AUG-PRISMATIC-10 | Büyük Atış | Big Shot | +%70 dış menzil hasarı (≥1,5 m) | −%20 normal saldırı hızı |
 
 ## Diğer içerik
 

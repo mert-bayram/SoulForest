@@ -105,7 +105,7 @@ namespace Walogamejam.Player
 
             TickDashRecharge(Time.deltaTime);
 
-            bool locked = MovementLocked || (knight != null && knight.SlamLocked);
+            bool locked = Walogamejam.UI.UIPointer.PanelOpen || MovementLocked || (knight != null && knight.SlamLocked);
             if (locked && dashTimeLeft > 0f)
             {
                 dashTimeLeft = 0f;
