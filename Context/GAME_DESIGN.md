@@ -66,7 +66,7 @@ Her karakterin sabit başlangıç silahı vardır; diğer eşlemeler TBD. Her si
 | --- | --- |
 | Sol tık | Normal saldırı; mana tüketmez |
 | Sağ tık Knight | İşlevsiz; blok yok |
-| Sağ tık Archer | Klasik nişan: hareket hızı ve fare hassasiyeti azalır; yakınlaşma miktarı TBD |
+| Sağ tık Archer | Klasik nişan: hareket hızı ve fare hassasiyeti azalır; yakınlaşma geçici ×1,3 (hareket/hassasiyet ×0,5, Inspector). Shortbow ve Archer Q/E uygulandı (claude/archer); yetenek gücü Archer Q/E süresini uzatır (geçici) |
 | Sağ tık Mage | Silaha bağlı alternatif saldırı; mana tüketir |
 | Q / E | Karakter / silah aktifi; ikisi de mana tüketir |
 | Shift basılı / Space | Sınırsız koşma / zıplama |

@@ -24,6 +24,8 @@ namespace Walogamejam.Enemies
         [SerializeField, Min(1)] float bossScale = 2.5f;
         [SerializeField, Min(0)] float bossXpDrop = 200;
         [SerializeField] Color bossColor = new(.45f, .1f, .6f);
+        [Tooltip("Boss bar materials (Assets/_Game/Materials/Runtime). Assigned on the prefab so the shaders are included in builds.")]
+        [SerializeField] Material healthBarBackMaterial, healthBarFillMaterial;
 
         [Header("Separation (host; enemies do not overlap, heavier bodies push lighter ones)")]
         [Tooltip("Extra gap kept between bodies, in metres.")]
@@ -260,22 +262,20 @@ namespace Walogamejam.Enemies
         void CreateHealthBar()
         {
             barRoot = new GameObject("Boss health bar").transform;
-            var back = Bar(barRoot, new Color(.1f, .1f, .1f));
+            var back = Bar(barRoot, healthBarBackMaterial);
             back.localScale = new Vector3(1, 1, .02f);
-            barFill = Bar(barRoot, new Color(.85f, .1f, .1f));
+            barFill = Bar(barRoot, healthBarFillMaterial);
             barRoot.localScale = new Vector3(2.4f, .22f, 1);
         }
 
-        static Transform Bar(Transform parent, Color color)
+        static Transform Bar(Transform parent, Material material)
         {
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Destroy(quad.GetComponent<Collider>());
             quad.transform.SetParent(parent, false);
             var renderer = quad.GetComponent<MeshRenderer>();
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", color);
-            renderer.SetPropertyBlock(block);
+            renderer.sharedMaterial = material;
             return quad.transform;
         }
     }

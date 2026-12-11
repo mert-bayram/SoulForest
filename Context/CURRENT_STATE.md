@@ -9,7 +9,7 @@ Bu dosya changelog değildir; tasarımın kayda alınması ile gameplay uygulama
 | Theme | Yan Etki; co-op ve incremental yan görevleri |
 | Game concept | Windows 1–4 oyunculu first-person sonsuz dalga hayatta kalma; kalıcı ilerleme |
 | Engine | Unity 6000.6.12f1; Universal 3D (URP) |
-| Implementation | Ana menü, Relay oturumu, hazır lobisi, FPS hareketi, Knight ve Mage seçimi, Broadsword ve Starwand saldırıları ve HUD mevcut. Host otoriteli dalga, yakın dövüş düşmanları, hayalet/revive ve maç sonucu entegre edildi. Boss dalgaları, altın/XP, level, stat paneli ve kalıcı gelişim eklendi. |
+| Implementation | Ana menü, Relay oturumu, hazır lobisi, FPS hareketi, Knight, Mage ve Archer seçimi, Broadsword, Starwand ve Shortbow saldırıları ve HUD mevcut. Host otoriteli dalga, yakın dövüş düşmanları, hayalet/revive ve maç sonucu entegre edildi. Boss dalgaları, altın/XP, level, stat paneli ve kalıcı gelişim eklendi. |
 | Infrastructure | Public Walogamejam deposu, Unity dosyaları ve Git LFS kuralları mevcut |
 | Automated checks | Repoda otomatik test ve CI akışı yok; mevcut doğrulamalar yerel ve elle çalıştırıldı |
 | Network choice | NGO 2.14.0 + Multiplayer Services 2.4.1 (Relay), Multiplayer Play Mode 3.0.0 kurulu |

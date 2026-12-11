@@ -11,7 +11,7 @@ namespace Walogamejam.Combat
         [SerializeField] Transform wandGrip;
         [SerializeField] Material boltMaterial;
         [SerializeField, Min(1)] float boltDamage = 20, boltRange = 45;
-        readonly NetworkVariable<bool> mage = new();
+        readonly NetworkVariable<CharacterClass> character = new();
         LineRenderer bolt;
         Camera aimCamera;
         double flashUntil, castStarted = double.NegativeInfinity;
@@ -32,28 +32,33 @@ namespace Walogamejam.Combat
                 if (Now >= flashUntil) bolt.enabled = false;
             }
         }
-        public bool IsMage => mage.Value;
+        public CharacterClass Character => character.Value;
+        public bool IsMage => character.Value == CharacterClass.Mage;
+        public bool IsArcher => character.Value == CharacterClass.Archer;
         public bool Empowered => IsMage && IsSpawned && Now < shieldEnd.Value;
 
         void InitializeLoadout()
         {
-            if (IsServer) mage.Value = GameSession.Instance != null && GameSession.Instance.SpawnAsMage(OwnerClientId);
+            if (IsServer) character.Value = GameSession.Instance != null ? GameSession.Instance.SpawnClass(OwnerClientId) : CharacterClass.Knight;
             if (wandGrip != null) wandRest = wandGrip.localRotation;
             aimCamera = GetComponentInChildren<Camera>(true);
-            mage.OnValueChanged += LoadoutChanged;
-            LoadoutChanged(false, IsMage);
+            character.OnValueChanged += LoadoutChanged;
+            InitializeArcher();
+            LoadoutChanged(CharacterClass.Knight, Character);
         }
 
         public override void OnNetworkDespawn()
         {
-            mage.OnValueChanged -= LoadoutChanged;
+            character.OnValueChanged -= LoadoutChanged;
+            ReleaseArcher();
             base.OnNetworkDespawn();
         }
 
-        void LoadoutChanged(bool previous, bool selected)
+        void LoadoutChanged(CharacterClass previous, CharacterClass selected)
         {
-            if (sword != null) sword.gameObject.SetActive(!selected);
-            if (wandGrip != null) wandGrip.gameObject.SetActive(selected);
+            if (sword != null) sword.gameObject.SetActive(selected == CharacterClass.Knight);
+            if (wandGrip != null) wandGrip.gameObject.SetActive(selected == CharacterClass.Mage);
+            if (bowGrip != null) bowGrip.gameObject.SetActive(selected == CharacterClass.Archer);
         }
 
         void EmpowerMage()

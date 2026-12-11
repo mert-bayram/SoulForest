@@ -39,3 +39,24 @@
     min-height: 36px;
     margin: 0 0 var(--spacing) 0;
 }
+
+/* Text fields (nickname, room code, …): dark input with light text, visible caret and selection. */
+.unity-base-text-field__input {
+    background-color: rgb(16, 28, 30);
+    border-color: rgb(92, 112, 110);
+    color: var(--text-color);
+    --unity-cursor-color: rgb(255, 226, 150);
+    --unity-selection-color: rgba(110, 165, 220, 0.6);
+}
+
+.unity-base-text-field__input:focus {
+    border-color: rgb(205, 193, 157);
+}
+
+.unity-base-text-field__input > .unity-text-element {
+    color: var(--text-color);
+}
+
+.unity-base-text-field__input > .unity-text-element--placeholder {
+    color: var(--muted-color);
+}

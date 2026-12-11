@@ -93,9 +93,9 @@ namespace Walogamejam.Combat
         }
 
         double Now => NetworkManager.ServerTime.Time;
-        public bool ShieldActive => !IsMage && IsSpawned && Now < shieldEnd.Value;
+        public bool ShieldActive => Character == Walogamejam.Network.CharacterClass.Knight && IsSpawned && Now < shieldEnd.Value;
         public bool SlamLocked => IsSpawned && Now < lockEnd.Value;
-        public Transform HeldWeapon => IsMage ? wandGrip : sword != null ? sword.transform : null;
+        public Transform HeldWeapon => IsMage ? wandGrip : IsArcher ? bowGrip : sword != null ? sword.transform : null;
         public bool IsDown => IsSpawned && health.Value <= 0;
         public float MaxHealth => maxHealthNow.Value > 0 ? maxHealthNow.Value : maxHealth;
         public float MaxMana => maxManaNow.Value > 0 ? maxManaNow.Value : maxMana;
@@ -135,7 +135,8 @@ namespace Walogamejam.Combat
             if (!IsSpawned) return;
             ShowShields();
             if (IsMage) UpdateWandPose();
-            if (!IsMage && sword != null) sword.Sample(visualSlam, (float)(Now - attackStarted));
+            UpdateArcher();
+            if (Character == Walogamejam.Network.CharacterClass.Knight && sword != null) sword.Sample(visualSlam, (float)(Now - attackStarted));
             if (IsServer && pendingImpact && Now >= impactAt)
             {
                 pendingImpact = false;
@@ -152,6 +153,12 @@ namespace Walogamejam.Combat
             }
             if (!IsOwner || Cursor.lockState != CursorLockMode.Locked) return;
             if (shield.WasPressedThisFrame()) UseShieldRpc();
+            if (IsArcher)
+            {
+                if (slam.WasPressedThisFrame()) AttackRpc(true);
+                else if (attack.WasPressedThisFrame()) ShootArrowRpc(aimCamera.transform.forward);
+                return;
+            }
             if (slam.WasPressedThisFrame()) AttackRpc(true);
             else if (attack.WasPressedThisFrame()) AttackRpc(false);
         }
@@ -160,6 +167,7 @@ namespace Walogamejam.Combat
         void UseShieldRpc()
         {
             if (IsMage) { EmpowerMage(); return; }
+            if (IsArcher) { ArcherHaste(); return; }
             if (health.Value <= 0 || ShieldActive || Now < shieldReady.Value || mana.Value < shieldCost) return;
             mana.Value -= shieldCost;
             shieldEnd.Value = Now + 8;
@@ -169,6 +177,7 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void AttackRpc(bool heavy)
         {
+            if (IsArcher) { if (heavy) QuickShot(); return; }
             if (health.Value <= 0 || SlamLocked || Now < swingReady) return;
             if (IsMage) { CastWand(heavy); return; }
             if (heavy)

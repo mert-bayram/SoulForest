@@ -47,7 +47,17 @@ namespace Walogamejam.Player
         public int DashCharges => dashCharges;
         public int MaxDashCharges => maxDashCharges;
         /// <summary>0..1 progress of the charge currently refilling (1 when full).</summary>
-        public float DashRechargeProgress => dashCharges >= maxDashCharges ? 1f : dashRechargeTimer / dashRechargeSeconds;
+        public float DashRechargeProgress => dashCharges >= maxDashCharges ? 1f : Mathf.Clamp01(dashRechargeTimer / RechargeSeconds);
+        /// <summary>Owner-side: seconds per dash charge while above 0 (e.g. Archer Q), otherwise the Inspector value.</summary>
+        public float DashRechargeOverride { get; set; }
+        float RechargeSeconds => DashRechargeOverride > 0f ? DashRechargeOverride : dashRechargeSeconds;
+
+        /// <summary>Owner-side: fill every dash charge at once (Archer Q).</summary>
+        public void RefillDashCharges()
+        {
+            dashCharges = maxDashCharges;
+            dashRechargeTimer = 0f;
+        }
 
         /// <summary>Set by other systems (e.g. down state) to stop movement input. Owner-side only.</summary>
         public bool MovementLocked { get; set; }
@@ -176,9 +186,9 @@ namespace Walogamejam.Player
             if (dashCharges >= maxDashCharges)
                 return;
             dashRechargeTimer += dt;
-            if (dashRechargeTimer >= dashRechargeSeconds)
+            if (dashRechargeTimer >= RechargeSeconds)
             {
-                dashRechargeTimer -= dashRechargeSeconds;
+                dashRechargeTimer -= RechargeSeconds;
                 dashCharges++;
                 if (dashCharges >= maxDashCharges)
                     dashRechargeTimer = 0f;

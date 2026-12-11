@@ -97,16 +97,18 @@ namespace Walogamejam.Network
             try
             {
                 await SignInAsync();
+                var region = await ResolveRegionAsync();
                 var options = new SessionOptions
                 {
                     MaxPlayers = maxPlayers,
                     IsPrivate = isPrivate,
                     Name = PlayerProfile.Nickname + " · Orman",
                     PlayerProperties = LobbyPlayerProperties(),
-                }.WithRelayNetwork();
+                }.WithRelayNetwork(new RelayNetworkOptions(region, preserveRegion: true)); // preserve: region is stored in the session for display
 
                 session = await MultiplayerService.Instance.CreateSessionAsync(options);
                 EnterSession(Mode.Host);
+                LogRelayRegion(region);
                 return null;
             }
             catch (Exception e)
@@ -140,6 +142,7 @@ namespace Walogamejam.Network
                 session = byId ? await MultiplayerService.Instance.JoinSessionByIdAsync(code, options)
                     : await MultiplayerService.Instance.JoinSessionByCodeAsync(code.ToUpperInvariant(), options);
                 EnterSession(Mode.Client);
+                LogRelayRegion(null);
                 return null;
             }
             catch (Exception e)

@@ -94,6 +94,9 @@ namespace Walogamejam.UI
             Ability(width - 130, bottom - 76, "Q", knight.ShieldWait);
             Ability(width - 70, bottom - 76, "E", knight.SlamWait);
             if (knight.Empowered) GUI.Label(new Rect(mid - 30, bottom - 64, 60, 24), "+50%", centered);
+            string archerState = knight.ArcherHasted ? "HIZ +50%" : knight.ArcherSlowed ? "YAVAŞ −50%" : null;
+            if (knight.QuickShotActive) archerState = archerState == null ? "HIZLI OK" : archerState + " · HIZLI OK";
+            if (archerState != null) GUI.Label(new Rect(mid - 90, bottom - 64, 180, 24), archerState, centered);
             if (knight.ShieldActive)
                 for (int i = -1; i <= 1; i++)
                     GUI.Label(new Rect(mid + i * 20 - 10, bottom - 62, 20, 22), "⬟", centered);

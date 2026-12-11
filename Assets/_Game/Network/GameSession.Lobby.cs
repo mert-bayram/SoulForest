@@ -9,6 +9,9 @@ using UnityEngine.SceneManagement;
 
 namespace Walogamejam.Network
 {
+    // Lobby class choice; the "character" player property stores the lower-case name.
+    public enum CharacterClass : byte { Knight, Mage, Archer }
+
     public partial class GameSession
     {
         public bool InLobby { get; private set; }
@@ -20,25 +23,37 @@ namespace Walogamejam.Network
         public int Countdown => deadline < 0 ? 0 : Mathf.Max(1, Mathf.CeilToInt(deadline - Time.unscaledTime));
         public IReadOnlyList<IReadOnlyPlayer> Members => session?.Players;
         public string HostId => session?.Host;
-        bool soloReady, starting, soloMage;
-        public bool LocalMage => session == null ? soloMage : MageSelected(session.CurrentPlayer);
-        public static bool MageSelected(IReadOnlyPlayer player) =>
-            player.Properties.TryGetValue("character", out var value) && value.Value == "mage";
-
-        public bool SpawnAsMage(ulong clientId)
+        bool soloReady, starting;
+        CharacterClass soloCharacter;
+        public CharacterClass LocalCharacter => session == null ? soloCharacter : CharacterOf(session.CurrentPlayer);
+        public bool LocalMage => LocalCharacter == CharacterClass.Mage;
+        public static CharacterClass CharacterOf(IReadOnlyPlayer player)
         {
-            if (session == null) return soloMage;
-            return session.Players.Any(p => MageSelected(p) && p.Properties.TryGetValue("client", out var value)
-                && ulong.TryParse(value.Value, out var id) && id == clientId);
+            if (!player.Properties.TryGetValue("character", out var value)) return CharacterClass.Knight;
+            return value.Value switch { "mage" => CharacterClass.Mage, "archer" => CharacterClass.Archer, _ => CharacterClass.Knight };
         }
+        public static bool MageSelected(IReadOnlyPlayer player) => CharacterOf(player) == CharacterClass.Mage;
 
-        public async Task SelectMageAsync(bool mage)
+        // Class chosen in the lobby by the player that owns this network client (host applies it at spawn).
+        public CharacterClass SpawnClass(ulong clientId)
+        {
+            if (session == null) return soloCharacter;
+            foreach (var p in session.Players)
+                if (p.Properties.TryGetValue("client", out var value) && ulong.TryParse(value.Value, out var id) && id == clientId)
+                    return CharacterOf(p);
+            return CharacterClass.Knight;
+        }
+        public bool SpawnAsMage(ulong clientId) => SpawnClass(clientId) == CharacterClass.Mage;
+
+        public Task SelectMageAsync(bool mage) => SelectCharacterAsync(mage ? CharacterClass.Mage : CharacterClass.Knight);
+
+        public async Task SelectCharacterAsync(CharacterClass character)
         {
             if (!InLobby || IsBusy || starting || LocalReady) return;
-            if (session == null) { soloMage = mage; return; }
+            if (session == null) { soloCharacter = character; return; }
             await SaveLobbyChange(async () =>
             {
-                session.CurrentPlayer.SetProperty("character", new PlayerProperty(mage ? "mage" : "knight"));
+                session.CurrentPlayer.SetProperty("character", new PlayerProperty(character.ToString().ToLowerInvariant()));
                 await session.SaveCurrentPlayerDataAsync();
             });
         }

@@ -144,7 +144,7 @@ namespace Walogamejam.UI
 
         void DrawList(WaveDirector director, ulong me)
         {
-            float w = 520, row = 34, h = 60 + players.Length * row;
+            float w = 520, row = 34, h = 90 + players.Length * row;
             var area = new Rect(Screen.width - w - 40, 140, w, h);
             GUI.Box(area, GUIContent.none);
             GUI.Box(area, GUIContent.none);
@@ -166,6 +166,8 @@ namespace Walogamejam.UI
                 GUI.enabled = true;
                 y += row;
             }
+            var region = GameSession.Instance != null ? GameSession.Instance.RelayRegion : null;
+            GUI.Label(new Rect(area.x + 16, y + 4, w - 32, 26), "Sunucu bölgesi: " + (region ?? "bilinmiyor"), cell);
         }
 
         string NameOf(ulong clientId)

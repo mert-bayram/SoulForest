@@ -6,14 +6,14 @@ namespace Walogamejam.Enemies
     public sealed class LootOrb : MonoBehaviour
     {
         const float ScatterTime = .45f, ArcHeight = 1.2f, FlyTimeout = 1.5f;
-        static readonly Color GoldColor = new(1f, .8f, .1f), XpColor = new(.2f, .85f, 1f);
 
         Vector3 origin, landing;
         Transform target;
         float born, flyStart, speed;
         bool flying;
 
-        public static LootOrb Create(LootKind kind, Vector3 origin, Vector3 landing)
+        // material: asset assigned on WaveDirector (Assets/_Game/Materials/Runtime) so its shader ships in the build.
+        public static LootOrb Create(LootKind kind, Material material, Vector3 origin, Vector3 landing)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = kind == LootKind.Gold ? "Gold orb" : "XP orb";
@@ -21,11 +21,7 @@ namespace Walogamejam.Enemies
             go.transform.localScale = Vector3.one * (kind == LootKind.Gold ? .28f : .22f);
             var renderer = go.GetComponent<MeshRenderer>();
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var color = kind == LootKind.Gold ? GoldColor : XpColor;
-            var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", color);
-            block.SetColor("_EmissionColor", color);
-            renderer.SetPropertyBlock(block);
+            renderer.sharedMaterial = material;
             var orb = go.AddComponent<LootOrb>();
             orb.origin = origin + Vector3.up * .5f;
             orb.landing = landing;

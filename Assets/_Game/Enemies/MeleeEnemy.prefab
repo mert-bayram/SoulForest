@@ -203,3 +203,20 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   speed: 4
   health: 50
+  damage: 10
+  stopDistance: 1.1
+  attackRange: 1.6
+  attackCooldown: 1.2
+  xpDrop: 10
+  bossSpeed: 2.6
+  bossHealth: 600
+  bossDamage: 25
+  bossScale: 2.5
+  bossXpDrop: 200
+  bossColor: {r: 0.45, g: 0.1, b: 0.6, a: 1}
+  healthBarBackMaterial: {fileID: 2100000, guid: 173d2f5301a420e47b43b5ab5e6b0990, type: 2}
+  healthBarFillMaterial: {fileID: 2100000, guid: e92683b35cc42084ca819df989bdfc83, type: 2}
+  separationPadding: 0.15
+  separationStrength: 0.5
+  windup: 0.45
+  bossWindup: 0.85

@@ -19,6 +19,8 @@ namespace Walogamejam.Enemies
         [SerializeField, Min(.1f)] float magnetRadius = 3.5f;
         [Tooltip("Orbs cannot be picked up while still flying out after the kill.")]
         [SerializeField, Min(0)] float settleSeconds = .5f;
+        [Tooltip("Orb materials (Assets/_Game/Materials/Runtime). Must be assigned here so the shaders are included in builds.")]
+        [SerializeField] Material goldOrbMaterial, xpOrbMaterial;
 
         struct Orb
         {
@@ -160,7 +162,7 @@ namespace Walogamejam.Enemies
         void SpawnLootRpc(Vector3 origin, int[] ids, byte[] kinds, Vector3[] landings)
         {
             for (int i = 0; i < ids.Length; i++)
-                views[ids[i]] = LootOrb.Create((LootKind)kinds[i], origin, landings[i]);
+                views[ids[i]] = LootOrb.Create((LootKind)kinds[i], (LootKind)kinds[i] == LootKind.Gold ? goldOrbMaterial : xpOrbMaterial, origin, landings[i]);
         }
 
         [Rpc(SendTo.ClientsAndHost)]

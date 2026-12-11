@@ -14,7 +14,7 @@ namespace Walogamejam.Combat
         [SerializeField, Min(.1f)] float reviveSeconds = 4f, reviveRadius = 2.5f;
         [SerializeField, Range(.05f, 1f)] float reviveHealth = .5f;
         [SerializeField, Min(.1f)] float ghostSpeed = 9f, ghostSensitivity = .1f;
-        [Tooltip("Optional transparent material made by the team. Empty: a runtime transparent copy of the body material.")]
+        [Tooltip("Transparent ghost material (Assets/_Game/Materials/Runtime/Ghost). Assigned on the prefab so its shader is included in builds.")]
         [SerializeField] Material ghostMaterial;
 
         readonly NetworkVariable<Vector3> ghostPosition = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -26,7 +26,6 @@ namespace Walogamejam.Combat
         PlayerLook look;
         Transform visual, ghost;
         Camera ghostCamera;
-        Material runtimeMaterial;
         InputAction move, lookAction, up, down, interact;
         float yaw, pitch;
         bool wasDown;
@@ -59,7 +58,6 @@ namespace Walogamejam.Combat
         {
             if (droppedWeapon != null) Destroy(droppedWeapon);
             if (ghost != null) Destroy(ghost.gameObject);
-            if (runtimeMaterial != null) Destroy(runtimeMaterial);
             base.OnDestroy();
         }
 
@@ -159,7 +157,7 @@ namespace Walogamejam.Combat
             body.transform.localScale = new Vector3(.7f, .55f, .7f);
             var renderer = body.GetComponent<MeshRenderer>();
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            renderer.sharedMaterial = ghostMaterial != null ? ghostMaterial : RuntimeGhostMaterial();
+            renderer.sharedMaterial = ghostMaterial;
             ghost = new GameObject("Ghost root").transform;
             body.transform.SetParent(ghost, false);
             renderer.enabled = !IsOwner; // the owner looks out of the ghost
@@ -170,23 +168,6 @@ namespace Walogamejam.Combat
                 ghostCamera.gameObject.AddComponent<AudioListener>();
             }
             ghost.gameObject.SetActive(false);
-        }
-
-        Material RuntimeGhostMaterial()
-        {
-            var source = visual != null ? visual.GetComponentInChildren<Renderer>() : null;
-            runtimeMaterial = source != null ? new Material(source.sharedMaterial) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            var m = runtimeMaterial;
-            m.SetFloat("_Surface", 1);
-            m.SetFloat("_Blend", 0);
-            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            m.SetFloat("_ZWrite", 0);
-            m.SetOverrideTag("RenderType", "Transparent");
-            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
-            m.SetColor("_BaseColor", new Color(.7f, .85f, 1f, .35f));
-            return m;
         }
 
         void FlyGhost()

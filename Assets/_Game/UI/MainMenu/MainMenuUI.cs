@@ -40,7 +40,12 @@ namespace Walogamejam.UI
             var nick = Get<TextField>("nickname");
             nick.SetValueWithoutNotify(PlayerProfile.Nickname);
             nick.RegisterValueChangedCallback(e => PlayerProfile.Nickname = e.newValue);
-            Btn("create-page").clicked += () => { if (HasName()) Show("create"); };
+            Btn("create-page").clicked += () => { if (HasName()) { Show("create"); RefreshRegions(); } };
+            Get<DropdownField>("region").RegisterValueChangedCallback(e =>
+            {
+                int i = Get<DropdownField>("region").index;
+                if (i >= 0 && i < regionIds.Count) GameSession.RegionSetting = regionIds[i];
+            });
             Btn("find-page").clicked += () => { if (HasName()) { Show("find"); RefreshRooms(); } };
             Btn("back").clicked += () => Show(page == "progress" ? progressReturn : "home");
             Btn("progress-page").clicked += () => ShowProgress("home");
@@ -54,7 +59,7 @@ namespace Walogamejam.UI
             Btn("refresh").clicked += RefreshRooms;
             Btn("quit-button").clicked += Application.Quit;
             Btn("leave").clicked += async () => await Session.LeaveAsync();
-            Btn("character").clicked += async () => await Session.SelectMageAsync(!Session.LocalMage);
+            Btn("character").clicked += async () => await Session.SelectCharacterAsync((CharacterClass)(((int)Session.LocalCharacter + 1) % 3));
             Btn("ready").clicked += async () => await Session.ToggleReadyAsync();
             Btn("plus").clicked += async () => await Session.ConfigureAsync(Session.WaveInterval + 5, Session.FriendlyFire);
             Btn("minus").clicked += async () => await Session.ConfigureAsync(Session.WaveInterval - 5, Session.FriendlyFire);
@@ -139,6 +144,41 @@ namespace Walogamejam.UI
             finally { working = false; if (this != null) Root.SetEnabled(true); }
         }
 
+        // Host region: Auto (default) / nearest Europe region to Turkey / every Relay region.
+        readonly System.Collections.Generic.List<string> regionIds = new();
+        async void RefreshRegions()
+        {
+            var field = Get<DropdownField>("region");
+            var labels = new System.Collections.Generic.List<string> { "Otomatik (en düşük ping)", "Türkiye'ye en yakın Avrupa" };
+            regionIds.Clear();
+            regionIds.Add(GameSession.AutoRegion);
+            regionIds.Add(GameSession.NearestEuropeToTurkey);
+            void Apply()
+            {
+                field.choices = new System.Collections.Generic.List<string>(labels);
+                int i = regionIds.IndexOf(GameSession.RegionSetting);
+                field.SetValueWithoutNotify(labels[i < 0 ? 0 : i]);
+            }
+            Apply();
+            try
+            {
+                var regions = await GameSession.ListRelayRegionsAsync();
+                if (this == null || page != "create") return;
+                var ids = new System.Collections.Generic.List<string>();
+                foreach (var r in regions) ids.Add(r.Id);
+                var nearest = GameSession.NearestEuropeRegion(ids);
+                if (nearest != null) labels[1] += $" ({nearest})";
+                Debug.Log("[Relay] Mevcut bölgeler: " + string.Join(", ", ids));
+                foreach (var r in regions)
+                {
+                    regionIds.Add(r.Id);
+                    labels.Add(string.IsNullOrEmpty(r.Description) ? r.Id : $"{r.Id} · {r.Description}");
+                }
+                Apply();
+            }
+            catch (Exception ex) { if (this != null && page == "create") Status("Bölge listesi alınamadı: " + ex.Message); }
+        }
+
         int queryVersion;
         async void RefreshRooms()
         {
@@ -172,7 +212,12 @@ namespace Walogamejam.UI
             var code = Btn("copy");
             code.style.display = string.IsNullOrEmpty(s.SessionCode) ? DisplayStyle.None : DisplayStyle.Flex;
             code.text = "Oda kodunu kopyala   " + s.SessionCode;
-            Btn("character").text = s.LocalMage ? "‹   Mage · Gandalf / Starwand   ›" : "‹   Knight · Garen / Broadsword   ›";
+            Btn("character").text = s.LocalCharacter switch
+            {
+                CharacterClass.Mage => "‹   Mage · Gandalf / Starwand   ›",
+                CharacterClass.Archer => "‹   Archer · Ishida / Shortbow   ›",
+                _ => "‹   Knight · Garen / Broadsword   ›"
+            };
             Btn("character").SetEnabled(s.InLobby && !s.LocalReady && !s.IsBusy);
             Btn("ready").text = s.LocalReady ? "Hazır durumunu kaldır" : "Hazırım";
             Btn("ready").SetEnabled(!s.IsBusy && s.InLobby);
@@ -187,14 +232,14 @@ namespace Walogamejam.UI
             Status(s.LobbyError);
             string key = $"{s.LocalReady}/{s.IsBusy}";
             if (s.Members != null)
-                foreach (var p in s.Members) key += $"/{p.Id}/{GameSession.MemberName(p)}/{GameSession.MageSelected(p)}/{GameSession.Ready(p)}";
+                foreach (var p in s.Members) key += $"/{p.Id}/{GameSession.MemberName(p)}/{GameSession.CharacterOf(p)}/{GameSession.Ready(p)}";
             if (rosterKey == key) return;
             rosterKey = key;
             var list = Get<VisualElement>("members");
             list.Clear();
             if (s.Members == null) AddMember(list, PlayerProfile.Nickname, s.LocalReady, null);
             else foreach (var p in s.Members)
-                AddMember(list, GameSession.MemberName(p) + (GameSession.MageSelected(p) ? " · Mage" : " · Knight") + (p.Id == s.HostId ? "  (Host)" : ""), GameSession.Ready(p),
+                AddMember(list, GameSession.MemberName(p) + " · " + GameSession.CharacterOf(p) + (p.Id == s.HostId ? "  (Host)" : ""), GameSession.Ready(p),
                     s.CurrentMode == GameSession.Mode.Host && p.Id != s.HostId ? p.Id : null);
             for (int i = list.childCount; i < 4; i++) AddMember(list, "Boş yer", false, null, true);
         }
