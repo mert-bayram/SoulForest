@@ -144,7 +144,7 @@ namespace Walogamejam.Economy
             if (IsOwner && SpendingOpen && SkillPoints >= Cost(stat)) UpgradeRpc(stat);
         }
 
-        [Rpc(SendTo.Server, RequireOwnership = true)]
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void UpgradeRpc(PlayerStat stat)
         {
             if ((int)stat >= StatCount || !SpendingOpen) return;
@@ -156,7 +156,7 @@ namespace Walogamejam.Economy
         }
 
         // Permanent bonuses live in the owner's local save; the host trusts the reported ranks after clamping (co-op).
-        [Rpc(SendTo.Server, RequireOwnership = true)]
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void ReportPrestigeRpc(int gold, int xp, int health)
         {
             prestigeGold = Mathf.Clamp(gold, 0, PersistentProgress.MaxRank);
@@ -165,22 +165,22 @@ namespace Walogamejam.Economy
             ServerApply();
         }
 
-        void ServerApply()
+        internal void ServerApply()
         {
             if (!IsServer) return;
             if (wallet != null)
             {
-                wallet.GoldMultiplier = 1 + PersistentProgress.Bonus(PrestigeUpgrade.GoldGain, prestigeGold);
-                wallet.XpMultiplier = 1 + PersistentProgress.Bonus(PrestigeUpgrade.XpGain, prestigeXp);
+                wallet.GoldMultiplier = Mathf.Max(0f, 1 + PersistentProgress.Bonus(PrestigeUpgrade.GoldGain, prestigeGold) + .01f * wallet.Bonus(AugStat.Gold));
+                wallet.XpMultiplier = Mathf.Max(0f, 1 + PersistentProgress.Bonus(PrestigeUpgrade.XpGain, prestigeXp) + .01f * wallet.Bonus(AugStat.XP));
             }
             if (knight == null || !knight.IsSpawned) return;
             float health = knight.BaseMaxHealth * (1 + PersistentProgress.Bonus(PrestigeUpgrade.StartHealth, prestigeHealth))
-                           + maxHealthPerPoint * Rank(PlayerStat.MaxHealth);
-            knight.ServerSetStats(health,
-                knight.BaseMaxMana + manaPerPoint * Rank(PlayerStat.Mana),
-                regenPerPoint * Rank(PlayerStat.HealthRegen),
+                           + maxHealthPerPoint * Rank(PlayerStat.MaxHealth) + 20 * wallet.Stacks(2) - 5 * wallet.Stacks(1);
+            knight.ServerSetStats(health + wallet.Bonus(AugStat.Health),
+                knight.BaseMaxMana + manaPerPoint * Rank(PlayerStat.Mana) + 20 * wallet.Stacks(1) - 5 * wallet.Stacks(0) + wallet.Bonus(AugStat.Mana),
+                regenPerPoint * Rank(PlayerStat.HealthRegen) + wallet.Bonus(AugStat.Regen),
                 ArmorReduction(Rank(PlayerStat.Armor)),
-                1 + strengthPerPoint * Rank(PlayerStat.Strength),
+                Mathf.Max(.1f, 1 + strengthPerPoint * Rank(PlayerStat.Strength) + .15f * wallet.Stacks(0) - .05f * wallet.Stacks(2) + .01f * wallet.Bonus(AugStat.Attack)),
                 1 + abilityPowerPerPoint * Rank(PlayerStat.AbilityPower));
         }
 

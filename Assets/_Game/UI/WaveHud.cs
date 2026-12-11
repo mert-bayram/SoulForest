@@ -17,15 +17,11 @@ namespace Walogamejam.UI
             style.normal.textColor = Color.white;
             string text = director.Phase switch
             {
-                WavePhase.Active => $"Dalga {director.Wave}{(director.IsBossWave ? "  ·  BOSS" : "")}  ·  Kalan düşman: {director.EnemiesRemaining}",
+                WavePhase.Active => $"Dalga {director.Wave}{(director.IsBossWave ? "  ·  BOSS" : "")}",
                 WavePhase.Defeat => $"YENİLGİ  ·  Herkes yerde  ·  Ulaşılan dalga: {director.Wave}",
                 _ => $"Dalga {director.Wave} tamamlandı  ·  Sonraki dalga: {Mathf.CeilToInt(director.PrepRemaining)} sn",
             };
             GUI.Label(new Rect(0, 12, Screen.width, 40), text, style);
-            var wallet = PlayerWallet.Local;
-            var progression = PlayerProgression.Local;
-            string level = progression != null ? $"  ·  Level {progression.Level}{(progression.SkillPoints > 0 ? $"  ·  Skill point: {progression.SkillPoints} (Tab)" : "")}" : "";
-            if (wallet != null) GUI.Label(new Rect(0, 44, Screen.width, 32), $"Altın: {wallet.Gold}  ·  XP: {wallet.Xp}{level}", style);
             if (Time.unscaledTime < PlayerProgression.LevelUpUntil)
             {
                 banner ??= new GUIStyle(style) { fontSize = 42, alignment = TextAnchor.MiddleCenter };

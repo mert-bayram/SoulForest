@@ -61,6 +61,8 @@ namespace Walogamejam.Enemies
         int toSpawn;
         double nextGroup;
         bool bossPending;
+        int wavePlayers = 1;
+        int goldPerNormal, extraGoldDrops, bossGoldPerPlayer;
         float waveHealthMul = 1, waveDamageMul = 1, waveBossHealthMul = 1, waveSpeedMul = 1;
 
         public int Wave => wave.Value;
@@ -166,6 +168,8 @@ namespace Walogamejam.Enemies
                 PlayerWallet.ServerResetAll();
                 PlayerProgression.ServerResetAll(); // after the wallet: re-applies permanent gold/XP multipliers
             }
+            foreach (var client in NetworkManager.ConnectedClientsList)
+                client.PlayerObject?.GetComponent<PlayerWallet>()?.ResolvePendingDraw();
             // Difficulty is fixed for the whole wave; recomputed next wave from the connected player count.
             int players = Mathf.Max(1, CountPlayers());
             int growthSteps = (number - 1) / bossEvery; // 1-5: 0, 6-10: 1, 11-15: 2 ...
@@ -174,7 +178,9 @@ namespace Walogamejam.Enemies
             waveBossHealthMul = 1 + bossHealthPerExtraPlayer * (players - 1);
             waveSpeedMul = Mathf.Min(1 + speedGrowthPerWave * (number - 1), maxSpeedMultiplier);
             bool isBoss = number % bossEvery == 0;
-            float normals = (baseEnemies + extraEnemiesPerWave * (number - 1)) * (1 + normalCountPerExtraPlayer * (players - 1));
+            wavePlayers = players;
+            float countScale = 1 + normalCountPerExtraPlayer * (players - 1);
+            float normals = (baseEnemies + extraEnemiesPerWave * (number - 1)) * countScale;
             if (isBoss) normals *= bossWaveNormalScale;
 
             readyIds.Clear(); // ready resets every wave
@@ -183,6 +189,11 @@ namespace Walogamejam.Enemies
             bossWave.Value = isBoss;
             bossPending = isBoss;
             toSpawn = Mathf.RoundToInt(normals);
+            int budget = 500 + 100 * (number - 1);
+            bossGoldPerPlayer = isBoss ? (toSpawn == 0 ? budget : budget / 2) : 0;
+            int normalBudget = budget - bossGoldPerPlayer;
+            goldPerNormal = normalBudget / Mathf.Max(1, toSpawn);
+            extraGoldDrops = normalBudget % Mathf.Max(1, toSpawn);
             remaining.Value = toSpawn + (isBoss ? 1 : 0);
             nextGroup = Now;
         }

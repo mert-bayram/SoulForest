@@ -35,7 +35,18 @@ namespace Walogamejam.Enemies
         readonly List<ulong> collectedTargets = new();
         int nextOrbId;
 
-        // Host only: called by an enemy when it dies.
+        internal void DropEnemyLoot(Vector3 at, float xp, bool boss, ulong killer)
+        {
+            if (!IsServer || phase.Value != WavePhase.Active) return;
+            int share = boss ? bossGoldPerPlayer : goldPerNormal;
+            if (!boss && extraGoldDrops > 0)
+            {
+                share++;
+                extraGoldDrops--;
+            }
+            DropLoot(at, share * wavePlayers, xp, boss, killer);
+        }
+
         public void DropLoot(Vector3 at, float gold, float xp, bool boss, ulong killer)
         {
             if (!IsServer || phase.Value == WavePhase.Defeat) return;

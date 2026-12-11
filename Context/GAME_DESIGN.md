@@ -101,6 +101,7 @@ Tablodaki tuşlar varsayılandır. Ana menüdeki “Tuş ayarları” ekranında
 
 - Her düşman altın/XP düşürür; görsel olarak saçılır, yaklaşan oyuncuya uçar. Yerdeki oyuncu da toplar.
 - Öldüren/toplayan fark etmez: bağlı oyunculara eşit bölünür, sonra kişinin multiplier'ı kendi payına uygulanır. Yerdekiler pay alır, kopanlar almaz. 100/4 = 25; ×1,20 bonuslu 30 alır, diğerlerinin payı değişmez.
+- Tamamlanan dalganın kişi başı temel altını 500 + 100 × (dalga − 1). Ekip bütçesi dalga başındaki oyuncu sayısıyla çarpılır ve düşmanlardan düşer. Boss dalgasında normal düşmanlar varsa altının yarısını boss taşır. İlk beş dalga kişisel çarpan öncesi sırasıyla 500, 600, 700, 800 ve 900 altın verir.
 - Wave sonunda yerde kalan altın/XP otomatik toplanır ve eşit bölünür; küreler görsel olarak onları düşüren düşmanı öldüren oyuncuya (ayrıldıysa en yakın oyuncuya) uçar. Yuvarlama/bonus birleştirme TBD.
 - Wave sonunda kazanılan level sayısı hesaplanır; her level 1 skill point. Harcanmayan puan maç içinde birikir.
 - Sol panelde küçük oklarla yalnız max health, health regen, armor, mana, strength ve ability power geliştirilir. Attack speed ve projectile speed level/skill point ile geliştirilemez; başka kaynaklardan değişip değişmeyeceği ayrıca belirlenecek. Değer/formüller TBD.
@@ -110,11 +111,13 @@ Tablodaki tuşlar varsayılandır. Ana menüdeki “Tuş ayarları” ekranında
 
 ## Hazırlık, shop, eklenti, banka
 
+Oynanabilir prototipte dört kişisel slot için geçici denge: Kızıl diken (180 altın, +%15 normal saldırı, −5 azami mana), Ay taşı (120 altın, +20 azami mana, −5 azami can), Kabuk tılsımı (150 altın, +20 azami can, −%5 normal saldırı). Her satın alma maç boyunca birikir. Ücretli yenileme 30 altından başlar. Üç nadirlikte eklenti çekilişi dükkânda uygulanmıştır. Kartlar CONTENT_CATALOG.md içinde listelenir. Turret ve banka sonraki kapsamdadır.
+
 - Hazırlıkta “Hazırım” (H): bağlı tüm oyuncular (ayakta ve yerdeki) hazırsa kalan süre atlanır, sonraki wave başlar. Ekranın üstünde “Hazır: 2/3”. Her yeni wave başında sıfırlanır.
 - Kişisel shop: 4 rastgele slot + sabit turret + 3 sabit eklenti ürünü. Rastgele ürünler class'a uygun silahlar ve ortak kullanılabilir shop eşyaları.
 - Aynı ürün farklı slotlarda olabilir. Satın alınan rastgele slot sonraki wave arasına kadar boş kalır; hemen yenilenmez.
 - Kilitsiz ürünler her tur yenilenir. Kilitli item satın alınana/kilit kaldırılana kadar sınırsız tur korunur.
-- Kilitsiz slot başına turda 1 ücretsiz reroll; sonra altınla ek reroll. Ücret oyuncunun tüm slotlarına ortak ücretli kullanım sayacıyla logaritmik artar. Her yeni wave arasında sayaç/fiyat sıfırlanır. Formül/ilk fiyat TBD.
+- Kilitsiz slot başına turda 1 ücretsiz reroll; sonra altınla ek reroll. Ücret oyuncunun tüm slotlarına ortak ücretli kullanım sayacıyla logaritmik artar. Her yeni wave arasında sayaç/fiyat sıfırlanır. Ücret 30 + aşağı yuvarla(20 × ln(1 + bu arada yapılmış ücretli yenileme sayısı)).
 - Reroll mevcut slottaki ürünü yeniden vermez; diğer slotlarla aynı olabilir.
 - Silah dışı shop eşyaları otomatik pasif bonus verir; ekipman slotu yok, sınırsız stack. Eşyalar ve eklentiler satılamaz.
 - Gümüş eklenti 500, altın 1000, prizmatik 2000 gold; yeterli altınla sınırsız satın alım.

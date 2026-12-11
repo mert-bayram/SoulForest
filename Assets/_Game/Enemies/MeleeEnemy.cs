@@ -15,14 +15,14 @@ namespace Walogamejam.Enemies
         [SerializeField, Min(1)] float health = 50;
         [SerializeField, Min(0)] float damage = 10;
         [SerializeField, Min(.1f)] float stopDistance = 1.1f, attackRange = 1.6f, attackCooldown = 1.2f;
-        [SerializeField, Min(0)] float goldDrop = 5, xpDrop = 10;
+        [SerializeField, Min(0)] float xpDrop = 10;
 
         [Header("Boss (balance TBD)")]
         [SerializeField, Min(.1f)] float bossSpeed = 2.6f;
         [SerializeField, Min(1)] float bossHealth = 600;
         [SerializeField, Min(0)] float bossDamage = 25;
         [SerializeField, Min(1)] float bossScale = 2.5f;
-        [SerializeField, Min(0)] float bossGoldDrop = 100, bossXpDrop = 200;
+        [SerializeField, Min(0)] float bossXpDrop = 200;
         [SerializeField] Color bossColor = new(.45f, .1f, .6f);
 
         [Header("Separation (host; enemies do not overlap, heavier bodies push lighter ones)")]
@@ -36,6 +36,11 @@ namespace Walogamejam.Enemies
         readonly NetworkVariable<bool> boss = new();
         readonly NetworkVariable<float> hp = new();
         readonly NetworkVariable<float> maxHp = new();
+
+        readonly NetworkVariable<double> strikeAt = new();
+        KnightCombat strikeTarget;
+        [SerializeField, Min(.1f)] float windup = .45f, bossWindup = .85f;
+        bool showingWarning;
 
         MeshRenderer surface;
         MaterialPropertyBlock tint;
@@ -88,13 +93,31 @@ namespace Walogamejam.Enemies
         {
             if (flashing && Time.time >= flashEnd)
             {
-                ApplyBaseTint();
                 flashing = false;
+                showingWarning = false;
+                ApplyBaseTint();
             }
+        }
+
+        void DrawWarning()
+        {
+            bool warning = strikeAt.Value > 0;
+            if (warning)
+            {
+                float duration = IsBoss ? bossWindup : windup;
+                float progress = 1f - Mathf.Clamp01((float)(strikeAt.Value - NetworkManager.ServerTime.Time) / duration);
+                var color = Color.Lerp(new Color(1f, .3f, .02f), new Color(1f, .9f, .25f), progress);
+                tint.SetColor("_BaseColor", color);
+                tint.SetColor("_EmissionColor", color * (.3f + progress));
+                surface.SetPropertyBlock(tint);
+            }
+            else if (showingWarning) ApplyBaseTint();
+            showingWarning = warning;
         }
 
         void LateUpdate()
         {
+            if (IsSpawned && !flashing) DrawWarning();
             if (barRoot == null) return;
             barRoot.position = transform.position + Vector3.up * (HalfHeight + .8f);
             var cam = Camera.main;
@@ -109,6 +132,21 @@ namespace Walogamejam.Enemies
             if (!IsSpawned || !IsServer || Arena == null || dead) return;
             Vector3 here = transform.position;
             Vector3 push = Separation(here);
+            float reach = HalfHeight - .5f;
+            if (strikeAt.Value > 0)
+            {
+                if (NetworkManager.ServerTime.Time < strikeAt.Value) return;
+                strikeAt.Value = 0;
+                if (strikeTarget != null && strikeTarget.IsSpawned && !strikeTarget.IsDown)
+                {
+                    var feet = strikeTarget.transform.position;
+                    var gap = new Vector2(feet.x - here.x, feet.z - here.z);
+                    if (gap.magnitude <= attackRange + reach && Mathf.Abs(feet.y - (here.y - HalfHeight)) < 1.8f)
+                        strikeTarget.TakeDamage(hitDamage);
+                }
+                strikeTarget = null;
+                return;
+            }
             var target = NearestStanding(out float distance);
             if (target == null)
             {
@@ -117,13 +155,13 @@ namespace Walogamejam.Enemies
             }
             Vector3 goal = target.transform.position;
             goal.y = here.y;
-            float reach = HalfHeight - .5f; // bigger body keeps the same gap to the player
             if (distance > .01f) transform.rotation = Quaternion.LookRotation(goal - here);
             if (distance <= attackRange + reach && Time.time >= nextAttack)
             {
                 nextAttack = Time.time + attackCooldown;
-                target.TakeDamage(hitDamage);
-                FlashRpc(new Color(1f, .55f, 0f));
+                strikeTarget = target;
+                strikeAt.Value = NetworkManager.ServerTime.Time + (IsBoss ? bossWindup : windup);
+                return;
             }
             Vector3 next = here;
             if (distance > stopDistance + reach)
@@ -192,7 +230,7 @@ namespace Walogamejam.Enemies
             }
             dead = true;
             if (Arena != null)
-                Arena.DropLoot(transform.position, boss.Value ? bossGoldDrop : goldDrop, boss.Value ? bossXpDrop : xpDrop, boss.Value, attacker);
+                Arena.DropEnemyLoot(transform.position, boss.Value ? bossXpDrop : xpDrop, boss.Value, attacker);
             NetworkObject.Despawn();
         }
 
