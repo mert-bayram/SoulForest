@@ -111,7 +111,7 @@ Tablodaki tuşlar varsayılandır. Ana menüdeki “Tuş ayarları” ekranında
 
 ## Hazırlık, shop, eklenti, banka
 
-Oynanabilir prototipte dört kişisel slot için geçici denge: Kızıl diken (180 altın, +%15 normal saldırı, −5 azami mana), Ay taşı (120 altın, +20 azami mana, −5 azami can), Kabuk tılsımı (150 altın, +20 azami can, −%5 normal saldırı). Her satın alma maç boyunca birikir. Ücretli yenileme 30 altından başlar. Üç nadirlikte eklenti çekilişi dükkânda uygulanmıştır. Kartlar CONTENT_CATALOG.md içinde listelenir. Turret ve banka sonraki kapsamdadır.
+Oynanabilir prototipte dört kişisel slot için geçici denge: Kızıl diken (180 altın, +%15 normal saldırı, −5 azami mana), Ay taşı (120 altın, +20 azami mana, −5 azami can), Kabuk tılsımı (150 altın, +20 azami can, −%5 normal saldırı). Her satın alma maç boyunca birikir. Ücretli yenileme 30 altından başlar. Üç nadirlikte eklenti çekilişi dükkânda uygulanmıştır. Kartlar CONTENT_CATALOG.md içinde listelenir. Turret sonraki kapsamdadır. Ortak banka uygulandı (claude/elite-silah): shop'ta Banka sekmesi, +50/+100/+500/Tümü yatır/çek, başlıkta kişisel ve banka bakiyesi.
 
 - Hazırlıkta “Hazırım” (H): bağlı tüm oyuncular (ayakta ve yerdeki) hazırsa kalan süre atlanır, sonraki wave başlar. Ekranın üstünde “Hazır: 2/3”. Her yeni wave başında sıfırlanır.
 - Kişisel shop: 4 rastgele slot + sabit turret + 3 sabit eklenti ürünü. Rastgele ürünler class'a uygun silahlar ve ortak kullanılabilir shop eşyaları.
@@ -124,7 +124,7 @@ Oynanabilir prototipte dört kişisel slot için geçici denge: Kızıl diken (1
 - Alımda ilgili nadirlikten 3 farklı rastgele seçenek, biri seçilir. Her seçenek için 1 ücretsiz reroll; ücretli yok. Reroll önceki seçeneği ve diğer iki seçeneği vermez. Önceden sahip olunan eklenti tekrar alınabilir, sınırsız stack olur.
 - Wave başladığında açık eklenti seçimi sunulan üç seçenekten rastgele biriyle tamamlanır.
 - Yalnız wave aralarında çarpı ile eklentinin 1 adedi yok edilir; iade yok.
-- Ortak bankada herkes yatırma/çekme yetkili. Yalnız wave arasında shop üzerinden. Satın alma kişisel altınla; banka parası önce çekilir.
+- Ortak bankada herkes yatırma/çekme yetkili. Yalnız wave arasında shop üzerinden. Satın alma kişisel altınla; banka parası önce çekilir. Kişisel altın yetmezse düğme "Banka ile al" olur ve eksik kısım alım anında otomatik bankadan çekilir; ikisi birlikte yetmezse eksik miktar yazar. Banka maç başında (dalga 1) sıfırlanır; 30 sn kopma aktarımı henüz yok.
 - Herkes hazırsa wave arası süre atlanır. Shop/stat panelinde imleç serbest, hareket/kamera kontrolü durur; maç sürer. Wave başında paneller kapanır.
 
 ## Turret — slice sonrası

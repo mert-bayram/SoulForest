@@ -84,7 +84,7 @@ namespace Walogamejam.Economy
             switch (action)
             {
                 case OfferAction.Buy:
-                    if (!ServerSpendGold(Price(offer.Item))) return;
+                    if (!ServerSpendWithBank(Price(offer.Item))) return;
                     stacks[offer.Item]++;
                     GetComponent<PlayerProgression>().ServerApply();
                     offer.Item = -1;

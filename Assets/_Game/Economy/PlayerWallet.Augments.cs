@@ -35,7 +35,7 @@ namespace Walogamejam.Economy
         {
             if (!ValidRequest(wave, version) || choices.Count != 0 || tier < 0 || tier >= AugmentCatalog.Prices.Length) return;
             if (augments.Count == 0) ResetAugments();
-            if (!ServerSpendGold(AugmentCatalog.Prices[tier])) return;
+            if (!ServerSpendWithBank(AugmentCatalog.Prices[tier])) return;
             for (int i = 0; i < 3; i++) choices.Add(RandomUnused(tier));
             usedRerolls.Value = 0;
             drawVersion.Value++;

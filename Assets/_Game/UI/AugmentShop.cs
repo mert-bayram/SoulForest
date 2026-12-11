@@ -38,8 +38,8 @@ namespace Walogamejam.UI
             for (int tier = 0; tier < AugmentCatalog.Prices.Length; tier++)
             {
                 int price = AugmentCatalog.Prices[tier];
-                GUI.enabled = wallet.Gold >= price;
-                if (GUILayout.Button($"{AugmentCatalog.Tiers[tier]} · {price} altın", GUILayout.Height(38)))
+                GUI.enabled = wallet.Spendable >= price;
+                if (GUILayout.Button(PreparationShop.BuyLabel(wallet, AugmentCatalog.Tiers[tier], price), GUILayout.Height(38)))
                     wallet.BuyAugmentRpc(tier, wave, version);
             }
             GUI.enabled = true;
