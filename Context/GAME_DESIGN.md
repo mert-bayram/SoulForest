@@ -33,7 +33,7 @@ Akış: ana menü → lobi/karakter/kalıcı gelişim → hazır → harita yük
 - Wave ilerlemesiyle can/hasar yalnız boss dalgalarından sonra artar: 6,11,16… başlangıcında önceki can ×1,20, hasar ×1,10. Birikimli artış. Tür bazlı başlangıç değerleri dengelemede tanımlanır.
 - Oyuncu sayısına bağlı zorluk wave boyunca sabit; sonraki wave'de bağlı oyuncu sayısıyla yeniden hesaplanır.
 - Düşmanlar birbirinin içinden geçmez (basit itme; boss diğerlerini iter). Hareket hızı her dalga biraz artar (geçici: dalga başına +%3, en çok ×1,6; boss dahil).
-- Düşmanlar en yakın uygun oyuncu/çalışan turret'i hedefler. Yerdeki oyuncu ve kırık turret hedef değildir. Menzilli AI ayrıntıları TBD.
+- Düşmanlar en yakın uygun oyuncu/çalışan turret'i hedefler. Yerdeki oyuncu ve kırık turret hedef değildir. Menzilli AI (geçici, uygulandı): oyuncuyla 8–13 m mesafe korur, görüş varsa uyarıdan sonra yavaş ve görünür mermi atar; dash ile kaçılır, canı yakın dövüşçüden az. Dalga 2'den itibaren normal düşmanların %35'i (Inspector) menzilli.
 
 ## Ana menü ve lobi
 

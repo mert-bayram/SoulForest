@@ -86,9 +86,9 @@ namespace Walogamejam.Combat
         {
             int bonus = wallet.Bonus(AugStat.Damage) + wallet.Bonus(distance < 1.5f ? AugStat.Close : AugStat.Distant);
             if (HealthFraction < .4f) bonus += wallet.Bonus(AugStat.Desperate);
-            if (target is Walogamejam.Enemies.MeleeEnemy enemy && enemy.IsBoss) bonus += wallet.Bonus(AugStat.Boss);
+            if (target is Walogamejam.Enemies.EnemyBase enemy && enemy.IsBoss) bonus += wallet.Bonus(AugStat.Boss);
             target.ReceiveKnightHit(damage * Mathf.Max(.1f, 1f + bonus * .01f), OwnerClientId);
-            if (target is Walogamejam.Enemies.MeleeEnemy && !IsDown)
+            if (target is Walogamejam.Enemies.EnemyBase && !IsDown)
                 health.Value = Mathf.Min(MaxHealth, health.Value + wallet.Bonus(AugStat.Siphon));
         }
 

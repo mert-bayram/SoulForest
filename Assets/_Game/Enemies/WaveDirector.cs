@@ -16,6 +16,7 @@ namespace Walogamejam.Enemies
         [SerializeField] ArenaBoundary boundary;
         [SerializeField] MeshCollider ground;
         [SerializeField] MeleeEnemy prefab;
+        [SerializeField] RangedEnemy rangedPrefab;
 
         [Header("Wave table (balance TBD)")]
         [SerializeField, Min(1)] int baseEnemies = 6;
@@ -23,6 +24,10 @@ namespace Walogamejam.Enemies
         [SerializeField, Min(1)] int groupSize = 3;
         [SerializeField, Min(.1f)] float groupInterval = 3f;
         [SerializeField, Min(1)] int maxAlive = 12;
+        [Tooltip("First wave that mixes ranged enemies into the normal groups.")]
+        [SerializeField, Min(1)] int rangedFromWave = 2;
+        [Tooltip("Share of the wave's normal enemies that are ranged (fixed at wave start, spread randomly across groups).")]
+        [SerializeField, Range(0, 1)] float rangedShare = .35f;
         [Tooltip("Used when there is no GameSession (direct scene test).")]
         [SerializeField, Min(1)] int fallbackPrepSeconds = 20;
 
@@ -56,9 +61,9 @@ namespace Walogamejam.Enemies
         readonly NetworkVariable<double> phaseEnd = new();
         readonly NetworkVariable<bool> bossWave = new();
 
-        readonly List<MeleeEnemy> live = new();
+        readonly List<EnemyBase> live = new();
         EnemySpawnPoint[] spawnPoints;
-        int toSpawn;
+        int toSpawn, rangedToSpawn;
         double nextGroup;
         bool bossPending;
         int wavePlayers = 1;
@@ -69,8 +74,8 @@ namespace Walogamejam.Enemies
         public WavePhase Phase => phase.Value;
         public int EnemiesRemaining => remaining.Value;
         public bool IsBossWave => bossWave.Value;
-        // Host: enemies currently alive (used by MeleeEnemy separation). May contain despawned entries until the next tick.
-        public IReadOnlyList<MeleeEnemy> LiveEnemies => live;
+        // Host: enemies currently alive (used by EnemyBase separation). May contain despawned entries until the next tick.
+        public IReadOnlyList<EnemyBase> LiveEnemies => live;
         public float PrepRemaining => IsSpawned ? (float)System.Math.Max(0, phaseEnd.Value - Now) : 0;
         double Now => NetworkManager.ServerTime.Time;
 
@@ -85,13 +90,17 @@ namespace Walogamejam.Enemies
         {
             if (Instance == this) Instance = null;
             ClearLootViews();
+            ClearShotViews();
         }
 
         void Update()
         {
-            if (!IsSpawned || !IsServer) return;
+            if (!IsSpawned) return;
+            MoveShotViews(Time.deltaTime);
+            if (!IsServer) return;
             TickVotes();
             if (phase.Value == WavePhase.Defeat) return;
+            TickProjectiles(Time.deltaTime);
             if (phase.Value != WavePhase.WaitingForPlayers && AllPlayersDown())
             {
                 Defeat();
@@ -145,6 +154,7 @@ namespace Walogamejam.Enemies
             bossPending = false;
             remaining.Value = 0;
             ServerClearLoot();
+            ServerClearProjectiles();
             var players = new List<(ulong, string)>();
             foreach (var client in NetworkManager.ConnectedClientsList)
             {
@@ -189,6 +199,7 @@ namespace Walogamejam.Enemies
             bossWave.Value = isBoss;
             bossPending = isBoss;
             toSpawn = Mathf.RoundToInt(normals);
+            rangedToSpawn = number >= rangedFromWave && rangedPrefab != null ? Mathf.RoundToInt(toSpawn * rangedShare) : 0;
             int budget = 500 + 100 * (number - 1);
             bossGoldPerPlayer = isBoss ? (toSpawn == 0 ? budget : budget / 2) : 0;
             int normalBudget = budget - bossGoldPerPlayer;
@@ -258,7 +269,9 @@ namespace Walogamejam.Enemies
                 origin = new Vector3(edge.x, 0, edge.y);
             }
             origin += new Vector3(Random.Range(-1.5f, 1.5f), 0, Random.Range(-1.5f, 1.5f));
-            var enemy = Instantiate(prefab, origin, Quaternion.identity);
+            // Ranged picks are spread randomly over the wave so groups come mixed; the total stays exact.
+            bool ranged = !isBoss && rangedToSpawn > 0 && Random.value < rangedToSpawn / (float)Mathf.Max(1, toSpawn);
+            EnemyBase enemy = ranged ? Instantiate(rangedPrefab, origin, Quaternion.identity) : Instantiate(prefab, origin, Quaternion.identity);
             enemy.Configure(isBoss, waveHealthMul, waveDamageMul, waveBossHealthMul, waveSpeedMul);
             if (!TryGround(origin, out var point, enemy.HalfHeight))
             {
@@ -269,6 +282,7 @@ namespace Walogamejam.Enemies
             enemy.Arena = this;
             enemy.NetworkObject.Spawn(true);
             live.Add(enemy);
+            if (ranged) rangedToSpawn--;
             return true;
         }
 

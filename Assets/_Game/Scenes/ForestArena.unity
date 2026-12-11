@@ -2087,15 +2087,20 @@ MonoBehaviour:
   goldOrbMaterial: {fileID: 2100000, guid: 95b88b08949da894a96c514bf66777f9, type: 2}
   xpSpriteMaterial: {fileID: 2100000, guid: de3ee4591e33b9c438dae8824167858c, type: 2}
   xpSpriteSize: 0.5
+  enemyProjectilePrefab: {fileID: 2698928383098181297, guid: 6e9ae34dd733706419c482ace806d45d, type: 3}
+  projectileRadius: 0.25
   kickVoteSeconds: 30
   boundary: {fileID: 11400000, guid: eeeb9a175e8ceaf4b9ad8e7d8a2772b8, type: 2}
   ground: {fileID: 260097924}
   prefab: {fileID: 1393757567460484490, guid: 2a581c22ac3f7cf43b3b992928410685, type: 3}
+  rangedPrefab: {fileID: 135718439116702914, guid: cabf5b28ead00e94998db147b38e71af, type: 3}
   baseEnemies: 6
   extraEnemiesPerWave: 2
   groupSize: 3
   groupInterval: 3
   maxAlive: 12
+  rangedFromWave: 2
+  rangedShare: 0.35
   fallbackPrepSeconds: 20
   bossEvery: 5
   bossWaveNormalScale: 0.5
