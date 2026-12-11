@@ -181,10 +181,14 @@ namespace Walogamejam.Enemies
                 return;
             }
             dead = true;
+            OnKilled(attacker);
             if (Arena != null)
                 Arena.DropEnemyLoot(transform.position, boss.Value ? BossXpDrop : xpDrop, boss.Value, attacker);
             NetworkObject.Despawn();
         }
+
+        // Host, once, right before loot and despawn (e.g. elite weapon drop).
+        protected virtual void OnKilled(ulong attacker) { }
 
         [Rpc(SendTo.ClientsAndHost)]
         void FlashRpc(Color color)

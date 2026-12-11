@@ -26,7 +26,7 @@ Akış: ana menü → lobi/karakter/kalıcı gelişim → hazır → harita yük
 - Gece, dolunay, sık ve karanlık ağaçlarla çevrili açıklık. Oyuncular yalnız açıklıkta hareket eder; düşmanlar karanlık çevreden gelir.
 - Çevrede sabit spawn noktaları rastgele seçilir; oyuncuya yakın noktalar dışlanmaz.
 - Her dalganın toplam düşman sayısı ve türü önceden belirlenir. Küçük gruplar hâlinde aralıklı spawn; tablolar ve aralıklar TBD.
-- Normal tür örnekleri zombi, iskelet, canlı mantar. Yakın dövüş ve menzilli türler var. Elite'ler ayrı türlerdir; normal düşmanın güçlendirilmiş kopyaları değildir. Elite tür sayısı sınırlandırılmadı.
+- Normal tür örnekleri zombi, iskelet, canlı mantar. Yakın dövüş ve menzilli türler var. Elite'ler ayrı türlerdir; normal düşmanın güçlendirilmiş kopyaları değildir. Elite tür sayısı sınırlandırılmadı. İlk elite (uygulandı, claude/elite-silah): yaklaşır, uyarı rengiyle hazırlanıp kısa bir atılma yapar, ilk çarptığı oyuncuda durup vurur; dalga 3'ten itibaren dalga başına az sayıda gelir (Inspector) ve ölünce rastgele class'ın başlangıç silahını düşürür.
 - Her 5. dalgada boss + normal düşmanlar. Boss başta, normaller küçük gruplarla gelir.
 - Tam içerik hedefi 3 boss: 5/10/15, 20'de ilk boss tekrar; sıra güç artışı korunarak sonsuza döner. Slice'ta yalnız bir boss.
 - Oyuncu sayısı arttıkça normal düşman sayısı, elite sayısı ve boss canı artar; katsayılar TBD. Oyuncu sayısına bağlı normal/elite can veya hasar artışı kararlaştırılmadı.

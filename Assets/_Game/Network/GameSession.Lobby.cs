@@ -195,9 +195,30 @@ namespace Walogamejam.Network
             if (lobbyReturn) return;
             if (InLobby && SceneManager.GetActiveScene().name == gameSceneName) { InLobby = false; Changed?.Invoke(); }
             if (!InLobby || starting || returningToMenu) return;
+            PollLobby();
             if (IsBusy || !EveryoneReady()) { deadline = -1; return; }
             if (deadline < 0) deadline = Time.unscaledTime + 3;
             if (networkManager.IsServer && Time.unscaledTime >= deadline) StartReadyMatch();
+        }
+
+        // Lobby changes (ready, class, settings) normally arrive as lobby events. When the event socket drops,
+        // the local view freezes (seen: host never saw a client's ready). A quiet refresh every few seconds covers that.
+        const float LobbyPollSeconds = 3f;
+        float nextLobbyPoll;
+        bool polling;
+
+        async void PollLobby()
+        {
+            if (session == null || polling || IsBusy || Time.unscaledTime < nextLobbyPoll) return;
+            nextLobbyPoll = Time.unscaledTime + LobbyPollSeconds;
+            polling = true;
+            try
+            {
+                await session.RefreshAsync();
+                Changed?.Invoke();
+            }
+            catch (Exception ex) { Debug.LogWarning("[Lobi] Yenileme başarısız: " + ex.Message); }
+            finally { polling = false; }
         }
 
         async void StartReadyMatch()

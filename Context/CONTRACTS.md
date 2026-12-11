@@ -227,3 +227,12 @@ Maç içi level/stat ve kalıcı gelişim (prestij). Kod `Assets/_Game/Economy`.
 - E cooldown'ı silahındır: `slamReady` (mutlak sunucu zamanı) bırakınca pickup'a, alınca oyuncuya taşınır; yerdeyken akar. Shortbow E etkisi silah bırakılınca biter.
 - `WeaponPickup` (NetworkBehaviour, `Assets/_Game/Weapons/WeaponPickup.prefab`, DefaultNetworkPrefabs'ta): `Kind`, `AbilityReady`, `Available`; host `WeaponPickup.ServerSpawn(prefab, kind, abilityReady, pos, rot, vel, angVel)` ve `ServerTake()` (ilk gelen alır, ikinci istek false). Rigidbody + NetworkTransform + NetworkRigidbody, host simülasyonu; collider'lar `Ignore Raycast` katmanında (saldırı/zemin raycast'lerini kesmez). `Spawn(destroyWithScene: true)`: maç sahnesi boyunca kalır. Elite düşüşü (parça 2) aynı `ServerSpawn`'u kullanacak.
 - Input: `Drop` (G) bırakır; `Interact` (F) basışı bakılan uygun silahı alır, eldeki yere düşer. F basılı tutma revive aynen sürer.
+
+### Elite düşman ve diğer eklemeler (taslak, uygulandı, claude/elite-silah)
+
+- `EnemyBase.OnKilled(ulong attacker)` (protected virtual, host, ölümde bir kez; loot ve despawn'dan önce). Eklemedir.
+- `EliteEnemy : EnemyBase` (`Assets/_Game/Enemies/EliteEnemy.prefab`, DefaultNetworkPrefabs'ta): atılma saldırısı, ölünce `WeaponPickup.ServerSpawn` ile rastgele class başlangıç silahı (E hazır). Prefab'ta `weaponPickupPrefab` atalı olmalı.
+- `WaveDirector`: `elitePrefab`, `eliteFromWave`, `elitesPerWave`, `elitesPerExtraPlayer`; `remaining` elite'leri de sayar. İç `SpawnOne` artık `SpawnEnemy(prefab, isBoss)` kullanır.
+- `PlayerMovement` (ağ/hareket sahibinin dosyası; davranış değişikliği): `KnightCombat.IsDown` iken owner, yere indikten sonra `Move` çağırmaz; yerdeki ceset itilemez. Dash yerde iptal edilir.
+- `PlayerDownState`: owner yerdeyken kendi `Visual` renderer'larını tam çizer, kalkınca yalnız gölgeye döner (`PlayerLook.SetOwnerView` ile aynı alan).
+- `GameSession` lobi: lobideyken 3 sn'de bir `session.RefreshAsync()` (olay soketi koparsa yedek). Lobi API hız sınırına dikkat; başka periyodik yenileme eklenecekse burada birleştirin.

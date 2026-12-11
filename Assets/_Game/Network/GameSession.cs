@@ -96,8 +96,11 @@ namespace Walogamejam.Network
             SetBusy(true);
             try
             {
+                var timer = System.Diagnostics.Stopwatch.StartNew();
                 await SignInAsync();
+                long signIn = timer.ElapsedMilliseconds;
                 var region = await ResolveRegionAsync();
+                long resolve = timer.ElapsedMilliseconds;
                 var options = new SessionOptions
                 {
                     MaxPlayers = maxPlayers,
@@ -107,8 +110,10 @@ namespace Walogamejam.Network
                 }.WithRelayNetwork(new RelayNetworkOptions(region, preserveRegion: true)); // preserve: region is stored in the session for display
 
                 session = await MultiplayerService.Instance.CreateSessionAsync(options);
+                long create = timer.ElapsedMilliseconds;
                 EnterSession(Mode.Host);
                 LogRelayRegion(region);
+                Debug.Log($"[Oturum] Host süreleri: giriş {signIn} ms, bölge {resolve - signIn} ms, oturum+Relay+NGO {create - resolve} ms, toplam {timer.ElapsedMilliseconds} ms");
                 return null;
             }
             catch (Exception e)
@@ -136,13 +141,17 @@ namespace Walogamejam.Network
             SetBusy(true);
             try
             {
+                var timer = System.Diagnostics.Stopwatch.StartNew();
                 await SignInAsync();
+                long signIn = timer.ElapsedMilliseconds;
                 // Completes after the NGO client connected and synchronized (game scene loaded).
                 var options = new JoinSessionOptions { PlayerProperties = LobbyPlayerProperties() };
                 session = byId ? await MultiplayerService.Instance.JoinSessionByIdAsync(code, options)
                     : await MultiplayerService.Instance.JoinSessionByCodeAsync(code.ToUpperInvariant(), options);
+                long joined = timer.ElapsedMilliseconds;
                 EnterSession(Mode.Client);
                 LogRelayRegion(null);
+                Debug.Log($"[Oturum] Katılma süreleri: giriş {signIn} ms, katılma+Relay+NGO {joined - signIn} ms, toplam {timer.ElapsedMilliseconds} ms");
                 return null;
             }
             catch (Exception e)

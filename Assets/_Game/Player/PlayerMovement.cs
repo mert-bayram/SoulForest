@@ -115,6 +115,24 @@ namespace Walogamejam.Player
 
             TickDashRecharge(Time.deltaTime);
 
+            // Down body stays where it fell. CharacterController.Move also pushes out of overlaps, so moving it every
+            // frame let crowding enemies and players drag the (owner-authoritative) body away from the ghost's start.
+            if (knight != null && knight.IsDown)
+            {
+                if (dashTimeLeft > 0f)
+                {
+                    dashTimeLeft = 0f;
+                    isDashing.Value = false;
+                }
+                if (!controller.isGrounded) // still falling: land first, then stop moving
+                {
+                    verticalVelocity += gravity * Time.deltaTime;
+                    MovePlayer(Vector3.up * verticalVelocity * Time.deltaTime);
+                }
+                else verticalVelocity = -2f;
+                return;
+            }
+
             bool locked = Walogamejam.UI.UIPointer.PanelOpen || MovementLocked || (knight != null && knight.SlamLocked);
             if (locked && dashTimeLeft > 0f)
             {

@@ -2094,6 +2094,7 @@ MonoBehaviour:
   ground: {fileID: 260097924}
   prefab: {fileID: 1393757567460484490, guid: 2a581c22ac3f7cf43b3b992928410685, type: 3}
   rangedPrefab: {fileID: 135718439116702914, guid: cabf5b28ead00e94998db147b38e71af, type: 3}
+  elitePrefab: {fileID: 8817167643540862975, guid: 80a6f5eedab5b994e86fc84e12d5122b, type: 3}
   baseEnemies: 6
   extraEnemiesPerWave: 2
   groupSize: 3
@@ -2101,6 +2102,9 @@ MonoBehaviour:
   maxAlive: 12
   rangedFromWave: 2
   rangedShare: 0.35
+  eliteFromWave: 3
+  elitesPerWave: 1
+  elitesPerExtraPlayer: 0.5
   fallbackPrepSeconds: 20
   bossEvery: 5
   bossWaveNormalScale: 0.5

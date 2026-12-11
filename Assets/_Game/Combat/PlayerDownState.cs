@@ -92,6 +92,11 @@ namespace Walogamejam.Combat
             SetWeaponDropped(isDown);
             if (!IsOwner) return;
 
+            // The owner renders its own body as shadow only (first person); the ghost must see the body on the ground.
+            if (visual != null)
+                foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
+                    r.shadowCastingMode = isDown ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+
             movement.MovementLocked = isDown;
             look.enabled = !isDown;
             var bodyCam = look.PlayerCamera;
