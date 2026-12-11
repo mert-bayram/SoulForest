@@ -2085,7 +2085,8 @@ MonoBehaviour:
   magnetRadius: 3.5
   settleSeconds: 0.5
   goldOrbMaterial: {fileID: 2100000, guid: 95b88b08949da894a96c514bf66777f9, type: 2}
-  xpOrbMaterial: {fileID: 2100000, guid: 6a1678485902f564493ce4d9ab2f52f6, type: 2}
+  xpSpriteMaterial: {fileID: 2100000, guid: de3ee4591e33b9c438dae8824167858c, type: 2}
+  xpSpriteSize: 0.5
   kickVoteSeconds: 30
   boundary: {fileID: 11400000, guid: eeeb9a175e8ceaf4b9ad8e7d8a2772b8, type: 2}
   ground: {fileID: 260097924}

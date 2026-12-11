@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Walogamejam.Enemies
 {
-    // Local-only visual for a gold/XP orb (primitive sphere, no collider). Host decides pickups; this only animates.
+    // Local-only loot visual, no collider: gold is a sphere, XP a textured quad facing this peer's camera. Host decides pickups; this only animates.
     public sealed class LootOrb : MonoBehaviour
     {
         const float ScatterTime = .45f, ArcHeight = 1.2f, FlyTimeout = 1.5f;
@@ -10,19 +10,46 @@ namespace Walogamejam.Enemies
         Vector3 origin, landing;
         Transform target;
         float born, flyStart, speed;
-        bool flying;
+        bool flying, billboard;
+        static Camera viewer;
+        static int viewerFrame = -1;
+
+        // The camera this peer renders with: owner player camera or ghost camera, whichever is enabled.
+        static Camera Viewer()
+        {
+            if (viewerFrame == Time.frameCount) return viewer;
+            viewerFrame = Time.frameCount;
+            if (viewer != null && viewer.isActiveAndEnabled) return viewer;
+            viewer = Camera.main;
+            if (viewer != null && viewer.isActiveAndEnabled) return viewer;
+            viewer = null;
+            foreach (var cam in Camera.allCameras)
+                if (cam.cameraType == CameraType.Game && (viewer == null || cam.depth > viewer.depth)) viewer = cam;
+            return viewer;
+        }
+
+        void LateUpdate()
+        {
+            if (!billboard) return;
+            var cam = Viewer();
+            if (cam != null) transform.rotation = cam.transform.rotation;
+        }
 
         // material: asset assigned on WaveDirector (Assets/_Game/Materials/Runtime) so its shader ships in the build.
-        public static LootOrb Create(LootKind kind, Material material, Vector3 origin, Vector3 landing)
+        // XP: a quad of xpSize that faces this peer's own camera every frame (full rotation, not only yaw).
+        public static LootOrb Create(LootKind kind, Material material, Vector3 origin, Vector3 landing, float xpSize)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            go.name = kind == LootKind.Gold ? "Gold orb" : "XP orb";
+            bool billboard = kind == LootKind.Xp;
+            var go = GameObject.CreatePrimitive(billboard ? PrimitiveType.Quad : PrimitiveType.Sphere);
+            go.name = billboard ? "XP orb" : "Gold orb";
             Destroy(go.GetComponent<Collider>());
-            go.transform.localScale = Vector3.one * (kind == LootKind.Gold ? .28f : .22f);
+            go.transform.localScale = Vector3.one * (billboard ? xpSize : .28f);
             var renderer = go.GetComponent<MeshRenderer>();
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.sharedMaterial = material;
+            renderer.receiveShadows = !billboard;
             var orb = go.AddComponent<LootOrb>();
+            orb.billboard = billboard;
             orb.origin = origin + Vector3.up * .5f;
             orb.landing = landing;
             orb.born = Time.time;
