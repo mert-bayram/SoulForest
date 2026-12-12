@@ -32,9 +32,9 @@ namespace Walogamejam.Enemies
                 if (IsAlive(aimTarget)) Face(here, aimTarget.transform.position);
                 if (Now < strikeAt.Value) return;
                 strikeAt.Value = 0;
-                if (IsAlive(aimTarget))
+                if (IsAlive(aimTarget) && HasLineOfSight(here, aimTarget))
                 {
-                    var muzzle = here + Vector3.up * muzzleHeight + transform.forward * (Radius + .2f);
+                    var muzzle = here + Vector3.up * muzzleHeight;
                     var chest = aimTarget.transform.position + Vector3.up * aimTarget.AimHeight;
                     Arena.ServerFireProjectile(muzzle, chest - muzzle, projectileSpeed, projectileRange, hitDamage);
                 }
@@ -79,7 +79,7 @@ namespace Walogamejam.Enemies
             var from = here + Vector3.up * muzzleHeight;
             var to = target.transform.position + Vector3.up * target.AimHeight;
             foreach (var hit in Physics.RaycastAll(from, to - from, Vector3.Distance(from, to), Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                if (hit.collider.GetComponentInParent<EnemyBase>() == null && hit.collider.GetComponentInParent<KnightCombat>() == null)
+                if (hit.collider.GetComponentInParent<EnemyBase>() == null && hit.collider.GetComponentInParent<KnightCombat>() == null && hit.collider.GetComponentInParent<Walogamejam.Turrets.Turret>() == null)
                     return false;
             return true;
         }

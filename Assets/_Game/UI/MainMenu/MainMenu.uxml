@@ -2,21 +2,25 @@
     <ui:Style src="../Common.uss" />
     <ui:Style src="MainMenu.uss" />
     <ui:VisualElement name="main-menu" class="main-menu">
-        <ui:ScrollView class="panel main-menu__panel">
+        <ui:ScrollView class="main-menu__panel">
             <ui:Label name="title" text="Walogamejam" class="label main-menu__title" />
             <ui:VisualElement name="home">
                 <ui:TextField name="nickname" label="Oyuncu adı" max-length="16" class="main-menu__field" />
-                <ui:Button name="create-page" text="Maç oluştur" class="button" />
-                <ui:Button name="find-page" text="Maç bul" class="button" />
-                <ui:Button name="single-button" text="Tek oyunculu" class="button" />
-                <ui:Button name="progress-page" text="Kalıcı gelişim" class="button" />
-                <ui:Button name="keys-page" text="Tuş ayarları" class="button" />
-                <ui:Button name="quit-button" text="Çıkış" class="button" />
+                <ui:Button name="single-button" text="Tek oyunculu" class="button primary" />
+                <ui:VisualElement class="menu-pair">
+                    <ui:Button name="create-page" text="Maç oluştur" class="button" />
+                    <ui:Button name="find-page" text="Maç bul" class="button" />
+                </ui:VisualElement>
+                <ui:VisualElement class="menu-secondary">
+                    <ui:Button name="progress-page" text="Kalıcı gelişim" class="button" />
+                    <ui:Button name="keys-page" text="Tuş ayarları" class="button" />
+                    <ui:Button name="quit-button" text="Çıkış" class="button" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="create">
                 <ui:Toggle name="private" label="Özel oda (yalnızca kodla)" />
                 <ui:DropdownField name="region" label="Sunucu bölgesi" />
-                <ui:Button name="host-button" text="Lobiyi oluştur" class="button" />
+                <ui:Button name="host-button" text="Lobiyi oluştur" class="button primary" />
             </ui:VisualElement>
             <ui:VisualElement name="find">
                 <ui:TextField name="join-code" label="Oda kodu" />

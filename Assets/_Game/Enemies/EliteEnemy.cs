@@ -76,7 +76,7 @@ namespace Walogamejam.Enemies
             float step = Mathf.Min(chargeSpeed * Time.fixedDeltaTime, chargeLeft);
             chargeLeft -= step;
             // Off the arena ground (edge) ends the charge early; enemies are not pushed by separation mid-charge.
-            if (!MoveTo(here + chargeDir * step)) chargeLeft = 0;
+            if (!MoveTo(here + chargeDir * step, false)) chargeLeft = 0;
             // A ram: the charge stops on the first player it hits instead of carrying them along.
             if (HitAlongPath()) chargeLeft = 0;
             if (chargeLeft > 0) return;

@@ -1,5 +1,6 @@
 using UnityEngine;
 using Walogamejam.Combat;
+using Walogamejam.Network;
 using Walogamejam.Player;
 
 namespace Walogamejam.UI
@@ -8,17 +9,30 @@ namespace Walogamejam.UI
     {
         KnightCombat knight;
         PlayerMovement movement;
-        Texture2D disc;
-        GUIStyle centered;
-        float previousHealth = -1, hurtUntil;
-        void Update()
+
+        Texture2D disc, gradH, sheen, edgeFadeTop, edgeFadeBottom, edgeFadeLeft, edgeFadeRight;
+        GUIStyle styleBold, styleSmall, styleKey, styleWeapon, styleCooldown, styleBadge;
+        int styledScalePx;
+
+        float previousHealth = -1f, hurtUntil;
+        float healthTrail = 1f, smoothMana = 1f;
+
+        // Defined in sRGB, converted via .linear when painted in Linear URP so dark glass stays genuinely deep and rich.
+        static Color Srgb(float r, float g, float b, float a = 1f)
         {
-            if (!knight.IsSpawned || !knight.IsOwner) return;
-            float hp = knight.HealthFraction;
-            if (previousHealth > hp && Walogamejam.Enemies.WaveDirector.Instance?.Phase == Walogamejam.Enemies.WavePhase.Active) hurtUntil = Time.unscaledTime + .32f;
-            previousHealth = hp;
+            var c = new Color(r, g, b, a);
+            return QualitySettings.activeColorSpace == ColorSpace.Linear ? c.linear : c;
         }
-        static readonly Color Track = new Color(0.05f, 0.06f, 0.08f, 0.68f);
+
+        static Color PanelBg => Srgb(0.055f, 0.075f, 0.105f, 0.86f);
+        static Color PanelBorder => Srgb(0.76f, 0.63f, 0.40f, 0.42f);
+        static Color SlotBg => Srgb(0.025f, 0.036f, 0.052f, 0.92f);
+        static Color GoldText => Srgb(0.96f, 0.86f, 0.62f, 1f);
+        static Color MutedText => Srgb(0.66f, 0.72f, 0.80f, 0.90f);
+        static Color HpLeft => Srgb(0.62f, 0.09f, 0.14f, 1f);
+        static Color HpRight => Srgb(0.90f, 0.21f, 0.27f, 1f);
+        static Color ManaDeep => Srgb(0.07f, 0.28f, 0.72f, 1f);
+        static Color ManaBright => Srgb(0.18f, 0.66f, 0.96f, 1f);
 
         void Awake()
         {
@@ -26,109 +40,391 @@ namespace Walogamejam.UI
             movement = GetComponent<PlayerMovement>();
         }
 
+        void Update()
+        {
+            if (!knight.IsSpawned || !knight.IsOwner) return;
+            float hp = knight.HealthFraction;
+            if (previousHealth > hp && Walogamejam.Enemies.WaveDirector.Instance?.Phase == Walogamejam.Enemies.WavePhase.Active)
+                hurtUntil = Time.unscaledTime + .38f;
+            previousHealth = hp;
+
+            if (healthTrail < hp) healthTrail = hp;
+            else healthTrail = Mathf.Lerp(healthTrail, hp, 1f - Mathf.Exp(-4.5f * Time.unscaledDeltaTime));
+            smoothMana = Mathf.Lerp(smoothMana, knight.ManaFraction, 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime));
+        }
+
         void OnDestroy()
         {
-            if (disc != null) Destroy(disc);
+            DestroyTex(disc); DestroyTex(gradH); DestroyTex(sheen);
+            DestroyTex(edgeFadeTop); DestroyTex(edgeFadeBottom); DestroyTex(edgeFadeLeft); DestroyTex(edgeFadeRight);
+        }
+
+        static void DestroyTex(Texture2D t) { if (t != null) Destroy(t); }
+
+        void EnsureResources(float s)
+        {
+            if (disc == null)
+            {
+                disc = MakeDisc(128);
+                gradH = MakeGradient(64, 1);
+                sheen = MakeSheen(1, 32);
+                edgeFadeTop = MakeEdgeFade(1, 64, 0);
+                edgeFadeBottom = MakeEdgeFade(1, 64, 1);
+                edgeFadeLeft = MakeEdgeFade(64, 1, 2);
+                edgeFadeRight = MakeEdgeFade(64, 1, 3);
+            }
+
+            int px = Mathf.Max(10, Mathf.RoundToInt(15f * s));
+            if (styleBold != null && styledScalePx == px) return;
+            styledScalePx = px;
+
+            styleBold = MakeStyle(Mathf.RoundToInt(14 * s), FontStyle.Bold, TextAnchor.MiddleCenter);
+            styleSmall = MakeStyle(Mathf.RoundToInt(10.5f * s), FontStyle.Bold, TextAnchor.MiddleCenter);
+            styleKey = MakeStyle(Mathf.RoundToInt(11 * s), FontStyle.Bold, TextAnchor.MiddleCenter);
+            styleWeapon = MakeStyle(Mathf.RoundToInt(13.5f * s), FontStyle.Bold, TextAnchor.MiddleRight);
+            styleCooldown = MakeStyle(Mathf.RoundToInt(22 * s), FontStyle.Bold, TextAnchor.MiddleCenter);
+            styleBadge = MakeStyle(Mathf.RoundToInt(17 * s), FontStyle.Bold, TextAnchor.MiddleCenter);
+        }
+
+        static GUIStyle MakeStyle(int size, FontStyle fontStyle, TextAnchor align)
+        {
+            var st = new GUIStyle(GUI.skin.label)
+            {
+                alignment = align,
+                fontStyle = fontStyle,
+                fontSize = Mathf.Max(9, size),
+                wordWrap = false,
+                clipping = TextClipping.Overflow,
+                padding = new RectOffset(0, 0, 0, 0),
+                margin = new RectOffset(0, 0, 0, 0),
+            };
+            st.normal.textColor = Color.white;
+            return st;
         }
 
         void OnGUI()
         {
             if (!knight.IsSpawned || !knight.IsOwner || Event.current.type != EventType.Repaint) return;
-            if (disc == null)
-            {
-                disc = new Texture2D(64, 64, TextureFormat.RGBA32, false);
-                for (int y = 0; y < 64; y++)
-                    for (int x = 0; x < 64; x++)
-                        disc.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(32 - Vector2.Distance(new Vector2(x,y), new Vector2(31.5f,31.5f)))));
-                disc.Apply();
-                centered = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = 19 };
-                centered.normal.textColor = Color.white;
-            }
-            var savedMatrix = GUI.matrix;
+            float w = Screen.width, h = Screen.height;
+            float s = Mathf.Clamp(Mathf.Min(w / 1280f, h / 720f), 0.7f, 2.2f);
+            EnsureResources(s);
+
             var savedColor = GUI.color;
-            float scale = Mathf.Min(Screen.width / 1000f, Screen.height / 600f);
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
-            float width = Screen.width / scale, bottom = Screen.height / scale, mid = width / 2;
-            float hurt = Mathf.Clamp01((hurtUntil - Time.unscaledTime) / .32f);
-            if (hurt > 0)
-            {
-                var red = new Color(.85f,.10f,.12f,.58f * hurt);
-                Paint(new Rect(0,0,width,7),red,Texture2D.whiteTexture);
-                Paint(new Rect(0,bottom-7,width,7),red,Texture2D.whiteTexture);
-                Paint(new Rect(0,0,7,bottom),red,Texture2D.whiteTexture);
-                Paint(new Rect(width-7,0,7,bottom),red,Texture2D.whiteTexture);
-            }
-            var progress = Walogamejam.Economy.PlayerProgression.Local;
-            var wallet = Walogamejam.Economy.PlayerWallet.Local;
-            if (progress != null && wallet != null)
-            {
-                int level = progress.LevelFor(wallet.Xp, out int earned, out int needed);
-                GUI.Label(new Rect(mid - 184,bottom - 48,36,30),level.ToString(),centered);
-                Bar(new Rect(mid - 145,bottom - 21,290,3),earned / (float)Mathf.Max(1,needed),new Color(.88f,.73f,.34f));
-            }
-            float aimY = bottom * .5f;
-            Paint(new Rect(mid - 1.5f, aimY - 1.5f, 3, 3), Color.white, disc);
-            if (knight.HitConfirmed)
-            {
-                var color = new Color(1f, .83f, .52f);
-                Paint(new Rect(mid - 10, aimY - 1, 5, 2), color, Texture2D.whiteTexture);
-                Paint(new Rect(mid + 5, aimY - 1, 5, 2), color, Texture2D.whiteTexture);
-                Paint(new Rect(mid - 1, aimY - 10, 2, 5), color, Texture2D.whiteTexture);
-                Paint(new Rect(mid - 1, aimY + 5, 2, 5), color, Texture2D.whiteTexture);
-            }
-            Bar(new Rect(mid - 145, bottom - 38, 290, 13), knight.HealthFraction, new Color(0.8f,0.13f,0.16f));
-            for (int i = 0; i < movement.MaxDashCharges; i++)
-            {
-                float fill = i < movement.DashCharges ? 1 : i == movement.DashCharges ? movement.DashRechargeProgress : 0;
-                Bar(new Rect(mid - movement.MaxDashCharges * 16 + i * 32, bottom - 65, 28, 4), fill, new Color(1,1,1,0.7f));
-            }
-            var orb = new Rect(24, bottom - 78, 52, 52);
-            Paint(orb, Track, disc);
-            float fillHeight = orb.height * knight.ManaFraction;
-            if (fillHeight > 0)
-            {
-                GUI.BeginGroup(new Rect(orb.x, orb.yMax - fillHeight, orb.width, fillHeight));
-                Paint(new Rect(0, fillHeight - orb.height, orb.width, orb.height), new Color(0.12f,0.45f,0.9f), disc);
-                GUI.EndGroup();
-            }
-            Ability(width - 130, bottom - 76, "Q", knight.ShieldWait);
-            Ability(width - 70, bottom - 76, knight.HasWeapon ? "E" : "–", knight.HasWeapon ? knight.SlamWait : 0);
-            GUI.Label(new Rect(width - 160, bottom - 104, 150, 24), Walogamejam.Combat.Weapons.Name(knight.HasWeapon ? knight.Weapon : Walogamejam.Combat.WeaponKind.None), centered);
-            var pickup = knight.LookedAtPickup;
-            if (pickup != null && pickup.IsSpawned)
-            {
-                var owner = Walogamejam.Combat.Weapons.ClassOf(pickup.Kind);
-                string prompt = owner == knight.Character
-                    ? $"{KeyBindings.Display("Interact")} · Al: {Walogamejam.Combat.Weapons.Name(pickup.Kind)}"
-                    : $"{Walogamejam.Combat.Weapons.Name(pickup.Kind)} · yalnız {Walogamejam.Combat.Weapons.ClassName(owner)}";
-                GUI.Label(new Rect(mid - 160, aimY + 24, 320, 26), prompt, centered);
-            }
-            if (knight.Empowered) GUI.Label(new Rect(mid - 30, bottom - 64, 60, 24), "+50%", centered);
-            string archerState = knight.ArcherHasted ? "HIZ +50%" : knight.ArcherSlowed ? "YAVAŞ −50%" : null;
-            if (knight.QuickShotActive) archerState = archerState == null ? "HIZLI OK" : archerState + " · HIZLI OK";
-            if (archerState != null) GUI.Label(new Rect(mid - 90, bottom - 64, 180, 24), archerState, centered);
-            if (knight.ShieldActive)
-                for (int i = -1; i <= 1; i++)
-                    GUI.Label(new Rect(mid + i * 20 - 10, bottom - 62, 20, 22), "⬟", centered);
-            GUI.matrix = savedMatrix;
+            DrawHurtVignette(w, h, s);
+            DrawCrosshairAndPrompts(w, h, s);
+            DrawVitalsDock(w, h, s);
+            DrawManaOrb(w, h, s);
+            DrawAbilityDock(w, h, s);
             GUI.color = savedColor;
         }
 
-        void Ability(float x, float y, string key, float wait)
+        void DrawHurtVignette(float w, float h, float s)
         {
-            var rect = new Rect(x, y, 48, 48);
-            Paint(rect, new Color(1,1,1,0.48f), disc);
-            Paint(new Rect(x+2, y+2, 44, 44), Track, disc);
-            GUI.color = Color.white;
-            GUI.Label(rect, key, centered);
-            if (wait > 0) GUI.Label(new Rect(x, y+39, 48, 24), Mathf.CeilToInt(wait).ToString(), centered);
+            float hurt = Mathf.Clamp01((hurtUntil - Time.unscaledTime) / .38f);
+            if (hurt <= 0f) return;
+            float band = 95f * s;
+            var red = Srgb(0.80f, 0.07f, 0.10f, 0.55f * hurt * hurt);
+            Paint(new Rect(0, 0, w, band), red, edgeFadeTop);
+            Paint(new Rect(0, h - band, w, band), red, edgeFadeBottom);
+            Paint(new Rect(0, 0, band, h), red, edgeFadeLeft);
+            Paint(new Rect(w - band, 0, band, h), red, edgeFadeRight);
         }
 
-        static void Bar(Rect rect, float fraction, Color color)
+        void DrawCrosshairAndPrompts(float w, float h, float s)
         {
-            Paint(rect, Track, Texture2D.whiteTexture);
-            rect.width *= Mathf.Clamp01(fraction);
-            Paint(rect, color, Texture2D.whiteTexture);
+            float mid = w * 0.5f, aimY = h * 0.5f;
+
+            // Crisp modern center dot with subtle dark halo.
+            float halo = 6f * s, dot = 3f * s;
+            RoundedBox(new Rect(mid - halo * .5f, aimY - halo * .5f, halo, halo), Srgb(0, 0, 0, 0.6f), halo * .5f);
+            RoundedBox(new Rect(mid - dot * .5f, aimY - dot * .5f, dot, dot), Color.white, dot * .5f);
+
+            if (knight.HitConfirmed)
+            {
+                var hitCol = Srgb(1f, 0.84f, 0.44f, 0.96f);
+                float gap = 6f * s, len = 7f * s, thick = 2f * s;
+                RoundedBox(new Rect(mid - gap - len, aimY - thick * .5f, len, thick), hitCol, thick * .5f);
+                RoundedBox(new Rect(mid + gap, aimY - thick * .5f, len, thick), hitCol, thick * .5f);
+                RoundedBox(new Rect(mid - thick * .5f, aimY - gap - len, thick, len), hitCol, thick * .5f);
+                RoundedBox(new Rect(mid - thick * .5f, aimY + gap, thick, len), hitCol, thick * .5f);
+            }
+
+            if (knight.KatanaCharging)
+            {
+                float charge = knight.KatanaCharge;
+                float bw = 136f * s, bh = 7f * s;
+                var rect = new Rect(mid - bw * .5f, aimY + 52f * s, bw, bh);
+                DrawModernBar(rect, charge, charge,
+                    Srgb(0.16f, 0.62f, 0.96f, 0.98f),
+                    charge >= 1f ? Srgb(0.92f, 0.99f, 1f, 1f) : Srgb(0.42f, 0.86f, 1f, 0.98f),
+                    Color.clear, s);
+            }
+
+            var pickup = knight.LookedAtPickup;
+            if (pickup != null && pickup.IsSpawned)
+            {
+                var owner = Weapons.ClassOf(pickup.Kind);
+                bool canTake = owner == knight.Character;
+                string prompt = canTake
+                    ? $"[{KeyBindings.Display("Interact")}]  Al: {Weapons.Name(pickup.Kind)}"
+                    : $"{Weapons.Name(pickup.Kind)}  ·  yalnız {Weapons.ClassName(owner)}";
+                float pw = 280f * s, ph = 32f * s;
+                var box = new Rect(mid - pw * .5f, aimY + 28f * s, pw, ph);
+                DrawGlassCard(box, PanelBg, canTake ? PanelBorder : Srgb(0.85f, 0.30f, 0.30f, 0.55f), 8f * s, s);
+                ShadowLabel(box, prompt, styleBold, canTake ? GoldText : Srgb(0.96f, 0.72f, 0.72f));
+            }
+        }
+
+        void DrawVitalsDock(float w, float h, float s)
+        {
+            float mid = w * 0.5f;
+            float dockW = 408f * s, dockH = 66f * s;
+            float dockX = mid - dockW * 0.5f;
+            float dockY = h - dockH - 20f * s;
+
+            // Status pill floats cleanly ABOVE the dash pips with zero overlap.
+            DrawStatusPills(mid, dockY - 46f * s, s);
+
+            // Dash charge pills.
+            int maxDash = movement.MaxDashCharges;
+            float pipW = 44f * s, pipH = 6f * s, pipGap = 8f * s;
+            float totalPipW = maxDash * pipW + (maxDash - 1) * pipGap;
+            float pipX = mid - totalPipW * 0.5f;
+            float pipY = dockY - 14f * s;
+            for (int i = 0; i < maxDash; i++)
+            {
+                bool ready = i < movement.DashCharges;
+                float fill = ready ? 1f : i == movement.DashCharges ? movement.DashRechargeProgress : 0f;
+                var r = new Rect(pipX + i * (pipW + pipGap), pipY, pipW, pipH);
+                DrawModernBar(r, fill, fill,
+                    ready ? Srgb(0.68f, 0.88f, 1f, 0.96f) : Srgb(0.32f, 0.44f, 0.56f, 0.75f),
+                    ready ? Srgb(0.95f, 0.99f, 1f, 1f) : Srgb(0.45f, 0.58f, 0.72f, 0.85f),
+                    Color.clear, s);
+            }
+
+            // Frosted dark obsidian dock with crisp thin gold rim.
+            var dock = new Rect(dockX, dockY, dockW, dockH);
+            DrawGlassCard(dock, PanelBg, PanelBorder, 10f * s, s);
+
+            // Level badge.
+            var progress = Walogamejam.Economy.PlayerProgression.Local;
+            var wallet = Walogamejam.Economy.PlayerWallet.Local;
+            float pad = 10f * s;
+            float badgeSize = dockH - pad * 2f;
+            var badge = new Rect(dockX + pad, dockY + pad, badgeSize, badgeSize);
+            DrawGlassCard(badge, SlotBg, Srgb(0.84f, 0.68f, 0.38f, 0.52f), 7f * s, s);
+
+            int level = 1;
+            float xpFrac = 0f;
+            if (progress != null && wallet != null)
+            {
+                level = progress.LevelFor(wallet.Xp, out int earned, out int needed);
+                xpFrac = earned / (float)Mathf.Max(1, needed);
+            }
+            ShadowLabel(new Rect(badge.x, badge.y + 4f * s, badge.width, 13f * s), "SV", styleSmall, MutedText);
+            ShadowLabel(new Rect(badge.x, badge.y + 15f * s, badge.width, badge.height - 15f * s), level.ToString(), styleBadge, GoldText);
+
+            // Health bar + numeric HP + XP bar.
+            float barX = badge.xMax + 11f * s;
+            float barW = dock.xMax - pad - barX;
+            float hpH = 22f * s;
+            var hpRect = new Rect(barX, dockY + pad + 4f * s, barW, hpH);
+
+            float hpFrac = knight.HealthFraction;
+            bool lowHp = hpFrac > 0f && hpFrac < 0.30f;
+            float pulse = lowHp ? 0.80f + 0.20f * Mathf.Sin(Time.unscaledTime * 8f) : 1f;
+            DrawModernBar(hpRect, hpFrac, healthTrail, HpLeft * pulse, HpRight * pulse, Srgb(1f, 0.88f, 0.68f, 0.85f), s);
+
+            int curHp = Mathf.CeilToInt(knight.Health);
+            int maxHp = Mathf.RoundToInt(knight.MaxHealth);
+            ShadowLabel(hpRect, $"{curHp} / {maxHp}", styleBold, Color.white);
+
+            // Slim gold XP bar directly beneath HP.
+            var xpRect = new Rect(barX, hpRect.yMax + 8f * s, barW, 6f * s);
+            DrawModernBar(xpRect, xpFrac, xpFrac, Srgb(0.62f, 0.45f, 0.16f, 0.95f), Srgb(0.95f, 0.78f, 0.38f, 1f), Color.clear, s);
+        }
+
+        void DrawStatusPills(float mid, float y, float s)
+        {
+            string text = null;
+            Color accent = GoldText;
+            if (knight.ShieldActive) { text = "KALKAN AKTİF"; accent = Srgb(0.55f, 0.84f, 1f); }
+            else if (knight.Empowered) { text = "GÜÇLENDİRİLDİ  +%50"; accent = Srgb(0.84f, 0.62f, 1f); }
+            else
+            {
+                string archer = knight.ArcherHasted ? "HIZ +%50" : knight.ArcherSlowed ? "YAVAŞ −%50" : null;
+                if (knight.QuickShotActive) archer = archer == null ? "HIZLI OK" : archer + " · HIZLI OK";
+                if (archer != null) { text = archer; accent = knight.ArcherSlowed ? Srgb(0.95f, 0.55f, 0.50f) : Srgb(0.55f, 0.94f, 0.72f); }
+            }
+            if (text == null) return;
+            float pw = 166f * s, ph = 24f * s;
+            var r = new Rect(mid - pw * 0.5f, y, pw, ph);
+            DrawGlassCard(r, PanelBg, new Color(accent.r, accent.g, accent.b, 0.65f), ph * 0.5f, s);
+            ShadowLabel(r, text, styleSmall, accent);
+        }
+
+        void DrawManaOrb(float w, float h, float s)
+        {
+            float size = 70f * s;
+            var orb = new Rect(26f * s, h - size - 20f * s, size, size);
+
+            // Subtle blue aura + deep obsidian sphere.
+            RoundedBox(new Rect(orb.x - 3f * s, orb.y - 3f * s, orb.width + 6f * s, orb.height + 6f * s), Srgb(0.08f, 0.42f, 0.92f, 0.22f), (size + 6f * s) * .5f);
+            RoundedBox(orb, SlotBg, size * 0.5f);
+
+            // Clipped rising mana liquid inside the circular inner cavity.
+            float inset = 3f * s;
+            var inner = new Rect(orb.x + inset, orb.y + inset, orb.width - inset * 2f, orb.height - inset * 2f);
+            float fillH = inner.height * Mathf.Clamp01(smoothMana);
+            if (fillH > 1f)
+            {
+                GUI.BeginGroup(new Rect(inner.x, inner.yMax - fillH, inner.width, fillH));
+                var localOrb = new Rect(0, fillH - inner.height, inner.width, inner.height);
+                Paint(localOrb, ManaDeep, disc);
+                Paint(new Rect(localOrb.x, localOrb.y, localOrb.width, localOrb.height * 0.72f),
+                    new Color(ManaBright.r, ManaBright.g, ManaBright.b, 0.65f), disc);
+                GUI.EndGroup();
+            }
+
+            // Glass specular arc + crisp circular rim.
+            Paint(new Rect(orb.x + orb.width * .20f, orb.y + orb.height * .12f, orb.width * .60f, orb.height * .28f),
+                Srgb(1f, 1f, 1f, 0.16f), disc);
+            RoundedBorder(orb, Srgb(0.48f, 0.76f, 1f, 0.68f), size * 0.5f, Mathf.Max(1.5f, 1.8f * s));
+
+            int curMana = Mathf.RoundToInt(knight.ManaFraction * knight.MaxMana);
+            ShadowLabel(new Rect(orb.x, orb.y + orb.height * .17f, orb.width, orb.height * .46f), curMana.ToString(), styleBadge, Color.white);
+            ShadowLabel(new Rect(orb.x, orb.y + orb.height * .57f, orb.width, orb.height * .26f), "MANA", styleSmall, Srgb(0.74f, 0.90f, 1f, 0.90f));
+        }
+
+        void DrawAbilityDock(float w, float h, float s)
+        {
+            float tileW = 68f * s, tileH = 56f * s, gap = 10f * s, pad = 10f * s;
+            float dockW = tileW * 2f + gap + pad * 2f;
+            float dockH = tileH + 34f * s + pad;
+            var dock = new Rect(w - dockW - 24f * s, h - dockH - 20f * s, dockW, dockH);
+            DrawGlassCard(dock, PanelBg, PanelBorder, 10f * s, s);
+
+            string weaponLabel = !knight.HasWeapon ? Weapons.Name(WeaponKind.None)
+                : knight.HoldingKatana && knight.KatanaLevel > 0 ? $"Katana Sv.{knight.KatanaLevel}"
+                : Weapons.Name(knight.Weapon);
+            var titleRect = new Rect(dock.x + pad, dock.y + 6f * s, dock.width - pad * 2f, 20f * s);
+            ShadowLabel(titleRect, weaponLabel, styleWeapon, GoldText);
+            Paint(new Rect(dock.x + pad, titleRect.yMax + 2f * s, dock.width - pad * 2f, 1f), Srgb(0.80f, 0.66f, 0.42f, 0.30f), Texture2D.whiteTexture);
+
+            string qName = knight.Character switch
+            {
+                CharacterClass.Mage => "GÜÇ",
+                CharacterClass.Archer => "HIZ",
+                _ => "KALKAN",
+            };
+            string eName = !knight.HasWeapon ? "—" : knight.Weapon switch
+            {
+                WeaponKind.Katana => "DALGA",
+                WeaponKind.Broadsword => "DÖNÜŞ",
+                WeaponKind.Shortbow => "SERİ",
+                _ => "MANA",
+            };
+
+            float tileY = dock.yMax - pad - tileH;
+            string qKey = ShortKey(KeyBindings.Display("CharacterAbility"), "Q");
+            string eKey = ShortKey(KeyBindings.Display("WeaponAbility"), "E");
+            DrawAbilityTile(new Rect(dock.x + pad, tileY, tileW, tileH), qKey, qName, knight.ShieldWait, true, s);
+            DrawAbilityTile(new Rect(dock.x + pad + tileW + gap, tileY, tileW, tileH), eKey, eName,
+                knight.HasWeapon ? knight.SlamWait : 0f, knight.HasWeapon, s);
+        }
+
+        void DrawAbilityTile(Rect rect, string key, string sub, float wait, bool available, float s)
+        {
+            bool cooling = wait > 0.05f;
+            Color bg = !available ? Srgb(0.025f, 0.035f, 0.045f, 0.65f)
+                : cooling ? Srgb(0.025f, 0.036f, 0.052f, 0.94f)
+                : Srgb(0.10f, 0.14f, 0.20f, 0.94f);
+            Color border = !available ? Srgb(0.40f, 0.44f, 0.50f, 0.25f)
+                : cooling ? Srgb(0.42f, 0.50f, 0.60f, 0.40f)
+                : Srgb(0.88f, 0.74f, 0.46f, 0.80f);
+
+            DrawGlassCard(rect, bg, border, 7f * s, s);
+            if (available && !cooling)
+                Paint(new Rect(rect.x + 2f, rect.y + 2f, rect.width - 4f, rect.height * .42f), Srgb(1f, 1f, 1f, 0.09f), sheen);
+
+            // Keycap pill at top-left.
+            float kw = 20f * s, kh = 16f * s;
+            var keyBox = new Rect(rect.x + 5f * s, rect.y + 5f * s, kw, kh);
+            RoundedBox(keyBox, Srgb(0.02f, 0.03f, 0.05f, 0.92f), 4f * s);
+            ShadowLabel(keyBox, key, styleKey, cooling || !available ? MutedText : GoldText);
+
+            if (cooling)
+            {
+                ShadowLabel(new Rect(rect.x, rect.y + 12f * s, rect.width, rect.height - 12f * s),
+                    Mathf.CeilToInt(wait).ToString(), styleCooldown, Color.white);
+            }
+            else
+            {
+                ShadowLabel(new Rect(rect.x, rect.y + rect.height * .48f, rect.width, rect.height * .42f),
+                    sub, styleSmall, available ? Color.white : MutedText);
+            }
+        }
+
+        static string ShortKey(string raw, string fallback)
+        {
+            if (string.IsNullOrEmpty(raw)) return fallback;
+            return raw.Length <= 3 ? raw.ToUpperInvariant() : raw.Substring(0, 2).ToUpperInvariant();
+        }
+
+        static void DrawGlassCard(Rect rect, Color fill, Color border, float radius, float s)
+        {
+            float bw = Mathf.Max(1.2f, 1.4f * s);
+            RoundedBox(new Rect(rect.x, rect.y + 2f * s, rect.width, rect.height), Srgb(0, 0, 0, 0.42f), radius);
+            RoundedBox(rect, fill, radius);
+            if (border.a > 0.01f) RoundedBorder(rect, border, radius, bw);
+        }
+
+        void DrawModernBar(Rect rect, float fillFrac, float trailFrac, Color leftCol, Color rightCol, Color trailCol, float s)
+        {
+            float r = rect.height * 0.5f;
+            float bw = Mathf.Max(1f, 1.2f * s);
+            RoundedBox(rect, SlotBg, r);
+
+            float inset = Mathf.Max(1.5f, 1.6f * s);
+            var inner = new Rect(rect.x + inset, rect.y + inset, rect.width - inset * 2f, rect.height - inset * 2f);
+            float ir = inner.height * 0.5f;
+
+            float trail = Mathf.Clamp01(trailFrac);
+            if (trailCol.a > 0.01f && trail > fillFrac + 0.005f)
+            {
+                float tw = Mathf.Max(inner.height, inner.width * trail);
+                RoundedBox(new Rect(inner.x, inner.y, Mathf.Min(inner.width, tw), inner.height), trailCol, ir);
+            }
+
+            float f = Mathf.Clamp01(fillFrac);
+            if (f > 0.003f)
+            {
+                float fw = Mathf.Min(inner.width, Mathf.Max(inner.height * 0.7f, inner.width * f));
+                var fillRect = new Rect(inner.x, inner.y, fw, inner.height);
+                RoundedBox(fillRect, leftCol, ir);
+                GUI.DrawTexture(fillRect, gradH, ScaleMode.StretchToFill, true, 0f,
+                    new Color(rightCol.r, rightCol.g, rightCol.b, rightCol.a * 0.85f), Vector4.zero, Vector4.one * ir);
+                GUI.DrawTexture(new Rect(fillRect.x, fillRect.y, fillRect.width, fillRect.height * 0.52f),
+                    sheen, ScaleMode.StretchToFill, true, 0f, Srgb(1f, 1f, 1f, 0.24f), Vector4.zero, new Vector4(ir, ir, 0, 0));
+            }
+
+            RoundedBorder(rect, Srgb(0.82f, 0.86f, 0.94f, 0.22f), r, bw);
+        }
+
+        static void RoundedBox(Rect rect, Color color, float radius) =>
+            GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, color, Vector4.zero, Vector4.one * radius);
+
+        static void RoundedBorder(Rect rect, Color color, float radius, float width) =>
+            GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, color, Vector4.one * width, Vector4.one * radius);
+
+        static void ShadowLabel(Rect rect, string text, GUIStyle style, Color color)
+        {
+            var prev = style.normal.textColor;
+            style.normal.textColor = new Color(0, 0, 0, 0.80f);
+            GUI.Label(new Rect(rect.x + 1f, rect.y + 1.2f, rect.width, rect.height), text, style);
+            style.normal.textColor = color;
+            GUI.Label(rect, text, style);
+            style.normal.textColor = prev;
         }
 
         static void Paint(Rect rect, Color color, Texture texture)
@@ -136,6 +432,58 @@ namespace Walogamejam.UI
             GUI.color = color;
             GUI.DrawTexture(rect, texture);
             GUI.color = Color.white;
+        }
+
+        static Texture2D MakeDisc(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            float half = (size - 1) * 0.5f, outer = half - 1.5f;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01((outer - Vector2.Distance(new Vector2(x, y), new Vector2(half, half))) * 0.9f)));
+            tex.Apply();
+            return tex;
+        }
+
+        static Texture2D MakeGradient(int w, int h)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            for (int x = 0; x < w; x++)
+                tex.SetPixel(x, 0, new Color(1, 1, 1, x / (float)Mathf.Max(1, w - 1)));
+            tex.Apply();
+            return tex;
+        }
+
+        static Texture2D MakeSheen(int w, int h)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            for (int y = 0; y < h; y++)
+            {
+                float t = y / (float)Mathf.Max(1, h - 1);
+                tex.SetPixel(0, y, new Color(1, 1, 1, t * t));
+            }
+            tex.Apply();
+            return tex;
+        }
+
+        // dir: 0=top, 1=bottom, 2=left, 3=right
+        static Texture2D MakeEdgeFade(int w, int h, int dir)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float t = dir switch
+                    {
+                        0 => y / (float)(h - 1),
+                        1 => 1f - y / (float)(h - 1),
+                        2 => 1f - x / (float)(w - 1),
+                        _ => x / (float)(w - 1),
+                    };
+                    tex.SetPixel(x, y, new Color(1, 1, 1, t * t));
+                }
+            tex.Apply();
+            return tex;
         }
     }
 }

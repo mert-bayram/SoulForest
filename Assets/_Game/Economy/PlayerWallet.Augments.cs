@@ -43,15 +43,14 @@ namespace Walogamejam.Economy
 
         int RandomUnused(int tier)
         {
-            int available = AugmentCatalog.PoolSize - choices.Count;
-            int pick = Random.Range(0, available);
-            int first = tier * AugmentCatalog.PoolSize;
-            for (int id = first; id < first + AugmentCatalog.PoolSize; id++)
+            var pool = new System.Collections.Generic.List<int>();
+            for (int id = 0; id < AugmentCatalog.Cards.Length; id++)
             {
-                if (choices.Contains(id)) continue;
-                if (pick-- == 0) return id;
+                if (AugmentCatalog.TierOf(id) != tier || choices.Contains(id)) continue;
+                if (id == AugmentCatalog.AirJumpId && Copies(id) > 0) continue;
+                pool.Add(id);
             }
-            throw new System.InvalidOperationException("Eklenti havuzu yetersiz.");
+            return pool[Random.Range(0, pool.Count)];
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -60,7 +59,7 @@ namespace Walogamejam.Economy
             if (!ValidRequest(wave, version) || !Choosing || slot < 0 || slot >= 3) return;
             if (!reroll) { FinishDraw(slot); return; }
             if (!CanRedraw(slot)) return;
-            choices[slot] = RandomUnused(choices[slot] / AugmentCatalog.PoolSize);
+            choices[slot] = RandomUnused(AugmentCatalog.TierOf(choices[slot]));
             usedRerolls.Value |= 1 << slot;
             drawVersion.Value++;
         }

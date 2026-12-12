@@ -12,7 +12,7 @@ namespace Walogamejam.Enemies
         [SerializeField, Min(.1f)] float windup = .45f, bossWindup = .85f;
 
         [Header("Boss (balance TBD)")]
-        [SerializeField, Min(.1f)] float bossSpeed = 2.6f;
+        [SerializeField, Min(.1f)] float bossSpeed = 6.8f;
         [SerializeField, Min(1)] float bossHealth = 600;
         [SerializeField, Min(0)] float bossDamage = 25;
         [SerializeField, Min(1)] float bossScale = 2.5f;

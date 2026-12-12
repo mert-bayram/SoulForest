@@ -78,6 +78,7 @@ namespace Walogamejam.Economy
             if (!IsServer) return;
             ResetShop();
             ResetAugments();
+            GetComponent<Walogamejam.Combat.KnightCombat>()?.ServerResetKatana();
             gold.Value = 0;
             xp.Value = 0;
             goldCarry = xpCarry = 0;

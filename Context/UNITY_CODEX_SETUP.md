@@ -1,5 +1,9 @@
 # Unity–Codex ekip kurulumu
 
+## Yeni klonda oyun modelleri
+
+Unity’yi açmadan önce depo dizininde `git lfs install --local` ve `git lfs pull` çalıştırın. `git lfs ls-files` çıktısında model ve dokuların yanında `*` görünür. Zemin modeli işaretçi olarak kalırsa Unity `plane.fbx` dosyasını içe aktaramaz ve ForestArena’da düşman doğumu durabilir.
+
 ## Doğrulanan ortam (2026-12-09)
 
 - Unity Editor 6000.6.12f1, Unity CLI 1.3.0.

@@ -1,23 +1,37 @@
 using Unity.Netcode;
+using Walogamejam.Economy;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Walogamejam.Player
 {
     /// <summary>
-    /// First-person movement: walk, sprint, jump, grounded horizontal dash.
+    /// First-person movement: automatic run, jump, grounded horizontal dash, and Krunker-style crouch-slide bunny hopping.
     /// Owner-authoritative (CONTRACTS C-NET-AUTHORITY): only the owner simulates movement;
     /// the owner-authority NetworkTransform replicates the result to everyone.
-    /// Speed, jump and dash values are temporary tuning values (design TBD).
+    /// Speed, jump, slide and dash values are temporary tuning values (design TBD).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerMovement : NetworkBehaviour
     {
         [Header("Movement (geçici değerler)")]
-        [SerializeField] float walkSpeed = 5f;
-        [SerializeField] float sprintSpeed = 8f;
+        [SerializeField] float runSpeed = 9f;
         [SerializeField] float jumpHeight = 1.2f;
         [SerializeField] float gravity = -20f;
+
+        [Header("Crouch & slidehop (geçici değerler)")]
+        [SerializeField] float crouchSpeed = 5.2f;
+        [SerializeField] float crouchHeight = 1.2f;
+        [SerializeField] float crouchEyeHeight = 1.02f;
+        [SerializeField] float slideBoost = 2.8f;
+        [SerializeField] float maxBunnySpeed = 20f;
+        [SerializeField] float slideFriction = 5.5f;
+        [SerializeField] float groundFriction = 24f;
+        [SerializeField] float airTurnRate = 9f;
+        [SerializeField] float slideTurnRate = 11f;
+        [SerializeField] float slideCooldown = 0.2f;
+        [SerializeField] float jumpBufferSeconds = 0.12f;
+        [SerializeField] float landingSlideGrace = 0.14f;
 
         [Header("Dash (geçici değerler)")]
         [SerializeField] float dashDistance = 6f;
@@ -29,10 +43,21 @@ namespace Walogamejam.Player
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         Walogamejam.Combat.KnightCombat knight;
+        PlayerLook look;
         CharacterController controller;
-        InputAction moveAction, sprintAction, jumpAction, dashAction;
+        InputAction moveAction, jumpAction, dashAction, crouchAction;
+        PlayerWallet wallet;
+        bool usedAirJump;
 
+        Vector3 horizontalVelocity;
         float verticalVelocity;
+        bool wasGrounded;
+        bool isCrouching, isSliding;
+        bool airborneSinceJump;
+        float jumpBufferTimer, landingGraceTimer, nextSlideTime;
+        float standHeight, standEyeHeight;
+        Vector3 standCenter;
+
         int dashCharges;
         float dashRechargeTimer;
         float dashTimeLeft;
@@ -42,8 +67,13 @@ namespace Walogamejam.Player
         public bool IsDashing => isDashing.Value;
         /// <summary>Owner-side grounded state from the CharacterController.</summary>
         public bool IsGrounded => controller.isGrounded;
-        /// <summary>Owner-side: sprint input held while moving.</summary>
+        /// <summary>Owner-side: moving horizontally at or above run speed.</summary>
         public bool IsSprinting { get; private set; }
+        /// <summary>Owner-side crouch/slide states and current horizontal speed (m/s).</summary>
+        public bool IsCrouching => isCrouching;
+        public bool IsSliding => isSliding;
+        public float HorizontalSpeed => horizontalVelocity.magnitude;
+        public float BaseRunSpeed => runSpeed * SpeedMultiplier;
         public int DashCharges => dashCharges;
         public int MaxDashCharges => maxDashCharges;
         /// <summary>0..1 progress of the charge currently refilling (1 when full).</summary>
@@ -61,7 +91,7 @@ namespace Walogamejam.Player
 
         /// <summary>Set by other systems (e.g. down state) to stop movement input. Owner-side only.</summary>
         public bool MovementLocked { get; set; }
-        /// <summary>Multiplier applied to walk/sprint speed (e.g. Archer aim slow). Owner-side only.</summary>
+        /// <summary>Multiplier applied to run speed (e.g. Archer aim slow). Owner-side only.</summary>
         public float SpeedMultiplier { get; set; } = 1f;
 
         Walogamejam.Environment.ArenaBoundary arenaBoundary;
@@ -76,7 +106,12 @@ namespace Walogamejam.Player
         void Awake()
         {
             knight = GetComponent<Walogamejam.Combat.KnightCombat>();
+            look = GetComponent<PlayerLook>();
+            wallet = GetComponent<PlayerWallet>();
             controller = GetComponent<CharacterController>();
+            standHeight = controller.height;
+            standCenter = controller.center;
+            standEyeHeight = look != null && look.CameraRoot != null ? look.CameraRoot.localPosition.y : 1.6f;
             arenaBoundary = Resources.Load<Walogamejam.Environment.ArenaBoundary>("ForestArenaBoundary");
         }
 
@@ -87,9 +122,10 @@ namespace Walogamejam.Player
 
             var actions = InputSystem.actions;
             moveAction = actions.FindAction("Player/Move", true);
-            sprintAction = actions.FindAction("Player/Sprint", true);
+            usedAirJump = false;
             jumpAction = actions.FindAction("Player/Jump", true);
             dashAction = actions.FindAction("Player/Dash", true);
+            crouchAction = actions.FindAction("Player/Crouch", false);
             actions.FindActionMap("Player", true).Enable();
 
             dashCharges = maxDashCharges;
@@ -113,12 +149,15 @@ namespace Walogamejam.Player
             if (!IsSpawned || !IsOwner)
                 return;
 
-            TickDashRecharge(Time.deltaTime);
+            float dt = Time.deltaTime;
+            IsSprinting = false;
+            TickDashRecharge(dt);
 
             // Down body stays where it fell. CharacterController.Move also pushes out of overlaps, so moving it every
             // frame let crowding enemies and players drag the (owner-authoritative) body away from the ghost's start.
             if (knight != null && knight.IsDown)
             {
+                ResetMomentum();
                 if (dashTimeLeft > 0f)
                 {
                     dashTimeLeft = 0f;
@@ -126,10 +165,11 @@ namespace Walogamejam.Player
                 }
                 if (!controller.isGrounded) // still falling: land first, then stop moving
                 {
-                    verticalVelocity += gravity * Time.deltaTime;
-                    MovePlayer(Vector3.up * verticalVelocity * Time.deltaTime);
+                    verticalVelocity += gravity * dt;
+                    MovePlayer(Vector3.up * verticalVelocity * dt);
                 }
                 else verticalVelocity = -2f;
+                UpdateStance(true, dt);
                 return;
             }
 
@@ -141,34 +181,255 @@ namespace Walogamejam.Player
             }
             if (dashTimeLeft > 0f)
             {
-                UpdateDash(Time.deltaTime);
+                UpdateDash(dt);
+                UpdateStance(true, dt);
                 return;
             }
 
-            Vector2 input = locked ? Vector2.zero : moveAction.ReadValue<Vector2>();
+            if (locked)
+            {
+                ResetMomentum();
+                bool lockedGrounded = controller.isGrounded;
+                if (lockedGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+                verticalVelocity += gravity * dt;
+                MovePlayer(Vector3.up * verticalVelocity * dt);
+                wasGrounded = lockedGrounded;
+                UpdateStance(lockedGrounded, dt);
+                return;
+            }
+
+            Vector2 input = moveAction.ReadValue<Vector2>();
             Vector3 wishDir = transform.right * input.x + transform.forward * input.y;
+            wishDir.y = 0f;
             if (wishDir.sqrMagnitude > 1f)
                 wishDir.Normalize();
+
+            bool crouchHeld = crouchAction != null && crouchAction.IsPressed();
+            bool crouchPressed = crouchAction != null && crouchAction.WasPressedThisFrame();
+            if (jumpAction.WasPressedThisFrame())
+                jumpBufferTimer = jumpBufferSeconds;
+            else if (jumpBufferTimer > 0f)
+                jumpBufferTimer = Mathf.Max(0f, jumpBufferTimer - dt);
 
             bool grounded = controller.isGrounded;
             if (grounded && verticalVelocity < 0f)
                 verticalVelocity = -2f; // keep the controller snapped to the ground
 
-            if (!locked && grounded)
+            float baseRun = runSpeed * SpeedMultiplier;
+            float maxSpeed = maxBunnySpeed * Mathf.Max(0.5f, SpeedMultiplier);
+            if (SpeedMultiplier < 0.8f && horizontalVelocity.magnitude > baseRun)
+                horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, horizontalVelocity.normalized * baseRun, groundFriction * dt);
+
+            if (grounded)
             {
+                usedAirJump = false;
+                if (!wasGrounded && airborneSinceJump)
+                {
+                    // Just landed from a jump: crouching on touchdown triggers the Krunker-style slidehop boost.
+                    landingGraceTimer = landingSlideGrace;
+                    if (crouchHeld && TryStartSlide(wishDir, baseRun, maxSpeed, true))
+                    {
+                        landingGraceTimer = 0f;
+                        airborneSinceJump = false;
+                    }
+                }
+                else if (landingGraceTimer > 0f)
+                {
+                    landingGraceTimer -= dt;
+                    if (crouchPressed && !isSliding && TryStartSlide(wishDir, baseRun, maxSpeed, true))
+                    {
+                        landingGraceTimer = 0f;
+                        airborneSinceJump = false;
+                    }
+                    else if (landingGraceTimer <= 0f)
+                        airborneSinceJump = false;
+                }
+                else
+                {
+                    airborneSinceJump = false;
+                }
+
+                // Grounded crouch-press while running starts a shorter flat slide (smaller boost than an air slidehop).
+                if (!isSliding && crouchPressed && Time.time >= nextSlideTime &&
+                    horizontalVelocity.magnitude >= baseRun * 0.85f && wishDir.sqrMagnitude > 0.01f)
+                {
+                    TryStartSlide(wishDir, baseRun, maxSpeed, false);
+                }
+
                 if (dashAction.WasPressedThisFrame() && dashCharges > 0)
                 {
+                    isSliding = false;
+                    isCrouching = false;
                     StartDash(wishDir);
+                    UpdateStance(true, dt);
                     return;
                 }
-                if (jumpAction.WasPressedThisFrame())
-                    verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
             }
 
-            IsSprinting = sprintAction.IsPressed() && wishDir.sqrMagnitude > 0.01f;
-            float speed = (IsSprinting ? sprintSpeed : walkSpeed) * SpeedMultiplier;
-            verticalVelocity += gravity * Time.deltaTime;
-            MovePlayer((wishDir * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
+            // Jump or bunny hop out of a slide (preserves the boosted horizontal speed).
+            if (jumpBufferTimer > 0f)
+            {
+                bool canAirJump = !grounded && !usedAirJump && wallet != null && wallet.Copies(AugmentCatalog.AirJumpId) > 0;
+                if (grounded || canAirJump)
+                {
+                    if (!grounded) usedAirJump = true;
+                    verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+                    jumpBufferTimer = 0f;
+                    landingGraceTimer = 0f;
+                    isSliding = false;
+                    airborneSinceJump = true;
+                    grounded = false;
+                    if (wishDir.sqrMagnitude > 0.01f)
+                    {
+                        float spd = Mathf.Max(horizontalVelocity.magnitude, baseRun);
+                        horizontalVelocity = Vector3.RotateTowards(
+                            horizontalVelocity.sqrMagnitude > 0.01f ? horizontalVelocity.normalized : wishDir,
+                            wishDir, 0.55f, 0f).normalized * spd;
+                    }
+                }
+            }
+
+            if (grounded)
+            {
+                if (isSliding)
+                {
+                    if (!crouchHeld)
+                    {
+                        isSliding = false;
+                    }
+                    else
+                    {
+                        float spd = horizontalVelocity.magnitude;
+                        if (wishDir.sqrMagnitude > 0.01f && spd > 0.01f)
+                            horizontalVelocity = Vector3.RotateTowards(horizontalVelocity / spd, wishDir, slideTurnRate * dt, 0f).normalized * spd;
+                        spd = Mathf.Max(0f, spd - slideFriction * dt);
+                        horizontalVelocity = spd > 0.01f ? horizontalVelocity.normalized * spd : Vector3.zero;
+                        if (spd <= crouchSpeed * SpeedMultiplier)
+                            isSliding = false;
+                    }
+                }
+
+                if (!isSliding)
+                {
+                    isCrouching = crouchHeld || !CanStandUp();
+                    float targetSpeed = (isCrouching ? crouchSpeed : runSpeed) * SpeedMultiplier;
+                    if (wishDir.sqrMagnitude > 0.01f)
+                    {
+                        float spd = horizontalVelocity.magnitude;
+                        if (spd > targetSpeed + 0.1f)
+                        {
+                            // Smoothly bleed excess momentum if the player stopped slidehopping.
+                            spd = Mathf.Max(targetSpeed, spd - groundFriction * dt);
+                            horizontalVelocity = Vector3.RotateTowards(horizontalVelocity.normalized, wishDir, slideTurnRate * dt, 0f).normalized * spd;
+                        }
+                        else
+                        {
+                            horizontalVelocity = wishDir * targetSpeed;
+                        }
+                    }
+                    else
+                    {
+                        horizontalVelocity = Vector3.zero;
+                    }
+                }
+            }
+            else
+            {
+                airborneSinceJump = true;
+                isSliding = false;
+                isCrouching = crouchHeld;
+                if (wishDir.sqrMagnitude > 0.01f)
+                {
+                    float spd = horizontalVelocity.magnitude;
+                    if (spd < baseRun)
+                    {
+                        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, wishDir * baseRun, baseRun * 4f * dt);
+                    }
+                    else
+                    {
+                        // Preserve full bunny-hop momentum in the air while allowing smooth Krunker-style turning.
+                        horizontalVelocity = Vector3.RotateTowards(horizontalVelocity / spd, wishDir, airTurnRate * dt, 0f).normalized * spd;
+                    }
+                }
+            }
+
+            IsSprinting = horizontalVelocity.sqrMagnitude > 0.01f && (!isCrouching || isSliding);
+            verticalVelocity += gravity * dt;
+
+            Vector3 before = transform.position;
+            MovePlayer((horizontalVelocity + Vector3.up * verticalVelocity) * dt);
+
+            // Only kill banked bunny speed on a real wall/tree collision, not tiny terrain-mesh creases.
+            if (dt > 0.0001f && (controller.collisionFlags & CollisionFlags.Sides) != 0)
+            {
+                Vector3 actual = (transform.position - before) / dt;
+                actual.y = 0f;
+                if (actual.sqrMagnitude < horizontalVelocity.sqrMagnitude * 0.35f)
+                    horizontalVelocity = actual;
+            }
+
+            // Store pre-move grounded state so the next frame sees !wasGrounded -> grounded on touchdown.
+            wasGrounded = grounded;
+            UpdateStance(controller.isGrounded, dt);
+        }
+
+        bool TryStartSlide(Vector3 wishDir, float baseRun, float maxSpeed, bool fromAir)
+        {
+            if (Time.time < nextSlideTime && !fromAir)
+                return false;
+            float current = horizontalVelocity.magnitude;
+            if (wishDir.sqrMagnitude < 0.01f && current < 2f)
+                return false;
+            Vector3 dir = wishDir.sqrMagnitude > 0.01f ? wishDir.normalized
+                : current > 0.1f ? horizontalVelocity / current
+                : Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            float boost = fromAir ? slideBoost : slideBoost * 0.45f;
+            float target = Mathf.Min(maxSpeed, Mathf.Max(current, baseRun) + boost);
+            horizontalVelocity = dir * target;
+            isSliding = true;
+            isCrouching = true;
+            nextSlideTime = Time.time + slideCooldown;
+            return true;
+        }
+
+        void ResetMomentum()
+        {
+            horizontalVelocity = Vector3.zero;
+            isSliding = false;
+            isCrouching = false;
+            airborneSinceJump = false;
+            jumpBufferTimer = 0f;
+            landingGraceTimer = 0f;
+        }
+
+        bool CanStandUp()
+        {
+            if (controller.height >= standHeight - 0.05f) return true;
+            float r = Mathf.Max(0.1f, controller.radius * 0.9f);
+            Vector3 top = transform.position + Vector3.up * (standHeight - r);
+            foreach (var hit in Physics.OverlapSphere(top, r, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                if (!hit.transform.IsChildOf(transform)) return false;
+            return true;
+        }
+
+        void UpdateStance(bool grounded, float dt)
+        {
+            bool low = isSliding || isCrouching;
+            float targetHeight = low ? crouchHeight : standHeight;
+            if (!Mathf.Approximately(controller.height, targetHeight))
+            {
+                controller.height = targetHeight;
+                controller.center = new Vector3(standCenter.x, targetHeight * 0.5f, standCenter.z);
+            }
+            if (look != null && look.CameraRoot != null)
+            {
+                float targetEye = isSliding ? crouchEyeHeight
+                    : isCrouching ? (grounded ? crouchEyeHeight : Mathf.Lerp(standEyeHeight, crouchEyeHeight, 0.45f))
+                    : standEyeHeight;
+                var lp = look.CameraRoot.localPosition;
+                lp.y = Mathf.Lerp(lp.y, targetEye, 1f - Mathf.Exp(-16f * dt));
+                look.CameraRoot.localPosition = lp;
+            }
         }
 
         void StartDash(Vector3 wishDir)
@@ -195,6 +456,7 @@ namespace Walogamejam.Player
             {
                 isDashing.Value = false;
                 verticalVelocity = -2f;
+                horizontalVelocity = dashDirection * Mathf.Max(horizontalVelocity.magnitude, runSpeed * SpeedMultiplier);
             }
         }
 

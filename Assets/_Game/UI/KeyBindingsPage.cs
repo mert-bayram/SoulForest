@@ -11,8 +11,8 @@ namespace Walogamejam.UI
     {
         static readonly Dictionary<string, string> Names = new()
         {
-            ["Move"] = "Hareket", ["Look"] = "Bakış", ["Jump"] = "Zıpla / hayalet yukarı", ["Sprint"] = "Koş",
-            ["Dash"] = "Atılma / hayalet aşağı", ["Attack"] = "Saldırı", ["AltAttack"] = "İkincil saldırı",
+            ["Move"] = "Hareket", ["Look"] = "Bakış", ["Jump"] = "Zıpla / hayalet yukarı",
+            ["Dash"] = "Atılma / hayalet aşağı", ["Crouch"] = "Çömel / kayma (bunny)", ["Attack"] = "Saldırı", ["AltAttack"] = "İkincil saldırı",
             ["CharacterAbility"] = "Karakter yeteneği", ["WeaponAbility"] = "Silah yeteneği",
             ["Interact"] = "Etkileşim / kaldır", ["Drop"] = "Bırak", ["Shop"] = "Mağaza", ["Stats"] = "Oyuncu listesi",
             ["MoveTurret"] = "Taret taşı", ["Ready"] = "Hazırım", ["VoteYes"] = "Oylama: evet", ["VoteNo"] = "Oylama: hayır",
@@ -42,6 +42,7 @@ namespace Walogamejam.UI
             if (map == null) return;
             foreach (var action in map.actions)
             {
+                if (action.name == "Sprint") continue; // Running is automatic.
                 if (action.name == "Look")
                 {
                     AddRow(Names["Look"], "Fare hareketi", null, -1);

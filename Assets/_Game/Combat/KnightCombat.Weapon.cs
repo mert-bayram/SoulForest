@@ -85,14 +85,14 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void DropWeaponRpc()
         {
-            if (IsDown || !HasWeapon || SlamLocked || pendingImpact) return;
+            if (IsDown || !HasWeapon || SlamLocked || KatanaCharging || Spinning || pendingImpact) return;
             ServerDropWeapon();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void PickUpWeaponRpc(NetworkObjectReference target)
         {
-            if (IsDown || SlamLocked || pendingImpact || !target.TryGet(out var obj) || !obj.TryGetComponent<WeaponPickup>(out var pickup)) return;
+            if (IsDown || SlamLocked || KatanaCharging || Spinning || pendingImpact || !target.TryGet(out var obj) || !obj.TryGetComponent<WeaponPickup>(out var pickup)) return;
             if (!pickup.Available || Weapons.ClassOf(pickup.Kind) != Character || aimCamera == null) return;
             if ((pickup.transform.position - aimCamera.transform.position).sqrMagnitude > (pickupRange + 1.5f) * (pickupRange + 1.5f)) return;
             var kind = pickup.Kind;

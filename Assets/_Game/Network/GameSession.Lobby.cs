@@ -37,7 +37,7 @@ namespace Walogamejam.Network
 
         public static readonly CharacterPick[] Picks =
         {
-            new("knight", CharacterClass.Knight, Walogamejam.Combat.WeaponKind.Broadsword, "Knight · Garen / Broadsword"),
+            new("knight", CharacterClass.Knight, Walogamejam.Combat.WeaponKind.Broadsword, "Knight · Garen / Doublesword"),
             new("mage", CharacterClass.Mage, Walogamejam.Combat.WeaponKind.Wand, "Mage · Gandalf / Starwand"),
             new("archer", CharacterClass.Archer, Walogamejam.Combat.WeaponKind.Shortbow, "Archer · Ishida / Shortbow"),
             new("mage-grimoire", CharacterClass.Mage, Walogamejam.Combat.WeaponKind.Grimoire, "Mage · Gandalf (Grimoire) / Stargrimoire"),

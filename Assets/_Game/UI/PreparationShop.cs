@@ -5,7 +5,7 @@ namespace Walogamejam.UI
 {
     internal static class PreparationShop
     {
-        enum Page { Items, Augments, Bank }
+        enum Page { Items, Weapons, Augments, Bank }
         static Page page;
         static GUIStyle title, description;
         public static void Draw()
@@ -29,11 +29,13 @@ namespace Walogamejam.UI
             {
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Toggle(page == Page.Items, "Eşyalar", GUI.skin.button)) page = Page.Items;
+                if (GUILayout.Toggle(page == Page.Weapons, "Silahlar", GUI.skin.button)) page = Page.Weapons;
                 if (GUILayout.Toggle(page == Page.Augments, "Eklentiler", GUI.skin.button)) page = Page.Augments;
                 if (GUILayout.Toggle(page == Page.Bank, "Banka", GUI.skin.button)) page = Page.Bank;
                 GUILayout.EndHorizontal();
             }
             if (page == Page.Augments) AugmentShop.Draw(wallet, title, description);
+            else if (page == Page.Weapons) DrawWeapons(wallet);
             else if (page == Page.Bank) DrawBank(wallet);
             else for (int i=0; i<wallet.OfferCount; i++)
             {
@@ -61,6 +63,77 @@ namespace Walogamejam.UI
             if (!wallet.Choosing) GUILayout.Label(KeyBindings.Display("Shop")+" · Kapat",description);
             GUILayout.EndArea();
             GUI.matrix=saved;
+        }
+
+        static void DrawWeapons(PlayerWallet wallet)
+        {
+            var combat = wallet.GetComponent<Walogamejam.Combat.KnightCombat>();
+            if (combat == null) return;
+            GUILayout.Space(8);
+            string heldName = combat.HasWeapon
+                ? (combat.HoldingKatana ? $"Katana (Sv. {combat.KatanaLevel}/{Walogamejam.Combat.KnightCombat.MaxKatanaLevel})" : Walogamejam.Combat.Weapons.Name(combat.Weapon))
+                : "Silah yok";
+            GUILayout.Label($"Eldeki silah: {heldName}", description);
+            GUILayout.Space(6);
+
+            if (combat.Character != Walogamejam.Network.CharacterClass.Knight)
+            {
+                GUILayout.Label("Bu sınıf için dükkân silahları yakında eklenecek.", description);
+                return;
+            }
+
+            bool holding = combat.HoldingKatana;
+            int lvl = combat.KatanaLevel;
+            int maxLvl = Walogamejam.Combat.KnightCombat.MaxKatanaLevel;
+
+            GUILayout.BeginHorizontal(GUILayout.Height(95));
+            GUILayout.BeginVertical(GUILayout.Width(470));
+            if (!holding)
+            {
+                string heading = lvl > 0 ? $"Katana · Seviye {lvl}/{maxLvl}" : "Katana (Knight silahı)";
+                GUILayout.Label(heading, title);
+                GUILayout.Label("E: sağa yatık şarjlı darbe + geniş kesik dalgası. Alınınca doğrudan ele geçer, önceki silah yere düşer.", description);
+            }
+            else
+            {
+                GUILayout.Label($"Katana · Seviye {lvl}/{maxLvl}", title);
+                int curDmg = (lvl - 1) * 20, curWave = (lvl - 1) * 25;
+                float curRange = combat.KatanaWaveRange, curWidth = combat.KatanaWaveHalfWidth * 2f;
+                string cur = $"Mevcut: +%{curDmg} yakın hasar, +%{curWave} dalga hasarı · {curRange:0.0} m menzil, {curWidth:0.0} m genişlik";
+                string next = lvl < maxLvl ? "\nSonraki seviye: +%20 yakın, +%25 dalga hasarı, +0.8 m menzil, +0.5 m genişlik" : "\nAzami seviyeye ulaşıldı.";
+                GUILayout.Label(cur + next, description);
+            }
+            GUILayout.EndVertical();
+
+            GUILayout.BeginVertical();
+            GUILayout.Space(12);
+            if (!holding)
+            {
+                int price = Walogamejam.Combat.KnightCombat.KatanaBuyPrice;
+                GUI.enabled = wallet.Spendable >= price && !combat.IsDown;
+                if (GUILayout.Button(BuyLabel(wallet, "Al", price), GUILayout.Height(46), GUILayout.Width(240)))
+                    combat.BuyOrUpgradeKatanaRpc();
+                GUI.enabled = true;
+            }
+            else
+            {
+                int price = combat.NextKatanaUpgradePrice;
+                if (price < 0)
+                {
+                    GUI.enabled = false;
+                    GUILayout.Button($"Azami seviye ({maxLvl}/{maxLvl})", GUILayout.Height(46), GUILayout.Width(240));
+                    GUI.enabled = true;
+                }
+                else
+                {
+                    GUI.enabled = wallet.Spendable >= price && !combat.IsDown;
+                    if (GUILayout.Button(BuyLabel(wallet, $"Geliştir (Sv.{lvl + 1})", price), GUILayout.Height(46), GUILayout.Width(240)))
+                        combat.BuyOrUpgradeKatanaRpc();
+                    GUI.enabled = true;
+                }
+            }
+            GUILayout.EndVertical();
+            GUILayout.EndHorizontal();
         }
 
         // Fixed product, unlimited purchases: buying opens the placement preview (Turrets.TurretPlacer).

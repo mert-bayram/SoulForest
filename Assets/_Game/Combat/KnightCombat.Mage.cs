@@ -11,6 +11,8 @@ namespace Walogamejam.Combat
         [SerializeField] Transform wandGrip;
         [Tooltip("Other Mage weapons: Stargrimoire (star fall) and Asa (Starwand bolt for now). Tip = where the bolt starts.")]
         [SerializeField] Transform grimoireGrip, staffGrip, staffTip;
+        [Tooltip("Knight held weapon visuals under the BroadswordMotion grip: starter Doublesword and shop Katana.")]
+        [SerializeField] GameObject doubleswordVisual, katanaVisual;
         [SerializeField] Material boltMaterial;
         [SerializeField, Min(1)] float boltDamage = 20, boltRange = 45;
         readonly NetworkVariable<CharacterClass> character = new();
@@ -80,7 +82,11 @@ namespace Walogamejam.Combat
 
         void LoadoutChanged(CharacterClass previous, CharacterClass selected)
         {
-            if (sword != null) sword.gameObject.SetActive(Holds(selected, WeaponKind.Broadsword));
+            bool holdsDoublesword = Holds(selected, WeaponKind.Broadsword);
+            bool holdsKatana = Holds(selected, WeaponKind.Katana);
+            if (sword != null) sword.gameObject.SetActive(holdsDoublesword || holdsKatana);
+            if (doubleswordVisual != null) doubleswordVisual.SetActive(holdsDoublesword);
+            if (katanaVisual != null) katanaVisual.SetActive(holdsKatana);
             if (wandGrip != null) wandGrip.gameObject.SetActive(Holds(selected, WeaponKind.Wand));
             if (grimoireGrip != null) grimoireGrip.gameObject.SetActive(Holds(selected, WeaponKind.Grimoire));
             if (staffGrip != null) staffGrip.gameObject.SetActive(Holds(selected, WeaponKind.Staff));

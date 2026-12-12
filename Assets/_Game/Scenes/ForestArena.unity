@@ -2110,8 +2110,8 @@ MonoBehaviour:
   bossWaveNormalScale: 0.5
   healthGrowth: 1.2
   damageGrowth: 1.1
-  speedGrowthPerWave: 0.03
-  maxSpeedMultiplier: 1.6
+  speedGrowthPerWave: 0.015
+  maxSpeedMultiplier: 1.13
   normalCountPerExtraPlayer: 0.5
   bossHealthPerExtraPlayer: 0.75
 --- !u!4 &108640425

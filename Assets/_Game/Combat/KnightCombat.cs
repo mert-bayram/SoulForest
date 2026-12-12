@@ -67,13 +67,15 @@ namespace Walogamejam.Combat
         public override void OnDestroy()
         {
             if (shieldMesh != null) Destroy(shieldMesh);
+            DestroySpinResources();
             base.OnDestroy();
         }
         InputAction attack, shield, slam;
         BroadswordMotion sword;
         double attackStarted = double.NegativeInfinity;
         double impactAt;
-        bool visualSlam, pendingImpact, pendingSlam;
+        SwordStrike nextCut, visualStrike;
+        bool pendingImpact, pendingSlam;
         double swingReady, nextManaTick;
         double hitMarkerEnd;
         public bool HitConfirmed => IsSpawned && Now < hitMarkerEnd;
@@ -111,7 +113,8 @@ namespace Walogamejam.Combat
 
         public override void OnNetworkSpawn()
         {
-            sword = GetComponentInChildren<BroadswordMotion>();
+            nextCut = SwordStrike.LeftCut;
+            sword = GetComponentInChildren<BroadswordMotion>(true);
             movement = GetComponent<PlayerMovement>();
             wallet = GetComponent<PlayerWallet>();
             if (IsServer)
@@ -123,6 +126,7 @@ namespace Walogamejam.Combat
                 nextManaTick = Now + 0.25;
             }
             InitializeLoadout();
+            InitializeSpin();
             if (!IsOwner) return;
             var map = InputSystem.actions.FindActionMap("Player", true);
             attack = map.FindAction("Attack", true);
@@ -136,13 +140,19 @@ namespace Walogamejam.Combat
             ShowShields();
             if (IsMage) UpdateWandPose();
             UpdateArcher();
-            if (Character == Walogamejam.Network.CharacterClass.Knight && sword != null) sword.Sample(visualSlam, (float)(Now - attackStarted));
+            if (Character == Walogamejam.Network.CharacterClass.Knight && sword != null && !Spinning)
+            {
+                if (KatanaCharging) sword.SampleCharge((float)(Now - chargeStarted.Value), KatanaCharge);
+                else sword.Sample(visualStrike, (float)(Now - attackStarted));
+            }
             if (IsServer && pendingImpact && Now >= impactAt)
             {
                 pendingImpact = false;
                 if (health.Value > 0) ApplyHit(pendingSlam);
             }
             if (IsServer) TickStars();
+            if (IsServer) TickKatana();
+            if (IsServer) TickSpinServer();
             if (IsServer && Now >= nextManaTick)
             {
                 float dt = (float)(Now - nextManaTick + 0.25);
@@ -152,20 +162,41 @@ namespace Walogamejam.Combat
                     health.Value = Mathf.Min(MaxHealth, health.Value + healthRegen * dt);
                 nextManaTick = Now + 0.25;
             }
-            if (!IsOwner || Cursor.lockState != CursorLockMode.Locked) { if (IsOwner) LookedAtPickup = null; return; }
+            if (!IsOwner || Cursor.lockState != CursorLockMode.Locked)
+            {
+                if (IsOwner) { LookedAtPickup = null; CancelLocalKatanaCharge(); }
+                return;
+            }
             UpdateWeaponInput();
-            if (Walogamejam.Turrets.TurretPlacer.LocalBusy) return; // left click confirms turret placement
+            if (Walogamejam.Turrets.TurretPlacer.LocalBusy) { CancelLocalKatanaCharge(); return; } // left click confirms turret placement
             if (shield.WasPressedThisFrame()) UseShieldRpc();
-            if (!HasWeapon) return; // no normal attack and no weapon E without a weapon
+            if (!HasWeapon) { CancelLocalKatanaCharge(); return; } // no normal attack and no weapon E without a weapon
             if (IsArcher)
             {
                 if (slam.WasPressedThisFrame()) AttackRpc(true);
                 else if (attack.WasPressedThisFrame()) ShootArrowRpc(aimCamera.transform.forward);
                 return;
             }
+            if (IsMage)
+            {
+                if (slam.WasPressedThisFrame()) AttackRpc(true);
+                else if (attack.WasPressedThisFrame()) AttackRpc(false);
+                return;
+            }
+            // Knight: Katana uses hold-to-charge E (+ slash wave); starter Doublesword uses third-person whirlwind E spin.
+            if (UsesKatana)
+            {
+                UpdateKatanaInput();
+                if (!localCharging && attack.WasPressedThisFrame()) AttackRpc(false);
+                return;
+            }
+            CancelLocalKatanaCharge();
+            if (Spinning) return;
             if (slam.WasPressedThisFrame()) AttackRpc(true);
             else if (attack.WasPressedThisFrame()) AttackRpc(false);
         }
+
+        void LateUpdate() => LateUpdateSpin();
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void UseShieldRpc()
@@ -183,26 +214,32 @@ namespace Walogamejam.Combat
         {
             if (!HasWeapon) return;
             if (IsArcher) { if (heavy) QuickShot(); return; }
-            if (health.Value <= 0 || SlamLocked || Now < swingReady) return;
+            if (health.Value <= 0 || SlamLocked || KatanaCharging || Spinning || Now < swingReady) return;
             if (IsMage) { CastWand(heavy); return; }
             if (heavy)
             {
-                if (Now < slamReady.Value || mana.Value < slamCost) return;
-                mana.Value -= slamCost;
-                slamReady.Value = Now + Cooldown(5, AugStat.EHaste);
-                lockEnd.Value = Now + BroadswordMotion.SlamImpact + 1;
+                if (UsesKatana) return; // Katana E goes through ChargeKatanaRpc / ReleaseKatanaRpc
+                ServerStartSpin();      // Doublesword E is the third-person whirlwind spin attack
+                return;
             }
             swingReady = Now + AttackInterval;
             pendingSlam = heavy;
             pendingImpact = true;
             impactAt = Now + (heavy ? BroadswordMotion.SlamImpact : BroadswordMotion.SwingImpact);
-            PlayAttackRpc(heavy, Now);
+            PlayAttackRpc(heavy ? SwordStrike.Slam : nextCut, Now);
+            if (!heavy)
+                nextCut = nextCut switch
+                {
+                    SwordStrike.LeftCut => SwordStrike.RightCut,
+                    SwordStrike.RightCut => SwordStrike.Thrust,
+                    _ => SwordStrike.LeftCut
+                };
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        void PlayAttackRpc(bool heavy, double started)
+        void PlayAttackRpc(SwordStrike strike, double started)
         {
-            visualSlam = heavy;
+            visualStrike = strike;
             attackStarted = started;
         }
 
@@ -211,10 +248,15 @@ namespace Walogamejam.Combat
             Vector3 origin = transform.position + Vector3.up * 0.95f;
             Vector3 forward = aimCamera.transform.forward;
             Vector3 center = heavy ? origin + transform.forward * 1.5f : origin;
-            var hits = Physics.OverlapSphere(center, heavy ? slamRadius : swingReach * AugScale(AugStat.Range),
+            float reach = (UsesKatana ? swingReach : Mathf.Max(swingReach, 2.5f)) * AugScale(AugStat.Range);
+            var hits = Physics.OverlapSphere(center, heavy ? slamRadius : reach,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             var struck = new HashSet<Component>();
-            float damage = (heavy ? SlamDamage : SwingDamage) * (ShieldActive ? .8f : 1f);
+            bool katanaHeavy = heavy && UsesKatana;
+            float baseDmg = heavy
+                ? (katanaHeavy ? SlamDamage * KatanaStrikeScale * KatanaDamageMultiplier : SlamDamage)
+                : SwingDamage * KatanaDamageMultiplier;
+            float damage = baseDmg * (ShieldActive ? .8f : 1f);
             bool connected = false;
             foreach (var hit in hits)
             {
@@ -232,6 +274,7 @@ namespace Walogamejam.Combat
                 connected = true;
             }
             if (connected) ConfirmHitRpc();
+            if (katanaHeavy) LaunchSlashWave(struck);
         }
 
         bool CanHitAlly(KnightCombat ally) => ally != null && ally != this && ally.health.Value > 0 &&

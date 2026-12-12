@@ -1,6 +1,6 @@
 namespace Walogamejam.Economy
 {
-    public enum AugStat { Attack, Tempo, Range, Health, Mana, Close, Distant, Siphon, Regen, Desperate, Ward, EHaste, QHaste, Haste, Gold, XP, Damage, Boss }
+    public enum AugStat { Attack, Tempo, Range, Health, Mana, Close, Distant, Siphon, Regen, Desperate, Ward, EHaste, QHaste, Haste, Gold, XP, Damage, Boss, AirJump }
 
     public readonly struct Augment
     {
@@ -18,7 +18,8 @@ namespace Walogamejam.Economy
 
     public static class AugmentCatalog
     {
-        public const int PoolSize = 10;
+        public const int AirJumpId = 30; // Appended to preserve existing card IDs.
+        public static int TierOf(int id) => id == AirJumpId ? 0 : id / 10;
         public static readonly string[] Tiers = { "Gümüş", "Altın", "Prizmatik" };
         public static readonly int[] Prices = { 500, 1000, 2000 };
         public static readonly Augment[] Cards =
@@ -56,10 +57,12 @@ namespace Walogamejam.Economy
             new("Savaş Senfonisi", AugStat.Close, 65, AugStat.Distant, -25),
             new("Altın Yarığı", AugStat.Gold, 65, AugStat.Ward, -18),
             new("Büyük Atış", AugStat.Distant, 70, AugStat.Tempo, -20),
+            new("Hava Adımı", AugStat.AirJump, 1, AugStat.Mana, -8),
         };
 
         public static string Describe(AugStat stat, int value)
         {
+            if (stat == AugStat.AirJump) return "Havada bir kez daha zıpla";
             string label = stat switch
             {
                 AugStat.Attack => "normal saldırı hasarı",

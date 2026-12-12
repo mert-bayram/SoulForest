@@ -42,9 +42,10 @@ namespace Walogamejam.Enemies
         protected float hitDamage, moveSpeed;
 
         public bool IsBoss => boss.Value;
+        public bool PreparingStrike => IsSpawned && strikeAt.Value > 0;
         public float HealthFraction => maxHp.Value > 0 ? Mathf.Clamp01(hp.Value / maxHp.Value) : 0;
         public float HalfHeight => .5f * bodySize.y * transform.localScale.y;
-        protected float Radius => .5f * bodySize.x * transform.localScale.x;
+        protected internal float Radius => .5f * bodySize.x * transform.localScale.x;
         float Weight => Mathf.Pow(bodySize.x * transform.localScale.x, 3); // boss 2.5 -> ~15.6
         protected double Now => NetworkManager.ServerTime.Time;
         protected virtual float WarningSeconds => .45f;
@@ -119,9 +120,18 @@ namespace Walogamejam.Enemies
         protected abstract void Think(Vector3 here, Vector3 push);
 
         // Moves to the grounded point (host). False when off the arena ground.
-        protected bool MoveTo(Vector3 next)
+        protected bool MoveTo(Vector3 next, bool steer = true)
         {
-            if (next == transform.position || !Arena.TryGround(next, out var grounded, HalfHeight)) return false;
+            var start = transform.position;
+            if (next == start) return false;
+            if (!Arena.TryEnemyPosition(next, this, out var grounded))
+            {
+                if (!steer) return false;
+                Vector3 side = Quaternion.Euler(0, 75, 0) * (next - start);
+                if (!Arena.TryEnemyPosition(start + side, this, out grounded) &&
+                    !Arena.TryEnemyPosition(start + Quaternion.Euler(0, -75, 0) * (next - start), this, out grounded))
+                    return false;
+            }
             transform.position = grounded;
             return true;
         }

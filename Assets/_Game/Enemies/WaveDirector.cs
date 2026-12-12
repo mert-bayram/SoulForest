@@ -50,10 +50,10 @@ namespace Walogamejam.Enemies
         [SerializeField, Min(1)] float damageGrowth = 1.1f;
 
         [Header("Move speed growth (every wave, bosses included)")]
-        [Tooltip("Enemy move speed x (1 + this x (wave - 1)). 0.03 = +3% per wave.")]
-        [SerializeField, Min(0)] float speedGrowthPerWave = .03f;
-        [Tooltip("Upper limit for the move speed multiplier.")]
-        [SerializeField, Min(1)] float maxSpeedMultiplier = 1.6f;
+        [Tooltip("Enemy move speed x (1 + this x (wave - 1)). 0.015 = +1.5% per wave.")]
+        [SerializeField, Min(0)] float speedGrowthPerWave = .015f;
+        [Tooltip("Upper limit for the move speed multiplier (keeps enemies slightly below player base run speed).")]
+        [SerializeField, Min(1)] float maxSpeedMultiplier = 1.13f;
 
         [Header("Player count scaling (per player beyond the first; fixed for the wave)")]
         [Tooltip("Normal enemy count x (1 + this x (players - 1)).")]
@@ -294,7 +294,7 @@ namespace Walogamejam.Enemies
             origin += new Vector3(Random.Range(-1.5f, 1.5f), 0, Random.Range(-1.5f, 1.5f));
             EnemyBase enemy = Instantiate(enemyPrefab, origin, Quaternion.identity);
             enemy.Configure(isBoss, waveHealthMul, waveDamageMul, waveBossHealthMul, waveSpeedMul);
-            if (!TryGround(origin, out var point, enemy.HalfHeight))
+            if (!TryEnemyPosition(origin, enemy, out var point))
             {
                 Destroy(enemy.gameObject);
                 return false;
@@ -305,6 +305,36 @@ namespace Walogamejam.Enemies
             live.Add(enemy);
             return true;
         }
+
+        readonly Collider[] bodyOverlaps = new Collider[48];
+        readonly RaycastHit[] pathHits = new RaycastHit[48];
+
+        internal bool TryEnemyPosition(Vector3 requested, EnemyBase enemy, out Vector3 center)
+        {
+            float radius = enemy.Radius;
+            if (!TryGround(boundary.ClampPosition(requested, radius), out center, enemy.HalfHeight))
+                return false;
+            float probeRadius = Mathf.Min(radius, enemy.HalfHeight);
+            Vector3 cap = Vector3.up * (enemy.HalfHeight - probeRadius);
+            int count = Physics.OverlapCapsuleNonAlloc(center - cap, center + cap, probeRadius, bodyOverlaps,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (count == bodyOverlaps.Length) return false;
+            for (int i = 0; i < count; i++)
+                if (BlocksEnemy(bodyOverlaps[i])) return false;
+            if (!enemy.IsSpawned) return true;
+            Vector3 start = enemy.transform.position;
+            Vector3 travel = center - start;
+            if (travel.sqrMagnitude < .0000001f) return false;
+            count = Physics.CapsuleCastNonAlloc(start - cap, start + cap, probeRadius,
+                travel.normalized, pathHits, travel.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (count == pathHits.Length) return false;
+            for (int i = 0; i < count; i++)
+                if (BlocksEnemy(pathHits[i].collider)) return false;
+            return true;
+        }
+
+        bool BlocksEnemy(Collider obstacle) =>
+            obstacle != ground && obstacle.GetComponentInParent<NetworkObject>() == null;
 
         public bool TryGround(Vector3 position, out Vector3 center) => TryGround(position, out center, .5f);
 

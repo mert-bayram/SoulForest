@@ -39,7 +39,7 @@ namespace Walogamejam.Enemies
                 var shot = shots[i];
                 float step = Mathf.Min(shot.Speed * dt, shot.Remaining);
                 var next = shot.Position + shot.Direction * step;
-                bool stop = HitPlayer(shot.Position, next, shot.Damage) || HitScenery(shot.Position, shot.Direction, step);
+                bool stop = HitScenery(shot.Position, shot.Direction, step) || HitPlayer(shot.Position, next, shot.Damage);
                 shot.Position = next;
                 shot.Remaining -= step;
                 if (stop || shot.Remaining <= 0)
@@ -80,7 +80,7 @@ namespace Walogamejam.Enemies
         static bool HitScenery(Vector3 from, Vector3 direction, float step)
         {
             foreach (var hit in Physics.RaycastAll(from, direction, step, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                if (hit.collider.GetComponentInParent<EnemyBase>() == null && hit.collider.GetComponentInParent<KnightCombat>() == null)
+                if (hit.collider.GetComponentInParent<EnemyBase>() == null && hit.collider.GetComponentInParent<KnightCombat>() == null && hit.collider.GetComponentInParent<Walogamejam.Turrets.Turret>() == null)
                     return true;
             return false;
         }

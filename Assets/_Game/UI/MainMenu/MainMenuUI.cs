@@ -146,8 +146,10 @@ namespace Walogamejam.UI
 
         // Host region: Auto (default) / nearest Europe region to Turkey / every Relay region.
         readonly System.Collections.Generic.List<string> regionIds = new();
+        int regionRequest;
         async void RefreshRegions()
         {
+            var request = ++regionRequest;
             var field = Get<DropdownField>("region");
             var labels = new System.Collections.Generic.List<string> { "Otomatik (en düşük ping)", "Türkiye'ye en yakın Avrupa" };
             regionIds.Clear();
@@ -163,7 +165,7 @@ namespace Walogamejam.UI
             try
             {
                 var regions = await GameSession.ListRelayRegionsAsync();
-                if (this == null || page != "create") return;
+                if (this == null || page != "create" || request != regionRequest) return;
                 var ids = new System.Collections.Generic.List<string>();
                 foreach (var r in regions) ids.Add(r.Id);
                 var nearest = GameSession.NearestEuropeRegion(ids);
@@ -176,7 +178,7 @@ namespace Walogamejam.UI
                 }
                 Apply();
             }
-            catch (Exception ex) { if (this != null && page == "create") Status("Bölge listesi alınamadı: " + ex.Message); }
+            catch (Exception ex) { if (this != null && page == "create" && request == regionRequest) Status("Bölge listesi alınamadı: " + ex.Message); }
         }
 
         int queryVersion;

@@ -62,7 +62,7 @@ Asset: `Assets/InputSystem_Actions.inputactions` (project-wide; kodda `InputSyst
 | Move | Value Vector2 | WASD | hareket |
 | Look | Value Vector2 | Fare | hareket |
 | Jump | Button | Space | hareket |
-| Sprint | Button (basılı) | Left Shift | hareket |
+| Sprint | Eski binding uyumluluğu için korunur | Left Shift | Koşu hareket girdisiyle otomatik başlar. |
 | Dash | Button | Left Ctrl | hareket |
 | Attack | Button | Sol tık | combat (turret yerleştirmede onay) |
 | AltAttack | Button | Sağ tık | combat |
@@ -222,7 +222,8 @@ Maç içi level/stat ve kalıcı gelişim (prestij). Kod `Assets/_Game/Economy`.
 
 ### Silah taşıma ve pickup (taslak, uygulandı, claude/elite-silah)
 
-- `Walogamejam.Combat.WeaponKind` (`None, Broadsword, Shortbow, Wand, Grimoire, Staff`; ağda senkron, yenisi sona eklenir; Grimoire/Staff = Mage). `Weapons.ClassOf(kind)`, `StarterOf(class)`, `Name(kind)`, `ClassName(class)`.
+- `Walogamejam.Combat.WeaponKind` (`None, Broadsword, Shortbow, Wand, Grimoire, Staff, Katana`; ağda senkron, yenisi sona eklenir; `Broadsword` Knight başlangıç silahı Doublesword, `Katana` Knight dükkân silahı, Grimoire/Staff = Mage). `Weapons.ClassOf(kind)`, `StarterOf(class)`, `Name(kind)`, `ClassName(class)`.
+- `KnightCombat` (`KnightCombat.Katana.cs`): `BuyOrUpgradeKatanaRpc()` (host-yazar, hazırlık fazında): Knight için Katana satın alır (doğrudan ele geçer, önceki silah düşer) veya eldeki Katana’yı 1→5 geliştirir (`KatanaLevel` NetworkVariable). `ServerResetKatana()` maç sıfırlamada `PlayerWallet.ServerReset()` ile çağrılır.
 - `KnightCombat` (eklemedir, `KnightCombat.Weapon.cs`): host-yazar `weapon` NetworkVariable'ı; `Weapon`, `HasWeapon` (silah var ve class'a uygun), owner'da `LookedAtPickup`. Spawn'da class'ın başlangıç silahı verilir. Silahsız: sol tık, E ve Archer nişanı yok; Q (karakter aktifi) çalışır. `HeldWeapon` silah yokken `null` döner (`PlayerDownState` yerel düşme kopyası bununla çakışmaz; down iken G/F reddedilir).
 - E cooldown'ı silahındır: `slamReady` (mutlak sunucu zamanı) bırakınca pickup'a, alınca oyuncuya taşınır; yerdeyken akar. Shortbow E etkisi silah bırakılınca biter.
 - `WeaponPickup` (NetworkBehaviour, `Assets/_Game/Weapons/WeaponPickup.prefab`, DefaultNetworkPrefabs'ta): `Kind`, `AbilityReady`, `Available`; host `WeaponPickup.ServerSpawn(prefab, kind, abilityReady, pos, rot, vel, angVel)` ve `ServerTake()` (ilk gelen alır, ikinci istek false). Rigidbody + NetworkTransform + NetworkRigidbody, host simülasyonu; collider'lar `Ignore Raycast` katmanında (saldırı/zemin raycast'lerini kesmez). `Spawn(destroyWithScene: true)`: maç sahnesi boyunca kalır. Elite düşüşü (parça 2) aynı `ServerSpawn`'u kullanacak.

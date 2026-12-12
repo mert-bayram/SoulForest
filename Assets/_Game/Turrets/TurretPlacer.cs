@@ -55,6 +55,7 @@ namespace Walogamejam.Turrets
 
         public override void OnNetworkDespawn()
         {
+            if (IsServer && !NetworkManager.ShutdownInProgress) ServerCancel();
             if (Local == this) Local = null;
             if (preview != null) Destroy(preview.gameObject);
         }

@@ -5,7 +5,7 @@ using Walogamejam.Network;
 namespace Walogamejam.Combat
 {
     // None = empty hands. Values are synced; append new weapons at the end.
-    public enum WeaponKind : byte { None, Broadsword, Shortbow, Wand, Grimoire, Staff }
+    public enum WeaponKind : byte { None, Broadsword, Shortbow, Wand, Grimoire, Staff, Katana }
 
     public static class Weapons
     {
@@ -25,7 +25,8 @@ namespace Walogamejam.Combat
 
         public static string Name(WeaponKind kind) => kind switch
         {
-            WeaponKind.Broadsword => "Broadsword",
+            WeaponKind.Broadsword => "Doublesword", // enum name kept for the contract; Knight starter weapon
+            WeaponKind.Katana => "Katana",
             WeaponKind.Shortbow => "Shortbow",
             WeaponKind.Wand => "Starwand",
             WeaponKind.Grimoire => "Stargrimoire",
@@ -47,8 +48,8 @@ namespace Walogamejam.Combat
     [RequireComponent(typeof(NetworkObject))]
     public sealed class WeaponPickup : NetworkBehaviour
     {
-        [Tooltip("One child per WeaponKind (Broadsword, Shortbow, Wand, Grimoire, Staff); only the matching one is active.")]
-        [SerializeField] GameObject broadswordVisual, shortbowVisual, wandVisual, grimoireVisual, staffVisual;
+        [Tooltip("One child per WeaponKind (Broadsword/Doublesword, Shortbow, Wand, Grimoire, Staff, Katana); only the matching one is active.")]
+        [SerializeField] GameObject broadswordVisual, shortbowVisual, wandVisual, grimoireVisual, staffVisual, katanaVisual;
 
         readonly NetworkVariable<WeaponKind> kind = new();
         readonly NetworkVariable<double> abilityReady = new();
@@ -76,6 +77,7 @@ namespace Walogamejam.Combat
         void ShowKind(WeaponKind previous, WeaponKind current)
         {
             if (broadswordVisual != null) broadswordVisual.SetActive(current == WeaponKind.Broadsword);
+            if (katanaVisual != null) katanaVisual.SetActive(current == WeaponKind.Katana);
             if (shortbowVisual != null) shortbowVisual.SetActive(current == WeaponKind.Shortbow);
             if (wandVisual != null) wandVisual.SetActive(current == WeaponKind.Wand);
             if (grimoireVisual != null) grimoireVisual.SetActive(current == WeaponKind.Grimoire);

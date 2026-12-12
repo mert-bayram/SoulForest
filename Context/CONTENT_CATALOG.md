@@ -21,7 +21,7 @@ Başlangıç karakterleri class'ın ilk karakteridir. Aşağıdaki eşleme içer
 
 | ID | Class / geçici ad | Aktif | Cooldown | Pasif / başlangıç silahı |
 | --- | --- | --- | --- | --- |
-| CHAR-KNIGHT-01 | Knight / Garen | Character Ability 1; yukarıdaki kalkan | 12 sn | Character Passive 1: TBD / Broadsword |
+| CHAR-KNIGHT-01 | Knight / Garen | Character Ability 1; yukarıdaki kalkan | 12 sn | Character Passive 1: TBD / Doublesword (`WeaponKind.Broadsword`) |
 | CHAR-KNIGHT-02 | Knight / Dante | Character Ability 2: TBD | 5 sn yer tutucu | Character Passive 2: TBD / TBD |
 | CHAR-KNIGHT-03 | Knight / Gus | Character Ability 3: TBD | 5 sn yer tutucu | Character Passive 3: TBD / TBD |
 | CHAR-ARCHER-01 | Archer / Ishida | Character Ability 4; yukarıdaki hız/dash | 15 sn, etki sonrası | Character Passive 4: TBD / Shortbow |
@@ -35,8 +35,8 @@ Başlangıç karakterleri class'ın ilk karakteridir. Aşağıdaki eşleme içer
 
 | ID | Silah | Aktif | Cooldown | Pasif |
 | --- | --- | --- | --- | --- |
-| WPN-BROADSWORD | Knight Broadsword | Weapon Ability 1; alan vuruşu | 5 sn | Weapon Passive 1: TBD |
-| WPN-KATANA | Knight Katana | Weapon Ability 2: TBD | 5 sn yer tutucu | Weapon Passive 2: TBD |
+| WPN-BROADSWORD | Knight Doublesword (başlangıç silahı, 1,7 m model: `Assets/_Game/Weapons/Doublesword.fbx`, `WeaponKind.Broadsword`) | Weapon Ability 1; üçüncü şahısta 360° dönerek çoklu alan saldırısı (1,5 sn, 0,25 sn’de bir 28 × abilityPower, 2,5 m yarıçap, hareket serbest; normal menzil 2,5 m) | 5 sn | Weapon Passive 1: TBD |
+| WPN-KATANA | Knight Katana (dükkân "Silahlar" sekmesinden 400 altın, Sv.1→5 geliştirilebilir: 350/550/800/1100 altın; `Assets/_Game/Weapons/Katana.fbx`, `WeaponKind.Katana`) | E: sağa yatık şarjlı, sola hafif çapraz aşağı ani darbe + geniş kısa menzilli kesik dalgası (Sv.1: yakın 60–130, dalga 41–75 × abilityPower, 7,5 m menzil, 6,4 m genişlik; seviye başına +%20 yakın, +%25 dalga, +0,8 m menzil, +0,5 m genişlik; engelde durur) | 5 sn | Weapon Passive 2: TBD |
 | WPN-SCYTHE | Knight Scythe | Weapon Ability 3: TBD | 5 sn yer tutucu | Weapon Passive 3: TBD |
 | WPN-LONGBOW | Archer Longbow | Weapon Ability 4: TBD | 5 sn yer tutucu | Weapon Passive 4: TBD |
 | WPN-SHORTBOW | Archer Shortbow | Weapon Ability 5; hız/menzil | 4 sn | Weapon Passive 5: TBD |
@@ -51,7 +51,7 @@ Mage sağ tık her silah için ayrı tasarlanacak. Bütün boş pasif/aktiflere 
 
 ## Eklenti prototipleri
 
-Kişisel dükkânda üç seçenek açılır. Bedeller gümüş 500, altın 1000, prizmatik 2000 altındır. Her etki maç boyunca birikir. Sayılar ilk oyun testi içindir. Yetenek hızı pozitifken bekleme süresi kısalır. Yakınlık hedef gövdesinin oyuncuya en yakın noktasına göre hesaplanır.
+Kişisel dükkânda üç seçenek açılır. Bedeller gümüş 500, altın 1000, prizmatik 2000 altındır. Hava Adımı tek kopyadır. Diğer etkiler maç boyunca birikir. Sayılar ilk oyun testi içindir. Yetenek hızı pozitifken bekleme süresi kısalır. Yakınlık hedef gövdesinin oyuncuya en yakın noktasına göre hesaplanır.
 
 İlham alınan eklentiler ve nadirlik listeleri. [Arena](https://wiki.leagueoflegends.com/en-us/Arena/Augments) · [ARAM Mayhem](https://arammayhem.com/augments/)
 
@@ -67,6 +67,7 @@ Kişisel dükkânda üç seçenek açılır. Bedeller gümüş 500, altın 1000,
 | AUG-SILVER-08 | Son Çare | Escape Plan | +%20 can %40 altındayken hasar | −%8 normal saldırı menzili |
 | AUG-SILVER-09 | Gök Mührü | Blue Barrier | +%8 hasar direnci | −8 azami mana |
 | AUG-SILVER-10 | Son Dua | Ultimate Recursion | +%15 E yetenek hızı | −%8 Q yetenek hızı |
+| AUG-SILVER-11 | Hava Adımı | — | İnişe kadar bir ek hava zıplaması (tek kopya) | −8 azami mana |
 | AUG-GOLD-01 | Yankı Halkası | Recursion | +%22 Q ve E yetenek hızı | −15 azami mana |
 | AUG-GOLD-02 | Yıldız Nişancısı | Skilled Sniper | +%32 dış menzil hasarı (≥1,5 m) | −%12 yakın hasar (<1,5 m) |
 | AUG-GOLD-03 | Geniş Kabza | Scopier Weapons | +%28 normal saldırı menzili | −%10 normal saldırı hızı |

@@ -56,9 +56,11 @@ Tam hedef her class'ta 3 karakter. Aynı class içindekilerin stat, pasif, aktif
 
 | Class | Geçici karakterler | Silahlar | İlk karakter silahı |
 | --- | --- | --- | --- |
-| Knight | Garen, Dante, Gus | Broadsword, katana, scythe | Broadsword |
+| Knight | Garen, Dante, Gus | Doublesword, katana, scythe | Doublesword (kodda `WeaponKind.Broadsword`; Katana dükkândan satın alınır ve geliştirilir) |
 | Archer | Ishida, Ashe, Mia | Longbow, shortbow, crossbow | Shortbow |
 | Mage | Gandalf, Harry Potter, Bilgecan Dede | Asa, büyü kitabı, wand/değnek | Wand |
+
+Knight’ın başlangıç silahı **Doublesword** (`WeaponKind.Broadsword`) ve dükkândan satın alınıp 1→5 geliştirilebilen silahı **Katana** (`WeaponKind.Katana`) normal saldırıda sola kesiş, sağa kesiş ve ileri saplama olarak döner. Doublesword’un E’si üçüncü şahıs (third-person) kamerada etrafına 360° dönerek çoklu hasar veren döner saldırıdır (dönerken hareket serbesttir). Katana’nın E’si şarjlı (veya hızlı basışta doğrudan) kılıcı sağa yatırıp bir anda sola hafif çapraz aşağı doğru keser ve darbe anında zemini izleyen geniş bir kesik dalgası gönderir; dalga değdiği düşmanlara hasar verir, ağaç/duvar gibi engellerde durur. E vuruşları normal saldırı sırasını ilerletmez.
 
 Her karakterin sabit başlangıç silahı vardır; diğer eşlemeler TBD. Her silah aktif/pasif, her karakter özel aktif/pasif taşır. [İçerik kataloğu](CONTENT_CATALOG.md).
 
@@ -69,7 +71,8 @@ Her karakterin sabit başlangıç silahı vardır; diğer eşlemeler TBD. Her si
 | Sağ tık Archer | Klasik nişan: hareket hızı ve fare hassasiyeti azalır; yakınlaşma geçici ×1,3 (hareket/hassasiyet ×0,5, Inspector). Shortbow ve Archer Q/E uygulandı (claude/archer); yetenek gücü Archer Q/E süresini uzatır (geçici) |
 | Sağ tık Mage | Silaha bağlı alternatif saldırı; mana tüketir |
 | Q / E | Karakter / silah aktifi; ikisi de mana tüketir |
-| Shift basılı / Space | Sınırsız koşma / zıplama |
+| WASD / Space | Her yöne otomatik koşu (9 m/sn) / zıplama |
+| Shift | Çömel / kayma (zıplayıp inişte çömelerek Krunker tarzı bunny/slidehop ile hızlanma, azami ~20 m/sn) |
 | Ctrl | Dash |
 | F | Bakılan silahı alma; basılı tutarak revive/turret tamiri |
 | G | Silah bırakma |
@@ -81,6 +84,9 @@ Her karakterin sabit başlangıç silahı vardır; diğer eşlemeler TBD. Her si
 
 Tablodaki tuşlar varsayılandır. Ana menüdeki “Tuş ayarları” ekranından klavye/fare tuşları değiştirilebilir (fareyle bakış sabit); ayarlar yalnız o bilgisayarda saklanır, “Varsayılana dön” ile sıfırlanır. Oyun içi ipuçları güncel tuşu gösterir.
 
+- Normalde tek zıplama vardır. Gümüş Hava Adımı havada bir ek zıplama verir; inişte yenilenir. Tek kopyadır, bedeli −8 azami manadır.
+- Bunny / slidehop: Zıplayıp inişte `Shift` ile çömelerek kaymaya geçildiğinde yatay hız artar (+2,8 m/sn, azami 20 m/sn); kaymadan tekrar zıplayarak momentum korunur ve zincirlenebilir. Normal koşuya dönünce hız yumuşakça 9 m/sn tabanına iner.
+- Düşman hızları oyuncunun 9 m/sn taban hızının hemen altındadır (yakın 7,8, menzilli 7,2, elit 7,4, boss 6,8 m/sn; dalga başına +%1,5, tavan ×1,13) — sürekli hareket baskısı korur.
 - Dash: 2 hak; sırayla her 5 sn bir hak dolar. Hareket yönüne, hareketsizken bakışın yatay yönüne. Sağa/sola/geriye mümkün; yalnız yerde, yatay. Havada ve dikey dash yok.
 - Dash boyunca dost ateşi dâhil tüm hasarlara bağışıklık. Dash sırasında saldırı/yetenek kullanımı açık.
 - Mana otomatik yenilenir; mana regen skill point ile yükseltilemez. Bedeller/hız TBD. Archer cephanesi sınırsız.
@@ -121,7 +127,7 @@ Oynanabilir prototipte dört kişisel slot için geçici denge: Kızıl diken (1
 - Reroll mevcut slottaki ürünü yeniden vermez; diğer slotlarla aynı olabilir.
 - Silah dışı shop eşyaları otomatik pasif bonus verir; ekipman slotu yok, sınırsız stack. Eşyalar ve eklentiler satılamaz.
 - Gümüş eklenti 500, altın 1000, prizmatik 2000 gold; yeterli altınla sınırsız satın alım.
-- Alımda ilgili nadirlikten 3 farklı rastgele seçenek, biri seçilir. Her seçenek için 1 ücretsiz reroll; ücretli yok. Reroll önceki seçeneği ve diğer iki seçeneği vermez. Önceden sahip olunan eklenti tekrar alınabilir, sınırsız stack olur.
+- Alımda ilgili nadirlikten 3 farklı rastgele seçenek, biri seçilir. Her seçenek için 1 ücretsiz reroll; ücretli yok. Reroll önceki seçeneği ve diğer iki seçeneği vermez. Hava Adımı dışındaki önceden sahip olunan eklenti tekrar alınabilir, sınırsız stack olur.
 - Wave başladığında açık eklenti seçimi sunulan üç seçenekten rastgele biriyle tamamlanır.
 - Yalnız wave aralarında çarpı ile eklentinin 1 adedi yok edilir; iade yok.
 - Ortak bankada herkes yatırma/çekme yetkili. Yalnız wave arasında shop üzerinden. Satın alma kişisel altınla; banka parası önce çekilir. Kişisel altın yetmezse düğme "Banka ile al" olur ve eksik kısım alım anında otomatik bankadan çekilir; ikisi birlikte yetmezse eksik miktar yazar. Banka maç başında (dalga 1) sıfırlanır; 30 sn kopma aktarımı henüz yok.

@@ -1,12 +1,87 @@
-.main-menu { flex-grow: 1; align-items: center; justify-content: center; background-color: rgb(12, 26, 28); }
-.main-menu__panel { width: 510px; max-width: 94%; max-height: 94%; padding: 24px; background-color: rgb(25, 41, 43); }
-.main-menu__title { font-size: 32px; -unity-font-style: bold; color: rgb(232, 222, 193); margin-bottom: 16px; }
-.main-menu__field, Toggle, TextField { margin-bottom: 10px; color: white; }
-.button { background-color: rgb(46, 67, 68); color: rgb(238, 240, 231); }
-.button:hover { background-color: rgb(66, 88, 86); }
-.primary { background-color: rgb(75, 99, 77); }
-.section { color: rgb(205, 193, 157); font-size: 17px; margin-top: 8px; margin-bottom: 4px; }
-.slot, .setting { color: rgb(231, 236, 230); font-size: 16px; flex-grow: 1; white-space: normal; }
-.slot { background-color: rgb(35, 52, 54); padding: 5px; }
-.main-menu__status { white-space: normal; }
-.key-button { min-width: 150px; background-color: rgb(46, 67, 68); color: rgb(238, 240, 231); }
+.main-menu {
+    flex-grow: 1;
+    align-items: flex-start;
+    justify-content: center;
+    padding-left: 6%;
+    padding-right: 4%;
+    background-color: rgba(8, 12, 16, 0.08);
+}
+.main-menu__panel {
+    width: 550px;
+    max-width: 100%;
+    max-height: 92%;
+    padding: 28px 32px 20px 32px;
+    background-color: rgba(11, 16, 21, 0.84);
+    border-left-width: 2px;
+    border-left-color: rgb(195, 146, 85);
+    color: rgb(237, 228, 207);
+    font-size: 19px;
+}
+.main-menu__title {
+    -unity-font: url("Cinzel.ttf");
+    -unity-font-definition: initial;
+    color: rgb(249, 227, 180);
+    font-size: 49px;
+    margin: 0 0 20px 0;
+    padding-bottom: 12px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(210, 176, 122, 0.52);
+}
+.main-menu Button {
+    background-color: rgb(44, 50, 44);
+    color: rgb(246, 237, 215);
+    border-radius: 2px;
+    border-width: 1px;
+    border-color: rgb(98, 101, 83);
+    padding: 6px 12px;
+    min-height: 36px;
+}
+.main-menu .button {
+    min-height: 43px;
+    margin: 0 0 7px 0;
+    font-size: 19px;
+    -unity-text-align: middle-left;
+}
+.main-menu .primary {
+    background-color: rgb(203, 162, 104);
+    color: rgb(27, 29, 25);
+    border-color: rgb(237, 195, 131);
+    -unity-font-style: bold;
+    min-height: 50px;
+}
+.menu-pair { flex-direction: row; }
+.menu-pair .button { width: 48.8%; flex-grow: 1; }
+#create-page { margin-right: 8px; }
+.menu-secondary { margin-top: 12px; }
+.menu-secondary .button, #back {
+    background-color: rgba(21, 26, 23, 0.65);
+    border-color: rgba(118, 126, 103, 0.32);
+}
+.main-menu Button:hover, .main-menu Button:focus {
+    background-color: rgb(80, 78, 59);
+    border-color: rgb(229, 192, 131);
+    color: white;
+}
+.main-menu .primary:hover, .main-menu .primary:focus {
+    background-color: rgb(237, 192, 127);
+    color: rgb(22, 25, 22);
+}
+.main-menu Button:active { background-color: rgb(106, 94, 69); }
+.main-menu Button:disabled { opacity: 0.53; }
+.main-menu TextField, .main-menu DropdownField, .main-menu Toggle {
+    color: rgb(236, 227, 206);
+    margin-bottom: 12px;
+}
+.main-menu__field { flex-direction: column; align-items: stretch; }
+.main-menu__field > Label { margin-bottom: 5px; }
+.main-menu .unity-base-text-field__input {
+    background-color: rgb(23, 30, 28);
+    border-color: rgb(101, 105, 88);
+    min-height: 38px;
+    padding: 4px 10px;
+}
+.main-menu .unity-base-text-field__input:focus { border-color: rgb(229, 192, 131); }
+.section { color: rgb(228, 191, 132); font-size: 18px; margin: 12px 0 5px 0; }
+.slot, .setting { color: rgb(232, 228, 213); font-size: 17px; flex-grow: 1; white-space: normal; padding: 4px; }
+.main-menu__status { color: rgb(252, 203, 145); white-space: normal; }
+.key-button { min-width: 140px; }
