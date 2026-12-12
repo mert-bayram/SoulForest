@@ -1075,7 +1075,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerBodyRig
   holdOffset: {x: -0.04, y: -0.3, z: 0.44}
-  armHand: {x: 0, y: -0.31, z: 0.01}
+  armHand: {x: 0.022, y: -0.3, z: 0.06}
   headPitchLimit: 45
 --- !u!1 &5072572349573635708
 GameObject:

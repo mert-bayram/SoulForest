@@ -28,8 +28,8 @@ namespace Walogamejam.Player
 
         [Tooltip("Hand target from the right shoulder in look space (x right, y up, z forward), metres.")]
         [SerializeField] Vector3 holdOffset = new(-.04f, -.30f, .44f);
-        [Tooltip("Grip point at the end of the right arm, in the arm's local space.")]
-        [SerializeField] Vector3 armHand = new(0f, -.31f, .01f);
+        [Tooltip("Centre of the right fist (the point the weapon passes through), in the arm's local space.")]
+        [SerializeField] Vector3 armHand = new(.022f, -.30f, .06f);
         [SerializeField, Range(0f, 80f)] float headPitchLimit = 45f;
 
         KnightCombat combat;
@@ -68,6 +68,33 @@ namespace Walogamejam.Player
             WeaponKind.Grimoire => new Vector3(.36f, -.2f, -.05f),
             _ => Vector3.zero,
         };
+
+        // Third person (the body's hand, as other peers and the owner's shadow see it). First person keeps HandPoint.
+        // Asa: the fist closes around the shaft's centre line, on its lower-middle part.
+        static Vector3 BodyGripOffset(WeaponKind kind) => kind switch
+        {
+            WeaponKind.Staff => new Vector3(-.005f, -.05f, -.06f),
+            _ => GripHandOffset(kind),
+        };
+
+        static Vector3 BodyHandPoint(KnightCombat combat)
+        {
+            var grip = combat.HeldWeapon;
+            return grip == null ? default : grip.TransformPoint(BodyGripOffset(combat.Weapon));
+        }
+
+        // Stargrimoire read pose in body space: pages (grip -z) face the head, top of the spine (grip +y) tips away.
+        static readonly Quaternion BookReadPose = Quaternion.LookRotation(new Vector3(0f, -.5f, .866f), new Vector3(0f, .866f, .5f)); // ~60° up from flat
+
+        // World rotation for the socket while the body holds the weapon.
+        Quaternion BodySocketRotation(Quaternion aim, Quaternion upright, float pitch)
+        {
+            if (combat.Weapon != WeaponKind.Grimoire) return aim * socketRestRotation;
+            var grip = combat.HeldWeapon;
+            Quaternion gripInSocket = Quaternion.Inverse(socket.rotation) * grip.rotation;
+            Quaternion book = upright * Quaternion.Euler(pitch * .5f, 0f, 0f) * BookReadPose;
+            return book * Quaternion.Inverse(gripInSocket);
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetCache() => SplitMeshes.Clear(); // Enter Play Mode without domain reload
@@ -190,11 +217,11 @@ namespace Walogamejam.Player
             if (owner)
             {
                 RestoreSocket();
-                if (firstPerson) PlaceShadowWeapon(aim, hand);
+                if (firstPerson) PlaceShadowWeapon(BodySocketRotation(aim, upright, pitch), hand);
                 return;
             }
-            socket.SetPositionAndRotation(socket.parent.TransformPoint(socketRestPosition), aim * socketRestRotation);
-            socket.position += hand - HandPoint(combat);
+            socket.SetPositionAndRotation(socket.parent.TransformPoint(socketRestPosition), BodySocketRotation(aim, upright, pitch));
+            socket.position += hand - BodyHandPoint(combat);
         }
 
         // Down hides the weapon in hand everywhere. Owner first person: the weapon is drawn but casts no shadow.
@@ -260,7 +287,7 @@ namespace Walogamejam.Player
         }
 
         // The copy root stands where the socket would be if the body's hand held the weapon (as other peers see it).
-        void PlaceShadowWeapon(Quaternion aim, Vector3 hand)
+        void PlaceShadowWeapon(Quaternion socketRotation, Vector3 hand)
         {
             foreach (var (real, copy) in shadowNodes)
             {
@@ -268,8 +295,8 @@ namespace Walogamejam.Player
                 copy.SetLocalPositionAndRotation(real.localPosition, real.localRotation);
                 copy.localScale = real.localScale;
             }
-            shadowWeapon.rotation = aim * socketRestRotation;
-            Vector3 gripInSocket = socket.InverseTransformPoint(HandPoint(combat));
+            shadowWeapon.rotation = socketRotation;
+            Vector3 gripInSocket = socket.InverseTransformPoint(BodyHandPoint(combat));
             shadowWeapon.position = hand - shadowWeapon.rotation * Vector3.Scale(gripInSocket, socket.lossyScale);
             for (int i = 0; i < bakedNodes.Count; i++)
             {

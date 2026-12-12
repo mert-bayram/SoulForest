@@ -19,11 +19,13 @@ namespace Walogamejam.Enemies
         [SerializeField, Min(.1f)] float magnetRadius = 3.5f;
         [Tooltip("Orbs cannot be picked up while still flying out after the kill.")]
         [SerializeField, Min(0)] float settleSeconds = .5f;
-        [Tooltip("Orb materials (Assets/_Game/Materials/Runtime). Must be assigned here so the shaders are included in builds.")]
+        // Orb materials (Assets/_Game/Materials/Runtime) must be assigned here so the shaders are included in builds.
+        [Tooltip("Transparent URP Unlit material with the gold coin texture (camera-facing quad).")]
         [SerializeField] Material goldOrbMaterial;
         [Tooltip("Transparent URP Unlit material with the XP orb texture (camera-facing quad).")]
         [SerializeField] Material xpSpriteMaterial;
         [SerializeField, Min(.05f)] float xpSpriteSize = .5f;
+        [SerializeField, Min(.05f)] float goldSpriteSize = .55f; // the coin art has wide transparent margins
 
         struct Orb
         {
@@ -167,7 +169,8 @@ namespace Walogamejam.Enemies
             for (int i = 0; i < ids.Length; i++)
             {
                 var kind = (LootKind)kinds[i];
-                views[ids[i]] = LootOrb.Create(kind, kind == LootKind.Gold ? goldOrbMaterial : xpSpriteMaterial, origin, landings[i], xpSpriteSize);
+                views[ids[i]] = LootOrb.Create(kind, kind == LootKind.Gold ? goldOrbMaterial : xpSpriteMaterial, origin, landings[i],
+                    kind == LootKind.Gold ? goldSpriteSize : xpSpriteSize);
             }
         }
 

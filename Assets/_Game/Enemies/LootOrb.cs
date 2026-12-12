@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Walogamejam.Enemies
 {
-    // Local-only loot visual, no collider: gold is a sphere, XP a textured quad facing this peer's camera. Host decides pickups; this only animates.
+    // Local-only loot visual, no collider: gold and XP are textured quads facing this peer's camera. Host decides pickups; this only animates.
     public sealed class LootOrb : MonoBehaviour
     {
         const float ScatterTime = .45f, ArcHeight = 1.2f, FlyTimeout = 1.5f;
@@ -10,7 +10,7 @@ namespace Walogamejam.Enemies
         Vector3 origin, landing;
         Transform target;
         float born, flyStart, speed;
-        bool flying, billboard;
+        bool flying;
         static Camera viewer;
         static int viewerFrame = -1;
 
@@ -30,26 +30,23 @@ namespace Walogamejam.Enemies
 
         void LateUpdate()
         {
-            if (!billboard) return;
             var cam = Viewer();
             if (cam != null) transform.rotation = cam.transform.rotation;
         }
 
         // material: asset assigned on WaveDirector (Assets/_Game/Materials/Runtime) so its shader ships in the build.
-        // XP: a quad of xpSize that faces this peer's own camera every frame (full rotation, not only yaw).
-        public static LootOrb Create(LootKind kind, Material material, Vector3 origin, Vector3 landing, float xpSize)
+        // A quad of size that faces this peer's own camera every frame (full rotation, not only yaw).
+        public static LootOrb Create(LootKind kind, Material material, Vector3 origin, Vector3 landing, float size)
         {
-            bool billboard = kind == LootKind.Xp;
-            var go = GameObject.CreatePrimitive(billboard ? PrimitiveType.Quad : PrimitiveType.Sphere);
-            go.name = billboard ? "XP orb" : "Gold orb";
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            go.name = kind == LootKind.Xp ? "XP orb" : "Gold orb";
             Destroy(go.GetComponent<Collider>());
-            go.transform.localScale = Vector3.one * (billboard ? xpSize : .28f);
+            go.transform.localScale = Vector3.one * size;
             var renderer = go.GetComponent<MeshRenderer>();
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.sharedMaterial = material;
-            renderer.receiveShadows = !billboard;
+            renderer.receiveShadows = false;
             var orb = go.AddComponent<LootOrb>();
-            orb.billboard = billboard;
             orb.origin = origin + Vector3.up * .5f;
             orb.landing = landing;
             orb.born = Time.time;

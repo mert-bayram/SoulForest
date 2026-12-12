@@ -2084,7 +2084,7 @@ MonoBehaviour:
   bossScatterRadius: 4
   magnetRadius: 3.5
   settleSeconds: 0.5
-  goldOrbMaterial: {fileID: 2100000, guid: 95b88b08949da894a96c514bf66777f9, type: 2}
+  goldOrbMaterial: {fileID: 2100000, guid: 7a0b53da9a524f58bc0649ea360b7011, type: 2}
   xpSpriteMaterial: {fileID: 2100000, guid: de3ee4591e33b9c438dae8824167858c, type: 2}
   xpSpriteSize: 0.5
   enemyProjectilePrefab: {fileID: 2698928383098181297, guid: 6e9ae34dd733706419c482ace806d45d, type: 3}
