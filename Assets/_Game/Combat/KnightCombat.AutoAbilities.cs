@@ -7,7 +7,7 @@ using Walogamejam.Enemies;
 
 namespace Walogamejam.Combat
 {
-    // Prizmatik auto abilities (CONTENT_CATALOG "Prizmatik eklentiler"): Gök Öfkesi lightning, Ateş Halesi fireballs,
+    // Altın-tier auto abilities (CONTENT_CATALOG "Altın otomatik yetenek ve ok eklentileri"): Gök Öfkesi lightning, Ateş Halesi fireballs,
     // Ok Fırtınası 360° arrows, Yıldız Lütfu falling star, Rüzgâr Çemberi tornado. Host authoritative: the host picks
     // targets and applies damage through DealHit (augments, MatchResults); every peer plays the visuals from RPCs or
     // from synced values. They only fire during an active wave and while the player is standing. Tuning: AugmentFx.

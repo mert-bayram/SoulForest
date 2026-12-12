@@ -40,6 +40,48 @@ namespace Walogamejam.Combat
             CharacterClass.Mage => "Mage",
             _ => "Knight",
         };
+
+        // Kodeks (main menu) texts. The Kodeks lists every WeaponKind / CharacterClass value, so a new weapon or class shows up
+        // there by itself; give it its texts here (an empty text shows as "Açıklama henüz yok").
+        public static string Attack(WeaponKind kind) => kind switch
+        {
+            WeaponKind.Broadsword => "Önündeki düşmanlara yakın vuruş (en az 2,5 m menzil).",
+            WeaponKind.Katana => "Hızlı yakın vuruş; dükkânda Sv.1→5 geliştirilir.",
+            WeaponKind.Shortbow => "Ok atar; sağ tık nişan alır (yakınlaştırır).",
+            WeaponKind.Wand => "Nişan yönüne yıldız ışını atar.",
+            WeaponKind.Grimoire => "Nişan noktasına gökten yıldız düşürür (3 m alan hasarı). Kitap saldırıda açılır.",
+            WeaponKind.Staff => "Şimdilik Starwand ile aynı: yıldız ışını.",
+            _ => "",
+        };
+
+        public static string Ability(WeaponKind kind) => kind switch
+        {
+            WeaponKind.Broadsword => "Kasırga: 1,5 sn dönerek 2,5 m çevreye 360° alan hasarı; dönerken yürüyebilirsin. Bekleme 5 sn.",
+            WeaponKind.Katana => "Basılı tut ve şarj et, bırakınca ani darbe + yere yayılan geniş kesik dalgası (7,5 m). Bekleme 5 sn.",
+            WeaponKind.Shortbow => "Hızlı atış: 4 sn oklar mermi gibi hızlı uçar, menzil yarıya iner. Bekleme 4 sn.",
+            WeaponKind.Wand or WeaponKind.Grimoire or WeaponKind.Staff => "Mana dolumu: mana anında dolar, 1 sn hareket edemezsin. Bekleme 10 sn.",
+            _ => "",
+        };
+
+        public static string Source(WeaponKind kind) => kind switch
+        {
+            WeaponKind.Katana => "Dükkân · Silahlar (400 altın)",
+            _ => StarterOf(ClassOf(kind)) == kind ? "Başlangıç silahı · elite düşmandan da düşer" : "Başlangıç seçimi (lobi)",
+        };
+
+        public static string ClassRole(CharacterClass character) => character switch
+        {
+            CharacterClass.Archer => "Uzak menzilli, hareketli nişancı.",
+            CharacterClass.Mage => "Mana harcayan büyücü; yetenekleri yetenek gücüyle büyür.",
+            _ => "Yakın dövüşçü tank; kalkanla hasarı emer.",
+        };
+
+        public static string ClassAbility(CharacterClass character) => character switch
+        {
+            CharacterClass.Archer => "Rüzgâr koşusu: +%50 hareket hızı, bütün dash hakları dolar, dash 2 sn'de yenilenir (10 sn). Sonra 5 sn yavaşlarsın. Bekleme 15 sn.",
+            CharacterClass.Mage => "Güçlenme: 8 sn verilen bütün hasar +%50, mana bedelleri +%30. Bekleme 12 sn.",
+            _ => "Kalkan: 8 sn alınan hasar −%80, verilen hasar −%20. Bekleme 12 sn.",
+        };
     }
 
     // Weapon lying on the ground: host-simulated rigidbody, everyone sees it. It carries the weapon's identity

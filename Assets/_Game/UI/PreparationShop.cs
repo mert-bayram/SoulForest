@@ -9,6 +9,8 @@ namespace Walogamejam.UI
         static Page page;
         static GUIStyle title, description;
         static System.Action afterPass;
+        const float ItemEffectsWidth = 330;
+        static Vector2 itemScroll;
 
         // A host runs its own RPCs at once, so a button that sent one would change the lists (offers, augment choices)
         // this same OnGUI pass is still drawing. Buttons queue the RPC here; it is sent once the pass has finished
@@ -23,10 +25,14 @@ namespace Walogamejam.UI
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             var area = new Rect((Screen.width / scale - 800) / 2, (Screen.height / scale - 450) / 2, 800, 450);
             ShopSkin.Panel(new Rect(area.x - 18, area.y - 14, area.width + 36, area.height + 28)); // team wood board, stretched
-            GUILayout.BeginArea(new Rect(area.x+20,area.y+16,760,418));
+            GUILayout.BeginArea(new Rect(area.x + 20, area.y + 16, 760, area.height - 32));
             title ??= new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, normal = { textColor = Color.white } };
             description ??= new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true, normal = { textColor = Color.white } };
+            GUILayout.BeginHorizontal();
             ShopSkin.Label($"Orman dükkânı     ·     {wallet.Gold} altın · Banka: {PlayerWallet.BankGold}", title);
+            GUILayout.FlexibleSpace();
+            if (!wallet.Choosing) ShopSkin.Label(KeyBindings.Display("Shop") + " · Kapat", description, GUILayout.ExpandWidth(false));
+            GUILayout.EndHorizontal();
             if (wallet.Choosing) page = Page.Augments;
             else
             {
@@ -40,17 +46,29 @@ namespace Walogamejam.UI
             if (page == Page.Augments) AugmentShop.Draw(wallet, title, description);
             else if (page == Page.Weapons) DrawWeapons(wallet);
             else if (page == Page.Bank) DrawBank(wallet);
-            else for (int i=0; i<wallet.OfferCount; i++)
+            else
+            {
+            // Offers and the turret scroll if a small screen cannot show every card at full height.
+            itemScroll = GUILayout.BeginScrollView(itemScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+            float itemHeight = ShopSkin.CardBaseHeight; // every offer as tall as the tallest one
+            for (int i = 0; i < wallet.OfferCount; i++)
+            {
+                var offer = wallet.Offer(i);
+                if (offer.Item < 0) continue;
+                int lines = ShopSkin.EffectLines(ShopSkin.ItemEffects(PlayerWallet.Effects[offer.Item]), ItemEffectsWidth);
+                itemHeight = Mathf.Max(itemHeight, 26 + lines * ShopSkin.CardLineHeight + 22);
+            }
+            for (int i=0; i<wallet.OfferCount; i++)
             {
                 var o=wallet.Offer(i);
                 bool pressed = false;
-                ShopSkin.BeginCard(100 + i, ShopSkin.ItemPaper, 50);
+                ShopSkin.BeginCard(100 + i, ShopSkin.ItemPaper, itemHeight);
                 if (o.Item < 0) ShopSkin.Label("Satıldı", ShopSkin.CardTitle);
                 else
                 {
-                    GUILayout.BeginVertical(GUILayout.Width(330));
+                    GUILayout.BeginVertical(GUILayout.Width(ItemEffectsWidth));
                     ShopSkin.Label(PlayerWallet.ItemNames[o.Item] + $"   ×{wallet.Stacks(o.Item)}", ShopSkin.CardTitle);
-                    ShopSkin.Effects(ShopSkin.ItemEffects(PlayerWallet.Effects[o.Item]));
+                    ShopSkin.Effects(ShopSkin.ItemEffects(PlayerWallet.Effects[o.Item]), ItemEffectsWidth);
                     GUILayout.EndVertical();
                     int price=wallet.ItemPrice(o.Item);
                     int slot=i; var rev=o.Revision;
@@ -65,8 +83,9 @@ namespace Walogamejam.UI
                 ShopSkin.EndCard(100 + i);
                 if (pressed) break; // the RPC is queued for after this pass; draw no more rows
             }
-            if (page == Page.Items && !wallet.Choosing) DrawTurret(wallet);
-            if (!wallet.Choosing) ShopSkin.Label(KeyBindings.Display("Shop")+" · Kapat",description);
+            if (!wallet.Choosing) DrawTurret(wallet);
+            GUILayout.EndScrollView();
+            }
             GUILayout.EndArea();
             GUI.matrix=saved;
             if (afterPass != null)
@@ -156,10 +175,10 @@ namespace Walogamejam.UI
             if (placer == null || placer.Prefab == null) return;
             int mine = 0;
             foreach (var t in Walogamejam.Turrets.Turret.All) if (t != null && t.IsSpawned && t.Buyer == wallet.OwnerClientId) mine++;
-            ShopSkin.BeginCard(200, ShopSkin.ItemPaper, 50);
+            ShopSkin.BeginCard(200, ShopSkin.ItemPaper, ShopSkin.CardBaseHeight);
             GUILayout.BeginVertical(GUILayout.Width(500));
             ShopSkin.Label($"Taret (sabit ürün)   ×{mine}", ShopSkin.CardTitle);
-            ShopSkin.Label("Menzildeki en yakın düşmana ateş eder. Kırılırsa F ile tamir, R ile taşı.", ShopSkin.CardText);
+            ShopSkin.Label(ShopSkin.DescriptionRich("Menzildeki en yakın düşmana ateş eder. Kırılırsa [F] ile tamir, [R] ile taşı."), ShopSkin.CardText);
             GUILayout.EndVertical();
             int price = placer.Price;
             GUI.enabled = wallet.Spendable >= price && !placer.Busy;

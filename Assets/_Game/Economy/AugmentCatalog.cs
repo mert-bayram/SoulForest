@@ -13,7 +13,7 @@ namespace Walogamejam.Economy
         EnemyHealth, EnemyCount, EliteExtra,
         // Applied once when picked (never reversed)
         GoldNow, GoldLoseAll, LevelNow, TeamGold, NextWaveHealth, NextWaveCount,
-        // Prizmatik auto abilities and arrow augments (Parça B)
+        // Altın-tier auto abilities and arrow augments (Parça B)
         Lightning, LightningSelf, Fireballs, ArrowNova, StarCall, Tornado, ArrowBlast, ArrowBounce, Multishot, ArrowDamage,
     }
 
@@ -70,7 +70,7 @@ namespace Walogamejam.Economy
     {
         public const int AirJumpId = 30; // Appended to preserve existing card IDs.
         public static int TierOf(int id) => id >= 0 && id < Cards.Length ? Cards[id].Tier : 0;
-        public static readonly string[] Tiers = { "Gümüş", "Altın", "Prizmatik" };
+        public static readonly string[] Tiers = { "Bronz", "Gümüş", "Altın" }; // tier index 0, 1, 2
         public static readonly int[] Prices = { 500, 1000, 2000 };
 
         static AugEffect Plus(AugStat s, int v) => new(s, v, false);
@@ -80,7 +80,7 @@ namespace Walogamejam.Economy
 
         public static readonly Augment[] Cards =
         {
-            // Gümüş
+            // Bronz
             new("Küt Çelik", AugStat.Attack, 12, AugStat.Mana, -8, 0),
             new("Hafif Kabza", AugStat.Tempo, 12, AugStat.Attack, -5, 0),
             new("Ufuk Çentiği", AugStat.Range, 15, AugStat.Health, -8, 0),
@@ -91,7 +91,7 @@ namespace Walogamejam.Economy
             new("Son Çare", AugStat.Desperate, 20, AugStat.Range, -8, 0),
             new("Gök Mührü", AugStat.Ward, 8, AugStat.Mana, -8, 0),
             new("Son Dua", AugStat.EHaste, 15, AugStat.QHaste, -8, 0),
-            // Altın
+            // Gümüş
             new("Yankı Halkası", AugStat.Haste, 22, AugStat.Mana, -15, 1),
             new("Yıldız Nişancısı", AugStat.Distant, 32, AugStat.Close, -12, 1),
             new("Geniş Kabza", AugStat.Range, 28, AugStat.Tempo, -10, 1),
@@ -102,7 +102,7 @@ namespace Walogamejam.Economy
             new("İlk Büyü", AugStat.QHaste, 35, AugStat.EHaste, -15, 1),
             new("Son Büyü", AugStat.EHaste, 35, AugStat.QHaste, -15, 1),
             new("Taşan Pınar", AugStat.Mana, 50, AugStat.Health, -18, 1),
-            // Prizmatik
+            // Altın
             new("Orman Devi", AugStat.Health, 85, AugStat.Tempo, -18, 2),
             new("Cam Yürek", AugStat.Damage, 45, AugStat.Ward, -28, 2),
             new("İkiz Vuruş", AugStat.Tempo, 65, AugStat.Attack, -22, 2),
@@ -115,7 +115,7 @@ namespace Walogamejam.Economy
             new("Büyük Atış", AugStat.Distant, 70, AugStat.Tempo, -20, 2),
             new("Hava Adımı", 0, AugClass.Any, true, Plus(AugStat.AirJump, 1), Minus(AugStat.Mana, -8)),
 
-            // Yan Etki (ID 31-63, CONTENT_CATALOG AUG-SIDE-01..33). Tier 0 Gümüş, 1 Altın.
+            // Yan Etki (ID 31-63, CONTENT_CATALOG AUG-SIDE-01..33). Tier 0 Bronz, 1 Gümüş.
             Card("Yaşlı Kök", 0, Plus(AugStat.HealthPct, 15), Minus(AugStat.EnemyHealth, 20)),
             Card("Kabuk Zırh", 0, Plus(AugStat.Armor, 20), Plus(AugStat.Health, 20), Minus(AugStat.MoveSpeed, -20)),
             Card("Ayı Pençesi", 1, Plus(AugStat.Attack, 50), Minus(AugStat.ManaPct, -100)),
@@ -150,7 +150,7 @@ namespace Walogamejam.Economy
             Card("Sis Pelerini", 0, Plus(AugStat.Evasion, 30), Minus(AugStat.Miss, 10)),
             Card("Ruh Değişimi", 1, Plus(AugStat.TeamGold, 750), Minus(AugStat.Swap, 1)),
 
-            // Prizmatik (ID 64-72, CONTENT_CATALOG AUG-PRISM-01..09): auto abilities and arrow augments. Tuning: AugmentFx asset.
+            // Altın (ID 64-72, CONTENT_CATALOG AUG-GOLD-11..19): auto abilities and arrow augments. Tuning: AugmentFx asset.
             Card("Gök Öfkesi", 2, Plus(AugStat.Lightning, 1), Minus(AugStat.LightningSelf, 15)),
             Card("Ateş Halesi", 2, Plus(AugStat.Fireballs, 2), Minus(AugStat.ManaPct, -15)),
             Card("Ok Fırtınası", 2, Plus(AugStat.ArrowNova, 1), Minus(AugStat.MoveSpeed, -10)),

@@ -14,6 +14,7 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="menu-secondary">
                     <ui:Button name="progress-page" text="Kalıcı gelişim" class="button" />
+                    <ui:Button name="codex-page" text="Kodeks" class="button" />
                     <ui:Button name="keys-page" text="Ayarlar" class="button" />
                     <ui:Button name="quit-button" text="Çıkış" class="button" />
                 </ui:VisualElement>
@@ -58,6 +59,10 @@
                 <ui:Label name="progress-xp" class="section" />
                 <ui:Label text="Maç sonunda verdiğin hasar ve ayakta kaldığın süreden kalıcı XP kazanırsın. Bonuslar sonraki maçlarda uygulanır; yalnız bu bilgisayarda saklanır." class="slot" />
                 <ui:VisualElement name="upgrades" />
+            </ui:VisualElement>
+            <ui:VisualElement name="codex">
+                <ui:VisualElement name="codex-tabs" class="codex-tabs" />
+                <ui:VisualElement name="codex-content" />
             </ui:VisualElement>
             <ui:Button name="back" text="Geri" class="button" />
             <ui:Label name="status" class="label main-menu__status" />

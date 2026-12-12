@@ -85,3 +85,80 @@
 .slot, .setting { color: rgb(232, 228, 213); font-size: 17px; flex-grow: 1; white-space: normal; padding: 4px; }
 .main-menu__status { color: rgb(252, 203, 145); white-space: normal; }
 .key-button { min-width: 140px; }
+
+/* Kodeks (CodexPage.cs): wider panel, wood tab bar, paper cards (sprites set from code). */
+.main-menu__panel--wide { width: 1080px; }
+.codex-tabs {
+    flex-direction: row;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.main-menu .codex-tab {
+    flex-grow: 1;
+    margin: 0 4px;
+    min-height: 40px;
+    -unity-font: url("Cinzel.ttf");
+    -unity-font-definition: initial;
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+    font-size: 19px;
+    background-color: rgba(21, 26, 23, 0.72);
+}
+.main-menu .codex-tab--selected {
+    background-color: rgb(203, 162, 104);
+    color: rgb(27, 29, 25);
+    border-color: rgb(237, 195, 131);
+}
+.codex-note { font-size: 16px; color: rgb(214, 205, 184); margin-bottom: 6px; }
+.codex-section {
+    -unity-font: url("Cinzel.ttf");
+    -unity-font-definition: initial;
+    -unity-font-style: bold;
+    color: rgb(249, 227, 180);
+    font-size: 24px;
+    margin: 16px 0 6px 0;
+    padding-bottom: 4px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(210, 176, 122, 0.52);
+}
+.codex-grid { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
+/* Every card: same width, at least the gold card height, grows with its text; a row takes its tallest card.
+   The paper is 9-sliced (ShopSkin.PaperSprite borders), so the pin and edges keep their size. */
+.codex-card {
+    width: 32%;
+    min-height: 160px;
+    margin: 0 1% 10px 0;
+    padding: 18px 18px 14px 20px;
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-scale: 0.45;
+}
+.codex-card__head { flex-direction: row; align-items: center; margin-bottom: 6px; }
+.codex-card__body {
+    flex-grow: 1;
+    background-color: rgba(14, 11, 8, 0.8);
+    border-radius: 4px;
+    padding: 6px 8px;
+}
+.codex-icon { width: 30px; height: 30px; margin-right: 8px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.codex-card__title {
+    -unity-font: url("Cinzel.ttf");
+    -unity-font-definition: initial;
+    -unity-font-style: bold;
+    font-size: 19px;
+    color: white;
+    text-shadow: 1px 1px 2px rgb(0, 0, 0);
+    white-space: normal;
+    flex-shrink: 1;
+}
+.codex-line {
+    font-size: 16px;
+    color: rgb(237, 230, 214);
+    white-space: normal;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95);
+    margin-bottom: 2px;
+}
+/* Same tones as ShopSkin.PlusHex / MinusHex (the rich text sets them too). */
+.codex-plus { color: rgb(124, 255, 124); }
+.codex-minus { color: rgb(255, 124, 124); }
+.codex-muted { color: rgb(236, 222, 190); font-size: 14px; }

@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using Walogamejam.Economy;
 using Walogamejam.Network;
@@ -16,6 +17,7 @@ namespace Walogamejam.UI
         string rosterKey;
         KeyBindingsPage keys;
         SettingsPage settings;
+        CodexPage codex;
         string progressReturn = "home";
         public VisualElement Root { get; private set; }
         GameSession Session => GameSession.Instance;
@@ -54,6 +56,8 @@ namespace Walogamejam.UI
             keys = new KeyBindingsPage(Get<VisualElement>("bindings"), Status);
             settings = new SettingsPage(Get<VisualElement>("settings"));
             Btn("keys-page").clicked += () => { Show("keys"); settings.Build(); keys.Build(); };
+            codex = new CodexPage(root);
+            Btn("codex-page").clicked += () => { Show("codex"); codex.Build(); };
             UISounds.Attach(root);
             Btn("reset-keys").clicked += () => keys.ResetAll();
             Btn("host-button").clicked += OnHostClicked;
@@ -81,10 +85,11 @@ namespace Walogamejam.UI
                 GameSettings.Flush();
             }
             page = next;
-            foreach (var name in new[] { "home", "create", "find", "lobby", "keys", "progress" })
+            foreach (var name in new[] { "home", "create", "find", "lobby", "keys", "progress", "codex" })
                 Get<VisualElement>(name).style.display = name == page ? DisplayStyle.Flex : DisplayStyle.None;
-            Btn("back").style.display = page == "find" || page == "create" || page == "keys" || page == "progress" ? DisplayStyle.Flex : DisplayStyle.None;
-            Get<Label>("title").text = page switch { "create" => "Maç oluştur", "keys" => "Ayarlar", "progress" => "Kalıcı gelişim", "find" => "Maç bul", "lobby" => "Lobi", _ => "Walogamejam" };
+            Btn("back").style.display = page == "find" || page == "create" || page == "keys" || page == "progress" || page == "codex" ? DisplayStyle.Flex : DisplayStyle.None;
+            Root.Q<ScrollView>(className: "main-menu__panel").EnableInClassList("main-menu__panel--wide", page == "codex");
+            Get<Label>("title").text = page switch { "create" => "Maç oluştur", "keys" => "Ayarlar", "codex" => "Kodeks", "progress" => "Kalıcı gelişim", "find" => "Maç bul", "lobby" => "Lobi", _ => "Walogamejam" };
             rosterKey = null;
             Status(null);
         }
@@ -216,7 +221,9 @@ namespace Walogamejam.UI
 
         void Update()
         {
-            if (Root == null || page != "lobby" || Session == null) return;
+            if (Root == null) return;
+            if (page == "codex" && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Show("home");
+            if (page != "lobby" || Session == null) return;
             var s = Session;
             var code = Btn("copy");
             code.style.display = string.IsNullOrEmpty(s.SessionCode) ? DisplayStyle.None : DisplayStyle.Flex;

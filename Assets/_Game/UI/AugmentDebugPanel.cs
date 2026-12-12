@@ -5,16 +5,15 @@ using Walogamejam.Economy;
 
 namespace Walogamejam.UI
 {
-    // Test panel for augments (Editor and Development builds only). F9 opens it during a match: every card can be
-    // given (+) or removed (−) at any time, even mid-wave, and gold can be added. Goes through the host like a pick,
-    // so instant effects, team effects and class rules behave as in play (class filter only applies to draws).
+    // Test panel for augments. Turned off (2026-12-12): it is no longer created, so F9 does nothing in any match, in the
+    // Editor or in a build. To use it again locally, put back [RuntimeInitializeOnLoadMethod(AfterSceneLoad)] on Create.
+    // Every card can be given (+) or removed (−) at any time, and gold can be added; goes through the host like a pick.
     public sealed class AugmentDebugPanel : MonoBehaviour
     {
         static AugmentDebugPanel instance;
         bool open;
         Vector2 scroll;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Create()
         {
             if (instance != null) return;

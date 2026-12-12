@@ -8,12 +8,19 @@ namespace Walogamejam.UI
     {
         static Vector2 scroll;
 
-        // Extra lines for a third effect and the team warning.
-        static float CardHeight(Augment card, float baseHeight) =>
-            baseHeight + (card.Effects.Length > 2 ? 20 : 0) + (card.Team ? 20 : 0);
+        const float ChoiceEffectsWidth = 450, OwnedEffectsWidth = 390;
+
+        // Height a card needs: title line, its wrapped effect lines and the team warning. Cards of one list all take the
+        // height of the tallest, so a row never differs from its neighbours and text never leaves the paper.
+        static float CardHeight(Augment card, float effectsWidth, bool titleLine)
+        {
+            int lines = ShopSkin.EffectLines(ShopSkin.AugmentEffects(card), effectsWidth);
+            float h = (titleLine ? 26 : 4) + lines * ShopSkin.CardLineHeight + (card.Team ? ShopSkin.CardLineHeight : 0) + 22; // + card padding
+            return Mathf.Max(ShopSkin.CardBaseHeight, h);
+        }
         static readonly int[] shownChoices = new int[3];
 
-        // Cards: Gümüş → silver_paper, Altın/Prizmatik → gold_paper (ShopSkin.AugmentPaper). Buttons queue their RPC
+        // Cards: Bronz → bronze_paper, Gümüş → silver_paper, Altın → gold_paper (ShopSkin.AugmentPaper). Buttons queue their RPC
         // (PreparationShop.AfterPass); after a press the open card is closed and the pass returns.
         public static void Draw(PlayerWallet wallet, GUIStyle title, GUIStyle description)
         {
@@ -22,7 +29,14 @@ namespace Walogamejam.UI
             if (wallet.Choosing)
             {
                 ShopSkin.Label("Bir eklenti seç", title);
-                for (int slot = 0; slot < 3; slot++) shownChoices[slot] = wallet.Choice(slot);
+                float height = ShopSkin.CardBaseHeight;
+                for (int slot = 0; slot < 3; slot++)
+                {
+                    shownChoices[slot] = wallet.Choice(slot);
+                    int shown = shownChoices[slot];
+                    if (shown >= 0 && shown < AugmentCatalog.Cards.Length)
+                        height = Mathf.Max(height, CardHeight(AugmentCatalog.Cards[shown], ChoiceEffectsWidth, true));
+                }
                 for (int slot = 0; slot < 3; slot++)
                 {
                     int id = shownChoices[slot];
@@ -30,10 +44,10 @@ namespace Walogamejam.UI
                     var card = AugmentCatalog.Cards[id];
                     int pick = slot;
                     bool pressed = false;
-                    ShopSkin.BeginCard(300 + slot, ShopSkin.AugmentPaper(AugmentCatalog.TierOf(id)), CardHeight(card, 70));
-                    GUILayout.BeginVertical(GUILayout.Width(470));
-                    ShopSkin.Label($"{card.Name}   ·   {AugmentCatalog.Tiers[AugmentCatalog.TierOf(id)]}{(card.Single ? "   ·   tek kopya" : "")}", ShopSkin.CardTitle);
-                    ShopSkin.Effects(ShopSkin.AugmentEffects(card));
+                    ShopSkin.BeginCard(300 + slot, ShopSkin.AugmentPaper(AugmentCatalog.TierOf(id)), height);
+                    GUILayout.BeginVertical(GUILayout.Width(ChoiceEffectsWidth));
+                    ShopSkin.Label($"{card.Name}   ·   {ShopSkin.TierRich(AugmentCatalog.TierOf(id))}{(card.Single ? "   ·   tek kopya" : "")}", ShopSkin.CardTitle);
+                    ShopSkin.Effects(ShopSkin.AugmentEffects(card), ChoiceEffectsWidth);
                     if (card.Team) ShopSkin.TeamWarning(ShopSkin.CardText);
                     GUILayout.EndVertical();
                     if (GUILayout.Button("Seç", GUILayout.Height(48)))
@@ -59,7 +73,7 @@ namespace Walogamejam.UI
             {
                 int price = AugmentCatalog.Prices[tier];
                 GUI.enabled = wallet.Spendable >= price;
-                if (GUILayout.Button(PreparationShop.BuyLabel(wallet, AugmentCatalog.Tiers[tier], price), GUILayout.Height(38)))
+                if (GUILayout.Button(PreparationShop.BuyLabel(wallet, ShopSkin.TierRich(tier), price), ShopSkin.RichButton, GUILayout.Height(38)))
                 {
                     GUI.enabled = true;
                     int bought = tier;
@@ -72,7 +86,10 @@ namespace Walogamejam.UI
             GUI.enabled = true;
             GUILayout.EndHorizontal();
             ShopSkin.Label("Eklentilerim", title);
-            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(180));
+            scroll = GUILayout.BeginScrollView(scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar, GUILayout.ExpandHeight(true));
+            float ownedHeight = ShopSkin.CardBaseHeight;
+            for (int i = 0; i < AugmentCatalog.Cards.Length; i++)
+                if (wallet.Copies(i) > 0) ownedHeight = Mathf.Max(ownedHeight, CardHeight(AugmentCatalog.Cards[i], OwnedEffectsWidth, false));
             bool any = false;
             for (int i = 0; i < AugmentCatalog.Cards.Length; i++)
             {
@@ -82,15 +99,18 @@ namespace Walogamejam.UI
                 var card = AugmentCatalog.Cards[i];
                 int discard = i;
                 bool pressed = false;
-                ShopSkin.BeginCard(400 + i, ShopSkin.AugmentPaper(AugmentCatalog.TierOf(i)), CardHeight(card, 36));
-                ShopSkin.Label($"{card.Name} ×{copies}", ShopSkin.CardText, GUILayout.Width(150));
-                GUILayout.BeginVertical(GUILayout.Width(420));
-                ShopSkin.Effects(ShopSkin.AugmentEffects(card));
+                ShopSkin.BeginCard(400 + i, ShopSkin.AugmentPaper(AugmentCatalog.TierOf(i)), ownedHeight);
+                GUILayout.BeginVertical(GUILayout.Width(150));
+                ShopSkin.Label($"<b>{card.Name}</b> ×{copies}", ShopSkin.CardText);
+                ShopSkin.Label(ShopSkin.TierRich(AugmentCatalog.TierOf(i)), ShopSkin.CardText);
+                GUILayout.EndVertical();
+                GUILayout.BeginVertical(GUILayout.Width(OwnedEffectsWidth));
+                ShopSkin.Effects(ShopSkin.AugmentEffects(card), OwnedEffectsWidth);
                 if (card.Team) ShopSkin.TeamWarning(ShopSkin.CardText);
                 GUILayout.EndVertical();
                 // Instant-only cards (gold, levels, next wave) have nothing left to remove.
                 GUI.enabled = !card.OnlyInstant;
-                if (GUILayout.Button(card.OnlyInstant ? "Anlık" : "× Birini yok et", GUILayout.Height(28), GUILayout.Width(120)))
+                if (GUILayout.Button(card.OnlyInstant ? "Anlık" : "× Birini yok et", GUILayout.Height(28), GUILayout.Width(110)))
                 {
                     PreparationShop.AfterPass(() => wallet.DiscardAugmentRpc(discard, wave, version));
                     pressed = true;

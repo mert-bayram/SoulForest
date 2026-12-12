@@ -65,7 +65,7 @@ namespace Walogamejam.Audio
         AugmentEvade,
         AugmentSwap,
 
-        // Prizmatik auto abilities and arrow augments (empty slots)
+        // Altın-tier auto abilities and arrow augments (empty slots)
         LightningFlash,
         Thunder,
         FireballHit,

@@ -44,4 +44,4 @@ Ağ olayları her istemcide çalar; diğer oyuncuların, düşmanların ve taret
 - Yeni olay: `SoundId` enum'unun sonuna ekleyin (düşman grubunun sırası `Hit, Death, Warning` kalmalı). Katalog açılınca satır kendiliğinden eklenir.
 - Ses seviyeleri `GameSettings.MasterVolume/MusicVolume/SfxVolume` (Ayarlar menüsü). AudioMixer kullanılmıyor.
 - Eklenti olayları (2026-12-12, boş slot): `AugmentMiss` (ISKA), `AugmentEvade` (KAÇINDI), `AugmentSwap` (Ruh Değişimi yer değiştirme, yalnız yer değiştiren oyuncuda 2D).
-- Prizmatik eklenti olayları (2026-12-12, boş slot): `LightningFlash`, `Thunder`, `FireballHit`, `ArrowNova`, `StarCall`, `TornadoStart`, `ArrowBlast`, `ArrowBounce`.
+- Altın otomatik yetenek ve ok eklentisi olayları (2026-12-12, boş slot): `LightningFlash`, `Thunder`, `FireballHit`, `ArrowNova`, `StarCall`, `TornadoStart`, `ArrowBlast`, `ArrowBounce`.

@@ -16,7 +16,7 @@ Bu dosya changelog değildir; tasarımın kayda alınması ile gameplay uygulama
 | Current playable state | MainMenu → lobi → ForestArena. Solo: dalga, düşmana isabet, yenilgi, sonuç ve lobiye dönüş doğrulandı. MPPM (Relay, 2 oyuncu, 2026-12-12): lobi oluştur/katıl/seç/hazır/başlat (rate limit yok), uzak oyuncu duruşu ve 6 silah tutuşu, birinci şahıs el ve gölge, down/hayalet/revive, altın/XP sprite'ları, ses olaylarının iki istemcide çalması doğrulandı. |
 | Build status | Önceki sürümün Windows build'i 2026-12-09 tarihinde geçti. Yeni orman/lobi sürümü için Windows build ve iki bilgisayarla Relay testi bekliyor. |
 | Implemented / verified gameplay systems | Codex: Unity derleme ve solo giriş/spawn/kamera/dash hakları/menü dönüşü, Console 0 hata/0 uyarı. PR yazarı: MPPM Relay host/client testi. Ayrı Windows bilgisayarları NOT_TESTED |
-| Systems in development | Ses (ekip klipleri bekleniyor) ve Ayarlar menüsü REVIEW. Çoğu oynanış sistemi main'de ve solo test edildi; iki istemci testi bekleyenler TASKS.md'de |
+| Systems in development | Kodeks (ana menü ansiklopedisi) REVIEW, main'de commit yok; Ses (ekip klipleri bekleniyor) ve Ayarlar menüsü REVIEW. Çoğu oynanış sistemi main'de ve solo test edildi; iki istemci testi bekleyenler TASKS.md'de |
 | Pending systems | GAME_DESIGN.md ve ROADMAP.md içindeki PLANNED mekanikler |
 | Current blockers | Slice içerik pasifleri/eklenti etkileri, cooldown başlangıcı, denge değerleri açık; yalnız seçilen kısmı engelleyen kararlar netleştirilir |
 | Integration status | Eski özellik branch'lerindeki (claude/archer, claude/elite-silah, claude/dusman-dalga, claude/toparlama) işler main'e girdi; ekip main üzerinde çalışıyor |

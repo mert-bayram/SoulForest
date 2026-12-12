@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Walogamejam.Combat.Editor
 {
-    // Builds the Prizmatik augment effects: Particle System prefabs (Weapons/Effects/Augments), additive particle
+    // Builds the Altın-tier augment effects: Particle System prefabs (Weapons/Effects/Augments), additive particle
     // materials (Materials/Runtime, cloned from StarParticle.mat so the URP particle shader ships in builds) and the
     // AugmentFx asset (Combat/Resources). Safe to re-run: prefabs and materials are rebuilt, AugmentFx tuning is kept.
     internal static class AugmentFxBuilder
