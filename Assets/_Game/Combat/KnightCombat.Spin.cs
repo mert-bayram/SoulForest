@@ -100,7 +100,7 @@ namespace Walogamejam.Combat
                 float angle = elapsed * spinDegreesPerSecond;
                 if (visualBody != null) visualBody.localRotation = Quaternion.Euler(0f, angle, 0f);
 
-                // Extend the 1.7 m Doublesword horizontally out from the spinning torso so its tip sweeps the spin ring.
+                // Extend the Doublesword horizontally out from the spinning torso so its tip sweeps the spin ring.
                 if (sword != null && sword.gameObject.activeInHierarchy)
                 {
                     var spinRot = transform.rotation * Quaternion.Euler(0f, angle, 0f);

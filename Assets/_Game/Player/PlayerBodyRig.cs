@@ -71,9 +71,12 @@ namespace Walogamejam.Player
 
         // Third person (the body's hand, as other peers and the owner's shadow see it). First person keeps HandPoint.
         // Asa: the fist closes around the shaft's centre line, on its lower-middle part.
+        // Doublesword (WeaponKind.Broadsword): the model sits in "Doublesword Grip" with the middle of its hilt on the Sword
+        // Grip origin, so the fist closes around the grip origin itself (offset kept here to tune the third-person hold).
         static Vector3 BodyGripOffset(WeaponKind kind) => kind switch
         {
             WeaponKind.Staff => new Vector3(-.005f, -.05f, -.06f),
+            WeaponKind.Broadsword => Vector3.zero,
             _ => GripHandOffset(kind),
         };
 

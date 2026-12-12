@@ -25,7 +25,7 @@ namespace Walogamejam.Combat
 
         public static string Name(WeaponKind kind) => kind switch
         {
-            WeaponKind.Broadsword => "Doublesword", // enum name kept for the contract; Knight starter weapon
+            WeaponKind.Broadsword => "Doublesword", // Knight starter weapon
             WeaponKind.Katana => "Katana",
             WeaponKind.Shortbow => "Shortbow",
             WeaponKind.Wand => "Starwand",
@@ -48,7 +48,7 @@ namespace Walogamejam.Combat
     [RequireComponent(typeof(NetworkObject))]
     public sealed class WeaponPickup : NetworkBehaviour
     {
-        [Tooltip("One child per WeaponKind (Broadsword/Doublesword, Shortbow, Wand, Grimoire, Staff, Katana); only the matching one is active.")]
+        [Tooltip("One child per WeaponKind (Doublesword, Shortbow, Wand, Grimoire, Staff, Katana); only the matching one is active.")]
         [SerializeField] GameObject broadswordVisual, shortbowVisual, wandVisual, grimoireVisual, staffVisual, katanaVisual;
 
         readonly NetworkVariable<WeaponKind> kind = new();

@@ -12,7 +12,8 @@ namespace Walogamejam.Combat
         [Tooltip("Other Mage weapons: Stargrimoire (star fall) and Asa (Starwand bolt for now). Tip = where the bolt starts.")]
         [SerializeField] Transform grimoireGrip, staffGrip, staffTip;
         [Tooltip("Knight held weapon visuals under the BroadswordMotion grip: starter Doublesword and shop Katana.")]
-        [SerializeField] GameObject doubleswordVisual, katanaVisual;
+        [SerializeField] GameObject doubleswordVisual;
+        [SerializeField] GameObject katanaVisual;
         [SerializeField] Material boltMaterial;
         [SerializeField, Min(1)] float boltDamage = 20, boltRange = 45;
         readonly NetworkVariable<CharacterClass> character = new();

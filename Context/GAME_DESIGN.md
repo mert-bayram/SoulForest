@@ -60,7 +60,7 @@ Tam hedef her class'ta 3 karakter. Aynı class içindekilerin stat, pasif, aktif
 | Archer | Ishida, Ashe, Mia | Longbow, shortbow, crossbow | Shortbow |
 | Mage | Gandalf, Harry Potter, Bilgecan Dede | Asa, büyü kitabı, wand/değnek | Wand |
 
-Knight’ın başlangıç silahı **Doublesword** (`WeaponKind.Broadsword`) ve dükkândan satın alınıp 1→5 geliştirilebilen silahı **Katana** (`WeaponKind.Katana`) normal saldırıda sola kesiş, sağa kesiş ve ileri saplama olarak döner. Doublesword’un E’si üçüncü şahıs (third-person) kamerada etrafına 360° dönerek çoklu hasar veren döner saldırıdır (dönerken hareket serbesttir). Katana’nın E’si şarjlı (veya hızlı basışta doğrudan) kılıcı sağa yatırıp bir anda sola hafif çapraz aşağı doğru keser ve darbe anında zemini izleyen geniş bir kesik dalgası gönderir; dalga değdiği düşmanlara hasar verir, ağaç/duvar gibi engellerde durur. E vuruşları normal saldırı sırasını ilerletmez.
+Knight’ın başlangıç silahı **Doublesword** (`WeaponKind.Broadsword`, Mert’in modeli) ve dükkândan satın alınıp 1→5 geliştirilebilen silahı **Katana** (`WeaponKind.Katana`) normal saldırıda sola kesiş, sağa kesiş ve ileri saplama olarak döner. Doublesword’un E’si üçüncü şahıs (third-person) kamerada etrafına 360° dönerek çoklu hasar veren döner saldırıdır (dönerken hareket serbesttir). Katana’nın E’si şarjlı (veya hızlı basışta doğrudan) kılıcı sağa yatırıp bir anda sola hafif çapraz aşağı doğru keser ve darbe anında zemini izleyen geniş bir kesik dalgası gönderir; dalga değdiği düşmanlara hasar verir, ağaç/duvar gibi engellerde durur. E vuruşları normal saldırı sırasını ilerletmez.
 
 Her karakterin sabit başlangıç silahı vardır; diğer eşlemeler TBD. Her silah aktif/pasif, her karakter özel aktif/pasif taşır. [İçerik kataloğu](CONTENT_CATALOG.md).
 

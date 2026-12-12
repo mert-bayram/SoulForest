@@ -24,9 +24,29 @@ namespace Walogamejam.Combat
         [Tooltip("Horizontal start offset per metre of height, away from the caster.")]
         [SerializeField, Min(0)] float starSlant = .7f;
 
-        static readonly int CastTrigger = Animator.StringToHash("Cast");
-        // Stargrimoire model animator (team clip: the book opens); found under grimoireGrip.
+        [Tooltip("Seconds the book stays open after a star; each new star restarts the countdown. Closes after it runs out.")]
+        [SerializeField, Min(0)] float bookOpenSeconds = 5f;
+        [Tooltip("Open/close speed of the book (multiples of the team clip's own speed).")]
+        [SerializeField, Min(.1f)] float bookTurnSpeed = 2.5f;
+
+        static readonly int OpenState = Animator.StringToHash("Open");
+        // Stargrimoire model animator (team clip: closed at 0, open at 1); found under grimoireGrip.
+        // Driven by code: the clip's normalized time follows bookOpen, so the book opens once and stays open.
         Animator grimoireAnimator;
+        double bookOpenUntil;
+        float bookOpen;
+
+        // Every peer (StarFallRpc sets bookOpenUntil everywhere).
+        void UpdateGrimoireBook()
+        {
+            if (grimoireAnimator == null || !grimoireAnimator.isActiveAndEnabled || grimoireAnimator.runtimeAnimatorController == null) return;
+            float target = Now < bookOpenUntil ? 1f : 0f;
+            var clips = grimoireAnimator.runtimeAnimatorController.animationClips;
+            float length = clips.Length > 0 && clips[0] != null ? Mathf.Max(.05f, clips[0].length) : 1f;
+            bookOpen = Mathf.MoveTowards(bookOpen, target, Time.deltaTime * bookTurnSpeed / length);
+            grimoireAnimator.speed = 0f;
+            grimoireAnimator.Play(OpenState, 0, bookOpen);
+        }
 
         struct PendingStar { public double At; public Vector3 Point; public float Damage; }
         readonly List<PendingStar> stars = new();
@@ -111,7 +131,7 @@ namespace Walogamejam.Combat
             Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.GrimoireStarFall, point);
             castStarted = started;
             refilling = false;
-            if (grimoireAnimator != null && grimoireAnimator.isActiveAndEnabled) grimoireAnimator.SetTrigger(CastTrigger);
+            bookOpenUntil = Now + bookOpenSeconds;
             if (starPrefab == null) return;
             var star = Instantiate(starPrefab);
             star.Launch(from, point, started, fallSeconds, starRadius);

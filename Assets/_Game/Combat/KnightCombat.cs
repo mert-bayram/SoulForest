@@ -138,7 +138,7 @@ namespace Walogamejam.Combat
         {
             if (!IsSpawned) return;
             ShowShields();
-            if (IsMage) UpdateWandPose();
+            if (IsMage) { UpdateWandPose(); UpdateGrimoireBook(); }
             UpdateArcher();
             if (Character == Walogamejam.Network.CharacterClass.Knight && sword != null && !Spinning)
             {

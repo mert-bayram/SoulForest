@@ -21,15 +21,12 @@ namespace Walogamejam.UI
             var saved = GUI.matrix;
             float scale = Mathf.Min(Screen.width / 930f, Screen.height / 640f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
-            var area = new Rect((Screen.width / scale - 800) / 2, (Screen.height / scale - 425) / 2, 800, 425);
-            var bg = GUI.color;
-            GUI.color = new Color(.07f,.13f,.14f,.97f);
-            GUI.DrawTexture(area, Texture2D.whiteTexture);
-            GUI.color = bg;
-            GUILayout.BeginArea(new Rect(area.x+20,area.y+16,760,393));
-            title ??= new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
-            description ??= new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true };
-            GUILayout.Label($"Orman dükkânı     ·     {wallet.Gold} altın · Banka: {PlayerWallet.BankGold}", title);
+            var area = new Rect((Screen.width / scale - 800) / 2, (Screen.height / scale - 450) / 2, 800, 450);
+            ShopSkin.Panel(new Rect(area.x - 18, area.y - 14, area.width + 36, area.height + 28)); // team wood board, stretched
+            GUILayout.BeginArea(new Rect(area.x+20,area.y+16,760,418));
+            title ??= new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, normal = { textColor = Color.white } };
+            description ??= new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true, normal = { textColor = Color.white } };
+            ShopSkin.Label($"Orman dükkânı     ·     {wallet.Gold} altın · Banka: {PlayerWallet.BankGold}", title);
             if (wallet.Choosing) page = Page.Augments;
             else
             {
@@ -46,27 +43,30 @@ namespace Walogamejam.UI
             else for (int i=0; i<wallet.OfferCount; i++)
             {
                 var o=wallet.Offer(i);
-                GUILayout.BeginHorizontal(GUILayout.Height(55));
-                if (o.Item < 0) GUILayout.Label("Satıldı", description);
+                bool pressed = false;
+                ShopSkin.BeginCard(100 + i, ShopSkin.ItemPaper, 50);
+                if (o.Item < 0) ShopSkin.Label("Satıldı", ShopSkin.CardTitle);
                 else
                 {
-                    GUILayout.BeginVertical(GUILayout.Width(316));
-                    GUILayout.Label(PlayerWallet.ItemNames[o.Item] + $"   ×{wallet.Stacks(o.Item)}", description);
-                    GUILayout.Label(PlayerWallet.Effects[o.Item], description);
+                    GUILayout.BeginVertical(GUILayout.Width(330));
+                    ShopSkin.Label(PlayerWallet.ItemNames[o.Item] + $"   ×{wallet.Stacks(o.Item)}", ShopSkin.CardTitle);
+                    ShopSkin.Effects(ShopSkin.ItemEffects(PlayerWallet.Effects[o.Item]));
                     GUILayout.EndVertical();
                     int price=PlayerWallet.Price(o.Item);
+                    int slot=i; var rev=o.Revision;
                     GUI.enabled=wallet.Spendable>=price;
-                    if (GUILayout.Button(BuyLabel(wallet, "Al", price), GUILayout.Height(38), GUILayout.Width(190))) { int slot=i; var rev=o.Revision; AfterPass(() => wallet.ChangeOfferRpc(slot,rev,OfferAction.Buy)); Bought(); GUI.enabled=true; GUILayout.EndHorizontal(); break; }
-                    GUI.enabled=true;
-                    if (GUILayout.Button(o.Locked?"Kilidi aç":"Kilitle",GUILayout.Height(38))) { int slot=i; var rev=o.Revision; AfterPass(() => wallet.ChangeOfferRpc(slot,rev,OfferAction.Lock)); GUI.enabled=true; GUILayout.EndHorizontal(); break; }
-                    GUI.enabled=!o.Locked && (!o.Rerolled || wallet.Gold>=wallet.RollPrice);
-                    if (GUILayout.Button(o.Rerolled?$"Yenile · {wallet.RollPrice}":"Ücretsiz yenile",GUILayout.Height(38))) { int slot=i; var rev=o.Revision; AfterPass(() => wallet.ChangeOfferRpc(slot,rev,OfferAction.Reroll)); GUI.enabled=true; GUILayout.EndHorizontal(); break; }
+                    if (GUILayout.Button(BuyLabel(wallet, "Al", price), GUILayout.Height(38), GUILayout.Width(190))) { AfterPass(() => wallet.ChangeOfferRpc(slot,rev,OfferAction.Buy)); Bought(); pressed=true; }
+                    GUI.enabled=!pressed;
+                    if (GUILayout.Button(o.Locked?"Kilidi aç":"Kilitle",GUILayout.Height(38))) { AfterPass(() => wallet.ChangeOfferRpc(slot,rev,OfferAction.Lock)); pressed=true; }
+                    GUI.enabled=!pressed && !o.Locked && (!o.Rerolled || wallet.Gold>=wallet.RollPrice);
+                    if (GUILayout.Button(ShopSkin.Reroll(o.Rerolled ? $"{wallet.RollPrice}" : "Ücretsiz"),GUILayout.Height(38),GUILayout.Width(120))) { AfterPass(() => wallet.ChangeOfferRpc(slot,rev,OfferAction.Reroll)); pressed=true; }
                     GUI.enabled=true;
                 }
-                GUILayout.EndHorizontal();
+                ShopSkin.EndCard(100 + i);
+                if (pressed) break; // the RPC is queued for after this pass; draw no more rows
             }
             if (page == Page.Items && !wallet.Choosing) DrawTurret(wallet);
-            if (!wallet.Choosing) GUILayout.Label(KeyBindings.Display("Shop")+" · Kapat",description);
+            if (!wallet.Choosing) ShopSkin.Label(KeyBindings.Display("Shop")+" · Kapat",description);
             GUILayout.EndArea();
             GUI.matrix=saved;
             if (afterPass != null)
@@ -85,12 +85,12 @@ namespace Walogamejam.UI
             string heldName = combat.HasWeapon
                 ? (combat.HoldingKatana ? $"Katana (Sv. {combat.KatanaLevel}/{Walogamejam.Combat.KnightCombat.MaxKatanaLevel})" : Walogamejam.Combat.Weapons.Name(combat.Weapon))
                 : "Silah yok";
-            GUILayout.Label($"Eldeki silah: {heldName}", description);
+            ShopSkin.Label($"Eldeki silah: {heldName}", description);
             GUILayout.Space(6);
 
             if (combat.Character != Walogamejam.Network.CharacterClass.Knight)
             {
-                GUILayout.Label("Bu sınıf için dükkân silahları yakında eklenecek.", description);
+                ShopSkin.Label("Bu sınıf için dükkân silahları yakında eklenecek.", description);
                 return;
             }
 
@@ -103,17 +103,17 @@ namespace Walogamejam.UI
             if (!holding)
             {
                 string heading = lvl > 0 ? $"Katana · Seviye {lvl}/{maxLvl}" : "Katana (Knight silahı)";
-                GUILayout.Label(heading, title);
-                GUILayout.Label("E: sağa yatık şarjlı darbe + geniş kesik dalgası. Alınınca doğrudan ele geçer, önceki silah yere düşer.", description);
+                ShopSkin.Label(heading, title);
+                ShopSkin.Label("E: sağa yatık şarjlı darbe + geniş kesik dalgası. Alınınca doğrudan ele geçer, önceki silah yere düşer.", description);
             }
             else
             {
-                GUILayout.Label($"Katana · Seviye {lvl}/{maxLvl}", title);
+                ShopSkin.Label($"Katana · Seviye {lvl}/{maxLvl}", title);
                 int curDmg = (lvl - 1) * 20, curWave = (lvl - 1) * 25;
                 float curRange = combat.KatanaWaveRange, curWidth = combat.KatanaWaveHalfWidth * 2f;
                 string cur = $"Mevcut: +%{curDmg} yakın hasar, +%{curWave} dalga hasarı · {curRange:0.0} m menzil, {curWidth:0.0} m genişlik";
                 string next = lvl < maxLvl ? "\nSonraki seviye: +%20 yakın, +%25 dalga hasarı, +0.8 m menzil, +0.5 m genişlik" : "\nAzami seviyeye ulaşıldı.";
-                GUILayout.Label(cur + next, description);
+                ShopSkin.Label(cur + next, description);
             }
             GUILayout.EndVertical();
 
@@ -155,16 +155,16 @@ namespace Walogamejam.UI
             if (placer == null || placer.Prefab == null) return;
             int mine = 0;
             foreach (var t in Walogamejam.Turrets.Turret.All) if (t != null && t.IsSpawned && t.Buyer == wallet.OwnerClientId) mine++;
-            GUILayout.BeginHorizontal(GUILayout.Height(55));
-            GUILayout.BeginVertical(GUILayout.Width(316));
-            GUILayout.Label($"Taret (sabit ürün)   ×{mine}", description);
-            GUILayout.Label("Menzildeki en yakın düşmana ateş eder. Kırılırsa F ile tamir, R ile taşı.", description);
+            ShopSkin.BeginCard(200, ShopSkin.ItemPaper, 50);
+            GUILayout.BeginVertical(GUILayout.Width(500));
+            ShopSkin.Label($"Taret (sabit ürün)   ×{mine}", ShopSkin.CardTitle);
+            ShopSkin.Label("Menzildeki en yakın düşmana ateş eder. Kırılırsa F ile tamir, R ile taşı.", ShopSkin.CardText);
             GUILayout.EndVertical();
             int price = placer.Price;
             GUI.enabled = wallet.Spendable >= price && !placer.Busy;
             if (GUILayout.Button(BuyLabel(wallet, "Al", price), GUILayout.Height(38), GUILayout.Width(190))) { AfterPass(placer.BuyRpc); Bought(); }
             GUI.enabled = true;
-            GUILayout.EndHorizontal();
+            ShopSkin.EndCard(200);
         }
 
         // Buy button text: personal gold covers it / the bank covers the rest / still short.
@@ -185,21 +185,21 @@ namespace Walogamejam.UI
         static void DrawBank(PlayerWallet wallet)
         {
             GUILayout.Space(8);
-            GUILayout.Label($"Bankadaki toplam altın: {PlayerWallet.BankGold}", title);
-            GUILayout.Label($"Kendi altının: {wallet.Gold}", description);
-            GUILayout.Label("Ortak banka: herkes yatırabilir ve çekebilir. Yalnız wave arasında. Eksik kalan alımlarda fark önce bankadan çekilir.", description);
+            ShopSkin.Label($"Bankadaki toplam altın: {PlayerWallet.BankGold}", title);
+            ShopSkin.Label($"Kendi altının: {wallet.Gold}", description);
+            ShopSkin.Label("Ortak banka: herkes yatırabilir ve çekebilir. Yalnız wave arasında. Eksik kalan alımlarda fark önce bankadan çekilir.", description);
             GUI.enabled = PlayerWallet.BankOpen;
             BankRow("Yatır", wallet.Gold, wallet.DepositRpc);
             BankRow("Çek", PlayerWallet.BankGold, wallet.WithdrawRpc);
             GUI.enabled = true;
-            if (!PlayerWallet.BankOpen) GUILayout.Label("Wave sürerken banka kapalı.", description);
+            if (!PlayerWallet.BankOpen) ShopSkin.Label("Wave sürerken banka kapalı.", description);
         }
 
         static void BankRow(string verb, int available, System.Action<int> move)
         {
             bool open = GUI.enabled;
             GUILayout.BeginHorizontal();
-            GUILayout.Label(verb, description, GUILayout.Width(70), GUILayout.Height(38));
+            ShopSkin.Label(verb, description, GUILayout.Width(70), GUILayout.Height(38));
             foreach (int step in Steps)
             {
                 GUI.enabled = open && available >= step;

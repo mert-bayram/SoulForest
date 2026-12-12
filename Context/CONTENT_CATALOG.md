@@ -35,15 +35,17 @@ Başlangıç karakterleri class'ın ilk karakteridir. Aşağıdaki eşleme içer
 
 | ID | Silah | Aktif | Cooldown | Pasif |
 | --- | --- | --- | --- | --- |
-| WPN-BROADSWORD | Knight Doublesword (başlangıç silahı, 1,7 m model: `Assets/_Game/Weapons/Doublesword.fbx`, `WeaponKind.Broadsword`) | Weapon Ability 1; üçüncü şahısta 360° dönerek çoklu alan saldırısı (1,5 sn, 0,25 sn’de bir 28 × abilityPower, 2,5 m yarıçap, hareket serbest; normal menzil 2,5 m) | 5 sn | Weapon Passive 1: TBD |
-| WPN-KATANA | Knight Katana (dükkân "Silahlar" sekmesinden 400 altın, Sv.1→5 geliştirilebilir: 350/550/800/1100 altın; `Assets/_Game/Weapons/Katana.fbx`, `WeaponKind.Katana`) | E: sağa yatık şarjlı, sola hafif çapraz aşağı ani darbe + geniş kısa menzilli kesik dalgası (Sv.1: yakın 60–130, dalga 41–75 × abilityPower, 7,5 m menzil, 6,4 m genişlik; seviye başına +%20 yakın, +%25 dalga, +0,8 m menzil, +0,5 m genişlik; engelde durur) | 5 sn | Weapon Passive 2: TBD |
+| WPN-BROADSWORD | Knight Doublesword (başlangıç silahı; model 2026-12-12: Mert’in `Weapons/Models/weaponbundle.fbx` → `weaponbundle/Doublesword.prefab`, kendi boyu 2,0 m; oyunda 1,5 m: ölçek yalnız tutuşta, Player.prefab `Sword Grip/Doublesword Grip` ve pickup `Doublesword` kabı ×0,7509; kabza ortası tutuş noktasında; `WeaponKind.Broadsword`. Eski `Doublesword.fbx` ve `Broadsword.fbx` projede duruyor, kullanılmıyor) | Weapon Ability 1; üçüncü şahısta 360° dönerek çoklu alan saldırısı (1,5 sn, 0,25 sn’de bir 28 × abilityPower, 2,5 m yarıçap, hareket serbest; normal menzil 2,5 m) | 5 sn | Weapon Passive 1: TBD |
+| WPN-KATANA | Knight Katana (dükkân "Silahlar" sekmesinden 400 altın, Sv.1→5 geliştirilebilir: 350/550/800/1100 altın; model: `weaponbundle/Katana.prefab`, oyunda 0,94 m, tutuş `Sword Grip/Katana Grip` ×0,6977; eski `Katana.fbx` kullanılmıyor; `WeaponKind.Katana`) | E: sağa yatık şarjlı, sola hafif çapraz aşağı ani darbe + geniş kısa menzilli kesik dalgası (Sv.1: yakın 60–130, dalga 41–75 × abilityPower, 7,5 m menzil, 6,4 m genişlik; seviye başına +%20 yakın, +%25 dalga, +0,8 m menzil, +0,5 m genişlik; engelde durur) | 5 sn | Weapon Passive 2: TBD |
 | WPN-SCYTHE | Knight Scythe | Weapon Ability 3: TBD | 5 sn yer tutucu | Weapon Passive 3: TBD |
 | WPN-LONGBOW | Archer Longbow | Weapon Ability 4: TBD | 5 sn yer tutucu | Weapon Passive 4: TBD |
 | WPN-SHORTBOW | Archer Shortbow | Weapon Ability 5; hız/menzil | 4 sn | Weapon Passive 5: TBD |
 | WPN-CROSSBOW | Archer Crossbow | Weapon Ability 6: TBD | 5 sn yer tutucu | Weapon Passive 6: TBD |
 | WPN-STAFF | Mage Asa (Weapons/Models/firire_asa.fbx, `WeaponKind.Staff`) | Şimdilik Starwand ile aynı: normal saldırı Starwand ışını, E mana dolumu (Weapon Ability 7 TBD) | 10 sn (Starwand E) | Weapon Passive 7: TBD · yan etki (+/−) TBD |
-| WPN-BOOK | Mage Stargrimoire (Weapons/Models/stargrimore.fbx, `WeaponKind.Grimoire`) | Normal saldırı: nişan noktasına gökten yıldız düşer (menzil 30, 0,6 sn düşüş, 3 m yarıçap, 45 × strength alan hasarı, 1,5 sn aralık; değerler Player prefab'ında). E şimdilik Starwand mana dolumu (Weapon Ability 8 TBD) | 10 sn (Starwand E) | Weapon Passive 8: TBD · yan etki (+/−) TBD |
-| WPN-WAND | Mage Starwand / Değnek (model 2026-12-12: Assets/_Game/Weapons/Models/starwand.fbx) | Weapon Ability 9; mana dolumu/hareket kilidi | 10 sn | Weapon Passive 9: TBD |
+| WPN-BOOK | Mage Stargrimoire (Weapons/Models/stargrimore.fbx — weaponbundle'da kitap mesh'i yok, `WeaponKind.Grimoire`) | Normal saldırı: nişan noktasına gökten yıldız düşer (menzil 30, 0,6 sn düşüş, 3 m yarıçap, 45 × strength alan hasarı, 1,5 sn aralık; değerler Player prefab'ında). Kitap saldırıda açılır, son saldırıdan `bookOpenSeconds` (5 sn, Inspector) sonra kapanır; her saldırı süreyi yeniler. E şimdilik Starwand mana dolumu (Weapon Ability 8 TBD) | 10 sn (Starwand E) | Weapon Passive 8: TBD · yan etki (+/−) TBD |
+| WPN-WAND | Mage Starwand / Değnek (model 2026-12-12: `weaponbundle/Starwand.prefab`, 1,0 m, tutuş ×1; eski `starwand.fbx` kullanılmıyor) | Weapon Ability 9; mana dolumu/hareket kilidi | 10 sn | Weapon Passive 9: TBD |
+
+Ekip kararı (2026-12-12): ekip modellerinin ölçeği değiştirilmez; FBX import scale ve modelin kendi düğüm ölçeği olduğu gibi kullanılır. Model dosyasına ve model düğümüne ölçek verilmez; gereken boyut elde/pickup tutuş objesinde ayarlanır (weaponbundle ile: Doublesword tutuşu ×0,7509 = 1,5 m, Katana tutuşu ×0,6977 = 0,94 m; Starwand, Stargrimoire, Asa tutuş ölçekleri 1). İstisna: düşen yıldız efekti `FallingStar.prefab` içinde starefect 700 ölçekli (eklendiği `e0bbcc4`’ten beri; karar bekliyor).
 
 Geçici test karakterleri (lobi): "Gandalf (Grimoire)" ve "Gandalf (Asa)" — Mage class'ı, Mage statları ve Q/E; yalnız başlangıç silahı farklı. Kalıcı seçim tasarımı belirlenince kaldırılacak.
 
@@ -111,6 +113,9 @@ Ekip modellerinde kullanılan, internetten gelmiş olabilecek görseller. Kaynak
 | redgem1.jpg | Asa/ | firire_asa |
 | flat iron.jpg | Assets/_Game/Weapons/ | Broadsword için gelmiş olabilir (asset referansı bulunamadı) |
 | 16treetexture.png | Assets/_Game/Environment/Textures/ | orman ağaçları |
+| black iron.png, black fabric.png, gold-stars-bright-yellow-white.png, black leather büny.jpeg, Beyaz Karanfil Çiçeği Silüeti.png | weaponbundle/Textures/ (FBX'ten çıkarıldı) | weaponbundle doublesword, katana, starwand (Karanfil kullanılmıyor). `eti.png`, `titleiimage.png` FBX'e gömülü değil |
+
+Dükkân UI çizimleri (`Assets/_Game/Art/UI/`: wood2, bronze_paper, silver_paper, gold_paper, sword_icon, shield, ability, reroll): ekip çizimi; `UI/Resources/ShopArt.asset` üzerinden IMGUI dükkânda kullanılır.
 | xp_orb.png | Assets/_Game/Art/Loot/ | XP küresi sprite'ı |
 
 Not: "ny.jpeg" adlı dosya projede bulunamadı (muhtemelen "black leather büny.jpeg" kastedildi).

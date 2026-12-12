@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d27d72892e31b744bb848cf87bf125a3, type: 3}
+  m_Name: ShopArt
+  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.UI.ShopArt
+  wood: {fileID: 2800000, guid: 0cb3bd2d940e6cc4aa71d25fd26d841b, type: 3}
+  bronzePaper: {fileID: 2800000, guid: 6c1bc48ea493dfb4aaf7e1002b641a30, type: 3}
+  silverPaper: {fileID: 2800000, guid: 36691bcad61e6444db7a5ef3cd5a5a0d, type: 3}
+  goldPaper: {fileID: 2800000, guid: 278bc9fa2d2f3044aaefa2b87c673d01, type: 3}
+  swordIcon: {fileID: 2800000, guid: 99f7a67dd118d384d9c6bd3e38926813, type: 3}
+  shieldIcon: {fileID: 2800000, guid: 330df1198e08a93479d217a672498137, type: 3}
+  abilityIcon: {fileID: 2800000, guid: 11f7f5d7b34938b40832c59bf26058c8, type: 3}
+  reroll: {fileID: 2800000, guid: 6eadf0fedd58ee345a4cc397c7334f5c, type: 3}
