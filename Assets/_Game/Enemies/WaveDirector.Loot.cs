@@ -52,6 +52,7 @@ namespace Walogamejam.Enemies
                 extraGoldDrops--;
             }
             DropLoot(at, share * wavePlayers, xp, boss, killer);
+            RollRareDrop(at, boss, killer);
         }
 
         public void DropLoot(Vector3 at, float gold, float xp, bool boss, ulong killer)

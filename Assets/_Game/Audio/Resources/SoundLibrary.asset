@@ -356,6 +356,33 @@ MonoBehaviour:
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
+  - name: AugmentMiss
+    id: 38
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: AugmentEvade
+    id: 39
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: AugmentSwap
+    id: 40
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
   music:
   - name: MainMenu
     id: 0

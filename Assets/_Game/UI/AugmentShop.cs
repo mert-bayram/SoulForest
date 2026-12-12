@@ -7,6 +7,10 @@ namespace Walogamejam.UI
     internal static class AugmentShop
     {
         static Vector2 scroll;
+
+        // Extra lines for a third effect and the team warning.
+        static float CardHeight(Augment card, float baseHeight) =>
+            baseHeight + (card.Effects.Length > 2 ? 20 : 0) + (card.Team ? 20 : 0);
         static readonly int[] shownChoices = new int[3];
 
         // Cards: Gümüş → silver_paper, Altın/Prizmatik → gold_paper (ShopSkin.AugmentPaper). Buttons queue their RPC
@@ -26,10 +30,11 @@ namespace Walogamejam.UI
                     var card = AugmentCatalog.Cards[id];
                     int pick = slot;
                     bool pressed = false;
-                    ShopSkin.BeginCard(300 + slot, ShopSkin.AugmentPaper(AugmentCatalog.TierOf(id)), 70);
+                    ShopSkin.BeginCard(300 + slot, ShopSkin.AugmentPaper(AugmentCatalog.TierOf(id)), CardHeight(card, 70));
                     GUILayout.BeginVertical(GUILayout.Width(470));
-                    ShopSkin.Label($"{card.Name}   ·   {AugmentCatalog.Tiers[AugmentCatalog.TierOf(id)]}", ShopSkin.CardTitle);
+                    ShopSkin.Label($"{card.Name}   ·   {AugmentCatalog.Tiers[AugmentCatalog.TierOf(id)]}{(card.Single ? "   ·   tek kopya" : "")}", ShopSkin.CardTitle);
                     ShopSkin.Effects(ShopSkin.AugmentEffects(card));
+                    if (card.Team) ShopSkin.TeamWarning(ShopSkin.CardText);
                     GUILayout.EndVertical();
                     if (GUILayout.Button("Seç", GUILayout.Height(48)))
                     {
@@ -77,14 +82,20 @@ namespace Walogamejam.UI
                 var card = AugmentCatalog.Cards[i];
                 int discard = i;
                 bool pressed = false;
-                ShopSkin.BeginCard(400 + i, ShopSkin.AugmentPaper(AugmentCatalog.TierOf(i)), 36);
-                ShopSkin.Label($"{card.Name} ×{copies}", ShopSkin.CardText, GUILayout.Width(170));
+                ShopSkin.BeginCard(400 + i, ShopSkin.AugmentPaper(AugmentCatalog.TierOf(i)), CardHeight(card, 36));
+                ShopSkin.Label($"{card.Name} ×{copies}", ShopSkin.CardText, GUILayout.Width(150));
+                GUILayout.BeginVertical(GUILayout.Width(420));
                 ShopSkin.Effects(ShopSkin.AugmentEffects(card));
-                if (GUILayout.Button("× Birini yok et", GUILayout.Height(28), GUILayout.Width(120)))
+                if (card.Team) ShopSkin.TeamWarning(ShopSkin.CardText);
+                GUILayout.EndVertical();
+                // Instant-only cards (gold, levels, next wave) have nothing left to remove.
+                GUI.enabled = !card.OnlyInstant;
+                if (GUILayout.Button(card.OnlyInstant ? "Anlık" : "× Birini yok et", GUILayout.Height(28), GUILayout.Width(120)))
                 {
                     PreparationShop.AfterPass(() => wallet.DiscardAugmentRpc(discard, wave, version));
                     pressed = true;
                 }
+                GUI.enabled = true;
                 ShopSkin.EndCard(400 + i);
                 if (pressed) break;
             }

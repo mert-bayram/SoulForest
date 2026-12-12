@@ -37,7 +37,7 @@ namespace Walogamejam.Turrets
         public static bool LocalBusy => Local != null && Local.Busy;
 
         public Turret Prefab => turretPrefab;
-        public int Price => turretPrefab != null ? turretPrefab.Price : 0;
+        public int Price => turretPrefab == null ? 0 : TryGetComponent<PlayerWallet>(out var w) ? w.ScalePrice(turretPrefab.Price, AugStat.TurretPrice) : turretPrefab.Price;
         public bool Busy => IsSpawned && (placing.Value || moving.Value != 0);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -101,7 +101,7 @@ namespace Walogamejam.Turrets
         {
             if (Busy || !Preparation || turretPrefab == null || Down) return;
             var wallet = GetComponent<PlayerWallet>();
-            int price = turretPrefab.Price;
+            int price = Price;
             int fromBank = Mathf.Max(0, price - wallet.Gold);
             if (!wallet.ServerSpendWithBank(price)) return;
             paidPersonal = price - fromBank;

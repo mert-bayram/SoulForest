@@ -47,8 +47,8 @@ namespace Walogamejam.Combat
         void ServerStartSpin()
         {
             if (Spinning || SlamLocked || KatanaCharging || pendingImpact || IsDown) return;
-            if (Now < slamReady.Value || mana.Value < slamCost) return;
-            mana.Value -= slamCost;
+            if (Now < slamReady.Value || !CanPay(slamCost)) return;
+            Pay(slamCost);
             slamReady.Value = Now + Cooldown(5, AugStat.EHaste);
             spinEnd.Value = Now + spinDuration;
             nextSpinTick = Now + .06;
@@ -68,7 +68,7 @@ namespace Walogamejam.Combat
         void ApplySpinTick()
         {
             Vector3 origin = transform.position + Vector3.up * 1.0f;
-            float radius = spinRadius * AugScale(AugStat.Range);
+            float radius = spinRadius * AugScale(AugStat.Range) * MeleeScale;
             float damage = spinTickDamage * abilityMultiplier * (ShieldActive ? .8f : 1f);
             var struck = new HashSet<Component>();
             bool connected = false;
@@ -210,7 +210,7 @@ namespace Walogamejam.Combat
             }
             if (spinRing == null) return;
             spinRing.gameObject.SetActive(true);
-            float scale = spinRadius * AugScale(AugStat.Range);
+            float scale = spinRadius * AugScale(AugStat.Range) * MeleeScale;
             spinRing.localScale = new Vector3(scale, 1f, scale);
             spinRing.localRotation = Quaternion.Euler(0f, angle * 1.25f, 0f);
         }

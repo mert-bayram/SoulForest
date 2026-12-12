@@ -29,7 +29,7 @@ namespace Walogamejam.Combat
         [SerializeField] bool quickShotCooldownAfterEffect;
 
         readonly NetworkVariable<double> quickShotEnd = new();
-        struct Arrow { public int Id; public Vector3 Origin, Position, Direction; public float Speed, Remaining, Damage; }
+        struct Arrow { public int Id, Pierce; public Vector3 Origin, Position, Direction; public float Speed, Remaining, Damage; public HashSet<Component> Struck; }
         class ArrowView { public Transform Body; public Vector3 Position, Direction; public float Speed, Remaining; public double StuckUntil = double.MaxValue; }
         readonly List<Arrow> flying = new();
         readonly Dictionary<int, ArrowView> arrowViews = new();
@@ -45,7 +45,7 @@ namespace Walogamejam.Combat
         public bool QuickShotActive => IsArcher && IsSpawned && Now < quickShotEnd.Value;
         // Owner only: right mouse held with the bow.
         public bool Aiming { get; private set; }
-        float ArrowInterval => Mathf.Max(.15f, arrowInterval / AugScale(AugStat.Tempo));
+        float ArrowInterval => Mathf.Max(.15f, arrowInterval / Rate(AugStat.Tempo));
 
         void InitializeArcher()
         {
@@ -107,8 +107,8 @@ namespace Walogamejam.Combat
         // afterwards 5 s at 50% speed. The cooldown starts when the effect ends. Ability power lengthens the effect.
         void ArcherHaste()
         {
-            if (health.Value <= 0 || Now < shieldReady.Value || mana.Value < shieldCost) return;
-            mana.Value -= shieldCost;
+            if (health.Value <= 0 || Now < shieldReady.Value || !CanPay(shieldCost)) return;
+            Pay(shieldCost);
             shieldEnd.Value = Now + hasteSeconds * abilityMultiplier;
             shieldReady.Value = shieldEnd.Value + Cooldown(hasteCooldown, AugStat.QHaste);
         }
@@ -117,8 +117,8 @@ namespace Walogamejam.Combat
         // Cooldown start is an open decision (Inspector toggle, default on use). Ability power lengthens the effect.
         void QuickShot()
         {
-            if (health.Value <= 0 || QuickShotActive || Now < slamReady.Value || mana.Value < slamCost) return;
-            mana.Value -= slamCost;
+            if (health.Value <= 0 || QuickShotActive || Now < slamReady.Value || !CanPay(slamCost)) return;
+            Pay(slamCost);
             quickShotEnd.Value = Now + quickShotSeconds * abilityMultiplier;
             slamReady.Value = (quickShotCooldownAfterEffect ? quickShotEnd.Value : Now) + Cooldown(quickShotCooldown, AugStat.EHaste);
         }
@@ -138,7 +138,8 @@ namespace Walogamejam.Combat
                 Id = nextArrowId++,
                 Origin = aimCamera.transform.position,
                 Direction = direction,
-                Speed = arrowSpeed * (quick ? quickShotSpeedMultiplier : 1f),
+                Speed = arrowSpeed * (quick ? quickShotSpeedMultiplier : 1f) * wallet.Factor(AugStat.ProjectileSpeed),
+                Pierce = Mathf.Max(0, wallet.Bonus(AugStat.Pierce)),
                 Remaining = arrowRange * AugScale(AugStat.Range) * (quick ? .5f : 1f),
                 Damage = arrowDamage * strengthMultiplier,
             };
@@ -162,10 +163,18 @@ namespace Walogamejam.Combat
                     var ally = hit.collider.GetComponentInParent<KnightCombat>();
                     if (ally != null && !CanHitAlly(ally)) continue; // passes through team mates without friendly fire
                     var target = hit.collider.GetComponentInParent<IKnightDamageTarget>();
+                    if (target != null && arrow.Struck != null && arrow.Struck.Contains((Component)target)) continue;
                     if (target != null && health.Value > 0)
                     {
                         DealHit(target, arrow.Damage, Vector3.Distance(arrow.Origin, hit.point));
                         ConfirmHitRpc();
+                    }
+                    // Diken Ucu: the arrow flies on through a target while it has pierces left.
+                    if (target != null && arrow.Pierce > 0)
+                    {
+                        arrow.Pierce--;
+                        (arrow.Struck ??= new HashSet<Component>()).Add((Component)target);
+                        continue;
                     }
                     StopArrowRpc(arrow.Id, hit.point, target != null);
                     stopped = true;

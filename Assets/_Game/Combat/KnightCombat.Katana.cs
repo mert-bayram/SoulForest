@@ -79,7 +79,7 @@ namespace Walogamejam.Combat
             if (wallet == null) return;
             if (weapon.Value != WeaponKind.Katana)
             {
-                if (!wallet.ServerSpendWithBank(KatanaBuyPrice)) return;
+                if (!wallet.ServerSpendWithBank(wallet.ScalePrice(KatanaBuyPrice, AugStat.ItemPrice))) return;
                 if (weapon.Value != WeaponKind.None) ServerDropWeapon();
                 weapon.Value = WeaponKind.Katana;
                 if (katanaLevel.Value < 1) katanaLevel.Value = 1;
@@ -87,7 +87,7 @@ namespace Walogamejam.Combat
                 return;
             }
             int price = NextKatanaUpgradePrice;
-            if (price < 0 || !wallet.ServerSpendWithBank(price)) return;
+            if (price < 0 || !wallet.ServerSpendWithBank(wallet.ScalePrice(price, AugStat.ItemPrice))) return;
             katanaLevel.Value++;
         }
 
@@ -123,7 +123,7 @@ namespace Walogamejam.Combat
         void ChargeKatanaRpc()
         {
             if (!UsesKatana || KatanaCharging || health.Value <= 0 || SlamLocked || pendingImpact || Now < swingReady) return;
-            if (Now < slamReady.Value || mana.Value < slamCost) return;
+            if (Now < slamReady.Value || !CanPay(slamCost)) return;
             chargeStarted.Value = Now;
         }
 
@@ -140,8 +140,8 @@ namespace Walogamejam.Combat
             float held = Mathf.Max(0f, (float)(Now - chargeStarted.Value));
             float charge = KatanaCharge;
             chargeStarted.Value = -1;
-            if (!UsesKatana || health.Value <= 0 || mana.Value < slamCost) return;
-            mana.Value -= slamCost;
+            if (!UsesKatana || health.Value <= 0 || !CanPay(slamCost)) return;
+            Pay(slamCost);
             slamReady.Value = Now + Cooldown(5, AugStat.EHaste);
             // Continue smoothly from however far back the blade was already cocked during the charge.
             float raisedAlready = Mathf.Min(held, BroadswordMotion.KatanaWindup);

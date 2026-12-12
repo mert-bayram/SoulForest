@@ -20,3 +20,5 @@ MonoBehaviour:
   shieldIcon: {fileID: 2800000, guid: 330df1198e08a93479d217a672498137, type: 3}
   abilityIcon: {fileID: 2800000, guid: 11f7f5d7b34938b40832c59bf26058c8, type: 3}
   reroll: {fileID: 2800000, guid: 6eadf0fedd58ee345a4cc397c7334f5c, type: 3}
+  goldIcon: {fileID: 2800000, guid: c31d9e8be1564531a20a911c95a2e682, type: 3}
+  xpIcon: {fileID: 2800000, guid: 138d0dd3eb027274e8c4adfdf6f24f82, type: 3}

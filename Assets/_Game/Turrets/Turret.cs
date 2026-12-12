@@ -24,6 +24,9 @@ namespace Walogamejam.Turrets
         [SerializeField, Min(1)] float range = 14;
         [SerializeField, Min(.05f)] float fireInterval = .6f;
         [SerializeField, Min(0)] float damage = 12;
+        [Tooltip("Kara Barut augment (buyer): explosion radius around the target and damage share for the others.")]
+        [SerializeField, Min(.1f)] float blastRadius = 2.5f;
+        [SerializeField, Range(0, 1)] float blastDamageShare = .5f;
 
         [Header("Repair (F hold, shared progress)")]
         [SerializeField, Min(.1f)] float repairSeconds = 4;
@@ -174,10 +177,26 @@ namespace Walogamejam.Turrets
             ulong id = enemy != null ? enemy.NetworkObjectId : 0;
             if (target.Value != id) target.Value = id;
             if (enemy == null || Time.time < nextShot) return;
-            nextShot = Time.time + fireInterval;
+            // Buyer's augments (Hızlı Çark / Kara Barut): fire rate and explosive shots. The rest stays the turret's own stats.
+            var owner = Walogamejam.Economy.PlayerWallet.For(buyer.Value);
+            int rate = owner != null ? owner.Bonus(Walogamejam.Economy.AugStat.TurretRate) : 0;
+            float speed = rate >= 0 ? 1f + .01f * rate : 1f / (1f - .01f * rate);
+            nextShot = Time.time + fireInterval / speed;
             var aim = enemy.transform.position;
+            bool blast = owner != null && owner.Bonus(Walogamejam.Economy.AugStat.TurretBlast) > 0;
+            if (blast) Splash(director, enemy, aim);
             enemy.ReceiveKnightHit(damage, buyer.Value); // MatchResults damage goes to the buyer
-            FireRpc(aim);
+            FireRpc(aim, blast);
+        }
+
+        // Host: Kara Barut explosion hurts the other enemies around the target.
+        void Splash(WaveDirector director, EnemyBase target, Vector3 at)
+        {
+            var hit = new List<EnemyBase>();
+            foreach (var other in director.LiveEnemies)
+                if (other != null && other != target && other.IsSpawned && (other.transform.position - at).sqrMagnitude <= blastRadius * blastRadius)
+                    hit.Add(other);
+            foreach (var other in hit) other.ReceiveKnightHit(damage * blastDamageShare, buyer.Value);
         }
 
         EnemyBase NearestEnemy(WaveDirector director)
@@ -248,8 +267,9 @@ namespace Walogamejam.Turrets
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        void FireRpc(Vector3 end)
+        void FireRpc(Vector3 end, bool blast)
         {
+            if (blast) Walogamejam.Combat.CombatText.Show("BUM", end + Vector3.up, new Color(1f, .55f, .2f));
             Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.TurretFire, transform.position + Vector3.up);
             if (tracer == null)
             {

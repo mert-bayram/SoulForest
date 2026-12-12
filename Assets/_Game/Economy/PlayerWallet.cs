@@ -28,12 +28,15 @@ namespace Walogamejam.Economy
         public override void OnNetworkSpawn()
         {
             if (IsOwner) Local = this;
+            augments.OnListChanged += AugmentsChanged;
+            effectsDirty = true;
             gold.OnValueChanged += Notify;
             xp.OnValueChanged += Notify;
         }
 
         public override void OnNetworkDespawn()
         {
+            augments.OnListChanged -= AugmentsChanged;
             gold.OnValueChanged -= Notify;
             xp.OnValueChanged -= Notify;
             if (Local == this) Local = null;
@@ -56,7 +59,11 @@ namespace Walogamejam.Economy
         public void ServerAdd(float goldShare, float xpShare)
         {
             if (!IsServer) return;
-            goldCarry += goldShare * GoldMultiplier;
+            float goldMul = GoldMultiplier;
+            // Ruh Değişimi solo: no team mate to swap with, so the cost is -15% gold per copy instead (CONTENT_CATALOG).
+            int swaps = Bonus(AugStat.Swap);
+            if (swaps > 0 && NetworkManager.ConnectedClientsList.Count <= 1) goldMul *= Mathf.Max(0f, 1f - .15f * swaps);
+            goldCarry += goldShare * goldMul;
             xpCarry += xpShare * XpMultiplier;
             int g = Mathf.FloorToInt(goldCarry), x = Mathf.FloorToInt(xpCarry);
             goldCarry -= g;

@@ -52,7 +52,7 @@ namespace Walogamejam.UI
                     ShopSkin.Label(PlayerWallet.ItemNames[o.Item] + $"   ×{wallet.Stacks(o.Item)}", ShopSkin.CardTitle);
                     ShopSkin.Effects(ShopSkin.ItemEffects(PlayerWallet.Effects[o.Item]));
                     GUILayout.EndVertical();
-                    int price=PlayerWallet.Price(o.Item);
+                    int price=wallet.ItemPrice(o.Item);
                     int slot=i; var rev=o.Revision;
                     GUI.enabled=wallet.Spendable>=price;
                     if (GUILayout.Button(BuyLabel(wallet, "Al", price), GUILayout.Height(38), GUILayout.Width(190))) { AfterPass(() => wallet.ChangeOfferRpc(slot,rev,OfferAction.Buy)); Bought(); pressed=true; }
@@ -121,7 +121,7 @@ namespace Walogamejam.UI
             GUILayout.Space(12);
             if (!holding)
             {
-                int price = Walogamejam.Combat.KnightCombat.KatanaBuyPrice;
+                int price = wallet.ScalePrice(Walogamejam.Combat.KnightCombat.KatanaBuyPrice, AugStat.ItemPrice);
                 GUI.enabled = wallet.Spendable >= price && !combat.IsDown;
                 if (GUILayout.Button(BuyLabel(wallet, "Al", price), GUILayout.Height(46), GUILayout.Width(240)))
                     { AfterPass(combat.BuyOrUpgradeKatanaRpc); Bought(); }
@@ -130,6 +130,7 @@ namespace Walogamejam.UI
             else
             {
                 int price = combat.NextKatanaUpgradePrice;
+                if (price > 0) price = wallet.ScalePrice(price, AugStat.ItemPrice);
                 if (price < 0)
                 {
                     GUI.enabled = false;

@@ -47,7 +47,7 @@ namespace Walogamejam.Player
         CharacterController controller;
         InputAction moveAction, jumpAction, dashAction, crouchAction;
         PlayerWallet wallet;
-        bool usedAirJump;
+        int airJumpsUsed;
 
         Vector3 horizontalVelocity;
         float verticalVelocity;
@@ -73,20 +73,40 @@ namespace Walogamejam.Player
         public bool IsCrouching => isCrouching;
         public bool IsSliding => isSliding;
         public float HorizontalSpeed => horizontalVelocity.magnitude;
-        public float BaseRunSpeed => runSpeed * SpeedMultiplier;
-        public int DashCharges => dashCharges;
-        public int MaxDashCharges => maxDashCharges;
+        public float BaseRunSpeed => runSpeed * Speed;
+        public int DashCharges => Mathf.Min(dashCharges, MaxDashCharges);
+        // Augments (owner reads its own copies): Tavşan Ayağı +3, Yarasa Kanadı -2 (at least 0).
+        public int MaxDashCharges => Mathf.Max(0, maxDashCharges + (wallet != null ? wallet.Bonus(AugStat.DashCharges) : 0));
+        // Hava Adımı +1, Yarasa Kanadı +5 jumps in the air before landing.
+        int AirJumps => wallet != null ? Mathf.Max(0, wallet.Bonus(AugStat.AirJump)) : 0;
+        float AugFactor(AugStat stat, float min = .1f) => wallet != null ? wallet.Factor(stat, min) : 1f;
+        // Run speed multiplier: other systems' SpeedMultiplier x the move speed augment.
+        float Speed => SpeedMultiplier * AugFactor(AugStat.MoveSpeed);
         /// <summary>0..1 progress of the charge currently refilling (1 when full).</summary>
-        public float DashRechargeProgress => dashCharges >= maxDashCharges ? 1f : Mathf.Clamp01(dashRechargeTimer / RechargeSeconds);
+        public float DashRechargeProgress => dashCharges >= MaxDashCharges ? 1f : Mathf.Clamp01(dashRechargeTimer / RechargeSeconds);
         /// <summary>Owner-side: seconds per dash charge while above 0 (e.g. Archer Q), otherwise the Inspector value.</summary>
         public float DashRechargeOverride { get; set; }
-        float RechargeSeconds => DashRechargeOverride > 0f ? DashRechargeOverride : dashRechargeSeconds;
+        float RechargeSeconds => (DashRechargeOverride > 0f ? DashRechargeOverride : dashRechargeSeconds)
+                                 * AugFactor(AugStat.DashCooldown) * AugFactor(AugStat.Cooldown);
 
         /// <summary>Owner-side: fill every dash charge at once (Archer Q).</summary>
         public void RefillDashCharges()
         {
-            dashCharges = maxDashCharges;
+            dashCharges = MaxDashCharges;
             dashRechargeTimer = 0f;
+        }
+
+        /// <summary>Owner-side: move instantly (Ruh Değişimi swap, sent by the host).</summary>
+        public void Teleport(Vector3 position)
+        {
+            if (!IsOwner) return;
+            controller.enabled = false;
+            transform.position = position;
+            controller.enabled = true;
+            ResetMomentum();
+            verticalVelocity = -2f;
+            dashTimeLeft = 0f;
+            isDashing.Value = false;
         }
 
         /// <summary>Set by other systems (e.g. down state) to stop movement input. Owner-side only.</summary>
@@ -122,13 +142,13 @@ namespace Walogamejam.Player
 
             var actions = InputSystem.actions;
             moveAction = actions.FindAction("Player/Move", true);
-            usedAirJump = false;
+            airJumpsUsed = 0;
             jumpAction = actions.FindAction("Player/Jump", true);
             dashAction = actions.FindAction("Player/Dash", true);
             crouchAction = actions.FindAction("Player/Crouch", false);
             actions.FindActionMap("Player", true).Enable();
 
-            dashCharges = maxDashCharges;
+            dashCharges = MaxDashCharges;
             MoveToSpawnPoint();
         }
 
@@ -215,14 +235,14 @@ namespace Walogamejam.Player
             if (grounded && verticalVelocity < 0f)
                 verticalVelocity = -2f; // keep the controller snapped to the ground
 
-            float baseRun = runSpeed * SpeedMultiplier;
-            float maxSpeed = maxBunnySpeed * Mathf.Max(0.5f, SpeedMultiplier);
-            if (SpeedMultiplier < 0.8f && horizontalVelocity.magnitude > baseRun)
+            float baseRun = runSpeed * Speed;
+            float maxSpeed = maxBunnySpeed * Mathf.Max(0.5f, Speed);
+            if (Speed < 0.8f && horizontalVelocity.magnitude > baseRun)
                 horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, horizontalVelocity.normalized * baseRun, groundFriction * dt);
 
             if (grounded)
             {
-                usedAirJump = false;
+                airJumpsUsed = 0;
                 if (!wasGrounded && airborneSinceJump)
                 {
                     // Just landed from a jump: crouching on touchdown triggers the Krunker-style slidehop boost.
@@ -269,10 +289,10 @@ namespace Walogamejam.Player
             // Jump or bunny hop out of a slide (preserves the boosted horizontal speed).
             if (jumpBufferTimer > 0f)
             {
-                bool canAirJump = !grounded && !usedAirJump && wallet != null && wallet.Copies(AugmentCatalog.AirJumpId) > 0;
+                bool canAirJump = !grounded && airJumpsUsed < AirJumps;
                 if (grounded || canAirJump)
                 {
-                    if (!grounded) usedAirJump = true;
+                    if (!grounded) airJumpsUsed++;
                     verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
                     jumpBufferTimer = 0f;
                     landingGraceTimer = 0f;
@@ -304,7 +324,7 @@ namespace Walogamejam.Player
                             horizontalVelocity = Vector3.RotateTowards(horizontalVelocity / spd, wishDir, slideTurnRate * dt, 0f).normalized * spd;
                         spd = Mathf.Max(0f, spd - slideFriction * dt);
                         horizontalVelocity = spd > 0.01f ? horizontalVelocity.normalized * spd : Vector3.zero;
-                        if (spd <= crouchSpeed * SpeedMultiplier)
+                        if (spd <= crouchSpeed * Speed)
                             isSliding = false;
                     }
                 }
@@ -312,7 +332,7 @@ namespace Walogamejam.Player
                 if (!isSliding)
                 {
                     isCrouching = crouchHeld || !CanStandUp();
-                    float targetSpeed = (isCrouching ? crouchSpeed : runSpeed) * SpeedMultiplier;
+                    float targetSpeed = (isCrouching ? crouchSpeed : runSpeed) * Speed;
                     if (wishDir.sqrMagnitude > 0.01f)
                     {
                         float spd = horizontalVelocity.magnitude;
@@ -439,8 +459,9 @@ namespace Walogamejam.Player
                 dir = new Vector3(transform.forward.x, 0f, transform.forward.z); // no input: look direction
             dashDirection = dir.normalized;
 
-            if (dashCharges == maxDashCharges)
+            if (dashCharges >= MaxDashCharges)
                 dashRechargeTimer = 0f;
+            dashCharges = Mathf.Min(dashCharges, MaxDashCharges);
             dashCharges--;
             dashTimeLeft = Mathf.Max(0.01f, dashDuration);
             verticalVelocity = 0f;
@@ -450,27 +471,29 @@ namespace Walogamejam.Player
         void UpdateDash(float dt)
         {
             float step = Mathf.Min(dt, dashTimeLeft);
-            MovePlayer(dashDirection * (dashDistance / Mathf.Max(0.01f, dashDuration)) * step);
+            MovePlayer(dashDirection * (dashDistance * AugFactor(AugStat.DashDistance) / Mathf.Max(0.01f, dashDuration)) * step);
             dashTimeLeft -= step;
             if (dashTimeLeft <= 0f)
             {
                 isDashing.Value = false;
                 verticalVelocity = -2f;
-                horizontalVelocity = dashDirection * Mathf.Max(horizontalVelocity.magnitude, runSpeed * SpeedMultiplier);
+                horizontalVelocity = dashDirection * Mathf.Max(horizontalVelocity.magnitude, runSpeed * Speed);
             }
         }
 
         // Charges refill one at a time: each missing charge takes dashRechargeSeconds.
         void TickDashRecharge(float dt)
         {
-            if (dashCharges >= maxDashCharges)
+            int max = MaxDashCharges;
+            if (dashCharges > max) dashCharges = max; // lost charges (Yarasa Kanadı)
+            if (dashCharges >= max)
                 return;
             dashRechargeTimer += dt;
             if (dashRechargeTimer >= RechargeSeconds)
             {
                 dashRechargeTimer -= RechargeSeconds;
                 dashCharges++;
-                if (dashCharges >= maxDashCharges)
+                if (dashCharges >= max)
                     dashRechargeTimer = 0f;
             }
         }

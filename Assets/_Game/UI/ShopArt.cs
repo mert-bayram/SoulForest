@@ -17,6 +17,8 @@ namespace Walogamejam.UI
         [Header("Icons")]
         public Texture2D swordIcon;
         public Texture2D shieldIcon, abilityIcon, reroll;
+        [Tooltip("Assets/_Game/Art/Loot: gold and XP effect icons.")]
+        public Texture2D goldIcon, xpIcon;
 
         static ShopArt cached;
         static bool loaded;

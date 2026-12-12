@@ -203,6 +203,7 @@ namespace Walogamejam.Enemies
             float countScale = 1 + normalCountPerExtraPlayer * (players - 1);
             float normals = (baseEnemies + extraEnemiesPerWave * (number - 1)) * countScale;
             if (isBoss) normals *= bossWaveNormalScale;
+            int augmentElites = ApplyTeamAugments(number, ref normals);
 
             readyIds.Clear(); // ready resets every wave
             wave.Value = number;
@@ -212,6 +213,7 @@ namespace Walogamejam.Enemies
             toSpawn = Mathf.RoundToInt(normals);
             eliteToSpawn = number >= eliteFromWave && elitePrefab != null
                 ? Mathf.RoundToInt(elitesPerWave * (1 + elitesPerExtraPlayer * (players - 1))) : 0;
+            eliteToSpawn += augmentElites; // Kurt Çağrısı: from wave 1 on
             rangedToSpawn = number >= rangedFromWave && rangedPrefab != null ? Mathf.RoundToInt(toSpawn * rangedShare) : 0;
             int budget = 500 + 100 * (number - 1);
             bossGoldPerPlayer = isBoss ? (toSpawn == 0 ? budget : budget / 2) : 0;
@@ -254,6 +256,7 @@ namespace Walogamejam.Enemies
                     if (SpawnOne(false)) toSpawn--;
             }
             TickLoot();
+            TickSwaps();
             remaining.Value = toSpawn + eliteToSpawn + live.Count + (bossPending ? 1 : 0);
             // Proposed end rule (GAME_DESIGN open question): every planned enemy spawned and killed.
             if (remaining.Value == 0) EndWave();

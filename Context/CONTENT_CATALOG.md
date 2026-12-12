@@ -91,6 +91,48 @@ Kişisel dükkânda üç seçenek açılır. Bedeller gümüş 500, altın 1000,
 | AUG-PRISMATIC-09 | Altın Yarığı | Goldrend | +%65 kişisel altın | −%18 hasar direnci |
 | AUG-PRISMATIC-10 | Büyük Atış | Big Shot | +%70 dış menzil hasarı (≥1,5 m) | −%20 normal saldırı hızı |
 
+## Yan Etki eklentileri (Parça A, 2026-12-12)
+
+Kayıt sırası koddaki kart sırasıdır (`AugmentCatalog.Cards`, ID 31–63; mevcut 31 kart ve ID'leri değişmedi). Nadirlik: [A] Altın (1000), diğerleri Gümüş (500). [T] takımı etkiler: host `WaveDirector` dalga başında bütün oyuncuların kopyalarını toplar, kopyalar birikir. "Anlık" etkiler seçildiği an bir kez uygulanır, yok edilince geri alınmaz. Sınıf: kart yalnız uygun sınıfın çekilişinde çıkar. Değerler kartta (`AugmentCatalog`); taban oranlar (ıskalama yazısı, patlama yarıçapı, nadir düşme tabanı, yer değiştirme aralığı, mana taşma hasarı) Inspector'da.
+
+| Kayıt | Eklenti | Nadirlik | Sınıf | Artı | Eksi |
+| --- | --- | --- | --- | --- | --- |
+| AUG-SIDE-01 | Yaşlı Kök | Gümüş | Hepsi | +%15 azami can | +%20 düşman canı [T] |
+| AUG-SIDE-02 | Kabuk Zırh | Gümüş | Hepsi | +%20 zırh, +20 azami can | −%20 hareket hızı |
+| AUG-SIDE-03 | Ayı Pençesi | Altın | Hepsi | +%50 normal saldırı hasarı (strength) | −%100 azami mana |
+| AUG-SIDE-04 | Kurt Çağrısı | Gümüş | Hepsi | +%8 verilen hasar | Her dalgaya +1 elite [T] |
+| AUG-SIDE-05 | Diken Ucu | Gümüş | Archer, Mage | +1 mermi delme (ok, değnek/asa ışını) | −%20 mermi hızı (ok) |
+| AUG-SIDE-06 | Vampir Sarmaşığı | Gümüş | Hepsi | +%10 can çalma | −%10 zırh |
+| AUG-SIDE-07 | Baykuş Bilgisi | Gümüş | Hepsi | +%50 XP kazancı | −%20 altın kazancı |
+| AUG-SIDE-08 | Saksağan Yuvası | Gümüş | Hepsi | +%50 altın kazancı | −%20 XP kazancı |
+| AUG-SIDE-09 | Unutuş Pınarı | Altın | Hepsi | +500 altın (anlık) | 1 level kaybı, en az level 1 (anlık) |
+| AUG-SIDE-10 | Değişken Ay | Altın | Hepsi | Her dalga başı rastgele 1 stat +2 kademe | Başka rastgele 1 stat −1 kademe (en az 0) |
+| AUG-SIDE-11 | Cadı Pazarlığı | Altın | Hepsi | +1000 altın (anlık) | Sonraki dalgada düşman azami canı +%100 [T] |
+| AUG-SIDE-12 | Hızlı Çark | Gümüş | Hepsi | +%50 kendi turret'lerinin saldırı hızı | +%20 turret fiyatı |
+| AUG-SIDE-13 | Kara Barut | Gümüş | Hepsi | Kendi turret mermileri patlar (2,5 m, %50 alan hasarı) | −%20 turret saldırı hızı |
+| AUG-SIDE-14 | Demirci Borcu | Gümüş | Hepsi | −%50 turret fiyatı | +%50 eşya ve dükkân silahı fiyatları |
+| AUG-SIDE-15 | Yakıcı Çiy | Gümüş | Hepsi | +%100 mana yenilenmesi | Mana doluyken 2 can/sn kaybı (can 1'in altına inmez) |
+| AUG-SIDE-16 | Kuzgun Mührü | Gümüş | Mage | +%50 yetenek gücü (büyü hasarı) | −%50 azami mana |
+| AUG-SIDE-17 | Kan Büyüsü | Gümüş | Hepsi | Mana yetmezse Q/E bedeli candan ödenir, +%20 yetenek gücü | Candan ödenen bedel canı 1'e kadar düşürebilir |
+| AUG-SIDE-18 | Sinek Kanadı | Altın | Hepsi | +%100 saldırı hızı | −%60 normal saldırı hasarı |
+| AUG-SIDE-19 | Dev Tokmak | Altın | Hepsi | +%100 normal saldırı hasarı | −%100 saldırı hızı (aralık 2 katı) |
+| AUG-SIDE-20 | Zehirli Diken | Gümüş | Hepsi | Vuruş başına +20 hasar | −%20 azami can |
+| AUG-SIDE-21 | Yarasa Kanadı | Gümüş | Hepsi | +5 hava zıplaması | −2 dash hakkı (en az 0) |
+| AUG-SIDE-22 | Gölge Adımı | Gümüş | Hepsi | +%100 dash mesafesi | +%20 dash bekleme süresi |
+| AUG-SIDE-23 | Yağmacı Sürüsü | Gümüş | Hepsi | +%20 altın kazancı | +%20 normal düşman sayısı [T] |
+| AUG-SIDE-24 | Av Mevsimi | Gümüş | Hepsi | +%20 XP kazancı | +%20 normal düşman sayısı [T] |
+| AUG-SIDE-25 | Kadim Fısıltı | Altın | Hepsi | +5 level (anlık; skill puanı hemen) | Bütün kişisel altın kaybolur (anlık; banka etkilenmez) |
+| AUG-SIDE-26 | Sabırsız Ruh | Gümüş | Hepsi | −%20 bütün bekleme süreleri (Q, E, dash) | −%10 verilen hasar |
+| AUG-SIDE-27 | Sessiz Yemin | Altın | Hepsi | +%200 normal saldırı hasarı | Q ve E kullanılamaz (tek kopya) |
+| AUG-SIDE-28 | Dev Kesici | Gümüş | Knight | +%50 yakın dövüş silah boyutu (görsel + vuruş menzili) | −%20 saldırı hızı |
+| AUG-SIDE-29 | Mezar Soyucu | Gümüş | Hepsi | +%50 nadir silah düşme şansı (kendi öldürdüğün normal düşmanlardan, kendi sınıfının silahı) | −%10 altın ve −%10 XP kazancı |
+| AUG-SIDE-30 | Lanetli Hazine | Altın | Hepsi | +2000 altın (anlık) | Sonraki dalgada normal düşman sayısı 2 katı [T] |
+| AUG-SIDE-31 | Tavşan Ayağı | Gümüş | Hepsi | +3 dash hakkı | +%10 ıskalama ("ISKA") |
+| AUG-SIDE-32 | Sis Pelerini | Gümüş | Hepsi | +%30 kaçınma ("KAÇINDI", gelen hasar yok) | +%10 ıskalama |
+| AUG-SIDE-33 | Ruh Değişimi | Altın | Hepsi | Bütün bağlı oyunculara +750 altın (anlık) | Dalga sırasında 25–40 sn'de bir rastgele ayakta takım arkadaşıyla yer değiştirme; solo: −%15 altın kazancı |
+
+Kurallar: Zırh yüzdesi hasar direnciyle toplanır (alınan hasar × (1 − toplam), en az ×0,1). Negatif saldırı hızı aralığı uzatır: hız çarpanı 1/(1+|x|), yani −%100 = aralık 2 katı. "Mezar Soyucu" öncesinde nadir düşme sistemi yoktu: şans = taban (Inspector, %6) × bonus (%50 → %3 / öldürme). Iskalama/kaçınma, can çalma ve vuruş başı hasar bütün silahların host'taki `DealHit`/`TakeDamage` yolundan geçer.
+
 ## Diğer içerik
 
 - Boss 1, Boss 2, Boss 3: isim, davranış ve statlar TBD; sıra sabit ve döngülü. Slice'ta Boss 1.

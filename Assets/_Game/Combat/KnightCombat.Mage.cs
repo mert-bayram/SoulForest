@@ -96,8 +96,8 @@ namespace Walogamejam.Combat
 
         void EmpowerMage()
         {
-            if (health.Value <= 0 || Now < shieldReady.Value || mana.Value < shieldCost) return;
-            mana.Value -= shieldCost;
+            if (health.Value <= 0 || Now < shieldReady.Value || !CanPay(shieldCost)) return;
+            Pay(shieldCost);
             shieldEnd.Value = Now + 8;
             shieldReady.Value = (startShieldCooldownAfterEffect ? shieldEnd.Value : Now) + Cooldown(12, AugStat.QHaste);
         }
@@ -107,7 +107,8 @@ namespace Walogamejam.Combat
             if (refill)
             {
                 float cost = slamCost * (Empowered ? 1.3f : 1f);
-                if (Now < slamReady.Value || mana.Value < cost) return;
+                if (Now < slamReady.Value || !CanPay(cost)) return;
+                if (mana.Value < cost) Pay(cost); // Kan Büyüsü: the missing mana is paid in health first
                 mana.Value = MaxMana;
                 lockEnd.Value = Now + 1;
                 slamReady.Value = Now + Cooldown(10, AugStat.EHaste);
@@ -121,23 +122,29 @@ namespace Walogamejam.Combat
             var direction = aimCamera.transform.forward;
             float range = boltRange * AugScale(AugStat.Range);
             var end = origin + direction * range;
-            float nearest = range;
-            IKnightDamageTarget target = null;
-            KnightCombat ally = null;
-            foreach (var hit in Physics.RaycastAll(origin, direction, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            {
-                if (hit.distance >= nearest || hit.transform.IsChildOf(transform)) continue;
-                nearest = hit.distance;
-                end = hit.point;
-                target = hit.collider.GetComponentInParent<IKnightDamageTarget>();
-                ally = hit.collider.GetComponentInParent<KnightCombat>();
-            }
             float damage = boltDamage * strengthMultiplier * (Empowered ? 1.5f : 1f);
-            if (target != null && (ally == null || CanHitAlly(ally)))
+            // Nearest first; Diken Ucu lets the bolt pass through extra targets (scenery always stops it).
+            var hits = Physics.RaycastAll(origin, direction, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            int pierce = Mathf.Max(0, wallet.Bonus(AugStat.Pierce));
+            var struck = new System.Collections.Generic.HashSet<Component>();
+            bool connected = false;
+            foreach (var hit in hits)
             {
-                DealHit(target, damage, nearest);
-                ConfirmHitRpc();
+                if (hit.transform.IsChildOf(transform)) continue;
+                var target = hit.collider.GetComponentInParent<IKnightDamageTarget>();
+                var ally = hit.collider.GetComponentInParent<KnightCombat>();
+                end = hit.point;
+                if (target == null) break;
+                if (!struck.Add((Component)target)) continue;
+                if (ally == null || CanHitAlly(ally))
+                {
+                    DealHit(target, damage, hit.distance);
+                    connected = true;
+                }
+                if (pierce-- <= 0) break;
             }
+            if (connected) ConfirmHitRpc();
             ShowBoltRpc(end, Now);
         }
 

@@ -5,7 +5,7 @@ using Walogamejam.Economy;
 namespace Walogamejam.UI
 {
     /// <summary>What an effect touches, for its small icon in the shop.</summary>
-    internal enum EffectKind { None, Attack, Defense, Ability }
+    internal enum EffectKind { None, Attack, Defense, Ability, Gold, Xp }
 
     /// <summary>
     /// IMGUI drawing helpers for the shop: wood panel, paper cards, effect icons and shadowed white text.
@@ -19,9 +19,13 @@ namespace Walogamejam.UI
         static readonly Rect SwordUV = new(.166f, .161f, .670f, .650f);
         static readonly Rect ShieldUV = new(.182f, .154f, .636f, .620f);
         static readonly Rect AbilityUV = new(.202f, .155f, .559f, .624f);
+        static readonly Rect GoldUV = new(.162f, .239f, .647f, .425f);
+        static readonly Rect XpUV = new(.121f, .138f, .743f, .710f);
 
         static readonly Color NegativeIcon = new(1f, .35f, .3f, .8f);
-        static readonly Color NegativeText = new(1f, .78f, .74f, 1f);
+        static readonly Color NegativeText = new(1f, .62f, .58f, 1f);
+        static readonly Color PositiveText = new(.72f, 1f, .66f, 1f);
+        static readonly Color TeamText = new(1f, .86f, .45f, 1f);
         static readonly Color Shadow = new(0f, 0f, 0f, .85f);
 
         static GUIStyle cardTitle, cardText;
@@ -89,13 +93,27 @@ namespace Walogamejam.UI
             style.normal.textColor = old;
         }
 
-        /// <summary>One line of effects: each part with its icon (a cost's icon is tinted red, its text pale red).</summary>
+        /// <summary>Small "affects the whole team" warning under a [T] augment.</summary>
+        public static void TeamWarning(GUIStyle style)
+        {
+            var content = new GUIContent("⚠ Takımı etkiler: bütün oyuncuların dalgası");
+            var rect = GUILayoutUtility.GetRect(content, style);
+            ShadowLabel(rect, content, style, TeamText);
+        }
+
+        /// <summary>One line of effects: each part with its icon (a cost's icon is tinted red, its text red; a benefit's text green).</summary>
         public static void Effects(List<(EffectKind kind, bool negative, string text)> parts)
         {
             var style = CardText;
             GUILayout.BeginHorizontal();
+            int shown = 0;
             foreach (var (kind, negative, text) in parts)
             {
+                if (shown++ == 2) // at most two effects per line
+                {
+                    GUILayout.EndHorizontal();
+                    GUILayout.BeginHorizontal();
+                }
                 if (kind != EffectKind.None)
                 {
                     var iconRect = GUILayoutUtility.GetRect(20, 20, GUILayout.Width(20), GUILayout.Height(20));
@@ -103,10 +121,9 @@ namespace Walogamejam.UI
                 }
                 var content = new GUIContent(text);
                 var rect = GUILayoutUtility.GetRect(content, style);
-                ShadowLabel(rect, content, style, negative ? NegativeText : Color.white);
+                ShadowLabel(rect, content, style, negative ? NegativeText : PositiveText);
                 GUILayout.Space(12);
             }
-            GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
         }
 
@@ -119,6 +136,8 @@ namespace Walogamejam.UI
                 EffectKind.Attack => (art.swordIcon, SwordUV),
                 EffectKind.Defense => (art.shieldIcon, ShieldUV),
                 EffectKind.Ability => (art.abilityIcon, AbilityUV),
+                EffectKind.Gold => (art.goldIcon, GoldUV),
+                EffectKind.Xp => (art.xpIcon, XpUV),
                 _ => (null, default(Rect)),
             };
             if (tex == null) return;
@@ -130,19 +149,28 @@ namespace Walogamejam.UI
             Draw(fit, tex, uv, negative ? NegativeIcon : Color.white);
         }
 
+        // Icon by category: attack/damage/attack speed (and enemies, turrets) → sword; health/armor/evasion/lifesteal → shield;
+        // mana/spell/ability/cooldown (and movement) → ability; gold → coin; XP/level → orb.
         public static EffectKind KindOf(AugStat stat) => stat switch
         {
-            AugStat.Attack or AugStat.Tempo or AugStat.Range or AugStat.Close or AugStat.Distant
-                or AugStat.Desperate or AugStat.Damage or AugStat.Boss => EffectKind.Attack,
-            AugStat.Health or AugStat.Siphon or AugStat.Regen or AugStat.Ward => EffectKind.Defense,
-            AugStat.Mana or AugStat.EHaste or AugStat.QHaste or AugStat.Haste => EffectKind.Ability,
-            _ => EffectKind.None, // gold, XP, air jump
+            AugStat.Attack or AugStat.Tempo or AugStat.Range or AugStat.Close or AugStat.Distant or AugStat.Desperate
+                or AugStat.Damage or AugStat.Boss or AugStat.OnHit or AugStat.Miss or AugStat.Pierce or AugStat.ProjectileSpeed
+                or AugStat.MeleeSize or AugStat.TurretRate or AugStat.TurretBlast or AugStat.EnemyHealth or AugStat.EnemyCount
+                or AugStat.EliteExtra or AugStat.NextWaveHealth or AugStat.NextWaveCount or AugStat.Swap => EffectKind.Attack,
+            AugStat.Health or AugStat.Siphon or AugStat.Regen or AugStat.Ward or AugStat.HealthPct or AugStat.Armor
+                or AugStat.Lifesteal or AugStat.Evasion or AugStat.ManaBurn or AugStat.BloodRisk => EffectKind.Defense,
+            AugStat.Gold or AugStat.GoldNow or AugStat.GoldLoseAll or AugStat.TeamGold or AugStat.TurretPrice
+                or AugStat.ItemPrice or AugStat.RareDrop => EffectKind.Gold,
+            AugStat.XP or AugStat.LevelNow => EffectKind.Xp,
+            _ => EffectKind.Ability, // mana, abilities, cooldowns, movement, dash, jumps, stat shuffle
         };
 
         // Shop item effect text ("+%15 normal saldırı, −5 azami mana"): one part per comma, kind from its words.
         public static EffectKind KindOf(string part)
         {
             string p = part.ToLowerInvariant();
+            if (p.Contains("altın") || p.Contains("fiyat")) return EffectKind.Gold;
+            if (p.Contains("xp") || p.Contains("level")) return EffectKind.Xp;
             if (p.Contains("saldırı") || p.Contains("hasar")) return EffectKind.Attack;
             if (p.Contains("mana") || p.Contains("yetenek")) return EffectKind.Ability;
             if (p.Contains(" can") || p.Contains("zırh") || p.Contains("direnç") || p.Contains("kalkan")) return EffectKind.Defense;
@@ -161,11 +189,12 @@ namespace Walogamejam.UI
             return list;
         }
 
-        public static List<(EffectKind, bool, string)> AugmentEffects(Augment card) => new()
+        public static List<(EffectKind, bool, string)> AugmentEffects(Augment card)
         {
-            (KindOf(card.Benefit), card.Gain < 0, AugmentCatalog.Describe(card.Benefit, card.Gain)),
-            (KindOf(card.Cost), card.Loss < 0, AugmentCatalog.Describe(card.Cost, card.Loss)),
-        };
+            var list = new List<(EffectKind, bool, string)>();
+            foreach (var e in card.Effects) list.Add((KindOf(e.Stat), e.Negative, e.Text));
+            return list;
+        }
 
         static void Draw(Rect rect, Texture texture, Rect uv, Color color)
         {

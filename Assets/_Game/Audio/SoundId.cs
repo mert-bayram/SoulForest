@@ -59,6 +59,11 @@ namespace Walogamejam.Audio
 
         // Interface
         UiClick,
+
+        // Augments (Yan Etki): empty slots until the team adds clips
+        AugmentMiss,
+        AugmentEvade,
+        AugmentSwap,
     }
 
     public enum MusicId

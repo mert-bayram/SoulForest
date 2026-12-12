@@ -81,17 +81,61 @@ namespace Walogamejam.Combat
         public bool HitConfirmed => IsSpawned && Now < hitMarkerEnd;
         PlayerWallet wallet;
         float AugScale(AugStat stat) => Mathf.Max(.1f, 1f + .01f * (wallet != null ? wallet.Bonus(stat) : 0));
-        float Cooldown(float seconds, AugStat stat) => seconds / Mathf.Max(.1f, 1f + .01f * (wallet.Bonus(AugStat.Haste) + wallet.Bonus(stat)));
-        float AttackInterval => Mathf.Max(.18f, .45f / AugScale(AugStat.Tempo));
+        // Speed-like bonus: +x% = x faster, -x% = 1/(1+x) (so -100% doubles the interval instead of stopping).
+        float Rate(AugStat stat)
+        {
+            int b = wallet != null ? wallet.Bonus(stat) : 0;
+            return b >= 0 ? 1f + .01f * b : 1f / (1f - .01f * b);
+        }
+        // Q/E cooldowns: ability haste, then "bütün bekleme süreleri" (Sabırsız Ruh).
+        float Cooldown(float seconds, AugStat stat) => seconds / Mathf.Max(.1f, 1f + .01f * (wallet.Bonus(AugStat.Haste) + wallet.Bonus(stat)))
+                                                       * wallet.Factor(AugStat.Cooldown);
+        float AttackInterval => Mathf.Max(.18f, .45f / Rate(AugStat.Tempo));
 
+        [Header("Augment effects (Yan Etki, CONTENT_CATALOG)")]
+        [Tooltip("Health lost per second per ManaBurn point while mana is full (never below 1 health).")]
+        [SerializeField, Min(0)] float manaBurnScale = 1f;
+        [Tooltip("Mezar Soyucu: weapon drop chance per kill = this x RareDrop bonus (0.06 x 50% = 3%).")]
+        [SerializeField, Range(0, 1)] float rareDropBaseChance = .06f;
+
+        // Host: every damaging hit of every weapon (swing, spin, katana, arrow, bolt, star, wave) goes through here.
         void DealHit(IKnightDamageTarget target, float damage, float distance)
         {
+            var targetBody = target as Component;
+            Vector3 at = targetBody != null ? targetBody.transform.position + Vector3.up * 1.6f : transform.position;
+            if (Random.value < .01f * wallet.Bonus(AugStat.Miss))
+            {
+                ShowTextRpc("ISKA", at, false);
+                return;
+            }
             int bonus = wallet.Bonus(AugStat.Damage) + wallet.Bonus(distance < 1.5f ? AugStat.Close : AugStat.Distant);
             if (HealthFraction < .4f) bonus += wallet.Bonus(AugStat.Desperate);
             if (target is Walogamejam.Enemies.EnemyBase enemy && enemy.IsBoss) bonus += wallet.Bonus(AugStat.Boss);
-            target.ReceiveKnightHit(damage * Mathf.Max(.1f, 1f + bonus * .01f), OwnerClientId);
+            float dealt = damage * Mathf.Max(.1f, 1f + bonus * .01f) + Mathf.Max(0, wallet.Bonus(AugStat.OnHit));
+            target.ReceiveKnightHit(dealt, OwnerClientId);
             if (target is Walogamejam.Enemies.EnemyBase && !IsDown)
-                health.Value = Mathf.Min(MaxHealth, health.Value + wallet.Bonus(AugStat.Siphon));
+                health.Value = Mathf.Min(MaxHealth, health.Value + wallet.Bonus(AugStat.Siphon) + dealt * .01f * Mathf.Max(0, wallet.Bonus(AugStat.Lifesteal)));
+        }
+
+        // Host: Q/E allowed at all (Sessiz Yemin blocks both).
+        bool AbilitiesBlocked => wallet != null && wallet.Bonus(AugStat.NoAbilities) > 0;
+
+        // Host: enough mana, or (Kan Büyüsü) enough health above 1 to pay the rest.
+        bool CanPay(float cost)
+        {
+            if (AbilitiesBlocked) return false;
+            if (mana.Value >= cost) return true;
+            return wallet.Bonus(AugStat.BloodMagic) > 0 && health.Value > 1f;
+        }
+
+        // Host: pays from mana; with Kan Büyüsü the missing part comes from health (stops at 1, never downs).
+        void Pay(float cost)
+        {
+            float fromMana = Mathf.Min(mana.Value, cost);
+            mana.Value -= fromMana;
+            float rest = cost - fromMana;
+            if (rest > 0 && wallet.Bonus(AugStat.BloodMagic) > 0)
+                health.Value = Mathf.Max(1f, health.Value - rest);
         }
 
         double Now => NetworkManager.ServerTime.Time;
@@ -138,6 +182,7 @@ namespace Walogamejam.Combat
         {
             if (!IsSpawned) return;
             ShowShields();
+            UpdateMeleeScale();
             if (IsMage) { UpdateWandPose(); UpdateGrimoireBook(); }
             UpdateArcher();
             if (Character == Walogamejam.Network.CharacterClass.Knight && sword != null && !Spinning)
@@ -156,7 +201,12 @@ namespace Walogamejam.Combat
             if (IsServer && Now >= nextManaTick)
             {
                 float dt = (float)(Now - nextManaTick + 0.25);
-                mana.Value = Mathf.Min(MaxMana, mana.Value + manaPerSecond * dt);
+                bool wasFull = mana.Value >= MaxMana - .01f;
+                mana.Value = Mathf.Min(MaxMana, mana.Value + manaPerSecond * wallet.Factor(AugStat.ManaRegen, 0f) * dt);
+                // Yakıcı Çiy: full mana burns a little health (not while down, never below 1).
+                int burn = wallet.Bonus(AugStat.ManaBurn);
+                if (burn > 0 && wasFull && health.Value > 1)
+                    health.Value = Mathf.Max(1f, health.Value - burn * manaBurnScale * dt);
                 // Regen stops while down (GAME_DESIGN, Down/revive).
                 if (healthRegen > 0 && health.Value > 0 && health.Value < MaxHealth)
                     health.Value = Mathf.Min(MaxHealth, health.Value + healthRegen * dt);
@@ -201,10 +251,11 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void UseShieldRpc()
         {
+            if (AbilitiesBlocked) return;
             if (IsMage) { EmpowerMage(); return; }
             if (IsArcher) { ArcherHaste(); return; }
-            if (health.Value <= 0 || ShieldActive || Now < shieldReady.Value || mana.Value < shieldCost) return;
-            mana.Value -= shieldCost;
+            if (health.Value <= 0 || ShieldActive || Now < shieldReady.Value || !CanPay(shieldCost)) return;
+            Pay(shieldCost);
             shieldEnd.Value = Now + 8;
             shieldReady.Value = (startShieldCooldownAfterEffect ? shieldEnd.Value : Now) + Cooldown(12, AugStat.QHaste);
         }
@@ -213,6 +264,7 @@ namespace Walogamejam.Combat
         void AttackRpc(bool heavy)
         {
             if (!HasWeapon) return;
+            if (heavy && AbilitiesBlocked) return;
             if (IsArcher) { if (heavy) QuickShot(); return; }
             if (health.Value <= 0 || SlamLocked || KatanaCharging || Spinning || Now < swingReady) return;
             if (IsMage) { CastWand(heavy); return; }
@@ -250,7 +302,7 @@ namespace Walogamejam.Combat
             Vector3 origin = transform.position + Vector3.up * 0.95f;
             Vector3 forward = aimCamera.transform.forward;
             Vector3 center = heavy ? origin + transform.forward * 1.5f : origin;
-            float reach = (UsesKatana ? swingReach : Mathf.Max(swingReach, 2.5f)) * AugScale(AugStat.Range);
+            float reach = (UsesKatana ? swingReach : Mathf.Max(swingReach, 2.5f)) * AugScale(AugStat.Range) * MeleeScale;
             var hits = Physics.OverlapSphere(center, heavy ? slamRadius : reach,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             var struck = new HashSet<Component>();
@@ -341,8 +393,15 @@ namespace Walogamejam.Combat
 
         public void TakeDamage(float amount)
         {
-            if (!IsSpawned || !IsServer || amount <= 0 || movement.IsDashing) return;
-            health.Value = Mathf.Max(0, health.Value - amount * Mathf.Max(.1f, 1 - .01f * wallet.Bonus(AugStat.Ward)) * (1 - armorReduction) * (ShieldActive ? 0.2f : 1f));
+            if (!IsSpawned || !IsServer || amount <= 0 || movement.IsDashing || IsDown) return;
+            // Sis Pelerini: the whole hit is ignored.
+            if (Random.value < .01f * wallet.Bonus(AugStat.Evasion))
+            {
+                ShowTextRpc("KAÇINDI", transform.position + Vector3.up * 2.1f, true);
+                return;
+            }
+            float resist = .01f * (wallet.Bonus(AugStat.Ward) + wallet.Bonus(AugStat.Armor));
+            health.Value = Mathf.Max(0, health.Value - amount * Mathf.Max(.1f, 1 - resist) * (1 - armorReduction) * (ShieldActive ? 0.2f : 1f));
         }
     }
 }

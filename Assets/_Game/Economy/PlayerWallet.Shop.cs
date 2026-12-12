@@ -36,6 +36,7 @@ namespace Walogamejam.Economy
         public ShopOffer Offer(int slot) => offers[slot];
         public int Stacks(int item) => item < stacks.Count ? stacks[item] : 0;
         public static int Price(int item) => Prices[item];
+        public int ItemPrice(int item) => ScalePrice(Prices[item], AugStat.ItemPrice);
         public int RollPrice => 30 + Mathf.FloorToInt(20 * Mathf.Log(1 + paidRolls.Value));
 
         void Awake()
@@ -84,7 +85,7 @@ namespace Walogamejam.Economy
             switch (action)
             {
                 case OfferAction.Buy:
-                    if (!ServerSpendWithBank(Price(offer.Item))) return;
+                    if (!ServerSpendWithBank(ItemPrice(offer.Item))) return;
                     stacks[offer.Item]++;
                     GetComponent<PlayerProgression>().ServerApply();
                     offer.Item = -1;

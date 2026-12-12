@@ -176,12 +176,53 @@ namespace Walogamejam.Economy
             if (knight == null || !knight.IsSpawned) return;
             float health = knight.BaseMaxHealth * (1 + PersistentProgress.Bonus(PrestigeUpgrade.StartHealth, prestigeHealth))
                            + maxHealthPerPoint * Rank(PlayerStat.MaxHealth) + 20 * wallet.Stacks(2) - 5 * wallet.Stacks(1);
-            knight.ServerSetStats(health + wallet.Bonus(AugStat.Health),
-                knight.BaseMaxMana + manaPerPoint * Rank(PlayerStat.Mana) + 20 * wallet.Stacks(1) - 5 * wallet.Stacks(0) + wallet.Bonus(AugStat.Mana),
+            float mana = knight.BaseMaxMana + manaPerPoint * Rank(PlayerStat.Mana) + 20 * wallet.Stacks(1) - 5 * wallet.Stacks(0) + wallet.Bonus(AugStat.Mana);
+            knight.ServerSetStats((health + wallet.Bonus(AugStat.Health)) * wallet.Factor(AugStat.HealthPct),
+                mana * wallet.Factor(AugStat.ManaPct, 0f),
                 regenPerPoint * Rank(PlayerStat.HealthRegen) + wallet.Bonus(AugStat.Regen),
                 ArmorReduction(Rank(PlayerStat.Armor)),
                 Mathf.Max(.1f, 1 + strengthPerPoint * Rank(PlayerStat.Strength) + .15f * wallet.Stacks(0) - .05f * wallet.Stacks(2) + .01f * wallet.Bonus(AugStat.Attack)),
-                1 + abilityPowerPerPoint * Rank(PlayerStat.AbilityPower));
+                Mathf.Max(.1f, 1 + abilityPowerPerPoint * Rank(PlayerStat.AbilityPower) + .01f * wallet.Bonus(AugStat.AbilityPower)));
+            knight.ServerSetMeleeScale(wallet.Factor(AugStat.MeleeSize));
+        }
+
+        // Total XP needed to reach `level` from level 1.
+        int XpAt(int level)
+        {
+            int total = 0;
+            for (int l = 1; l < level; l++) total += XpForNext(l);
+            return total;
+        }
+
+        // Host (Unutuş Pınarı / Kadim Fısıltı): move `delta` levels, never below level 1; progress inside the level is kept.
+        // Gained levels pay their skill points at once; after a loss, points resume only above the highest awarded level.
+        internal void ServerShiftLevels(int delta)
+        {
+            if (!IsServer || wallet == null || delta == 0) return;
+            int level = LevelFor(wallet.Xp, out int into, out _);
+            int target = Mathf.Max(1, level + delta);
+            wallet.ServerSetXp(XpAt(target) + Mathf.Min(into, XpForNext(target) - 1));
+            if (delta > 0) ServerAward();
+        }
+
+        static readonly string[] StatNames = { "Azami can", "Can yenilenmesi", "Zırh", "Mana", "Strength", "Yetenek gücü" };
+
+        // Host (Değişken Ay), wave start: per copy one random stat +2 ranks, another -1 (not below 0). Free, no points used.
+        internal void ServerShuffleStats(int times)
+        {
+            if (!IsServer || times <= 0) return;
+            var notes = new System.Text.StringBuilder();
+            for (int i = 0; i < times; i++)
+            {
+                int up = UnityEngine.Random.Range(0, StatCount);
+                int down = (up + UnityEngine.Random.Range(1, StatCount)) % StatCount;
+                ranks[up] = ranks[up] + 2;
+                ranks[down] = Mathf.Max(0, ranks[down] - 1);
+                if (notes.Length > 0) notes.Append("   ");
+                notes.Append($"+2 {StatNames[up]}, −1 {StatNames[down]}");
+            }
+            ServerApply();
+            if (knight != null) knight.ServerShowText("Değişken Ay: " + notes, true);
         }
 
         // Host: wave end, one skill point per level gained since the last award.

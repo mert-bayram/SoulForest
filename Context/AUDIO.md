@@ -43,3 +43,4 @@ Ağ olayları her istemcide çalar; diğer oyuncuların, düşmanların ve taret
 - Çalma: `AudioManager.Play(SoundId, konum)` veya `AudioManager.Play2D(SoundId)`. Yalnız o bilgisayarda çalar. Bütün oyuncuların duyması için her peer'de çalışan koddan çağırın (`ClientsAndHost` RPC, NetworkVariable değişimi). Nesne despawn olurken: `WaveDirector.Instance.BroadcastSound(id, konum)` (host).
 - Yeni olay: `SoundId` enum'unun sonuna ekleyin (düşman grubunun sırası `Hit, Death, Warning` kalmalı). Katalog açılınca satır kendiliğinden eklenir.
 - Ses seviyeleri `GameSettings.MasterVolume/MusicVolume/SfxVolume` (Ayarlar menüsü). AudioMixer kullanılmıyor.
+- Eklenti olayları (2026-12-12, boş slot): `AugmentMiss` (ISKA), `AugmentEvade` (KAÇINDI), `AugmentSwap` (Ruh Değişimi yer değiştirme, yalnız yer değiştiren oyuncuda 2D).
