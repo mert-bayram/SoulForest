@@ -40,10 +40,8 @@ namespace Walogamejam.Enemies
         [SerializeField, Min(1)] int fallbackPrepSeconds = 20;
 
         [Header("Boss waves")]
-        [Tooltip("Every Nth wave starts with a boss (5, 10, 15...).")]
+        [Tooltip("Every Nth wave is a boss wave (5, 10, 15...): only the boss comes; its death ends the wave at once.")]
         [SerializeField, Min(1)] int bossEvery = 5;
-        [Tooltip("Normal enemy count on a boss wave = regular count x this.")]
-        [SerializeField, Min(0)] float bossWaveNormalScale = .5f;
 
         [Header("Wave growth (after each boss wave: 6, 11, 16...; cumulative)")]
         [SerializeField, Min(1)] float healthGrowth = 1.2f;
@@ -74,6 +72,7 @@ namespace Walogamejam.Enemies
         int toSpawn, rangedToSpawn, eliteToSpawn;
         double nextGroup;
         bool bossPending;
+        EnemyBase boss; // host: this boss wave's boss once spawned
         int wavePlayers = 1;
         int goldPerNormal, extraGoldDrops, bossGoldPerPlayer;
         float waveHealthMul = 1, waveDamageMul = 1, waveBossHealthMul = 1, waveSpeedMul = 1;
@@ -190,7 +189,7 @@ namespace Walogamejam.Enemies
                 ServerClearTurrets();
             }
             foreach (var client in NetworkManager.ConnectedClientsList)
-                client.PlayerObject?.GetComponent<PlayerWallet>()?.ResolvePendingDraw();
+                client.PlayerObject?.GetComponent<PlayerWallet>()?.ServerClearGamble(); // untaken Kumar results are lost
             // Difficulty is fixed for the whole wave; recomputed next wave from the connected player count.
             int players = Mathf.Max(1, CountPlayers());
             int growthSteps = (number - 1) / bossEvery; // 1-5: 0, 6-10: 1, 11-15: 2 ...
@@ -202,16 +201,17 @@ namespace Walogamejam.Enemies
             wavePlayers = players;
             float countScale = 1 + normalCountPerExtraPlayer * (players - 1);
             float normals = (baseEnemies + extraEnemiesPerWave * (number - 1)) * countScale;
-            if (isBoss) normals *= bossWaveNormalScale;
             int augmentElites = ApplyTeamAugments(number, ref normals);
+            if (isBoss) { normals = 0; augmentElites = 0; } // boss waves: only the boss
 
             readyIds.Clear(); // ready resets every wave
             wave.Value = number;
             phase.Value = WavePhase.Active;
             bossWave.Value = isBoss;
             bossPending = isBoss;
+            boss = null;
             toSpawn = Mathf.RoundToInt(normals);
-            eliteToSpawn = number >= eliteFromWave && elitePrefab != null
+            eliteToSpawn = !isBoss && number >= eliteFromWave && elitePrefab != null
                 ? Mathf.RoundToInt(elitesPerWave * (1 + elitesPerExtraPlayer * (players - 1))) : 0;
             eliteToSpawn += augmentElites; // Kurt Çağrısı: from wave 1 on
             rangedToSpawn = number >= rangedFromWave && rangedPrefab != null ? Mathf.RoundToInt(toSpawn * rangedShare) : 0;
@@ -241,6 +241,11 @@ namespace Walogamejam.Enemies
                 if (knight != null && !knight.IsDown) MatchResults.AddStanding(client.ClientId, Time.deltaTime);
             }
             live.RemoveAll(enemy => enemy == null || !enemy.IsSpawned);
+            if (bossWave.Value && !bossPending && (boss == null || !boss.IsSpawned))
+            {
+                BossDefeated();
+                return;
+            }
             // Boss arrives first; normal groups follow one interval later.
             if (bossPending)
             {
@@ -261,6 +266,27 @@ namespace Walogamejam.Enemies
             // Proposed end rule (GAME_DESIGN open question): every planned enemy spawned and killed.
             if (remaining.Value == 0) EndWave();
         }
+
+        // Host: the boss died (its loot already dropped). Every enemy still in the arena dies without loot, the boss
+        // banner shows on every peer and the wave ends at once (EndWave collects every orb on the ground right away).
+        void BossDefeated()
+        {
+            toSpawn = rangedToSpawn = eliteToSpawn = 0;
+            foreach (var enemy in live)
+                if (enemy != null && enemy.IsSpawned) enemy.NetworkObject.Despawn();
+            live.Clear();
+            boss = null;
+            ServerClearProjectiles();
+            remaining.Value = 0;
+            BossDefeatedRpc();
+            EndWave();
+        }
+
+        /// <summary>Every peer: until when the "Boss yenildi" banner shows (unscaled time).</summary>
+        public static float BossDefeatedUntil { get; private set; } = -1;
+
+        [Rpc(SendTo.ClientsAndHost)]
+        void BossDefeatedRpc() => BossDefeatedUntil = Time.unscaledTime + 3f;
 
         void EndWave()
         {
@@ -306,6 +332,7 @@ namespace Walogamejam.Enemies
             enemy.Arena = this;
             enemy.NetworkObject.Spawn(true);
             live.Add(enemy);
+            if (isBoss) boss = enemy;
             return true;
         }
 

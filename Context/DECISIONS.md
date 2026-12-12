@@ -21,9 +21,11 @@ Karar alındığında kısa bir satır ekleyin; daha sonra değişirse eski sat�
 | DEC-008 | 2026-12-09 | Kalıcı gelişim class'lara ortak, yerel kayıt; class karakter açma ayrı sayaç | Harcanan XP karakter açmayı geciktirmez | ACCEPTED |
 | DEC-009 | 2026-12-09 | Maçta/lobide host devri; reconnect, offline ödül | Tam hedef; teknik çözüm ve testler slice sonrası | ACCEPTED |
 | DEC-010 | 2026-12-09 | Çalışan/kırık turret geçiş engellemez; üst üste yerleştirilmez | Önceki collision/etrafından dolaşma kararlarının yerine geçer | ACCEPTED |
-| DEC-011 | 2026-12-09 | Shop satın alımında slot sonraki tura boş; wave arası 60 sn | Önceki hemen ürün yenileme ve 30 sn varsayılanın yerine geçer | ACCEPTED |
+| DEC-011 | 2026-12-09 | Wave arası 60 sn (dükkân slot kuralı DEC-015 ile kalktı) | Önceki 30 sn varsayılanın yerine geçer | ACCEPTED |
 | DEC-012 | 2026-12-09 | MVP/kalıcı XP gerçek düşman hasarı + wave'de ayakta süre | Öldürme sayısına dayalı ilk ödül fikrinin yerine geçer; dost ateşi ayrı | ACCEPTED |
 | DEC-013 | 2026-12-09 | Başlangıç aktifleri katalogdaki gerçek değerler | Başlangıçta önerilen genel 5 sn placeholder yalnız tanımlanmamış yeteneklerde kalır | ACCEPTED |
 | DEC-014 | 2026-12-09 | Oturum: Multiplayer Services Session API + Relay, anonim giriş; oda private (yalnız kodla), en çok 4. Single Player servis/Relay olmadan yerel host. Menü/oyun içi UI: UI Toolkit (UXML/USS ekipçe UI Builder'da düzenlenebilir) | Kullanıcı isteği; public liste/hazır/karakter seçimi slice sonrası (DEVELOPMENT_ORDER 9). Anonim kimlik her açılışta yenilenir (aynı PC'de iki kopya). Görev: Tasks/ag-ve-hareket.md | ACCEPTED |
+| DEC-015 | 2026-12-12 | Hazırlık dükkânı roguelike: Silahlar (sınıf silahları, sahip olunan silahlar, Sv.1→5), Kumar (3 slot, slot başına 1 bedava reroll, tek havuz; 2026-12-13: döndürmek dalga başına bir kez ücretli, 150 altın +%20/dalga), Banka paneli | Eşya slotları, kilit, ücretli yenileme ve Bronz/Gümüş/Altın eklenti satın almanın yerine geçer (kullanıcı isteği) | ACCEPTED |
+| DEC-016 | 2026-12-13 | Boss dalgası yalnız boss; boss ölünce dalga anında biter (kalan düşmanlar ganimetsiz, yerdeki ganimet hemen toplanır). Ana menü Oyna / Çok oyunculu / Maça gir alt ekranlarına bölündü, tek oyunculu lobisiz başlar. Bütün yazılar MedievalSharp | Boss + normal düşman kuralının ve eski tek sayfa menünün yerine geçer (kullanıcı isteği) | ACCEPTED |
 
 Bu kayıtların belgeleme görevi TASK-20261209-design-context-f6b2. Cooldown başlangıcı (Archer Q hariç), pasifler ve denge formülleri henüz ACCEPTED değildir.

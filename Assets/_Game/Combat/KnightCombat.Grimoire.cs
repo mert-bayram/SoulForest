@@ -58,7 +58,7 @@ namespace Walogamejam.Combat
             var direction = aimCamera.transform.forward;
             float range = starRange * AugScale(AugStat.Range);
             if (!AimPoint(origin, direction, range, out var point)) return;
-            float damage = starDamage * strengthMultiplier * (Empowered ? 1.5f : 1f);
+            float damage = starDamage * strengthMultiplier * WeaponAttackFactor * (Empowered ? 1.5f : 1f);
             stars.Add(new PendingStar { At = Now + starFallSeconds, Point = point, Damage = damage });
             // Comes in over the target, away from the caster, so the fall is in view.
             var away = point - transform.position;

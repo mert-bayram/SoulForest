@@ -46,7 +46,7 @@ namespace Walogamejam.Combat
         public static string Attack(WeaponKind kind) => kind switch
         {
             WeaponKind.Broadsword => "Önündeki düşmanlara yakın vuruş (en az 2,5 m menzil).",
-            WeaponKind.Katana => "Hızlı yakın vuruş; dükkânda Sv.1→5 geliştirilir.",
+            WeaponKind.Katana => "Hızlı yakın vuruş.",
             WeaponKind.Shortbow => "Ok atar; sağ tık nişan alır (yakınlaştırır).",
             WeaponKind.Wand => "Nişan yönüne yıldız ışını atar.",
             WeaponKind.Grimoire => "Nişan noktasına gökten yıldız düşürür (3 m alan hasarı). Kitap saldırıda açılır.",
@@ -63,11 +63,10 @@ namespace Walogamejam.Combat
             _ => "",
         };
 
-        public static string Source(WeaponKind kind) => kind switch
-        {
-            WeaponKind.Katana => "Dükkân · Silahlar (400 altın)",
-            _ => StarterOf(ClassOf(kind)) == kind ? "Başlangıç silahı · elite düşmandan da düşer" : "Başlangıç seçimi (lobi)",
-        };
+        public static string Source(WeaponKind kind) =>
+            StarterOf(ClassOf(kind)) == kind ? "Başlangıç silahı · elite düşmandan da düşer"
+            : kind == WeaponKind.Katana ? "Dükkân · Silahlar"
+            : "Dükkân · Silahlar veya lobi seçimi";
 
         public static string ClassRole(CharacterClass character) => character switch
         {

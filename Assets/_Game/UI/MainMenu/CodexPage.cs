@@ -51,6 +51,7 @@ namespace Walogamejam.UI
                 case 2: BuildAugments(); break;
                 default: BuildEnemies(); break;
             }
+            MenuSkin.Apply(tabs); // the selected tab gets the gold plate
             var scroll = content.GetFirstAncestorOfType<ScrollView>();
             if (scroll != null) scroll.scrollOffset = Vector2.zero;
         }
@@ -90,19 +91,19 @@ namespace Walogamejam.UI
 
         void BuildAugments()
         {
-            Note($"Her eklentinin bir artısı ({ShopSkin.EffectRich("yeşil", false)}) ve bir eksisi ({ShopSkin.EffectRich("kırmızı", true)}) vardır. [T] işaretli etkiler bütün takımın dalgasını etkiler.");
-            for (int tier = 0; tier < AugmentCatalog.Tiers.Length; tier++)
+            Note($"Eklentiler dükkânın Kumar sekmesinde bedava düşer: her biri bir artı ({ShopSkin.EffectRich("yeşil", false)}) ve bir eksi ({ShopSkin.EffectRich("kırmızı", true)}) çiftidir. [T] işaretli etkiler bütün takımın dalgasını etkiler.");
+            foreach (var group in ShopSkin.Groups)
             {
                 int count = 0;
-                foreach (var c in AugmentCatalog.Cards) if (c.Tier == tier) count++;
-                Section($"{AugmentCatalog.Tiers[tier]}   ·   {AugmentCatalog.Prices[tier]} altın   ·   {count} kart", ShopSkin.TierColor(tier));
+                foreach (var c in AugmentCatalog.Cards) if (ShopSkin.GroupOf(c) == group) count++;
+                if (count == 0) continue;
+                Section($"{group}   ·   {count} kart", SectionColor);
                 var grid = Grid();
                 foreach (var c in AugmentCatalog.Cards)
                 {
-                    if (c.Tier != tier) continue;
-                    var card = Card(grid, c.Name, ShopSkin.CategoryOf(c), tier);
-                    foreach (var e in c.Effects)
-                        Effect(card, e.Text + (e.Team ? "  [T]" : "") + (e.Instant && !e.Text.Contains("anlık") ? "  (anlık)" : ""), e.Negative);
+                    if (ShopSkin.GroupOf(c) != group) continue;
+                    var card = Card(grid, c.Name, ShopSkin.CategoryOf(c), GoldPaper);
+                    foreach (var e in c.Effects) Effect(card, ShopSkin.EffectText(e), e.Negative);
                     string notes = ClassNote(c.Classes) + (c.Single ? (c.Classes != AugClass.Any ? " · " : "") + "Tek kopya" : "");
                     if (notes.Length > 0) Line(card, notes, "codex-muted");
                 }
@@ -126,6 +127,7 @@ namespace Walogamejam.UI
         // ---------- Building blocks ----------
 
         const int GoldPaper = 2;
+        static readonly Color SectionColor = new(1f, .83f, .30f);
 
         static string Text(string s) => string.IsNullOrEmpty(s) ? "Açıklama henüz yok." : s;
 
@@ -175,11 +177,11 @@ namespace Walogamejam.UI
             return grid;
         }
 
-        static VisualElement Card(VisualElement grid, string title, EffectKind kind, int paperTier)
+        static VisualElement Card(VisualElement grid, string title, EffectKind kind, int paperRank)
         {
             var card = new VisualElement();
             card.AddToClassList("codex-card");
-            var paper = ShopSkin.PaperSprite(paperTier);
+            var paper = ShopSkin.PaperSprite(paperRank);
             if (paper != null) card.style.backgroundImage = new StyleBackground(paper);
             var head = new VisualElement();
             head.AddToClassList("codex-card__head");

@@ -106,6 +106,10 @@ namespace Walogamejam.Audio
                 case SoundId.UiClick:
                 case SoundId.LevelUp:
                 case SoundId.ShopBuy:
+                case SoundId.SlotSpin:
+                case SoundId.SlotStop:
+                case SoundId.SlotTake:
+                case SoundId.SlotReroll:
                 case SoundId.WaveStart:
                 case SoundId.WaveEnd:
                 case SoundId.BossIntro:

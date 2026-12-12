@@ -18,7 +18,10 @@ namespace Walogamejam.UI
         KeyBindingsPage keys;
         SettingsPage settings;
         CodexPage codex;
-        string progressReturn = "home";
+        string progressReturn = "play";
+        bool rebindLastFrame;
+        const string SoloPickKey = "menu.soloPick";
+        static readonly string[] Pages = { "home", "play", "multi", "create", "find", "lobby", "keys", "progress", "codex" };
         public VisualElement Root { get; private set; }
         GameSession Session => GameSession.Instance;
         T Get<T>(string name) where T : VisualElement => Root.Q<T>(name);
@@ -43,6 +46,9 @@ namespace Walogamejam.UI
             var nick = Get<TextField>("nickname");
             nick.SetValueWithoutNotify(PlayerProfile.Nickname);
             nick.RegisterValueChangedCallback(e => PlayerProfile.Nickname = e.newValue);
+            Btn("play-page").clicked += () => { if (HasName()) Show("play"); };
+            Btn("multi-page").clicked += () => Show("multi");
+            Btn("solo-pick").clicked += () => { PlayerPrefs.SetInt(SoloPickKey, (SoloPick + 1) % GameSession.Picks.Length); ShowSoloPick(); };
             Btn("create-page").clicked += () => { if (HasName()) { Show("create"); RefreshRegions(); } };
             Get<DropdownField>("region").RegisterValueChangedCallback(e =>
             {
@@ -50,8 +56,8 @@ namespace Walogamejam.UI
                 if (i >= 0 && i < regionIds.Count) GameSession.RegionSetting = regionIds[i];
             });
             Btn("find-page").clicked += () => { if (HasName()) { Show("find"); RefreshRooms(); } };
-            Btn("back").clicked += () => Show(page == "progress" ? progressReturn : "home");
-            Btn("progress-page").clicked += () => ShowProgress("home");
+            Btn("back").clicked += GoBack;
+            Btn("progress-page").clicked += () => ShowProgress("play");
             Btn("lobby-progress").clicked += () => ShowProgress("lobby");
             keys = new KeyBindingsPage(Get<VisualElement>("bindings"), Status);
             settings = new SettingsPage(Get<VisualElement>("settings"));
@@ -59,6 +65,7 @@ namespace Walogamejam.UI
             codex = new CodexPage(root);
             Btn("codex-page").clicked += () => { Show("codex"); codex.Build(); };
             UISounds.Attach(root);
+            MenuSkin.Init(root);
             Btn("reset-keys").clicked += () => keys.ResetAll();
             Btn("host-button").clicked += OnHostClicked;
             Btn("single-button").clicked += OnSingleClicked;
@@ -85,14 +92,40 @@ namespace Walogamejam.UI
                 GameSettings.Flush();
             }
             page = next;
-            foreach (var name in new[] { "home", "create", "find", "lobby", "keys", "progress", "codex" })
+            foreach (var name in Pages)
                 Get<VisualElement>(name).style.display = name == page ? DisplayStyle.Flex : DisplayStyle.None;
-            Btn("back").style.display = page == "find" || page == "create" || page == "keys" || page == "progress" || page == "codex" ? DisplayStyle.Flex : DisplayStyle.None;
+            Btn("back").style.display = Parent(page) != null ? DisplayStyle.Flex : DisplayStyle.None;
             Root.Q<ScrollView>(className: "main-menu__panel").EnableInClassList("main-menu__panel--wide", page == "codex");
-            Get<Label>("title").text = page switch { "create" => "Maç oluştur", "keys" => "Ayarlar", "codex" => "Kodeks", "progress" => "Kalıcı gelişim", "find" => "Maç bul", "lobby" => "Lobi", _ => "Walogamejam" };
+            Get<Label>("title").text = page switch
+            {
+                "play" => "Oyna", "multi" => "Çok oyunculu", "create" => "Maç oluştur", "find" => "Maça gir", "keys" => "Ayarlar",
+                "codex" => "Kodeks", "progress" => "Kalıcı gelişim", "lobby" => "Lobi", _ => "Walogamejam",
+            };
+            if (page == "play") ShowSoloPick();
             rosterKey = null;
             Status(null);
+            MenuSkin.Apply(Root);
         }
+
+        // Back button and ESC: Oyna → ana ekran, Çok oyunculu → Oyna, Maç oluştur / Maça gir → Çok oyunculu. The lobby has none.
+        string Parent(string p) => p switch
+        {
+            "play" or "keys" or "codex" => "home",
+            "multi" => "play",
+            "create" or "find" => "multi",
+            "progress" => progressReturn,
+            _ => null,
+        };
+
+        void GoBack()
+        {
+            var parent = Parent(page);
+            if (parent != null && !working) Show(parent);
+        }
+
+        // Character for "Tek oyunculu" (no lobby page in single player), remembered on this computer.
+        int SoloPick => Mathf.Clamp(PlayerPrefs.GetInt(SoloPickKey, 0), 0, GameSession.Picks.Length - 1);
+        void ShowSoloPick() => Btn("solo-pick").text = $"‹   {GameSession.Picks[SoloPick].Label}   ›";
 
         void ShowProgress(string from)
         {
@@ -136,24 +169,28 @@ namespace Walogamejam.UI
             return false;
         }
 
-        public void OnSingleClicked() => Connect(() => Task.FromResult(Session.StartSinglePlayer()));
+        public void OnSingleClicked() => Connect(() => Task.FromResult(Session.StartSinglePlayerMatch(SoloPick)), "Maç yükleniyor…");
         public void OnHostClicked() => Connect(() => Session.HostAsync(Get<Toggle>("private").value));
         public void OnJoinClicked() => Connect(() => Session.JoinAsync(Get<TextField>("join-code").value));
 
-        async void Connect(Func<Task<string>> start)
+        // started: shown instead of the lobby page when the session starts the match by itself (single player).
+        async void Connect(Func<Task<string>> start, string started = null)
         {
             if (working || !HasName()) return;
             working = true;
             Root.SetEnabled(false);
-            Status("Lobiye bağlanılıyor…");
+            Status(started ?? "Lobiye bağlanılıyor…");
+            bool keepDisabled = false;
             try
             {
                 var error = await start();
                 if (this == null) return;
-                if (error == null) Show("lobby"); else Status(error);
+                if (error != null) Status(error);
+                else if (started == null) Show("lobby");
+                else keepDisabled = true; // the game scene loads next
             }
             catch (Exception ex) { Debug.LogException(ex); if (this != null) Status(SessionErrorMessages.ForLobby(ex, "Bağlanılamadı")); }
-            finally { working = false; if (this != null) Root.SetEnabled(true); }
+            finally { working = false; if (this != null && !keepDisabled) Root.SetEnabled(true); }
         }
 
         // Host region: Auto (default) / nearest Europe region to Turkey / every Relay region.
@@ -193,36 +230,57 @@ namespace Walogamejam.UI
             catch (Exception ex) { if (this != null && page == "create" && request == regionRequest) { Debug.LogWarning("[Relay] Bölge listesi alınamadı: " + ex.Message); Status(SessionErrorMessages.ForLobby(ex, "Bölge listesi alınamadı")); } }
         }
 
+        // Maça gir: open (public) matches from the Lobby service; every request goes through GameSession's rate-limited queue.
         int queryVersion;
         async void RefreshRooms()
         {
             var version = ++queryVersion;
             var rooms = Get<VisualElement>("rooms");
             rooms.Clear();
+            Get<Label>("rooms-empty").style.display = DisplayStyle.None;
             Btn("refresh").SetEnabled(false);
-            Status("Açık lobiler aranıyor…");
+            Status("Açık maçlar aranıyor…");
             try
             {
                 var results = await GameSession.FindRoomsAsync();
                 if (this == null || page != "find" || version != queryVersion || working) return;
-                foreach (var room in results)
-                {
-                    var state = room.IsLocked ? "Oynanıyor" : "Lobide";
-                    var row = new Button(() => Connect(() => Session.JoinAsync(room.Id, true)))
-                        { text = $"{room.Name}   {room.MaxPlayers - room.AvailableSlots}/{room.MaxPlayers}   {state}" };
-                    row.SetEnabled(!room.IsLocked && room.AvailableSlots > 0);
-                    rooms.Add(row);
-                }
-                Status(results.Count == 0 ? "Açık lobi bulunamadı." : null);
+                foreach (var room in results) rooms.Add(RoomRow(room));
+                MenuSkin.Apply(rooms);
+                Get<Label>("rooms-empty").style.display = results.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                Status(null);
             }
             catch (Exception ex) { if (this != null && page == "find" && !working) { Debug.LogWarning("[Lobi] Oda listesi alınamadı: " + ex.Message); Status(SessionErrorMessages.ForLobby(ex, "Oda listesi alınamadı")); } }
             finally { if (this != null && version == queryVersion) Btn("refresh").SetEnabled(true); }
         }
 
+        // Host name (session name is "<nickname> · Orman"), players x/4, Katıl.
+        VisualElement RoomRow(Unity.Services.Multiplayer.ISessionInfo room)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("row");
+            row.AddToClassList("room-row");
+            string host = room.Name ?? "";
+            int dot = host.IndexOf(" · ", StringComparison.Ordinal);
+            if (dot > 0) host = host.Substring(0, dot);
+            int players = room.MaxPlayers - room.AvailableSlots;
+            var label = new Label($"{host}   ·   {players}/{room.MaxPlayers}" + (room.IsLocked ? "   ·   Oynanıyor" : ""));
+            label.AddToClassList("slot");
+            row.Add(label);
+            var join = new Button(() => Connect(() => Session.JoinAsync(room.Id, true))) { text = "Katıl" };
+            join.AddToClassList("button");
+            join.AddToClassList("room-join");
+            join.SetEnabled(!room.IsLocked && room.AvailableSlots > 0);
+            row.Add(join);
+            return row;
+        }
+
         void Update()
         {
             if (Root == null) return;
-            if (page == "codex" && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Show("home");
+            // ESC goes back on every sub page (not while a key rebind is waiting: there ESC cancels the rebind).
+            bool rebinding = keys != null && keys.Listening;
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !rebinding && !rebindLastFrame) GoBack();
+            rebindLastFrame = rebinding;
             if (page != "lobby" || Session == null) return;
             var s = Session;
             var code = Btn("copy");

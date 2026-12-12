@@ -1,1 +1,5 @@
 @import url("unity-theme://default");
+/* Game font everywhere (MedievalSharp, Google Fonts, OFL; dynamic SDF atlas; fallback for missing glyphs: OS Segoe UI Symbol). */
+:root, .unity-ui-document__root, * {
+    -unity-font-definition: url("../Fonts/MedievalSharp/MedievalSharp-SDF.asset");
+}

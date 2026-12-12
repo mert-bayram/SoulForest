@@ -342,7 +342,7 @@ namespace Walogamejam.Tests
             [nameof(AugStat.TurretRate)] = Probe.Timed(done => TurretShot(false, done), -1, "turret atış aralığı"),
             [nameof(AugStat.TurretPrice)] = Probe.Of(() => W.GetComponent<TurretPlacer>().Price),
             [nameof(AugStat.TurretBlast)] = Probe.Timed(done => TurretShot(true, done), 1, "ilk atışta vurulan düşman"),
-            [nameof(AugStat.ItemPrice)] = Probe.Of(() => W.ItemPrice(0) + W.ItemPrice(1) + W.ItemPrice(2)),
+            [nameof(AugStat.ItemPrice)] = Probe.Of(() => K.WeaponPrice(Walogamejam.Combat.WeaponKind.Katana) + K.UpgradePrice(Walogamejam.Combat.WeaponKind.Broadsword)),
             [nameof(AugStat.StatShuffle)] = Probe.Of(() => Shuffle(true), 1, "dalga başında kazanılan kademe"),
             ["StatShuffleDown"] = Probe.Of(() => Shuffle(false), 1, "dalga başında kademe kaybeden stat"),
             [nameof(AugStat.Swap)] = Probe.Of(GoldFromAward, -1, "solo: 100 altın ödülden kalan"),

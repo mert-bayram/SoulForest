@@ -74,6 +74,12 @@ namespace Walogamejam.Audio
         TornadoStart,
         ArrowBlast,
         ArrowBounce,
+
+        // Shop Kumar (slot machine, PreparationShop): reel spin, a reel stops, a card is taken, a slot is rerolled (empty slots)
+        SlotSpin,
+        SlotStop,
+        SlotTake,
+        SlotReroll,
     }
 
     public enum MusicId

@@ -104,6 +104,8 @@ namespace Walogamejam.UI
 
         void OnGUI()
         {
+
+            GameFont.Apply();
             if (!knight.IsSpawned || !knight.IsOwner || Event.current.type != EventType.Repaint) return;
             float w = Screen.width, h = Screen.height;
             float s = Mathf.Clamp(Mathf.Min(w / 1280f, h / 720f), 0.7f, 2.2f);
@@ -240,7 +242,11 @@ namespace Walogamejam.UI
             ShadowLabel(hpRect, $"{curHp} / {maxHp}", styleBold, Color.white);
 
             // Slim gold XP bar directly beneath HP.
-            var xpRect = new Rect(barX, hpRect.yMax + 8f * s, barW, 6f * s);
+            // Souls icon (XP, same drawing as the loot) at its left.
+            float soul = 18f * s;
+            float xpY = hpRect.yMax + 8f * s;
+            ShopSkin.Icon(new Rect(barX - 2f * s, xpY + 3f * s - soul / 2f, soul, soul), EffectKind.Xp, false);
+            var xpRect = new Rect(barX + soul + 2f * s, xpY, barW - soul - 2f * s, 6f * s);
             DrawModernBar(xpRect, xpFrac, xpFrac, Srgb(0.62f, 0.45f, 0.16f, 0.95f), Srgb(0.95f, 0.78f, 0.38f, 1f), Color.clear, s);
         }
 
@@ -305,8 +311,7 @@ namespace Walogamejam.UI
             DrawGlassCard(dock, PanelBg, PanelBorder, 10f * s, s);
 
             string weaponLabel = !knight.HasWeapon ? Weapons.Name(WeaponKind.None)
-                : knight.HoldingKatana && knight.KatanaLevel > 0 ? $"Katana Sv.{knight.KatanaLevel}"
-                : Weapons.Name(knight.Weapon);
+                : $"{Weapons.Name(knight.Weapon)} Sv.{knight.WeaponLevel(knight.Weapon)}";
             var titleRect = new Rect(dock.x + pad, dock.y + 6f * s, dock.width - pad * 2f, 20f * s);
             ShadowLabel(titleRect, weaponLabel, styleWeapon, GoldText);
             Paint(new Rect(dock.x + pad, titleRect.yMax + 2f * s, dock.width - pad * 2f, 1f), Srgb(0.80f, 0.66f, 0.42f, 0.30f), Texture2D.whiteTexture);

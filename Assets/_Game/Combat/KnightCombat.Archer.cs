@@ -136,14 +136,14 @@ namespace Walogamejam.Combat
             float speed = arrowSpeed * (quick ? quickShotSpeedMultiplier : 1f);
             float range = arrowRange * AugScale(AugStat.Range) * (quick ? .5f : 1f);
             var origin = aimCamera.transform.position;
-            ServerSpawnArrow(origin, direction, speed, range, arrowDamage * strengthMultiplier, false);
+            ServerSpawnArrow(origin, direction, speed, range, arrowDamage * strengthMultiplier * WeaponAttackFactor, false);
             // İkiz Tüy: extra arrows fanned left/right around the aim.
             int extra = Mathf.Max(0, wallet.Bonus(AugStat.Multishot));
             float spread = AugmentFx.Get != null ? AugmentFx.Get.multishotSpread : 5f;
             for (int k = 1; k <= extra; k++)
             {
                 float angle = spread * ((k + 1) / 2) * (k % 2 == 1 ? 1 : -1);
-                ServerSpawnArrow(origin, Quaternion.AngleAxis(angle, Vector3.up) * direction, speed, range, arrowDamage * strengthMultiplier, true);
+                ServerSpawnArrow(origin, Quaternion.AngleAxis(angle, Vector3.up) * direction, speed, range, arrowDamage * strengthMultiplier * WeaponAttackFactor, true);
             }
         }
 

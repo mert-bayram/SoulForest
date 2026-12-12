@@ -241,7 +241,7 @@ namespace Walogamejam.Network
             if (!InLobby || starting || returningToMenu) return;
             PollLobby();
             if (IsBusy || !EveryoneReady()) { deadline = -1; return; }
-            if (deadline < 0) deadline = Time.unscaledTime + 3;
+            if (deadline < 0) deadline = Time.unscaledTime + (CurrentMode == Mode.SinglePlayer ? 0 : 3); // solo: no countdown
             if (networkManager.IsServer && Time.unscaledTime >= deadline) StartReadyMatch();
         }
 

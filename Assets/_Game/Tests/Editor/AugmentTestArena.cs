@@ -139,6 +139,8 @@ namespace Walogamejam.Tests
             R.NV<int>(W, "gold").Value = 0;
             R.Call(W, "ServerSetXp", 0);
             R.Call(Pr, "ServerReset");
+            R.NV<WeaponKind>(K, "weapon").Value = Weapons.StarterOf(K.Character);
+            K.ServerResetWeaponShop(); // starter (and lobby pick) owned at Sv.1
             R.Call(WD, "ServerClearTurrets");
             R.Set(WD, "nextWaveHealthPct", 0);
             R.Set(WD, "nextWaveCountPct", 0);

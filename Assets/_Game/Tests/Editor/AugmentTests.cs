@@ -115,7 +115,7 @@ namespace Walogamejam.Tests
                 var seen = new HashSet<int>();
                 for (int i = 0; i < 500; i++)
                 {
-                    int id = (int)R.Call(W, "RandomUnused", i % 3, -1);
+                    int id = (int)R.Call(W, "RandomUnused", -1);
                     Assert.That(id, Is.InRange(0, AugmentCatalog.Cards.Length - 1), $"{character}: çekiliş boş döndü");
                     var card = AugmentCatalog.Cards[id];
                     Assert.IsTrue(card.Classes == AugClass.Any || (card.Classes & allowed) != 0, $"{character} için uygun olmayan kart: {card.Name} ({card.Classes})");
@@ -136,7 +136,7 @@ namespace Walogamejam.Tests
             yield return null;
             bool arrowCard = false;
             for (int i = 0; i < 500; i++)
-                arrowCard |= (AugmentCatalog.Cards[(int)R.Call(W, "RandomUnused", 2, -1)].Classes & AugClass.ArrowUser) != 0;
+                arrowCard |= (AugmentCatalog.Cards[(int)R.Call(W, "RandomUnused", -1)].Classes & AugClass.ArrowUser) != 0;
             Assert.IsTrue(arrowCard, "Ok Fırtınası olan Knight ok kartı çekemedi.");
         }
 
@@ -174,6 +174,9 @@ namespace Walogamejam.Tests
                         "Ability" => art.abilityIcon,
                         "Gold" => art.goldIcon,
                         "Xp" => art.xpIcon,
+                        "Health" => art.healthIcon,
+                        "Regen" => art.regenIcon,
+                        "Bank" => art.bankIcon,
                         _ => null,
                     };
                     Assert.IsNotNull(icon, $"{card.Name}: {e.Stat} için ikon yok ({kind})");

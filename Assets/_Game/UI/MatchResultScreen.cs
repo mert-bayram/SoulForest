@@ -22,6 +22,8 @@ namespace Walogamejam.UI
 
         void OnGUI()
         {
+
+            GameFont.Apply();
             if (!Shown) return;
             var result = MatchResults.Last;
             title ??= new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };

@@ -175,13 +175,13 @@ namespace Walogamejam.Economy
             }
             if (knight == null || !knight.IsSpawned) return;
             float health = knight.BaseMaxHealth * (1 + PersistentProgress.Bonus(PrestigeUpgrade.StartHealth, prestigeHealth))
-                           + maxHealthPerPoint * Rank(PlayerStat.MaxHealth) + 20 * wallet.Stacks(2) - 5 * wallet.Stacks(1);
-            float mana = knight.BaseMaxMana + manaPerPoint * Rank(PlayerStat.Mana) + 20 * wallet.Stacks(1) - 5 * wallet.Stacks(0) + wallet.Bonus(AugStat.Mana);
+                           + maxHealthPerPoint * Rank(PlayerStat.MaxHealth);
+            float mana = knight.BaseMaxMana + manaPerPoint * Rank(PlayerStat.Mana) + wallet.Bonus(AugStat.Mana);
             knight.ServerSetStats((health + wallet.Bonus(AugStat.Health)) * wallet.Factor(AugStat.HealthPct),
                 mana * wallet.Factor(AugStat.ManaPct, 0f),
                 regenPerPoint * Rank(PlayerStat.HealthRegen) + wallet.Bonus(AugStat.Regen),
                 ArmorReduction(Rank(PlayerStat.Armor)),
-                Mathf.Max(.1f, 1 + strengthPerPoint * Rank(PlayerStat.Strength) + .15f * wallet.Stacks(0) - .05f * wallet.Stacks(2) + .01f * wallet.Bonus(AugStat.Attack)),
+                Mathf.Max(.1f, 1 + strengthPerPoint * Rank(PlayerStat.Strength) + .01f * wallet.Bonus(AugStat.Attack)),
                 Mathf.Max(.1f, 1 + abilityPowerPerPoint * Rank(PlayerStat.AbilityPower) + .01f * wallet.Bonus(AugStat.AbilityPower)));
             knight.ServerSetMeleeScale(wallet.Factor(AugStat.MeleeSize));
         }

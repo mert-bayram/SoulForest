@@ -8,6 +8,9 @@ namespace Walogamejam.UI
     public static class StatPanel
     {
         static readonly string[] Names = { "Max can", "Can yenileme", "Zırh", "Mana", "Güç", "Yetenek gücü" };
+        // Same icons as the shop and the Kodeks (ShopSkin): heart, regen, shield, ability, sword, ability.
+        static readonly EffectKind[] Icons = { EffectKind.Health, EffectKind.Regen, EffectKind.Defense, EffectKind.Ability, EffectKind.Attack, EffectKind.Ability };
+        const float IconSize = 24;
         static GUIStyle cell, bold;
 
         public static void Draw()
@@ -23,7 +26,8 @@ namespace Walogamejam.UI
             GUI.Box(area, GUIContent.none);
             GUI.Box(area, GUIContent.none);
             int level = p.LevelFor(wallet.Xp, out int into, out int needed);
-            GUI.Label(new Rect(area.x + 16, area.y + 10, w - 32, 26), $"Level {level}   ·   XP {into}/{needed}   ·   Skill point: {p.SkillPoints}", bold);
+            ShopSkin.Icon(new Rect(area.x + 14, area.y + 9, IconSize, IconSize), EffectKind.Xp, false);
+            GUI.Label(new Rect(area.x + 16 + IconSize + 4, area.y + 10, w - 36 - IconSize, 26), $"Level {level}   ·   XP {into}/{needed}   ·   Skill point: {p.SkillPoints}", bold);
             bool open = PlayerProgression.SpendingOpen;
             GUI.Label(new Rect(area.x + 16, area.y + 38, w - 32, 26),
                 open ? "Dalga arası: puan harcayabilirsin." : "Puanlar yalnız dalga arasında harcanır.", cell);
@@ -35,7 +39,8 @@ namespace Walogamejam.UI
             {
                 var stat = (PlayerStat)i;
                 int cost = p.Cost(stat);
-                GUI.Label(new Rect(area.x + 16, y, 170, 26), $"{Names[i]} ({p.Rank(stat)})", cell);
+                ShopSkin.Icon(new Rect(area.x + 14, y + 1, IconSize, IconSize), Icons[i], false);
+                GUI.Label(new Rect(area.x + 16 + IconSize + 4, y, 170 - IconSize - 4, 26), $"{Names[i]} ({p.Rank(stat)})", cell);
                 GUI.Label(new Rect(area.x + 186, y, 170, 26), p.Describe(stat), cell);
                 GUI.Label(new Rect(area.x + 356, y, 80, 26), cost.ToString(), cell);
                 GUI.enabled = open && p.SkillPoints >= cost;

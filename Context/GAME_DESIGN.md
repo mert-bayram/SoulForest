@@ -19,7 +19,7 @@
 
 Tema: silah, eklenti ve karakterlerin aktif/pasif özellikleri pozitif etki ile negatif etkiyi birlikte taşır. Henüz tasarlanmamış içerik de bu kurala uymalıdır. Eklenti yok etme, çakışan yan etkilerden kurtulma yoludur. Kalıcı ilerleme ile tekrar oynandıkça ulaşılabilir maksimum dalga artması hedeflenir.
 
-Akış: ana menü → lobi/karakter/kalıcı gelişim → hazır → harita yükleme → wave → ödül/level → hazırlık/shop → sonraki wave → sonuç/kalıcı XP → aynı lobi.
+Akış: ana menü (Oyna) → tek oyunculu doğrudan maç veya çok oyunculu lobi/karakter/kalıcı gelişim → hazır → harita yükleme → wave → ödül/level → hazırlık/shop → sonraki wave → sonuç/kalıcı XP → aynı lobi.
 
 ## Arena, düşmanlar ve dalgalar
 
@@ -27,7 +27,7 @@ Akış: ana menü → lobi/karakter/kalıcı gelişim → hazır → harita yük
 - Çevrede sabit spawn noktaları rastgele seçilir; oyuncuya yakın noktalar dışlanmaz.
 - Her dalganın toplam düşman sayısı ve türü önceden belirlenir. Küçük gruplar hâlinde aralıklı spawn; tablolar ve aralıklar TBD.
 - Normal tür örnekleri zombi, iskelet, canlı mantar. Yakın dövüş ve menzilli türler var. Elite'ler ayrı türlerdir; normal düşmanın güçlendirilmiş kopyaları değildir. Elite tür sayısı sınırlandırılmadı. İlk elite (uygulandı, claude/elite-silah): yaklaşır, uyarı rengiyle hazırlanıp kısa bir atılma yapar, ilk çarptığı oyuncuda durup vurur; dalga 3'ten itibaren dalga başına az sayıda gelir (Inspector) ve ölünce rastgele class'ın başlangıç silahını düşürür.
-- Her 5. dalgada boss + normal düşmanlar. Boss başta, normaller küçük gruplarla gelir.
+- Her 5. dalga (5, 10, 15…) boss dalgasıdır ve yalnız boss gelir (normal, menzilli ve elite yok; uygulandı 2026-12-13). Boss ölünce dalga anında biter: sahnede kalan düşmanlar ganimetsiz ölür, düşman mermileri silinir, yerdeki bütün altın ve ruhlar (XP) beklemeden toplanır (dağıtım normal kural: bağlı oyunculara eşit bölünür, küreler görsel olarak öldürene uçar), herkesin ekranında kısa “BOSS YENİLDİ” bildirimi çıkar ve hazırlık evresi başlar.
 - Tam içerik hedefi 3 boss: 5/10/15, 20'de ilk boss tekrar; sıra güç artışı korunarak sonsuza döner. Slice'ta yalnız bir boss.
 - Oyuncu sayısı arttıkça normal düşman sayısı, elite sayısı ve boss canı artar; katsayılar TBD. Oyuncu sayısına bağlı normal/elite can veya hasar artışı kararlaştırılmadı.
 - Wave ilerlemesiyle can/hasar yalnız boss dalgalarından sonra artar: 6,11,16… başlangıcında önceki can ×1,20, hasar ×1,10. Birikimli artış. Tür bazlı başlangıç değerleri dengelemede tanımlanır.
@@ -37,8 +37,9 @@ Akış: ana menü → lobi/karakter/kalıcı gelişim → hazır → harita yük
 
 ## Ana menü ve lobi
 
-- Host, Find Game, Single Player. Nickname ana menüde lobiye girmeden belirlenir, yerelde kaydedilir ve sonraki açılışta doldurulur.
-- Host Public/Private seçer. İkisine de kodla katılım. Find Game kod girişi + Public listesi; Private listelenmez.
+- Ana menü düzeni (2026-12-13, uygulandı; mezar taşı panel ve taş butonlar): ana ekranda başlık, oyuncu adı kutusu (koyu yarı saydam taş tonu, ince altın kenar), **Oyna**, **Kodeks**, **Ayarlar**, **Çıkış**. Oyna ekranı: karakter seçici (tek oyunculu için, yerelde hatırlanır), **Tek oyunculu** (lobi sayfası açmadan maçı doğrudan başlatır), **Çok oyunculu**, **Kalıcı gelişim**, Geri. Çok oyunculu ekranı: **Maç oluştur** (özel oda/bölge ve lobi akışı), **Maça gir**, Geri. Maça gir ekranı: üstte kodla giriş (kod kutusu + Katıl), altında açık maçlar listesi (her satırda host adı, oyuncu sayısı x/4, Katıl; bir Yenile butonu; boşsa “Açık maç yok”), Geri. Her alt ekranda ESC bir üst ekrana döner (tuş atama beklerken ESC yalnız atamayı iptal eder).
+- Nickname ana menüde lobiye girmeden belirlenir, yerelde kaydedilir ve sonraki açılışta doldurulur.
+- Host Public/Private seçer. İkisine de kodla katılım. Maça gir: kod girişi + Public listesi; Private listelenmez.
 - Public lobi maçta listede “Oynanıyor” görünür; yeni katılım kapalı. Maç sonunda “Lobide”, boş slotlara yeni oyuncu alınır.
 - Ayarları yalnız host değiştirir. Wave arası varsayılan 60 sn, min 10, max 120, adım 5 sn. Dost ateşi varsayılan kapalı, lobiden açılır.
 - Aynı karakteri birden fazla oyuncu seçebilir. Hazır oyuncuda karakter değiştirme ve kalıcı geliştirme menüsü kilitli/sönük. Host hazırken ayarlar da kilitli.
@@ -84,7 +85,7 @@ Her karakterin sabit başlangıç silahı vardır; diğer eşlemeler TBD. Her si
 
 Tablodaki tuşlar varsayılandır. Ana menüdeki “Tuş ayarları” ekranından klavye/fare tuşları değiştirilebilir (fareyle bakış sabit); ayarlar yalnız o bilgisayarda saklanır, “Varsayılana dön” ile sıfırlanır. Oyun içi ipuçları güncel tuşu gösterir.
 
-- Normalde tek zıplama vardır. Bronz Hava Adımı havada bir ek zıplama verir; inişte yenilenir. Tek kopyadır, bedeli −8 azami manadır.
+- Normalde tek zıplama vardır. Hava Adımı eklentisi havada bir ek zıplama verir; inişte yenilenir. Tek kopyadır, bedeli −8 azami manadır.
 - Bunny / slidehop: Zıplayıp inişte `Shift` ile çömelerek kaymaya geçildiğinde yatay hız artar (+2,8 m/sn, azami 20 m/sn); kaymadan tekrar zıplayarak momentum korunur ve zincirlenebilir. Normal koşuya dönünce hız yumuşakça 9 m/sn tabanına iner.
 - Düşman hızları oyuncunun 9 m/sn taban hızının hemen altındadır (yakın 7,8, menzilli 7,2, elit 7,4, boss 6,8 m/sn; dalga başına +%1,5, tavan ×1,13) — sürekli hareket baskısı korur.
 - Dash: 2 hak; sırayla her 5 sn bir hak dolar. Hareket yönüne, hareketsizken bakışın yatay yönüne. Sağa/sola/geriye mümkün; yalnız yerde, yatay. Havada ve dikey dash yok.
@@ -96,7 +97,7 @@ Tablodaki tuşlar varsayılandır. Ana menüdeki “Tuş ayarları” ekranında
 
 ## Silahlar ve özel drop'lar
 
-- Tek silah taşınır; yalnız kendi class'ının silahını kullanabilir. Yeni alınınca eskisi yere düşer. Shop'tan alınan doğrudan ele geçer.
+- Elde tek silah taşınır; yalnız kendi class'ının silahı kullanılır. Oyuncunun ayrıca **sahip olunan silahları** vardır (2026-12-12): başlangıç silahı ve lobide seçilen silah baştan sahip olunur; dükkândan alınan veya yerden (F) alınan silah sahip olunanlara eklenir ve kuşanılır, eldeki silah elden çıkmaz. Sahip olunan silah dükkânın Silahlar sekmesinde kartına tıklanarak kuşanılır. G ile bırakılan silah artık sahip olunmaz (alan oyuncunun olur).
 - Silahsız normal saldırı yok. Silaha bağımlı Q kullanılamaz; bağımsız Q kullanılabilir.
 - Yerde silah fizik simülasyonlu pickup olur; F ile alınınca pickup havuza döner, elde silah gösterimi spawn olur. Silah kimliği/durumu korunmalıdır; teknik pooling uygulanmadı.
 - Yere düşen silah maç boyu kalır. E cooldown'ı silah üzerinde korunur, yerde de akar; bırak/al sıfırlamaz.
@@ -107,7 +108,7 @@ Tablodaki tuşlar varsayılandır. Ana menüdeki “Tuş ayarları” ekranında
 
 - Her düşman altın/XP düşürür; görsel olarak saçılır, yaklaşan oyuncuya uçar. Yerdeki oyuncu da toplar.
 - Öldüren/toplayan fark etmez: bağlı oyunculara eşit bölünür, sonra kişinin multiplier'ı kendi payına uygulanır. Yerdekiler pay alır, kopanlar almaz. 100/4 = 25; ×1,20 bonuslu 30 alır, diğerlerinin payı değişmez.
-- Tamamlanan dalganın kişi başı temel altını 500 + 100 × (dalga − 1). Ekip bütçesi dalga başındaki oyuncu sayısıyla çarpılır ve düşmanlardan düşer. Boss dalgasında normal düşmanlar varsa altının yarısını boss taşır. İlk beş dalga kişisel çarpan öncesi sırasıyla 500, 600, 700, 800 ve 900 altın verir.
+- Tamamlanan dalganın kişi başı temel altını 500 + 100 × (dalga − 1). Ekip bütçesi dalga başındaki oyuncu sayısıyla çarpılır ve düşmanlardan düşer. Boss dalgasında bütün altını boss taşır. İlk beş dalga kişisel çarpan öncesi sırasıyla 500, 600, 700, 800 ve 900 altın verir.
 - Wave sonunda yerde kalan altın/XP otomatik toplanır ve eşit bölünür; küreler görsel olarak onları düşüren düşmanı öldüren oyuncuya (ayrıldıysa en yakın oyuncuya) uçar. Yuvarlama/bonus birleştirme TBD.
 - Wave sonunda kazanılan level sayısı hesaplanır; her level 1 skill point. Harcanmayan puan maç içinde birikir.
 - Sol panelde küçük oklarla yalnız max health, health regen, armor, mana, strength ve ability power geliştirilir. Attack speed ve projectile speed level/skill point ile geliştirilemez; başka kaynaklardan değişip değişmeyeceği ayrıca belirlenecek. Değer/formüller TBD.
@@ -115,29 +116,24 @@ Tablodaki tuşlar varsayılandır. Ana menüdeki “Tuş ayarları” ekranında
 - Her statın maliyeti ayrı ilerler: 1,1,1 → 2,2,2,2 → 3,3,3,3,3 → 4,4,4,4,4,4 → …; n maliyeti n+2 yükseltme boyunca.
 - Uygulanan geçici değerler (2026-12-11, claude/dusman-dalga, `PlayerProgression` Inspector'ında): level L→L+1 için 50 + 25×(L−1) XP (maç içi toplam XP'den hesaplanır; level atlayınca “LEVEL UP” yazısı). Yükseltme başına max can +15, can yenileme +0,5/sn (yerdeyken durur), zırh +5 (alınan hasar × 100/(100+zırh)), mana +15, güç normal saldırı hasarı +%10, ability power yetenek hasarı +%10. Q (kalkan) hasar vermediği için ability power şimdilik yalnız E'ye etki eder. Panel Tab ekranının solunda.
 
-## Hazırlık, shop, eklenti, banka
+## Hazırlık, dükkân, kumar, banka
 
-Oynanabilir prototipte dört kişisel slot için geçici denge: Kızıl diken (180 altın, +%15 normal saldırı, −5 azami mana), Ay taşı (120 altın, +20 azami mana, −5 azami can), Kabuk tılsımı (150 altın, +20 azami can, −%5 normal saldırı). Her satın alma maç boyunca birikir. Ücretli yenileme 30 altından başlar. Üç nadirlikte eklenti çekilişi dükkânda uygulanmıştır. Kartlar CONTENT_CATALOG.md içinde listelenir. Turret uygulandı (aşağıdaki Turret bölümü). Ortak banka uygulandı (claude/elite-silah): shop'ta Banka sekmesi, +50/+100/+500/Tümü yatır/çek, başlıkta kişisel ve banka bakiyesi.
+Dükkân 2026-12-12'de roguelike tarzında yeniden yapıldı (uygulandı, `PreparationShop`).
 
 - Hazırlıkta “Hazırım” (H): bağlı tüm oyuncular (ayakta ve yerdeki) hazırsa kalan süre atlanır, sonraki wave başlar. Ekranın üstünde “Hazır: 2/3”. Her yeni wave başında sıfırlanır.
-- Kişisel shop: 4 rastgele slot + sabit turret + 3 sabit eklenti ürünü. Rastgele ürünler class'a uygun silahlar ve ortak kullanılabilir shop eşyaları.
-- Aynı ürün farklı slotlarda olabilir. Satın alınan rastgele slot sonraki wave arasına kadar boş kalır; hemen yenilenmez.
-- Kilitsiz ürünler her tur yenilenir. Kilitli item satın alınana/kilit kaldırılana kadar sınırsız tur korunur.
-- Kilitsiz slot başına turda 1 ücretsiz reroll; sonra altınla ek reroll. Ücret oyuncunun tüm slotlarına ortak ücretli kullanım sayacıyla logaritmik artar. Her yeni wave arasında sayaç/fiyat sıfırlanır. Ücret 30 + aşağı yuvarla(20 × ln(1 + bu arada yapılmış ücretli yenileme sayısı)).
-- Reroll mevcut slottaki ürünü yeniden vermez; diğer slotlarla aynı olabilir.
-- Silah dışı shop eşyaları otomatik pasif bonus verir; ekipman slotu yok, sınırsız stack. Eşyalar ve eklentiler satılamaz.
-- Bronz eklenti 500, Gümüş 1000, Altın 2000 gold; yeterli altınla sınırsız satın alım.
-- Alımda ilgili nadirlikten 3 farklı rastgele seçenek, biri seçilir. Her seçenek için 1 ücretsiz reroll; ücretli yok. Reroll önceki seçeneği ve diğer iki seçeneği vermez. Tek kopyalık kartlar (Hava Adımı, Sessiz Yemin) dışındaki önceden sahip olunan eklenti tekrar alınabilir, sınırsız stack olur.
-- Yan Etki eklentileri (2026-12-12, Parça A, uygulandı): 33 yeni kart, her biri artı ve eksiyi birlikte taşır; liste ve değerler CONTENT_CATALOG "Yan Etki eklentileri". Kartta birden fazla etki olabilir. Sınıfa özel kartlar (yakın dövüş → Knight, mermi → Archer/Mage, büyü → Mage) yalnız uygun sınıfın çekilişinde çıkar. Takımı etkileyen [T] kartlar (düşman canı/sayısı, ek elite, sonraki dalga) bütün oyuncuların dalgasını etkiler, kopyalar birikir; kartta "Takımı etkiler" uyarısı görünür. Anlık kartlar (altın, level, takım altını, sonraki dalga) seçilince bir kez uygulanır; yok edilemez ve geri alınmaz. Iskalama ("ISKA"), kaçınma ("KAÇINDI"), can çalma ve vuruş başı hasar bütün silahlarda host'ta çalışır. Mana yetmezse yetenek bedelini candan ödeme (Kan Büyüsü) canı 1'in altına indirmez. Yeni mekanik: Mezar Soyucu ile kendi öldürdüğün normal düşmandan kendi sınıfının silahı düşebilir (taban şans Inspector'da). Ruh Değişimi dalga sırasında rastgele ayakta takım arkadaşıyla yer değiştirir; solo oyunda bunun yerine −%15 altın.
-- Altın otomatik yetenek ve ok eklentileri (2026-12-12, Parça B, uygulandı): 9 stacklenebilir kart. Otomatik yetenekler: Gök Öfkesi (yıldırım), Ateş Halesi (dönen ateş topları), Ok Fırtınası (360° ok), Yıldız Lütfu (gökten yıldız), Rüzgâr Çemberi (savuran kasırga). Ok eklentileri: patlayan, seken, delen, ikili ok. Otomatik yetenekler yalnız aktif dalgada ve ayaktayken çalışır. Yıldırım %15 ihtimalle sahibinin yanına düşer ve onu asla öldürmez. Ok eklentileri Archer okları ile Ok Fırtınası oklarını etkiler; yalnız Archer'ın ya da Ok Fırtınası sahibinin çekilişinde çıkar. Değerler CONTENT_CATALOG "Altın otomatik yetenek ve ok eklentileri" ve `AugmentFx` asset'inde.
-- Wave başladığında açık eklenti seçimi sunulan üç seçenekten rastgele biriyle tamamlanır.
-- Yalnız wave aralarında çarpı ile eklentinin 1 adedi yok edilir; iade yok.
-- Ortak bankada herkes yatırma/çekme yetkili. Yalnız wave arasında shop üzerinden. Satın alma kişisel altınla; banka parası önce çekilir. Kişisel altın yetmezse düğme "Banka ile al" olur ve eksik kısım alım anında otomatik bankadan çekilir; ikisi birlikte yetmezse eksik miktar yazar. Banka maç başında (dalga 1) sıfırlanır; 30 sn kopma aktarımı henüz yok.
-- Herkes hazırsa wave arası süre atlanır. Shop/stat panelinde imleç serbest, hareket/kamera kontrolü durur; maç sürer. Wave başında paneller kapanır.
+- Dükkân hazırlık evresinde B ile açılır. Arka plan tek parça tahta (wood2). Üç sabit buton: sol üst **Silahlar** (varsayılan sekme, açar/kapatır), sol alt **Banka** (tahtanın üstünde banka paneli açar/kapatır), sağ alt **Kumar** (button.png; tekrar tıklayınca kapanır ve Silahlar'a döner). Silahlar ve Kumar aynı anda açık olmaz; Banka ikisinin üstünde açılabilir. Başlıkta kişisel altın ve banka bakiyesi.
+- **Silahlar:** üstte oyuncunun sınıfına ait 3 silah kartı (Knight: Doublesword, Katana, Yakında; Mage: Starwand, Stargrimoire, Asa; Archer: Shortbow, Yakında, Yakında). Kartta ikon/ad ve fiyat; sahip olunan silahta “Mevcut”, eldekinde “Kuşanıldı” ve vurgulu çerçeve. Satın alınca sahip olunanlara eklenir ve kuşanılır; sahip olunan karta tıklamak kuşandırır. Fiyat: 2. silah 400, 3. silah 600 altın (geçici). Sahip olunan her silahın altında yükseltme: Sv.1 → Sv.5, sonraki seviyenin fiyatı ve kısa etkisi. Her seviye eldeki silahın normal saldırı hasarına +%20, E hasarına (Doublesword kasırgası, Katana darbe ve dalgası) +%25 verir; Katana dalgası ayrıca +0,8 m menzil, +0,25 m genişlik alır. Yükseltme fiyatları 350/550/800/1100. Seviyeler silah türü başına saklanır. Bütün değerler geçici dengedir, Inspector'dan ayarlanır (`KnightCombat`, “Shop weapons”). Silah ve yükseltme fiyatlarına Demirci Borcu (+%50 silah fiyatları) etki eder. Kartların altında sınıftan bağımsız **Taret** kartı.
+- **Kumar (slot makinesi):** nadirlik yok; makaraları döndürmek ücretlidir. Sağ alttaki kırmızı göz butonuna (button.png) basmak 3 makarayı döndürür ve dalga başına bir kez ödenir: 1. dalga sonrası 150 altın, her dalga +%20, yuvarlanır (150, 180, 216, 259, 311…; `PlayerWallet` Inspector'ında `gambleBasePrice`, `gamblePriceGrowth`). Kişisel altın yetmezse fark bankadan alınır. Fiyat, butonun hemen altında yaklaşık −12° eğik altın etikette altın ikonuyla yazar; o dalga ödendiyse etiket sönük “Ödendi” yazar; altın (banka dahil) yetmezse fiyat kırmızıdır ve buton çalışmaz. Ödeme host otoriteli. Aynı dalgada butona tekrar basmak ödeme istemez, sonuçları gösterir; açıkken basmak kapatır ve Silahlar'a döner. Ödeme sonrası host 3 kartı tek havuzdan (sınıfa uygun bütün eklentiler; sahip olunan tek kopyalık kartlar hariç; slotlarda aynı kart iki kez yok) şansla çeker; yan yana 3 dikey makara, her birinin solunda parşömen kart. Makaralar kategori ikonlarıyla döner ve soldan sağa yavaşlayıp durur (yaklaşık 2 sn); duran makaranın kartında artı/eksi satırları görünür. Oyuncu istediği slotun kartına tıklayıp alır; almak zorunlu değildir, alınan slot “Alındı” olarak kilitlenir (dalga başına en çok 3 eklenti). Her slotun altında dalga başına 1 bedava yenileme (reroll) hakkı vardır; yalnız o makarayı yeniden döndürür, alınmış slotta kullanılamaz. Sonuçlar hazırlık boyunca saklanır (sekme kapanıp açılınca aynı kalır). Dalga başlayınca alınmayanlar silinir, sonraki hazırlıkta yeniden döner ve haklar yenilenir. Sonuçlar ve yenileme host otoriteli, her oyuncuya ayrı. Sesler: makara dönüşü, durma, alma, yenileme (`SoundId.SlotSpin/SlotStop/SlotTake/SlotReroll`, klipler boş).
+- Eklentiler maç boyunca birikir; tek kopyalık kartlar (Hava Adımı, Sessiz Yemin) dışındaki kartlar tekrar düşebilir ve stacklenir. Eklentiler satılamaz ve yok edilemez. Liste ve değerler CONTENT_CATALOG.md “Eklentiler”.
+- Eski dükkân eşyaları (Kızıl Diken, Ay Taşı, Kabuk Tılsımı) artık kumar havuzunda birer artı/eksi çifti olarak düşer; ayrı eşya satın alma yoktur.
+- Yan Etki eklentileri: her kart artı ve eksiyi birlikte taşır; bir kartta birden fazla etki olabilir. Sınıfa özel kartlar (yakın dövüş → Knight, mermi → Archer/Mage, büyü → Mage) yalnız uygun sınıfın çekilişinde çıkar. Takımı etkileyen [T] kartlar (düşman canı/sayısı, ek elite, sonraki dalga) bütün oyuncuların dalgasını etkiler, kopyalar birikir. Anlık kartlar (altın, level, takım altını, sonraki dalga) alınınca bir kez uygulanır ve geri alınmaz. Iskalama (“ISKA”), kaçınma (“KAÇINDI”), can çalma ve vuruş başı hasar bütün silahlarda host'ta çalışır. Mana yetmezse yetenek bedelini candan ödeme (Kan Büyüsü) canı 1'in altına indirmez. Mezar Soyucu ile kendi öldürdüğün normal düşmandan kendi sınıfının silahı düşebilir (taban şans Inspector'da). Ruh Değişimi dalga sırasında rastgele ayakta takım arkadaşıyla yer değiştirir; solo oyunda bunun yerine −%15 altın.
+- Otomatik yetenek ve ok eklentileri: Gök Öfkesi (yıldırım), Ateş Halesi (dönen ateş topları), Ok Fırtınası (360° ok), Yıldız Lütfu (gökten yıldız), Rüzgâr Çemberi (savuran kasırga); ok eklentileri patlayan, seken, delen, ikili ok. Otomatik yetenekler yalnız aktif dalgada ve ayaktayken çalışır. Yıldırım %15 ihtimalle sahibinin yanına düşer ve onu asla öldürmez. Ok eklentileri Archer okları ile Ok Fırtınası oklarını etkiler; yalnız Archer'ın ya da Ok Fırtınası sahibinin çekilişinde çıkar. Değerler `AugmentFx` asset'inde.
+- **Banka:** ortak bankada herkes yatırma/çekme yetkili (+50/+100/+500/Tümü), yalnız wave arasında, dükkânın Banka paneli üzerinden. Satın alma kişisel altınla; kişisel altın yetmezse düğme “bankadan N” gösterir ve eksik kısım alım anında otomatik bankadan çekilir; ikisi birlikte yetmezse eksik miktar yazar. Banka maç başında (dalga 1) sıfırlanır; 30 sn kopma aktarımı henüz yok.
+- Herkes hazırsa wave arası süre atlanır. Dükkân/stat panelinde imleç serbest, hareket/kamera kontrolü durur; maç sürer. Wave başında paneller kapanır.
 
 ## Turret — uygulandı (main, test bekliyor)
 
-- Sabit shop ürünü (Eşyalar sekmesinin altı), sınırsız satın alma/yerleştirme. Fiyat/statlar TBD; geçici değerler Turret prefab'ında (300 altın, 150 can, 3/sn regen, 14 m menzil, 0,6 sn'de 12 hasar). Bedel bankadan da tamamlanabilir; iptalde kişisel ve banka payı ayrı iade edilir. Kendi statlarıyla çalışır, oyuncu statlarından bonus almaz. Sınırsız cephane; menzilde en yakın düşmana otomatik ateş.
+- Sabit dükkân ürünü (Silahlar sekmesinde silah kartlarının altı), sınırsız satın alma/yerleştirme. Fiyat/statlar TBD; geçici değerler Turret prefab'ında (300 altın, 150 can, 3/sn regen, 14 m menzil, 0,6 sn'de 12 hasar). Bedel bankadan da tamamlanabilir; iptalde kişisel ve banka payı ayrı iade edilir. Kendi statlarıyla çalışır, oyuncu statlarından bonus almaz. Sınırsız cephane; menzilde en yakın düşmana otomatik ateş.
 - Herkes tüm turretlerde tamir/taşıma yetkili. Satın alan kimliği hasar istatistiği için korunur.
 - Satın alım önizleme açar; açıklıkta düz/uygun zemine yerleştirme. Üst üste turret olmaz. Esc/wave başlangıcı iptal eder, bedel iade edilir.
 - Çalışan veya kırık hiçbir turret geçiş engelleyen collision taşımaz; oyuncu/düşman içinden geçer. Çalışan turret yine hedef alınabilir ve hasar alır. Yerleştirmede üst üste gelme kontrolü ayrı kalır.
@@ -188,7 +184,7 @@ Oynanabilir prototipte dört kişisel slot için geçici denge: Kızıl diken (1
 - Archer Q dışındaki süreli yeteneklerde cooldown kullanımda mı etki bitiminde mi başlar? Son soru yanıtsız; varsayım kabul edilmez.
 - Mana bedelleri; Wand E'nin sıfır manada kullanılabilirliği ve genel E mana bedeliyle etkileşimi.
 - Karakter/silah pasifleri, Mage sağ tık, kalan aktifler ve eklentilerin gerçek etkileri.
-- Başlangıç statları, stat artışları, hasar/armor/regen, XP eğrileri, drop/ödül, turret parametreleri, shop fiyatları, reroll formülü.
+- Başlangıç statları, stat artışları, hasar/armor/regen, XP eğrileri, drop/ödül, turret parametreleri, dükkân silah/yükseltme fiyatları ve kumar havuzu ağırlıkları.
 - Broadsword tek vuruş hedefinin ilerleyen wave ölçeklemesi, alan ve animasyon zamanı; dash süre/mesafe ve saldırı ilişkisi.
 - Dalga bitiş ölçütü: tüm planlı düşmanlar spawn olup ölünce bitmesi önerildi, ayrıca yanıtlanmadı.
 - Turret can dolduran taşımanın minimum mesafesi; özel düşman itemlerinin kullanım/taşıma ayrıntıları.

@@ -31,7 +31,8 @@ Müzik satırlarında klip ve ses seviyesi vardır; `Music Fade Seconds` geçiş
 | Yetenekler | `KnightQ/E`, `MageQ/E`, `ArcherQ/E` (yetenek kullanılıp bekleme süresi başlayınca) |
 | Düşman | `Melee/Ranged/Elite/Boss` + `Hit` (ölümcül olmayan vuruş), `Death`, `Warning` (saldırı uyarısı başlarken) |
 | Oyuncu | `PlayerHurt`, `PlayerDown`, `PlayerRevive` |
-| Ekonomi | `GoldPickup`, `XpPickup` (küre oyuncuya ulaşınca), `LevelUp` (yalnız kendi level'in), `ShopBuy` (dükkân/eklenti/katana/taret satın alma) |
+| Ekonomi | `GoldPickup`, `XpPickup` (küre oyuncuya ulaşınca), `LevelUp` (yalnız kendi level'in), `ShopBuy` (dükkân silah/yükseltme/taret satın alma) |
+| Kumar | `SlotSpin` (makaralar dönmeye başlarken), `SlotStop` (her makara durunca), `SlotTake` (kart alınınca), `SlotReroll` (slot yenilenince); hepsi 2D, yalnız kendi ekranında |
 | Dalga | `WaveStart`, `WaveEnd`, `BossIntro` (boss dalgası başlarken `WaveStart` yerine) |
 | Taret | `TurretFire`, `TurretBreak` |
 | Arayüz | `UiClick` (UI Toolkit düğmeleri ve toggle'ları: ana menü, lobi, ayarlar, oturum paneli; IMGUI dükkân düğmeleri tık sesi çalmaz) |

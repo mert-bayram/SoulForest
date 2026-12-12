@@ -5,7 +5,8 @@ using Walogamejam.Network;
 
 namespace Walogamejam.Combat
 {
-    // Carried weapon (GAME_DESIGN "Silahlar ve özel drop'lar"). One weapon; only the own class's weapon can be held.
+    // Carried weapon (GAME_DESIGN "Silahlar ve özel drop'lar"). One weapon in hand; only the own class's weapon can be held.
+    // Picking one up adds it to the owned weapons (KnightCombat.WeaponShop.cs) and equips it; G drops the held one (no longer owned).
     // No weapon: no normal attack, no E, no Archer aim; Q (character ability) still works.
     // The weapon's E cooldown is slamReady (absolute server time): it moves into the pickup on drop and back on pick up.
     public partial class KnightCombat
@@ -31,6 +32,7 @@ namespace Walogamejam.Combat
                 // Lobby pick's weapon (e.g. Gandalf (Grimoire)); falls back to the class starter.
                 var picked = GameSession.Instance != null ? GameSession.Instance.SpawnWeapon(OwnerClientId) : WeaponKind.None;
                 weapon.Value = Weapons.ClassOf(picked) == Character && picked != WeaponKind.None ? picked : Weapons.StarterOf(Character);
+                ServerResetWeapons(); // starter and lobby pick are owned (shop "Mevcut")
             }
             weapon.OnValueChanged += WeaponChanged;
             if (!IsOwner) return;
@@ -98,7 +100,7 @@ namespace Walogamejam.Combat
             var kind = pickup.Kind;
             double ready = pickup.AbilityReady;
             if (!pickup.ServerTake()) return; // somebody else was first
-            if (weapon.Value != WeaponKind.None) ServerDropWeapon();
+            ServerOwn(kind); // the held weapon stays owned (shop: equip it again from its card)
             weapon.Value = kind;
             slamReady.Value = ready;
         }
@@ -116,6 +118,7 @@ namespace Walogamejam.Combat
             WeaponPickup.ServerSpawn(weaponPickupPrefab, kind, slamReady.Value, start,
                 Quaternion.LookRotation(flat) * Quaternion.Euler(0, 90, 0), velocity, Random.onUnitSphere * 3f);
             weapon.Value = WeaponKind.None;
+            ownedWeapons.Value &= ~Bit(kind); // a dropped weapon is no longer owned (whoever picks it up owns it)
             if (quickShotEnd.Value > Now) quickShotEnd.Value = Now; // the bow's E effect leaves with the bow
         }
     }

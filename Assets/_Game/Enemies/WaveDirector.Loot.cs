@@ -22,9 +22,9 @@ namespace Walogamejam.Enemies
         // Orb materials (Assets/_Game/Materials/Runtime) must be assigned here so the shaders are included in builds.
         [Tooltip("Transparent URP Unlit material with the gold coin texture (camera-facing quad).")]
         [SerializeField] Material goldOrbMaterial;
-        [Tooltip("Transparent URP Unlit material with the XP orb texture (camera-facing quad).")]
+        [Tooltip("Transparent URP Unlit material with the XP souls texture (souls.png, camera-facing quad).")]
         [SerializeField] Material xpSpriteMaterial;
-        [SerializeField, Min(.05f)] float xpSpriteSize = .5f;
+        [SerializeField, Min(.05f)] float xpSpriteSize = .7f; // souls.png: the face needs to read from a few metres
         [SerializeField, Min(.05f)] float goldSpriteSize = .55f; // the coin art has wide transparent margins
 
         struct Orb

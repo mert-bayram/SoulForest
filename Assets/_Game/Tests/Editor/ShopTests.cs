@@ -1,0 +1,202 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Walogamejam.Combat;
+using Walogamejam.Economy;
+using Walogamejam.Enemies;
+using Walogamejam.Network;
+using static Walogamejam.Tests.Arena;
+
+namespace Walogamejam.Tests
+{
+    // Shop tests (CONTRACTS "Dükkân"): Kumar slots and the weapon shop, through the same host RPCs the shop buttons send.
+    // Play Mode in ForestArena (solo host, Arena helpers), like the augment tests. Editor only.
+    public sealed class ShopTests
+    {
+        string sceneBefore;
+
+        [OneTimeSetUp]
+        public void Remember() => sceneBefore = EditorSceneManager.GetActiveScene().path;
+
+        [UnityOneTimeTearDown]
+        public IEnumerator Close()
+        {
+            if (Application.isPlaying) yield return new ExitPlayMode();
+            if (!string.IsNullOrEmpty(sceneBefore) && EditorSceneManager.GetActiveScene().path != sceneBefore) EditorSceneManager.OpenScene(sceneBefore);
+        }
+
+        [UnitySetUp]
+        public IEnumerator Fresh()
+        {
+            if (!Application.isPlaying)
+            {
+                EditorSceneManager.OpenScene(Scene);
+                yield return new EnterPlayMode();
+            }
+            yield return Open();
+            ResetPlayer();
+            yield return null;
+            Assert.AreEqual(WavePhase.Preparation, WD.Phase, "Test hazırlık evresinde başlamalı.");
+        }
+
+        static int[] Cards => Enumerable.Range(0, PlayerWallet.GambleSlots).Select(W.GambleCard).ToArray();
+
+        [UnityTest]
+        public IEnumerator GambleSlotsRerollTakeAndWaveReset()
+        {
+            int wave = WD.Wave;
+            Assert.IsFalse(W.GambleRolled, "Kumar açılmadan dönmüş.");
+
+            // Paid: price grows 20% a wave from 150 (rounded); without enough gold the reels do not spin.
+            Assert.AreEqual(150, W.GamblePriceFor(1), "1. dalga kumar fiyatı");
+            Assert.AreEqual(180, W.GamblePriceFor(2));
+            Assert.AreEqual(216, W.GamblePriceFor(3));
+            Assert.AreEqual(311, W.GamblePriceFor(5));
+            int price = W.GamblePrice;
+            Assert.AreEqual(W.GamblePriceFor(wave), price);
+            R.NV<int>(W, "gold").Value = price - 1;
+            W.RollGambleRpc(wave);
+            yield return null;
+            Assert.IsFalse(W.GambleRolled, "Altın yetmeden kumar döndü.");
+            Assert.AreEqual(price - 1, W.Gold, "Reddedilen kumarda altın gitti.");
+            R.NV<int>(W, "gold").Value = price + 50;
+            W.RollGambleRpc(wave);
+            yield return null;
+            Assert.AreEqual(50, W.Gold, "Kumar ücreti alınmadı.");
+
+            // 3 slots, all filled, all different, no reroll used.
+            Assert.IsTrue(W.GambleRolled, "Kumar dönmedi.");
+            var first = Cards;
+            Assert.That(first, Has.All.InRange(0, AugmentCatalog.Cards.Length - 1), "Boş slot var.");
+            Assert.AreEqual(3, first.Distinct().Count(), "Aynı kart iki slotta.");
+            for (int i = 0; i < 3; i++) Assert.IsFalse(W.GambleRerolled(i) || W.GambleTaken(i), $"Slot {i} baştan kullanılmış.");
+
+            // A second roll in the same preparation phase changes nothing and costs nothing (results kept for the phase).
+            W.RollGambleRpc(wave);
+            yield return null;
+            CollectionAssert.AreEqual(first, Cards, "Aynı dalgada tekrar döndü.");
+            Assert.AreEqual(50, W.Gold, "Aynı dalgada ikinci kez ücret alındı.");
+
+            // Reroll: free, one per slot, only that slot changes.
+            W.RerollGambleRpc(0, wave, W.GambleVersion);
+            yield return null;
+            Assert.IsTrue(W.GambleRerolled(0), "Yenileme hakkı kullanılmadı.");
+            Assert.AreEqual(50, W.Gold, "Yenileme ücretli olmamalı.");
+            Assert.AreNotEqual(first[0], W.GambleCard(0), "Yenileme aynı kartı verdi.");
+            Assert.AreEqual(first[1], W.GambleCard(1));
+            Assert.AreEqual(first[2], W.GambleCard(2));
+            int rerolled = W.GambleCard(0);
+            W.RerollGambleRpc(0, wave, W.GambleVersion);
+            yield return null;
+            Assert.AreEqual(rerolled, W.GambleCard(0), "İkinci yenileme kabul edildi (hak 1 olmalı).");
+
+            // Take: the card is applied, the slot is locked (no second take, no reroll).
+            int id = W.GambleCard(1);
+            int copies = W.Copies(id);
+            W.TakeGambleRpc(1, wave, W.GambleVersion);
+            yield return null;
+            Assert.AreEqual(copies + 1, W.Copies(id), "Alınan eklenti uygulanmadı.");
+            Assert.IsTrue(W.GambleTaken(1));
+            W.TakeGambleRpc(1, wave, W.GambleVersion);
+            W.RerollGambleRpc(1, wave, W.GambleVersion);
+            yield return null;
+            Assert.AreEqual(copies + 1, W.Copies(id), "Alınmış slot ikinci kez alındı.");
+            Assert.AreEqual(id, W.GambleCard(1), "Alınmış slot yenilendi.");
+            Assert.IsFalse(W.GambleRerolled(1));
+
+            // A request with an old version (a stale click) does nothing.
+            int stale = W.GambleVersion - 1, card2 = W.GambleCard(2);
+            W.RerollGambleRpc(2, wave, stale);
+            yield return null;
+            Assert.AreEqual(card2, W.GambleCard(2), "Eski sürümle gelen istek uygulandı.");
+
+            // Wave start: results are cleared (the taken card stays); the next preparation phase rolls again with fresh rerolls.
+            R.Call(WD, "StartWave", wave + 1);
+            yield return null;
+            Assert.IsFalse(W.GambleRolled, "Dalga başında sonuçlar silinmedi.");
+            Assert.AreEqual(-1, W.GambleCard(0));
+            Assert.AreEqual(copies + 1, W.Copies(id), "Alınan eklenti dalga başında kayboldu.");
+            W.RollGambleRpc(WD.Wave);
+            yield return null;
+            Assert.IsFalse(W.GambleRolled, "Dalga sürerken kumar döndü.");
+            Calm(); // ends the wave: next preparation phase
+            yield return null;
+            int next = W.GamblePrice;
+            Assert.AreEqual(W.GamblePriceFor(WD.Wave), next);
+            Assert.Greater(next, price, "Kumar fiyatı dalgayla artmadı.");
+            R.NV<int>(W, "gold").Value = next;
+            W.RollGambleRpc(WD.Wave);
+            yield return null;
+            Assert.IsTrue(W.GambleRolled, "Sonraki hazırlık evresinde dönmedi.");
+            Assert.AreEqual(0, W.Gold, "Yeni dalgada kumar yeniden ücret almadı.");
+            for (int i = 0; i < 3; i++) Assert.IsFalse(W.GambleRerolled(i) || W.GambleTaken(i), $"Slot {i}: haklar yenilenmedi.");
+        }
+
+        [UnityTest]
+        public IEnumerator GambleDrawsFitClassAndSkipOwnedSingles()
+        {
+            var single = System.Array.FindIndex(AugmentCatalog.Cards, c => c.Single);
+            Give(single);
+            for (int round = 0; round < 40; round++)
+            {
+                R.NV<int>(W, "gambleRolledFor").Value = 0;
+                R.NV<int>(W, "gold").Value = 100000;
+                W.RollGambleRpc(WD.Wave);
+                yield return null;
+                foreach (int id in Cards)
+                {
+                    var card = AugmentCatalog.Cards[id];
+                    Assert.IsTrue(card.FitsClass(AugClass.Knight), $"Knight için uygun olmayan kart: {card.Name}");
+                    Assert.AreNotEqual(single, id, "Sahip olunan tek kopyalık kart yeniden düştü.");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator WeaponShopBuyEquipUpgrade()
+        {
+            Assert.AreEqual(CharacterClass.Knight, K.Character, "Test Knight ile çalışır.");
+            Assert.IsTrue(K.Owns(WeaponKind.Broadsword), "Başlangıç silahı Mevcut değil.");
+            Assert.IsFalse(K.Owns(WeaponKind.Katana));
+            int price = K.WeaponPrice(WeaponKind.Katana);
+            Assert.AreEqual(400, price, "2. silah varsayılan fiyatı");
+
+            R.NV<int>(W, "gold").Value = price - 1;
+            K.ShopWeaponRpc(WeaponKind.Katana);
+            yield return null;
+            Assert.IsFalse(K.Owns(WeaponKind.Katana), "Altın yetmeden satın alındı.");
+
+            R.NV<int>(W, "gold").Value = price;
+            K.ShopWeaponRpc(WeaponKind.Katana);
+            yield return null;
+            Assert.IsTrue(K.Owns(WeaponKind.Katana), "Katana alınmadı.");
+            Assert.AreEqual(WeaponKind.Katana, K.Weapon, "Alınan silah kuşanılmadı.");
+            Assert.AreEqual(0, W.Gold);
+            Assert.AreEqual(1, K.WeaponLevel(WeaponKind.Katana));
+
+            K.ShopWeaponRpc(WeaponKind.Broadsword); // owned: equip for free
+            yield return null;
+            Assert.AreEqual(WeaponKind.Broadsword, K.Weapon, "Sahip olunan silah kuşanılmadı.");
+            Assert.IsTrue(K.Owns(WeaponKind.Katana), "Kuşanılmayan silah elden çıktı.");
+
+            int up = K.UpgradePrice(WeaponKind.Broadsword);
+            R.NV<int>(W, "gold").Value = up;
+            K.UpgradeWeaponRpc(WeaponKind.Broadsword);
+            yield return null;
+            Assert.AreEqual(2, K.WeaponLevel(WeaponKind.Broadsword), "Yükseltme olmadı.");
+            Assert.AreEqual(0, W.Gold);
+            Assert.AreEqual(1, K.WeaponLevel(WeaponKind.Katana), "Seviye başka silaha geçti.");
+
+            // Level 5 is the top: no price, no more upgrades.
+            R.NV<int>(W, "gold").Value = 100000;
+            for (int i = 0; i < 6; i++) { K.UpgradeWeaponRpc(WeaponKind.Broadsword); yield return null; }
+            Assert.AreEqual(WeaponShop.MaxLevel, K.WeaponLevel(WeaponKind.Broadsword));
+            Assert.AreEqual(-1, K.UpgradePrice(WeaponKind.Broadsword));
+            Assert.AreEqual(WeaponKind.None, WeaponShop.At(CharacterClass.Knight, 2), "Knight 3. slot Yakında olmalı.");
+            Assert.AreEqual(WeaponKind.Staff, WeaponShop.At(CharacterClass.Mage, 2));
+        }
+    }
+}

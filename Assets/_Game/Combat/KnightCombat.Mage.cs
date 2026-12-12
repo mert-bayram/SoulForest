@@ -123,7 +123,7 @@ namespace Walogamejam.Combat
             var direction = aimCamera.transform.forward;
             float range = boltRange * AugScale(AugStat.Range);
             var end = origin + direction * range;
-            float damage = boltDamage * strengthMultiplier * (Empowered ? 1.5f : 1f);
+            float damage = boltDamage * strengthMultiplier * WeaponAttackFactor * (Empowered ? 1.5f : 1f);
             // Nearest first; Diken Ucu lets the bolt pass through extra targets (scenery always stops it).
             var hits = Physics.RaycastAll(origin, direction, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));

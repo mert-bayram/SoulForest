@@ -455,6 +455,42 @@ MonoBehaviour:
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
+  - name: SlotSpin
+    id: 49
+    clips: []
+    volume: 1
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: SlotStop
+    id: 50
+    clips: []
+    volume: 1
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: SlotTake
+    id: 51
+    clips: []
+    volume: 1
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: SlotReroll
+    id: 52
+    clips: []
+    volume: 1
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
   music:
   - name: MainMenu
     id: 0

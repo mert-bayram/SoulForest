@@ -34,6 +34,8 @@ namespace Walogamejam.UI
 
         void OnGUI()
         {
+
+            GameFont.Apply();
             var wallet = PlayerWallet.Local;
             if (!open || wallet == null) return;
             GUILayout.BeginArea(new Rect(10, 10, 560, Screen.height - 20), GUI.skin.box);
@@ -47,7 +49,7 @@ namespace Walogamejam.UI
             {
                 var card = AugmentCatalog.Cards[id];
                 GUILayout.BeginHorizontal();
-                GUILayout.Label($"{id}. {card.Name} ({AugmentCatalog.Tiers[card.Tier]}) ×{wallet.Copies(id)}", GUILayout.Width(250));
+                GUILayout.Label($"{id}. {card.Name} ×{wallet.Copies(id)}", GUILayout.Width(250));
                 if (GUILayout.Button("+", GUILayout.Width(30))) wallet.DebugGrantAugmentRpc(id, 1);
                 if (GUILayout.Button("−", GUILayout.Width(30))) wallet.DebugGrantAugmentRpc(id, -1);
                 GUILayout.Label(card.Effect, GUILayout.Width(220));

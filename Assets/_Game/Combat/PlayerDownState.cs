@@ -285,6 +285,8 @@ namespace Walogamejam.Combat
 
         void OnGUI()
         {
+
+            Walogamejam.UI.GameFont.Apply();
             if (!IsSpawned || !IsOwner || knight == null || Event.current.type != EventType.Repaint ||
                 Walogamejam.UI.UIPointer.PanelOpen || WaveDirector.Instance?.Phase == WavePhase.Defeat) return;
             style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 20, fontStyle = FontStyle.Bold };

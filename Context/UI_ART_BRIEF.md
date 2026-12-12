@@ -6,7 +6,7 @@
 
 - Ana menü, maç oluşturma, maç bulma ve oyun öncesi lobi ekranlarının arka planları, çerçeveleri ve buton görselleri. Lobi karakter kartlarında 3D karakter renderları kullanılacağı için ayrıca portre çizilmez. Oyun logosu çizilmez; başlık Unity metnidir.
 - Soldan açılan stat panelinin arka planı/çerçevesi ve altı basit ikon: max health = kırmızı kalp; health regen = artılı pembe kalp; armor = sarı kalkan; mana = açık mavi damla; strength = kırmızı kılıç; ability power = mor daire. Değer, maliyet ve yükseltme okları Unity tarafından çizilir.
-- Shop ekranının arka planı, ürün kartları, buton/çerçeve parçaları ve ürün sembolleri. İlk teslimde turret sembolü, kilit ve reroll sembolleri çizilir. Bronz/gümüş/altın eklenti satın alma alanları şimdilik üstünde nadirliği yazan üç butondur; ayrı nadirlik sembolleri gerekmez.
+- Dükkân (2026-12-12 roguelike düzen): tahta arka plan (wood2), sol üst Silahlar, sol alt Banka, sağ alt Kumar butonu; silah kartları (gold_paper), kumar kartları (shopUI parşömen), slot makinesi makaraları (şimdilik kodla çizilen koyu kırmızı çerçeve ve yeşil sonuç penceresi; ekip çizimiyle değiştirilebilir), reroll sembolü. Silahlara özel ikonlar henüz yok (kartlarda kategori ikonu kullanılıyor).
 - Üç seçenekli eklenti seçim ekranının arka planı ve kartları. Eklentilerin bireysel sembolleri henüz çizilmez; sembol yeri boş bırakılır. Shop silahları için ileride ayrı 2D çizimler yapılacak; bu teslimde yer tutucu alan yeterli. Sahip olunan eklentiler shop açıkken yan bölümde gösterilir; yok etme × işareti Unity metnidir.
 - Düşmandan yere saçılan altın ve XP parçacıkları için iki ayrı 2D sembol. Her oyuncunun ekranında yerel olarak kameraya dönük görünürler.
 

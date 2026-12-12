@@ -25,6 +25,8 @@ namespace Walogamejam.Network
 
         void OnGUI()
         {
+
+            Walogamejam.UI.GameFont.Apply();
             var nm = NetworkManager.Singleton;
             if (nm == null || IsDuplicate)
                 return;

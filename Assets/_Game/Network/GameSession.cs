@@ -87,6 +87,16 @@ namespace Walogamejam.Network
             return null;
         }
 
+        /// <summary>Main menu "Tek oyunculu": local host without a lobby page; the match starts at once with this pick.</summary>
+        public string StartSinglePlayerMatch(int pick)
+        {
+            var error = StartSinglePlayer();
+            if (error != null) return error;
+            soloPick = Mathf.Clamp(pick, 0, Picks.Length - 1);
+            soloReady = true; // the lobby Update starts the match on the next frame (no countdown in single player)
+            return null;
+        }
+
         /// <summary>Creates an online session over Relay. Returns null on success, else a player-facing error.</summary>
         public async Task<string> HostAsync(bool isPrivate = true)
         {

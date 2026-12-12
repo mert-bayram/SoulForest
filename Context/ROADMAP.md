@@ -33,7 +33,7 @@ Onaylı tam hedefleri ekle; çalışan slice'ı bozacak kapsam büyümesinden ka
 - Turret satın alma, yerleştirme, taşıma, regen ve ortak tamir.
 - Host devri/duraklama, reconnect, durum korunması, banka transferi ve offline sonuç ödülü.
 - Public/Private lobi listesi, kick, hazır kilitleri ve ayrıntılı sonuç/lobi akışları; teslim olma oylaması.
-- Ortak banka, tam shop kilit/reroll akışları ve eklenti içerik genişlemesi.
+- Ortak banka, dükkân silah listesinin (Yakında slotları) ve kumar havuzunun genişlemesi.
 - Karakter açma, kalıcı gelişim çeşitleri, class başına toplam 3 karakter, toplam 3 boss, farklı elite'ler.
 - Özgün düşman itemleri; mantar tutma/yeme/forcefeed gibi mekanikler.
 - Denge, görsel/ses, performans, build paketleme.

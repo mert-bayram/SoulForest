@@ -38,6 +38,8 @@ namespace Walogamejam.Combat
 
         void OnGUI()
         {
+
+            Walogamejam.UI.GameFont.Apply();
             if (Event.current.type != EventType.Repaint) return;
             style ??= new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             bannerStyle ??= new GUIStyle(style) { fontSize = 24 };

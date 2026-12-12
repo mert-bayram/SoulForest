@@ -6,12 +6,12 @@ using Walogamejam.Economy;
 namespace Walogamejam.UI
 {
     /// <summary>What an effect touches, for its small icon in the shop.</summary>
-    internal enum EffectKind { None, Attack, Defense, Ability, Gold, Xp }
+    internal enum EffectKind { None, Attack, Defense, Ability, Gold, Xp, Health, Regen, Bank }
 
     /// <summary>
-    /// Shared look of the shop (IMGUI) and the main menu Kodeks (UI Toolkit): wood panel, paper cards, effect icons,
-    /// tier colours and the text colours. Every screen that shows an augment or an effect takes its colours and its
-    /// rich text from here (EffectRich, DescriptionRich, TierRich), so a new screen gets them too.
+    /// Shared look of the shop (IMGUI) and the main menu Kodeks (UI Toolkit): wood board, paper and parchment cards,
+    /// effect icons and the text colours. Every screen that shows an augment or an effect takes its colours, icons and
+    /// rich text from here (EffectRich, DescriptionRich, KindOf, Icon/IconSprite), so a new screen gets them too.
     /// The drawings have wide transparent margins: each paper is cropped to its own alpha bounds (measured once per
     /// texture) and drawn 9-sliced, so the pin and the torn edges keep their size while the card grows with its text.
     /// </summary>
@@ -23,7 +23,17 @@ namespace Walogamejam.UI
         static readonly Rect ShieldUV = new(.182f, .154f, .636f, .620f);
         static readonly Rect AbilityUV = new(.202f, .155f, .559f, .624f);
         static readonly Rect GoldUV = new(.162f, .239f, .647f, .425f);
-        static readonly Rect XpUV = new(.121f, .138f, .743f, .710f);
+        // UVs below: alpha (>0.5) bounds of the team's 1024² drawings, measured once from the PNGs (v grows upward).
+        static readonly Rect XpUV = new(.197f, .110f, .722f, .817f);       // souls.png
+        static readonly Rect HealthUV = new(.254f, .225f, .514f, .488f);   // heart.png
+        static readonly Rect RegenUV = new(.254f, .225f, .514f, .488f);    // regen.png
+        static readonly Rect BankUV = new(.227f, .215f, .555f, .586f);     // gold_pot.png
+        static readonly Rect ParchmentUV = new(.065f, .172f, .856f, .604f); // shopUI.png
+        static readonly Rect ActionUV = new(.095f, .300f, .821f, .476f);   // button.png
+        internal static readonly Rect MenuPanelUV = new(.136f, .048f, .692f, .900f);  // graveyard.png
+        internal static readonly Rect StoneUV = new(.266f, .353f, .439f, .184f);      // namestone1.png
+        internal static readonly Rect StoneHoverUV = new(.255f, .182f, .465f, .177f); // namestone2.png
+        internal static readonly Rect GoldNameUV = new(.265f, .550f, .433f, .204f);   // goldname.png
 
         // 9-slice borders of a paper, as a share of its cropped content: the pin sits in the top band, the torn edges in the others.
         const float SliceLeft = .10f, SliceRight = .09f, SliceTop = .16f, SliceBottom = .08f;
@@ -32,18 +42,10 @@ namespace Walogamejam.UI
         // ---------- Colours (one place) ----------
 
         public const string PlusHex = "#7CFF7C", MinusHex = "#FF7C7C", KeyHex = "#FFD24A", ValueHex = "#FFFFFF", BodyHex = "#EDE6D6";
-        public static readonly Color PlusColor = new(.486f, 1f, .486f);
-        public static readonly Color MinusColor = new(1f, .486f, .486f);
-        public static readonly Color TeamText = new(1f, .86f, .45f, 1f);
         /// <summary>Dark backing under the text of every card (shop and Kodeks), same opacity everywhere.</summary>
         public static readonly Color TextBacking = new(.055f, .043f, .031f, .80f);
         static readonly Color NegativeIcon = new(1f, .35f, .3f, .9f);
         static readonly Color Shadow = new(0f, 0f, 0f, .9f);
-
-        static readonly string[] TierHexes = { "#E0975A", "#D9DEE4", "#FFD34D" }; // Bronz, Gümüş, Altın
-        public static string TierHex(int tier) => TierHexes[Mathf.Clamp(tier, 0, TierHexes.Length - 1)];
-        public static Color TierColor(int tier) => ColorUtility.TryParseHtmlString(TierHex(tier), out var c) ? c : Color.white;
-        public static string TierRich(int tier) => $"<color={TierHex(tier)}>{AugmentCatalog.Tiers[Mathf.Clamp(tier, 0, AugmentCatalog.Tiers.Length - 1)]}</color>";
 
         // Key labels ([LMB], [E], [T]) and numbers ("+%12", "−8", "2,5 m", "6 sn", "×0,6", "360°").
         // Rich text tags already in the text are matched first and kept as they are.
@@ -66,11 +68,11 @@ namespace Walogamejam.UI
 
         // ---------- IMGUI ----------
 
-        static GUIStyle cardTitle, cardText, richButton;
+        static GUIStyle cardTitle, richButton;
         public static GUIStyle CardTitle => cardTitle ??= new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, richText = true, normal = { textColor = Color.white }, wordWrap = false };
-        public static GUIStyle CardText => cardText ??= new GUIStyle(GUI.skin.label) { fontSize = 14, richText = true, normal = { textColor = Color.white }, wordWrap = false };
         public static GUIStyle RichButton => richButton ??= new GUIStyle(GUI.skin.button) { richText = true };
 
+        /// <summary>Wood board (wood2.png), stretched over the rect. Flat dark fill if the drawing is missing.</summary>
         public static void Panel(Rect rect)
         {
             var art = ShopArt.Get;
@@ -78,14 +80,87 @@ namespace Walogamejam.UI
             else Draw(rect, Texture2D.whiteTexture, new Rect(0, 0, 1, 1), new Color(.07f, .13f, .14f, .97f));
         }
 
-        public static Texture2D ItemPaper => ShopArt.Get != null ? ShopArt.Get.bronzePaper : null;
+        // shopUI.png borders, as a share of its cropped content: the roll on the left, the torn edges on the other sides.
+        const float ParchLeft = .26f, ParchRight = .105f, ParchTop = .19f, ParchBottom = .22f;
+        public const float ParchCardScale = .16f; // card size: a border is this share of its size in the PNG
 
-        // Bronz → bronze_paper, Gümüş → silver_paper, Altın → gold_paper.
-        public static Texture2D AugmentPaper(int tier)
+        /// <summary>Screen size of the parchment borders at a scale (left roll, right, top, bottom): content goes inside them.</summary>
+        public static Vector4 ParchmentBorders(float scale = ParchCardScale)
+        {
+            float w = ParchmentUV.width * 1024, h = ParchmentUV.height * 1024; // the drawing is 1024²
+            return new Vector4(ParchLeft * w * scale, ParchRight * w * scale, ParchTop * h * scale, ParchBottom * h * scale);
+        }
+
+        /// <summary>shopUI parchment 9-sliced to the rect (roll and torn edges keep their size), dimmed by `tint`. Paper colour if missing.</summary>
+        public static void Parchment(Rect rect, Color tint, float scale = ParchCardScale)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            var art = ShopArt.Get;
+            if (art == null || art.shopParchment == null) { Draw(rect, Texture2D.whiteTexture, new Rect(0, 0, 1, 1), new Color(.62f, .52f, .36f) * tint); return; }
+            var old = GUI.color;
+            GUI.color = tint;
+            NineSlice(rect, art.shopParchment, ParchmentUV, new Vector4(ParchLeft, ParchRight, ParchTop, ParchBottom), scale);
+            GUI.color = old;
+        }
+
+        /// <summary>Plain colour rect (frames, backings, reel windows).</summary>
+        public static void Fill(Rect rect, Color color) => Draw(rect, Texture2D.whiteTexture, new Rect(0, 0, 1, 1), color);
+
+        /// <summary>Rect outline of `width` pixels.</summary>
+        public static void Frame(Rect r, Color color, float width)
+        {
+            Fill(new Rect(r.x, r.y, r.width, width), color);
+            Fill(new Rect(r.x, r.yMax - width, r.width, width), color);
+            Fill(new Rect(r.x, r.y + width, width, r.height - 2 * width), color);
+            Fill(new Rect(r.xMax - width, r.y + width, width, r.height - 2 * width), color);
+        }
+
+        // ---------- Action button (button.png): the main buy/pick buttons of the shop ----------
+
+        // Columns of the drawing (u, full texture): the left edge and the eyes block (with the right edge) keep their aspect,
+        // the plain red strip between them stretches, so the eyes are never squashed.
+        const float ActEdgeEnd = .19f, ActStripEnd = .27f;
+        static GUIStyle actionText;
+        static readonly Color ActionIdle = new(.9f, .9f, .9f, 1f), ActionOff = new(.42f, .38f, .38f, .85f);
+
+        public static bool ActionButton(Rect rect, string text, int fontSize = 15)
+        {
+            actionText ??= new GUIStyle(GUI.skin.label)
+            {
+                richText = true, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false,
+                padding = new RectOffset(10, 10, 4, 4), normal = { textColor = Color.white },
+            };
+            actionText.fontSize = fontSize;
+            var content = new GUIContent(text);
+            var art = ShopArt.Get;
+            if (art == null || art.actionButton == null) return GUI.Button(rect, content, RichButton);
+            bool clicked = GUI.Button(rect, GUIContent.none, GUIStyle.none);
+            if (Event.current.type != EventType.Repaint) return clicked;
+            bool hover = GUI.enabled && rect.Contains(Event.current.mousePosition);
+            var tint = !GUI.enabled ? ActionOff : hover ? Color.white : ActionIdle;
+            var uv = ActionUV;
+            float k = rect.height / (uv.height * art.actionButton.height);
+            float edge = (ActEdgeEnd - uv.x) * art.actionButton.width * k;
+            float eyes = (uv.xMax - ActStripEnd) * art.actionButton.width * k;
+            float fit = Mathf.Min(1f, rect.width / (edge + eyes + 4)); // a very narrow button scales the fixed parts down
+            edge *= fit; eyes *= fit;
+            float strip = rect.width - edge - eyes;
+            Draw(new Rect(rect.x, rect.y, edge, rect.height), art.actionButton, Rect.MinMaxRect(uv.x, uv.y, ActEdgeEnd, uv.yMax), tint);
+            Draw(new Rect(rect.x + edge, rect.y, strip, rect.height), art.actionButton, Rect.MinMaxRect(ActEdgeEnd, uv.y, ActStripEnd, uv.yMax), tint);
+            Draw(new Rect(rect.xMax - eyes, rect.y, eyes, rect.height), art.actionButton, Rect.MinMaxRect(ActStripEnd, uv.y, uv.xMax, uv.yMax), tint);
+            // Text on the plain red part when it fits there, else across the whole button (the outline keeps it readable on the eyes).
+            var textRect = new Rect(rect.x, rect.y, edge + strip + eyes * .12f, rect.height);
+            if (actionText.CalcSize(content).x > textRect.width) textRect = rect;
+            ShadowLabel(textRect, content, actionText, GUI.enabled ? Color.white : new Color(.85f, .82f, .8f));
+            return clicked;
+        }
+
+        /// <summary>Paper of a rank (0 bronze, 1 silver, 2 gold_paper). Shop and Kodeks augment cards all use gold (2).</summary>
+        public static Texture2D Paper(int rank)
         {
             var art = ShopArt.Get;
             if (art == null) return null;
-            return tier <= 0 ? art.bronzePaper : tier == 1 ? art.silverPaper : art.goldPaper;
+            return rank <= 0 ? art.bronzePaper : rank == 1 ? art.silverPaper : art.goldPaper;
         }
 
         /// <summary>Paper 9-sliced to the rect, with the dark text backing inside it.</summary>
@@ -97,44 +172,12 @@ namespace Walogamejam.UI
             Draw(new Rect(rect.x + 14, rect.y + 11, rect.width - 28, rect.height - 18), Texture2D.whiteTexture, new Rect(0, 0, 1, 1), TextBacking);
         }
 
-        /// <summary>Shop card row height: every card is at least this tall; extra effect lines and the team warning add to it.</summary>
-        public const float CardBaseHeight = 68, CardLineHeight = 20;
-
-        // A card is a horizontal layout group; its paper is drawn under the content at the rect the group had in the
-        // last repaint (GUILayout only knows a group's rect after it is closed). Ids keep rows apart.
-        static readonly Dictionary<int, Rect> cardRects = new();
-        static GUIStyle cardGroup;
-
-        public static void BeginCard(int id, Texture2D paper, float height)
-        {
-            if (cardRects.TryGetValue(id, out var rect)) Card(rect, paper);
-            cardGroup ??= new GUIStyle { padding = new RectOffset(22, 22, 12, 8), margin = new RectOffset(0, 0, 2, 2) };
-            GUILayout.BeginHorizontal(cardGroup, GUILayout.Height(height));
-        }
-
-        public static void EndCard(int id)
-        {
-            GUILayout.EndHorizontal();
-            if (Event.current.type == EventType.Repaint) cardRects[id] = GUILayoutUtility.GetLastRect();
-        }
-
-        public static GUIContent Reroll(string text)
-        {
-            var icon = ShopArt.Get != null ? ShopArt.Get.reroll : null;
-            return icon != null ? new GUIContent(" " + text, icon) : new GUIContent("Yenile · " + text);
-        }
-
-        /// <summary>Layout label with a dark outline and drop shadow (readable on wood and paper). Rich text is allowed.</summary>
-        public static void Label(string text, GUIStyle style, params GUILayoutOption[] options)
-        {
-            var content = new GUIContent(text);
-            var rect = GUILayoutUtility.GetRect(content, style, options);
-            ShadowLabel(rect, content, style, style.normal.textColor);
-        }
+        /// <summary>Label with a dark outline and drop shadow (readable on wood and paper). Rich text is allowed.</summary>
+        public static void Label(Rect rect, string text, GUIStyle style) => ShadowLabel(rect, new GUIContent(text), style, style.normal.textColor);
 
         static readonly Vector2[] OutlineOffsets = { new(-1, 0), new(1, 0), new(0, -1), new(0, 1), new(1.5f, 1.5f) };
 
-        static void ShadowLabel(Rect rect, GUIContent content, GUIStyle style, Color color)
+        internal static void ShadowLabel(Rect rect, GUIContent content, GUIStyle style, Color color)
         {
             if (Event.current.type != EventType.Repaint) return;
             var old = style.normal.textColor;
@@ -148,61 +191,27 @@ namespace Walogamejam.UI
             style.normal.textColor = old;
         }
 
-        /// <summary>Small "affects the whole team" warning under a [T] augment.</summary>
-        public static void TeamWarning(GUIStyle style)
+        static GUIStyle effectWrap;
+        const float EffectIcon = 18, EffectIconGap = 5, EffectSpacing = 4;
+
+        /// <summary>
+        /// Effects one under the other inside `area`, each with its category icon (costs tinted red), benefits green and
+        /// costs red, wrapped to the width. Returns the height used. Shop Kumar cards; the Kodeks uses the same colours.
+        /// </summary>
+        public static float EffectColumn(Rect area, List<(EffectKind kind, bool negative, string text)> parts, int fontSize = 13)
         {
-            var content = new GUIContent("⚠ Takımı etkiler: bütün oyuncuların dalgası");
-            var rect = GUILayoutUtility.GetRect(content, style);
-            ShadowLabel(rect, content, style, TeamText);
-        }
-
-        const float IconSize = 20, EffectGap = 12;
-
-        static float EffectWidth((EffectKind kind, bool negative, string text) part) =>
-            (part.kind != EffectKind.None ? IconSize : 0) + CardText.CalcSize(new GUIContent(EffectRich(part.text, part.negative))).x + EffectGap;
-
-        /// <summary>Lines the effects take within maxWidth (an effect that would not fit starts a new line).</summary>
-        public static int EffectLines(List<(EffectKind kind, bool negative, string text)> parts, float maxWidth)
-        {
-            int lines = parts.Count > 0 ? 1 : 0;
-            float used = 0;
+            effectWrap ??= new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true, normal = { textColor = Color.white }, padding = new RectOffset(0, 0, 0, 0) };
+            effectWrap.fontSize = fontSize;
+            float y = area.y, textW = area.width - EffectIcon - EffectIconGap;
             foreach (var part in parts)
             {
-                float w = EffectWidth(part);
-                if (used > 0 && used + w > maxWidth) { lines++; used = 0; }
-                used += w;
-            }
-            return lines;
-        }
-
-        /// <summary>Effects with their icons: benefits green, costs red (icon tinted red), wrapped to maxWidth.</summary>
-        public static void Effects(List<(EffectKind kind, bool negative, string text)> parts, float maxWidth)
-        {
-            var style = CardText;
-            GUILayout.BeginHorizontal();
-            float used = 0;
-            foreach (var part in parts)
-            {
-                float w = EffectWidth(part);
-                if (used > 0 && used + w > maxWidth)
-                {
-                    GUILayout.EndHorizontal();
-                    GUILayout.BeginHorizontal();
-                    used = 0;
-                }
-                used += w;
-                if (part.kind != EffectKind.None)
-                {
-                    var iconRect = GUILayoutUtility.GetRect(IconSize, IconSize, GUILayout.Width(IconSize), GUILayout.Height(IconSize));
-                    Icon(iconRect, part.kind, part.negative);
-                }
                 var content = new GUIContent(EffectRich(part.text, part.negative));
-                var rect = GUILayoutUtility.GetRect(content, style);
-                ShadowLabel(rect, content, style, Color.white);
-                GUILayout.Space(EffectGap);
+                float h = Mathf.Max(EffectIcon, effectWrap.CalcHeight(content, textW));
+                Icon(new Rect(area.x, y + 1, EffectIcon, EffectIcon), part.kind, part.negative);
+                ShadowLabel(new Rect(area.x + EffectIcon + EffectIconGap, y, textW, h), content, effectWrap, Color.white);
+                y += h + EffectSpacing;
             }
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
+            return y - area.y;
         }
 
         public static void Icon(Rect rect, EffectKind kind, bool negative)
@@ -216,6 +225,9 @@ namespace Walogamejam.UI
                 EffectKind.Ability => (art.abilityIcon, AbilityUV),
                 EffectKind.Gold => (art.goldIcon, GoldUV),
                 EffectKind.Xp => (art.xpIcon, XpUV),
+                EffectKind.Health => (art.healthIcon, HealthUV),
+                EffectKind.Regen => (art.regenIcon, RegenUV),
+                EffectKind.Bank => (art.bankIcon, BankUV),
                 _ => (null, default(Rect)),
             };
             if (tex == null) return;
@@ -227,8 +239,9 @@ namespace Walogamejam.UI
             Draw(fit, tex, uv, negative ? NegativeIcon : Color.white);
         }
 
-        // Icon by category: attack/damage/attack speed (and enemies, turrets) → sword; health/armor/evasion/lifesteal → shield;
-        // mana/spell/ability/cooldown (and movement) → ability; gold → coin; XP/level → orb.
+        // Icon by category: attack/damage/attack speed (and enemies, turrets) → sword; max health, lifesteal, health on hit → heart;
+        // health per second → regen; armor/resistance/evasion → shield; mana/spell/ability/cooldown (and movement) → ability;
+        // gold → coin; gold for the whole team → bank pot; XP/level → souls.
         public static EffectKind KindOf(AugStat stat) => stat switch
         {
             AugStat.Attack or AugStat.Tempo or AugStat.Range or AugStat.Close or AugStat.Distant or AugStat.Desperate
@@ -236,44 +249,37 @@ namespace Walogamejam.UI
                 or AugStat.MeleeSize or AugStat.TurretRate or AugStat.TurretBlast or AugStat.EnemyHealth or AugStat.EnemyCount
                 or AugStat.EliteExtra or AugStat.NextWaveHealth or AugStat.NextWaveCount or AugStat.Swap
                 or AugStat.ArrowNova or AugStat.ArrowBlast or AugStat.ArrowBounce or AugStat.Multishot or AugStat.ArrowDamage => EffectKind.Attack,
-            AugStat.Health or AugStat.Siphon or AugStat.Regen or AugStat.Ward or AugStat.HealthPct or AugStat.Armor
-                or AugStat.Lifesteal or AugStat.Evasion or AugStat.ManaBurn or AugStat.BloodRisk or AugStat.LightningSelf => EffectKind.Defense,
-            AugStat.Gold or AugStat.GoldNow or AugStat.GoldLoseAll or AugStat.TeamGold or AugStat.TurretPrice
+            AugStat.Health or AugStat.HealthPct or AugStat.Siphon or AugStat.Lifesteal => EffectKind.Health,
+            AugStat.Regen => EffectKind.Regen,
+            AugStat.Ward or AugStat.Armor or AugStat.Evasion or AugStat.ManaBurn or AugStat.BloodRisk or AugStat.LightningSelf => EffectKind.Defense,
+            AugStat.TeamGold => EffectKind.Bank,
+            AugStat.Gold or AugStat.GoldNow or AugStat.GoldLoseAll or AugStat.TurretPrice
                 or AugStat.ItemPrice or AugStat.RareDrop => EffectKind.Gold,
             AugStat.XP or AugStat.LevelNow => EffectKind.Xp,
             _ => EffectKind.Ability, // mana, abilities (lightning, fireballs, star, tornado), cooldowns, movement, dash, jumps, stat shuffle
         };
 
-        // Shop item effect text ("+%15 normal saldırı, −5 azami mana"): one part per comma, kind from its words.
-        public static EffectKind KindOf(string part)
-        {
-            string p = part.ToLowerInvariant();
-            if (p.Contains("altın") || p.Contains("fiyat")) return EffectKind.Gold;
-            if (p.Contains("xp") || p.Contains("level")) return EffectKind.Xp;
-            if (p.Contains("saldırı") || p.Contains("hasar")) return EffectKind.Attack;
-            if (p.Contains("mana") || p.Contains("yetenek")) return EffectKind.Ability;
-            if (p.Contains(" can") || p.Contains("zırh") || p.Contains("direnç") || p.Contains("kalkan")) return EffectKind.Defense;
-            return EffectKind.None;
-        }
-
-        public static List<(EffectKind, bool, string)> ItemEffects(string effects)
-        {
-            var list = new List<(EffectKind, bool, string)>();
-            foreach (var raw in effects.Split(','))
-            {
-                var part = raw.Trim();
-                if (part.Length == 0) continue;
-                list.Add((KindOf(" " + part), part.StartsWith("−") || part.StartsWith("-"), part));
-            }
-            return list;
-        }
-
         public static List<(EffectKind, bool, string)> AugmentEffects(Augment card)
         {
             var list = new List<(EffectKind, bool, string)>();
-            foreach (var e in card.Effects) list.Add((KindOf(e.Stat), e.Negative, e.Text));
+            foreach (var e in card.Effects) list.Add((KindOf(e.Stat), e.Negative, EffectText(e)));
             return list;
         }
+
+        /// <summary>Effect text as every screen shows it: [T] for whole-team effects, (anlık) for one-time effects.</summary>
+        public static string EffectText(AugEffect e) =>
+            e.Text + (e.Team ? "  [T]" : "") + (e.Instant && !e.Text.Contains("anlık") ? "  (anlık)" : "");
+
+        /// <summary>Category of a card for grouping (Kodeks) — Saldırı, Savunma, Yetenek or Ekonomi — from its first benefit.</summary>
+        public static string GroupOf(Augment card) => CategoryOf(card) switch
+        {
+            EffectKind.Attack => "Saldırı",
+            EffectKind.Defense or EffectKind.Health or EffectKind.Regen => "Savunma",
+            EffectKind.Gold or EffectKind.Xp or EffectKind.Bank => "Ekonomi",
+            _ => "Yetenek",
+        };
+
+        public static readonly string[] Groups = { "Saldırı", "Savunma", "Yetenek", "Ekonomi" };
 
         // ---------- Paper crop: each texture measured from its own alpha ----------
 
@@ -328,16 +334,20 @@ namespace Walogamejam.UI
             return new Rect(x0 / (float)size, y0 / (float)size, (x1 - x0 + 1) / (float)size, (y1 - y0 + 1) / (float)size);
         }
 
-        static void NineSlice(Rect rect, Texture tex, Rect uv)
+        static void NineSlice(Rect rect, Texture tex, Rect uv) =>
+            NineSlice(rect, tex, uv, new Vector4(SliceLeft, SliceRight, SliceTop, SliceBottom), SliceScale);
+
+        // borders: left, right, top, bottom as a share of the cropped content; scale: screen size of a border vs. its PNG size.
+        static void NineSlice(Rect rect, Texture tex, Rect uv, Vector4 borders, float scale)
         {
             float contentW = uv.width * tex.width, contentH = uv.height * tex.height;
-            float l = Mathf.Min(SliceLeft * contentW * SliceScale, rect.width * .3f), r = Mathf.Min(SliceRight * contentW * SliceScale, rect.width * .3f);
-            float t = Mathf.Min(SliceTop * contentH * SliceScale, rect.height * .45f), b = Mathf.Min(SliceBottom * contentH * SliceScale, rect.height * .3f);
+            float l = Mathf.Min(borders.x * contentW * scale, rect.width * .3f), r = Mathf.Min(borders.y * contentW * scale, rect.width * .3f);
+            float t = Mathf.Min(borders.z * contentH * scale, rect.height * .45f), b = Mathf.Min(borders.w * contentH * scale, rect.height * .3f);
             float[] dx = { rect.x, rect.x + l, rect.xMax - r, rect.xMax };
             float[] dy = { rect.y, rect.y + t, rect.yMax - b, rect.yMax };
             // UV v grows upward: the top band of the screen is the top of the uv rect.
-            float[] ux = { uv.x, uv.x + uv.width * SliceLeft, uv.xMax - uv.width * SliceRight, uv.xMax };
-            float[] vy = { uv.yMax, uv.yMax - uv.height * SliceTop, uv.y + uv.height * SliceBottom, uv.y };
+            float[] ux = { uv.x, uv.x + uv.width * borders.x, uv.xMax - uv.width * borders.y, uv.xMax };
+            float[] vy = { uv.yMax, uv.yMax - uv.height * borders.z, uv.y + uv.height * borders.w, uv.y };
             for (int i = 0; i < 3; i++)
                 for (int j = 0; j < 3; j++)
                 {
@@ -365,10 +375,18 @@ namespace Walogamejam.UI
 
         public static Sprite WoodSprite => ShopArt.Get != null ? Cropped(ShopArt.Get.wood, WoodUV) : null;
 
-        /// <summary>Paper of a tier cropped to its own alpha, with 9-slice borders (UI Toolkit slices it; scale in USS).</summary>
-        public static Sprite PaperSprite(int tier)
+        /// <summary>A texture cropped to uv, with 9-slice borders given as a share of the cropped size (left, right, top, bottom).</summary>
+        public static Sprite SlicedSprite(Texture2D tex, Rect uv, float left, float right, float top, float bottom)
         {
-            var tex = AugmentPaper(tier);
+            if (tex == null) return null;
+            float w = uv.width * tex.width, h = uv.height * tex.height;
+            return Cropped(tex, uv, new Vector4(left * w, bottom * h, right * w, top * h)); // Sprite border: left, bottom, right, top
+        }
+
+        /// <summary>Paper of a rank cropped to its own alpha, with 9-slice borders (UI Toolkit slices it; scale in USS).</summary>
+        public static Sprite PaperSprite(int rank)
+        {
+            var tex = Paper(rank);
             if (tex == null) return null;
             var uv = PaperUV(tex);
             float w = uv.width * tex.width, h = uv.height * tex.height;
@@ -386,11 +404,14 @@ namespace Walogamejam.UI
                 EffectKind.Ability => Cropped(art.abilityIcon, AbilityUV),
                 EffectKind.Gold => Cropped(art.goldIcon, GoldUV),
                 EffectKind.Xp => Cropped(art.xpIcon, XpUV),
+                EffectKind.Health => Cropped(art.healthIcon, HealthUV),
+                EffectKind.Regen => Cropped(art.regenIcon, RegenUV),
+                EffectKind.Bank => Cropped(art.bankIcon, BankUV),
                 _ => null,
             };
         }
 
-        /// <summary>A card's category: the kind of its first benefit (sword / shield / ability; coin or orb for economy cards).</summary>
+        /// <summary>A card's category: the kind of its first benefit (sword / heart / shield / ability; coin, pot or souls for economy cards).</summary>
         public static EffectKind CategoryOf(Augment card)
         {
             foreach (var e in card.Effects)

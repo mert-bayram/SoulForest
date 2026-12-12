@@ -6,18 +6,24 @@
         <ui:ScrollView class="main-menu__panel">
             <ui:Label name="title" text="Walogamejam" class="label main-menu__title" />
             <ui:VisualElement name="home">
-                <ui:TextField name="nickname" label="Oyuncu adı" max-length="16" class="main-menu__field" />
+                <ui:TextField name="nickname" label="Oyuncu adı" max-length="16" class="main-menu__field name-field" />
+                <ui:Button name="play-page" text="Oyna" class="button primary" />
+                <ui:Button name="codex-page" text="Kodeks" class="button" />
+                <ui:Button name="keys-page" text="Ayarlar" class="button" />
+                <ui:Button name="quit-button" text="Çıkış" class="button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="play">
+                <ui:VisualElement class="row pick-row">
+                    <ui:Label text="Karakter" class="slot pick-label" />
+                    <ui:Button name="solo-pick" class="button pick-button" />
+                </ui:VisualElement>
                 <ui:Button name="single-button" text="Tek oyunculu" class="button primary" />
-                <ui:VisualElement class="menu-pair">
-                    <ui:Button name="create-page" text="Maç oluştur" class="button" />
-                    <ui:Button name="find-page" text="Maç bul" class="button" />
-                </ui:VisualElement>
-                <ui:VisualElement class="menu-secondary">
-                    <ui:Button name="progress-page" text="Kalıcı gelişim" class="button" />
-                    <ui:Button name="codex-page" text="Kodeks" class="button" />
-                    <ui:Button name="keys-page" text="Ayarlar" class="button" />
-                    <ui:Button name="quit-button" text="Çıkış" class="button" />
-                </ui:VisualElement>
+                <ui:Button name="multi-page" text="Çok oyunculu" class="button" />
+                <ui:Button name="progress-page" text="Kalıcı gelişim" class="button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="multi">
+                <ui:Button name="create-page" text="Maç oluştur" class="button primary" />
+                <ui:Button name="find-page" text="Maça gir" class="button" />
             </ui:VisualElement>
             <ui:VisualElement name="create">
                 <ui:Toggle name="private" label="Özel oda (yalnızca kodla)" />
@@ -25,10 +31,17 @@
                 <ui:Button name="host-button" text="Lobiyi oluştur" class="button primary" />
             </ui:VisualElement>
             <ui:VisualElement name="find">
-                <ui:TextField name="join-code" label="Oda kodu" />
-                <ui:Button name="join-button" text="Kodla katıl" class="button" />
-                <ui:Button name="refresh" text="Açık maçları yenile" class="button" />
-                <ui:VisualElement name="rooms" />
+                <ui:Label text="Kodla gir" class="section" />
+                <ui:VisualElement class="row code-row">
+                    <ui:TextField name="join-code" max-length="12" class="code-field" />
+                    <ui:Button name="join-button" text="Katıl" class="button code-join" />
+                </ui:VisualElement>
+                <ui:VisualElement class="row rooms-head">
+                    <ui:Label text="Açık maçlar" class="section rooms-title" />
+                    <ui:Button name="refresh" text="Yenile" class="button rooms-refresh" />
+                </ui:VisualElement>
+                <ui:VisualElement name="rooms" class="rooms" />
+                <ui:Label name="rooms-empty" text="Açık maç yok" class="slot rooms-empty" />
             </ui:VisualElement>
             <ui:VisualElement name="lobby">
                 <ui:Button name="copy" class="button" />

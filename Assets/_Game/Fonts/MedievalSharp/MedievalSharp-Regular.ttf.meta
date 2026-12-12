@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 37844d08ca3e948dfb0f1482b9192452
+guid: a3e4119e743b4424983988fc0a1a1ba7
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Cinzel
+  - MedievalSharp
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

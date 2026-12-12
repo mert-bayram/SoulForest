@@ -25,10 +25,10 @@ namespace Walogamejam.Enemies
                 "En yakın ayaktaki oyuncuyu kovalar; turuncu uyarı renginden sonra yakından vurur."),
             new("Menzilli", RangedFromWave, "Normal grupların yaklaşık üçte biri",
                 "8–13 m mesafede durur; uyarıdan sonra yavaş, görünür bir mermi atar. Dash ile mermiden kaçılır."),
-            new("Elite", EliteFromWave, "Her dalgada 1 (oyuncu sayısıyla artar; Kurt Çağrısı ile 1. dalgadan)",
+            new("Elite", EliteFromWave, "Boss dalgaları dışında her dalgada 1 (oyuncu sayısıyla artar; Kurt Çağrısı ile 1. dalgadan)",
                 "Hücum menziline yürür, yönünü kilitleyip düz çizgide hücum eder, çarptığı oyuncuya vurur. Ölünce rastgele bir sınıfın başlangıç silahını düşürür."),
-            new("Boss", BossEvery, $"Her {BossEvery}. dalganın başında",
-                "Büyük, dayanıklı, hızlı yakın dövüşçü; uzun uyarıyla ağır vurur. Üstünde can çubuğu görünür. Normal düşmanlar ondan sonra gelir."),
+            new("Boss", BossEvery, $"Her {BossEvery}. dalgada tek başına",
+                "Büyük, dayanıklı, hızlı yakın dövüşçü; uzun uyarıyla ağır vurur. Üstünde can çubuğu görünür. Ölünce dalga hemen biter ve yerdeki bütün altın ve ruhlar toplanır."),
         };
     }
 }

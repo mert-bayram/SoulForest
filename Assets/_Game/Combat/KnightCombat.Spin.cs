@@ -69,7 +69,7 @@ namespace Walogamejam.Combat
         {
             Vector3 origin = transform.position + Vector3.up * 1.0f;
             float radius = spinRadius * AugScale(AugStat.Range) * MeleeScale;
-            float damage = spinTickDamage * abilityMultiplier * (ShieldActive ? .8f : 1f);
+            float damage = spinTickDamage * abilityMultiplier * WeaponAbilityFactor * (ShieldActive ? .8f : 1f);
             var struck = new HashSet<Component>();
             bool connected = false;
             foreach (var hit in Physics.OverlapSphere(origin, radius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))

@@ -54,7 +54,6 @@ namespace Walogamejam.UI
             }
 
             if (director.Phase != WavePhase.Preparation || Walogamejam.Turrets.TurretPlacer.LocalBusy) shopOpen = false; // placing a turret closes the shop
-            else if (Walogamejam.Economy.PlayerWallet.Local?.Choosing == true) shopOpen = true;
             else if (stats.IsPressed()) shopOpen = false;
             else if (shop.WasPressedThisFrame()) shopOpen = !shopOpen;
             SetOpen(stats.IsPressed() || shopOpen);
@@ -86,6 +85,8 @@ namespace Walogamejam.UI
 
         void OnGUI()
         {
+
+            GameFont.Apply();
             var director = WaveDirector.Instance;
             if (director == null || !director.IsSpawned) return;
             center ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, fontSize = 20, fontStyle = FontStyle.Bold };

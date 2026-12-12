@@ -21,4 +21,14 @@ MonoBehaviour:
   abilityIcon: {fileID: 2800000, guid: 11f7f5d7b34938b40832c59bf26058c8, type: 3}
   reroll: {fileID: 2800000, guid: 6eadf0fedd58ee345a4cc397c7334f5c, type: 3}
   goldIcon: {fileID: 2800000, guid: c31d9e8be1564531a20a911c95a2e682, type: 3}
-  xpIcon: {fileID: 2800000, guid: 138d0dd3eb027274e8c4adfdf6f24f82, type: 3}
+  xpIcon: {fileID: 2800000, guid: 0870313d57d8faf48b32fc1250eb0c35, type: 3}
+  healthIcon: {fileID: 2800000, guid: fbd2d377f3890034f89a888fe42467ed, type: 3}
+  regenIcon: {fileID: 2800000, guid: 98c97e16cdc41004a8be7403b7ee96f9, type: 3}
+  bankIcon: {fileID: 2800000, guid: ae64af3e5bd626349b7a09d17f42136a, type: 3}
+  shopParchment: {fileID: 2800000, guid: 909395e3f362be14a9666c4bc6b0aa10, type: 3}
+  actionButton: {fileID: 2800000, guid: 3b0aef487b54e474ca8ed8a9b70db2c9, type: 3}
+  menuPanel: {fileID: 2800000, guid: eed552b6dbcf56c4489a9dc583c49587, type: 3}
+  stoneButton: {fileID: 2800000, guid: df19e4e580bb72649bae340259541349, type: 3}
+  stoneButtonHover: {fileID: 2800000, guid: 427ee2a7252d1bb4ba6b64abd15db60f, type: 3}
+  goldButton: {fileID: 2800000, guid: 094e914748529c84d8f4088c7e4cdcf8, type: 3}
+  font: {fileID: 12800000, guid: a3e4119e743b4424983988fc0a1a1ba7, type: 3}

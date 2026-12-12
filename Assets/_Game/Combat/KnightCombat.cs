@@ -310,8 +310,8 @@ namespace Walogamejam.Combat
             var struck = new HashSet<Component>();
             bool katanaHeavy = heavy && UsesKatana;
             float baseDmg = heavy
-                ? (katanaHeavy ? SlamDamage * KatanaStrikeScale * KatanaDamageMultiplier : SlamDamage)
-                : SwingDamage * KatanaDamageMultiplier;
+                ? (katanaHeavy ? SlamDamage * KatanaStrikeScale : SlamDamage) * WeaponAbilityFactor
+                : SwingDamage * WeaponAttackFactor; // shop upgrades (Sv.1→5) of the held weapon
             float damage = baseDmg * (ShieldActive ? .8f : 1f);
             bool connected = false;
             foreach (var hit in hits)

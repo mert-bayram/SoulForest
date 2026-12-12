@@ -260,6 +260,8 @@ namespace Walogamejam.Turrets
 
         void OnGUI()
         {
+
+            Walogamejam.UI.GameFont.Apply();
             if (!IsOwner || !IsSpawned || Walogamejam.UI.UIPointer.PanelOpen) return;
             string text = null;
             if (Busy)

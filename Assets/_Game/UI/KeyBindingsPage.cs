@@ -70,6 +70,8 @@ namespace Walogamejam.UI
 
         // Leaving the page aborts a pending rebind (the action is re-enabled in Finish).
         public void Cancel() => operation?.Cancel();
+        /// <summary>A rebind is waiting for a key (ESC then cancels it rather than leaving the page).</summary>
+        public bool Listening => operation != null;
 
         static bool IsKeyboardMouse(InputBinding binding)
         {

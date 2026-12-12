@@ -27,6 +27,8 @@ namespace Walogamejam.UI
 
         void OnGUI()
         {
+
+            GameFont.Apply();
             if (Event.current.type != EventType.Repaint) return;
             var director = WaveDirector.Instance;
             if (director == null || !director.IsSpawned || director.Wave == 0) return;
@@ -67,6 +69,11 @@ namespace Walogamejam.UI
             {
                 var banRect = new Rect(0, h * .24f, w, 64f * s);
                 DrawShadow(banRect, "SEVİYE ATLADIN", banner, Srgb(1f, 0.85f, 0.34f));
+            }
+            if (Time.unscaledTime < WaveDirector.BossDefeatedUntil)
+            {
+                var bossRect = new Rect(0, h * .33f, w, 64f * s);
+                DrawShadow(bossRect, "BOSS YENİLDİ", banner, Srgb(0.86f, 0.56f, 1f));
             }
             GUI.color = saved;
         }

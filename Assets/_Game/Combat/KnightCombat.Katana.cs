@@ -6,18 +6,12 @@ using Walogamejam.Network;
 
 namespace Walogamejam.Combat
 {
-    // Shop-purchasable, upgradable Katana (Knight weapon, WeaponKind.Katana):
-    // - Purchased from the PreparationShop "Silahlar" tab (400 gold, shared bank supported) and equipped immediately.
-    // - Upgradable from level 1 to 5 in the shop: each level boosts katana normal/close damage (+20%), slash wave
-    //   damage (+25%), wave range (+0.8m) and wave half-width (+0.25m).
-    // - E ability: hold E to lay the blade right and charge (or quick-tap), release for a sudden lower-left diagonal
-    //   strike that sends a wide slash wave along the terrain. Host authoritative; every peer draws the wave locally.
+    // Knight Katana (WeaponKind.Katana), sold in the shop's Silahlar tab (KnightCombat.WeaponShop.cs: price, Sv.1→5 upgrades).
+    // E ability: hold E to lay the blade right and charge (or quick-tap), release for a sudden lower-left diagonal
+    // strike that sends a wide slash wave along the terrain. Host authoritative; every peer draws the wave locally.
+    // Upgrades: the shared attack/E factors, plus wave range and half-width per level (Inspector, WeaponShop header).
     public partial class KnightCombat
     {
-        public const int KatanaBuyPrice = 400;
-        public const int MaxKatanaLevel = 5;
-        static readonly int[] KatanaUpgradePrices = { 350, 550, 800, 1100 };
-
         [Header("Katana charged strike (E)")]
         [Tooltip("Additive URP Unlit material of the slash wave (Assets/_Game/Weapons/Effects/KatanaSlashWave.mat).")]
         [SerializeField] Material slashWaveMaterial;
@@ -37,7 +31,6 @@ namespace Walogamejam.Combat
         [SerializeField, Min(0)] float waveHeight = 1.0f;
 
         readonly NetworkVariable<double> chargeStarted = new(-1);
-        readonly NetworkVariable<int> katanaLevel = new(0);
         float strikeCharge;  // host: charge of the pending strike
         bool localCharging;  // owner: E is held and a charge request was sent
 
@@ -52,43 +45,20 @@ namespace Walogamejam.Combat
 
         bool UsesKatana => Character == CharacterClass.Knight && HasWeapon && weapon.Value == WeaponKind.Katana;
         public bool HoldingKatana => IsSpawned && UsesKatana;
-        public int KatanaLevel => katanaLevel.Value;
-        public int NextKatanaUpgradePrice => katanaLevel.Value >= 1 && katanaLevel.Value < MaxKatanaLevel ? KatanaUpgradePrices[katanaLevel.Value - 1] : -1;
-        public float KatanaDamageMultiplier => UsesKatana && katanaLevel.Value > 1 ? 1f + (katanaLevel.Value - 1) * 0.20f : 1f;
-        public float KatanaWaveDamageMultiplier => katanaLevel.Value > 1 ? 1f + (katanaLevel.Value - 1) * 0.25f : 1f;
-        public float KatanaWaveRange => (waveRange + Mathf.Max(0, katanaLevel.Value - 1) * 0.8f) * AugScale(AugStat.Range);
-        public float KatanaWaveHalfWidth => waveHalfWidth + Mathf.Max(0, katanaLevel.Value - 1) * 0.25f;
+        int KatanaSteps => Mathf.Max(0, WeaponLevel(WeaponKind.Katana) - 1);
+        public float KatanaWaveRange => (waveRange + KatanaSteps * katanaRangePerLevel) * AugScale(AugStat.Range);
+        public float KatanaWaveHalfWidth => waveHalfWidth + KatanaSteps * katanaWidthPerLevel;
 
         public bool KatanaCharging => IsSpawned && chargeStarted.Value >= 0;
         public float KatanaCharge => KatanaCharging ? Mathf.Clamp01((float)(Now - chargeStarted.Value) / katanaFullCharge) : 0;
         float KatanaStrikeScale => Mathf.Lerp(katanaStrikeScale.x, katanaStrikeScale.y, strikeCharge);
 
-        // Host only: called on match reset (PlayerWallet.ServerReset).
-        public void ServerResetKatana()
+        // Host only: called on match reset (PlayerWallet.ServerReset): weapons owned again from the start, no charge.
+        public void ServerResetWeaponShop()
         {
             if (!IsServer) return;
-            katanaLevel.Value = 0;
+            ServerResetWeapons();
             chargeStarted.Value = -1;
-        }
-
-        // Shop (PreparationShop "Silahlar" tab): Knight buys Katana (directly equipped) or upgrades held Katana (Lv.1..5).
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        public void BuyOrUpgradeKatanaRpc()
-        {
-            if (!PlayerProgression.SpendingOpen || Character != CharacterClass.Knight || IsDown || SlamLocked || KatanaCharging || Spinning || pendingImpact) return;
-            if (wallet == null) return;
-            if (weapon.Value != WeaponKind.Katana)
-            {
-                if (!wallet.ServerSpendWithBank(wallet.ScalePrice(KatanaBuyPrice, AugStat.ItemPrice))) return;
-                if (weapon.Value != WeaponKind.None) ServerDropWeapon();
-                weapon.Value = WeaponKind.Katana;
-                if (katanaLevel.Value < 1) katanaLevel.Value = 1;
-                slamReady.Value = Now; // fresh shop weapon starts ready
-                return;
-            }
-            int price = NextKatanaUpgradePrice;
-            if (price < 0 || !wallet.ServerSpendWithBank(wallet.ScalePrice(price, AugStat.ItemPrice))) return;
-            katanaLevel.Value++;
         }
 
         // Owner, every frame with the cursor locked while holding Katana. Quick tap and hold-and-release both fire.
@@ -184,7 +154,7 @@ namespace Walogamejam.Combat
             float maxRange = KatanaWaveRange;
             float range = MeasureWaveRange(origin, forward, maxRange);
             float halfWidth = KatanaWaveHalfWidth;
-            float damage = waveDamage * abilityMultiplier * KatanaWaveDamageMultiplier *
+            float damage = waveDamage * abilityMultiplier * WeaponAbilityFactor *
                            Mathf.Lerp(waveChargeScale.x, waveChargeScale.y, strikeCharge) * (ShieldActive ? .8f : 1f);
             slashWaves.Add(new SlashWave
             {
