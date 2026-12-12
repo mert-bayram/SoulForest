@@ -57,6 +57,7 @@ namespace Walogamejam.Combat
 
         void Impact()
         {
+            Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.GrimoireStarImpact, to);
             if (impactPrefab != null)
             {
                 var burst = Instantiate(impactPrefab, to + Vector3.up * .1f, Quaternion.identity);

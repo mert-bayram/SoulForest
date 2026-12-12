@@ -1,0 +1,375 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85c3139c3404f494394b32324ac0011b, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Audio.SoundLibrary
+  musicFadeSeconds: 1.5
+  sounds:
+  - name: DoubleswordAttack
+    id: 0
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: KatanaAttack
+    id: 1
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: ShortbowShot
+    id: 2
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: StarwandBolt
+    id: 3
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: GrimoireStarFall
+    id: 4
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: GrimoireStarImpact
+    id: 5
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 60
+    minInterval: 0.04
+  - name: StaffBolt
+    id: 6
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: KnightQ
+    id: 7
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: KnightE
+    id: 8
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: MageQ
+    id: 9
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: MageE
+    id: 10
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: ArcherQ
+    id: 11
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: ArcherE
+    id: 12
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: MeleeHit
+    id: 13
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: MeleeDeath
+    id: 14
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: MeleeWarning
+    id: 15
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: RangedHit
+    id: 16
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: RangedDeath
+    id: 17
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: RangedWarning
+    id: 18
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: EliteHit
+    id: 19
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: EliteDeath
+    id: 20
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: EliteWarning
+    id: 21
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: BossHit
+    id: 22
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: BossDeath
+    id: 23
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 60
+    minInterval: 0.04
+  - name: BossWarning
+    id: 24
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 60
+    minInterval: 0.04
+  - name: PlayerHurt
+    id: 25
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: PlayerDown
+    id: 26
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: PlayerRevive
+    id: 27
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: GoldPickup
+    id: 28
+    clips: []
+    volume: 0.6
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 20
+    minInterval: 0.06
+  - name: XpPickup
+    id: 29
+    clips: []
+    volume: 0.6
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 20
+    minInterval: 0.06
+  - name: LevelUp
+    id: 30
+    clips: []
+    volume: 1
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: ShopBuy
+    id: 31
+    clips: []
+    volume: 1
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: WaveStart
+    id: 32
+    clips: []
+    volume: 1
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: WaveEnd
+    id: 33
+    clips: []
+    volume: 1
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: BossIntro
+    id: 34
+    clips: []
+    volume: 1
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: TurretFire
+    id: 35
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: TurretBreak
+    id: 36
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: UiClick
+    id: 37
+    clips: []
+    volume: 1
+    pitch: {x: 1, y: 1}
+    spatial: 0
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  music:
+  - name: MainMenu
+    id: 0
+    clip: {fileID: 0}
+    volume: 0.6
+  - name: Match
+    id: 1
+    clip: {fileID: 0}
+    volume: 0.6
+  - name: BossWave
+    id: 2
+    clip: {fileID: 0}
+    volume: 0.6
+  - name: Defeat
+    id: 3
+    clip: {fileID: 0}
+    volume: 0.6

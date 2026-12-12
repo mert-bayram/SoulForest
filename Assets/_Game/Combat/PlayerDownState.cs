@@ -196,6 +196,7 @@ namespace Walogamejam.Combat
                 ghostCamera = new GameObject("Ghost camera").AddComponent<Camera>();
                 ghostCamera.transform.SetParent(ghost, false);
                 ghostCamera.gameObject.AddComponent<AudioListener>();
+                ghostCamera.fieldOfView = Walogamejam.UI.GameSettings.Fov;
             }
             ghost.gameObject.SetActive(false);
         }
@@ -232,7 +233,8 @@ namespace Walogamejam.Combat
                      && Mouse.current.leftButton.wasPressedThisFrame && !Walogamejam.UI.UIPointer.IsOverUI) LockCursor(true);
             if (Cursor.lockState != CursorLockMode.Locked) return;
 
-            var delta = lookAction.ReadValue<Vector2>() * ghostSensitivity;
+            if (ghostCamera != null) ghostCamera.fieldOfView = Walogamejam.UI.GameSettings.Fov;
+            var delta = lookAction.ReadValue<Vector2>() * (ghostSensitivity * Walogamejam.UI.GameSettings.MouseSensitivity);
             yaw += delta.x;
             pitch = Mathf.Clamp(pitch - delta.y, -89, 89);
             var rotation = Quaternion.Euler(pitch, yaw, 0);

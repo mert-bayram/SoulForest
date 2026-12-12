@@ -11,6 +11,7 @@ namespace Walogamejam.Enemies
         Transform target;
         float born, flyStart, speed;
         bool flying;
+        LootKind kind;
         static Camera viewer;
         static int viewerFrame = -1;
 
@@ -47,6 +48,7 @@ namespace Walogamejam.Enemies
             renderer.sharedMaterial = material;
             renderer.receiveShadows = false;
             var orb = go.AddComponent<LootOrb>();
+            orb.kind = kind;
             orb.origin = origin + Vector3.up * .5f;
             orb.landing = landing;
             orb.born = Time.time;
@@ -80,7 +82,11 @@ namespace Walogamejam.Enemies
                 speed += 30f * Time.deltaTime;
                 var goal = target.position + Vector3.up;
                 transform.position = Vector3.MoveTowards(transform.position, goal, speed * Time.deltaTime);
-                if ((transform.position - goal).sqrMagnitude < .09f) Destroy(gameObject);
+                if ((transform.position - goal).sqrMagnitude < .09f)
+                {
+                    Walogamejam.Audio.AudioManager.Play(kind == LootKind.Gold ? Walogamejam.Audio.SoundId.GoldPickup : Walogamejam.Audio.SoundId.XpPickup, goal);
+                    Destroy(gameObject);
+                }
                 return;
             }
             float t = (Time.time - born) / ScatterTime;

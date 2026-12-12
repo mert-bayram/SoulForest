@@ -108,6 +108,7 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.ClientsAndHost)]
         void StarFallRpc(Vector3 from, Vector3 point, double started, float fallSeconds)
         {
+            Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.GrimoireStarFall, point);
             castStarted = started;
             refilling = false;
             if (grimoireAnimator != null && grimoireAnimator.isActiveAndEnabled) grimoireAnimator.SetTrigger(CastTrigger);

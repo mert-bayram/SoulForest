@@ -8,6 +8,12 @@ namespace Walogamejam.UI
         enum Page { Items, Weapons, Augments, Bank }
         static Page page;
         static GUIStyle title, description;
+        static System.Action afterPass;
+
+        // A host runs its own RPCs at once, so a button that sent one would change the lists (offers, augment choices)
+        // this same OnGUI pass is still drawing. Buttons queue the RPC here; it is sent once the pass has finished
+        // (layout groups closed), and the button's caller returns so nothing else is pressed in the same pass.
+        internal static void AfterPass(System.Action send) => afterPass ??= send;
         public static void Draw()
         {
             var wallet = PlayerWallet.Local;
@@ -50,11 +56,11 @@ namespace Walogamejam.UI
                     GUILayout.EndVertical();
                     int price=PlayerWallet.Price(o.Item);
                     GUI.enabled=wallet.Spendable>=price;
-                    if (GUILayout.Button(BuyLabel(wallet, "Al", price), GUILayout.Height(38), GUILayout.Width(190))) wallet.ChangeOfferRpc(i,o.Revision,OfferAction.Buy);
+                    if (GUILayout.Button(BuyLabel(wallet, "Al", price), GUILayout.Height(38), GUILayout.Width(190))) { int slot=i; var rev=o.Revision; AfterPass(() => wallet.ChangeOfferRpc(slot,rev,OfferAction.Buy)); Bought(); GUI.enabled=true; GUILayout.EndHorizontal(); break; }
                     GUI.enabled=true;
-                    if (GUILayout.Button(o.Locked?"Kilidi aç":"Kilitle",GUILayout.Height(38))) wallet.ChangeOfferRpc(i,o.Revision,OfferAction.Lock);
+                    if (GUILayout.Button(o.Locked?"Kilidi aç":"Kilitle",GUILayout.Height(38))) { int slot=i; var rev=o.Revision; AfterPass(() => wallet.ChangeOfferRpc(slot,rev,OfferAction.Lock)); GUI.enabled=true; GUILayout.EndHorizontal(); break; }
                     GUI.enabled=!o.Locked && (!o.Rerolled || wallet.Gold>=wallet.RollPrice);
-                    if (GUILayout.Button(o.Rerolled?$"Yenile · {wallet.RollPrice}":"Ücretsiz yenile",GUILayout.Height(38))) wallet.ChangeOfferRpc(i,o.Revision,OfferAction.Reroll);
+                    if (GUILayout.Button(o.Rerolled?$"Yenile · {wallet.RollPrice}":"Ücretsiz yenile",GUILayout.Height(38))) { int slot=i; var rev=o.Revision; AfterPass(() => wallet.ChangeOfferRpc(slot,rev,OfferAction.Reroll)); GUI.enabled=true; GUILayout.EndHorizontal(); break; }
                     GUI.enabled=true;
                 }
                 GUILayout.EndHorizontal();
@@ -63,6 +69,12 @@ namespace Walogamejam.UI
             if (!wallet.Choosing) GUILayout.Label(KeyBindings.Display("Shop")+" · Kapat",description);
             GUILayout.EndArea();
             GUI.matrix=saved;
+            if (afterPass != null)
+            {
+                var send = afterPass;
+                afterPass = null;
+                send();
+            }
         }
 
         static void DrawWeapons(PlayerWallet wallet)
@@ -112,7 +124,7 @@ namespace Walogamejam.UI
                 int price = Walogamejam.Combat.KnightCombat.KatanaBuyPrice;
                 GUI.enabled = wallet.Spendable >= price && !combat.IsDown;
                 if (GUILayout.Button(BuyLabel(wallet, "Al", price), GUILayout.Height(46), GUILayout.Width(240)))
-                    combat.BuyOrUpgradeKatanaRpc();
+                    { AfterPass(combat.BuyOrUpgradeKatanaRpc); Bought(); }
                 GUI.enabled = true;
             }
             else
@@ -128,7 +140,7 @@ namespace Walogamejam.UI
                 {
                     GUI.enabled = wallet.Spendable >= price && !combat.IsDown;
                     if (GUILayout.Button(BuyLabel(wallet, $"Geliştir (Sv.{lvl + 1})", price), GUILayout.Height(46), GUILayout.Width(240)))
-                        combat.BuyOrUpgradeKatanaRpc();
+                        { AfterPass(combat.BuyOrUpgradeKatanaRpc); Bought(); }
                     GUI.enabled = true;
                 }
             }
@@ -150,12 +162,15 @@ namespace Walogamejam.UI
             GUILayout.EndVertical();
             int price = placer.Price;
             GUI.enabled = wallet.Spendable >= price && !placer.Busy;
-            if (GUILayout.Button(BuyLabel(wallet, "Al", price), GUILayout.Height(38), GUILayout.Width(190))) placer.BuyRpc();
+            if (GUILayout.Button(BuyLabel(wallet, "Al", price), GUILayout.Height(38), GUILayout.Width(190))) { AfterPass(placer.BuyRpc); Bought(); }
             GUI.enabled = true;
             GUILayout.EndHorizontal();
         }
 
         // Buy button text: personal gold covers it / the bank covers the rest / still short.
+        // Shop purchase sound on this peer (the button is only enabled when affordable).
+        internal static void Bought() => Walogamejam.Audio.AudioManager.Play2D(Walogamejam.Audio.SoundId.ShopBuy);
+
         internal static string BuyLabel(PlayerWallet wallet, string verb, int price)
         {
             if (wallet.Gold >= price) return $"{verb} · {price} altın";
@@ -188,10 +203,10 @@ namespace Walogamejam.UI
             foreach (int step in Steps)
             {
                 GUI.enabled = open && available >= step;
-                if (GUILayout.Button($"+{step}", GUILayout.Height(38))) move(step);
+                if (GUILayout.Button($"+{step}", GUILayout.Height(38))) { int amount = step; AfterPass(() => move(amount)); }
             }
             GUI.enabled = open && available > 0;
-            if (GUILayout.Button($"Tümü ({available})", GUILayout.Height(38))) move(PlayerWallet.BankAll);
+            if (GUILayout.Button($"Tümü ({available})", GUILayout.Height(38))) { AfterPass(() => move(PlayerWallet.BankAll)); }
             GUI.enabled = open;
             GUILayout.EndHorizontal();
         }

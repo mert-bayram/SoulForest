@@ -134,7 +134,11 @@ namespace Walogamejam.Turrets
             if (!IsSpawned) return;
             if (IsServer) ServerTick(Time.deltaTime);
             bool broken = health.Value <= 0;
-            if (broken != shownBroken) ShowBroken(broken);
+            if (broken != shownBroken)
+            {
+                if (broken) Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.TurretBreak, transform.position + Vector3.up);
+                ShowBroken(broken);
+            }
             AimHead();
             if (tracer != null && tracer.enabled && Time.time >= tracerUntil) tracer.enabled = false;
         }
@@ -246,6 +250,7 @@ namespace Walogamejam.Turrets
         [Rpc(SendTo.ClientsAndHost)]
         void FireRpc(Vector3 end)
         {
+            Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.TurretFire, transform.position + Vector3.up);
             if (tracer == null)
             {
                 tracer = new GameObject("Turret tracer").AddComponent<LineRenderer>();

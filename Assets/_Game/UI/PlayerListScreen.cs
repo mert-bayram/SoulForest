@@ -162,7 +162,12 @@ namespace Walogamejam.UI
                 GUI.Label(new Rect(area.x + 220, y, 80, 26), host ? "-" : $"{player.PingMs} ms", cell);
                 GUI.Label(new Rect(area.x + 300, y, 100, 26), knight != null && knight.IsDown ? "Yerde" : "Ayakta", cell);
                 GUI.enabled = !host && id != me && !director.KickActive;
-                if (GUI.Button(new Rect(area.x + 400, y - 2, 104, 28), "Kick oyla")) director.RequestStartKick(id);
+                if (GUI.Button(new Rect(area.x + 400, y - 2, 104, 28), "Kick oyla"))
+                {
+                    GUI.enabled = true;
+                    director.RequestStartKick(id); // host: the vote starts at once; stop drawing this pass
+                    return;
+                }
                 GUI.enabled = true;
                 y += row;
             }

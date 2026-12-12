@@ -107,6 +107,7 @@ namespace Walogamejam.Enemies
                 SetTint(color, color * (.3f + progress));
             }
             else if (showingWarning) ApplyBaseTint();
+            if (warning && !showingWarning) PlaySound(SoundKind.Warning);
             showingWarning = warning;
         }
 
@@ -216,11 +217,24 @@ namespace Walogamejam.Enemies
                 return;
             }
             dead = true;
+            // The death sound goes through the WaveDirector: this object's own RPCs may not arrive after its despawn.
+            if (WaveDirector.Instance != null) WaveDirector.Instance.BroadcastSound(SoundFor(SoundKind.Death), transform.position + Vector3.up);
             OnKilled(attacker);
             if (Arena != null)
                 Arena.DropEnemyLoot(transform.position, boss.Value ? BossXpDrop : xpDrop, boss.Value, attacker);
             NetworkObject.Despawn();
         }
+
+        enum SoundKind { Hit, Death, Warning }
+
+        // Sound slot by enemy type; the boss (any type in boss mode) has its own.
+        Walogamejam.Audio.SoundId SoundFor(SoundKind kind)
+        {
+            int type = IsBoss ? 3 : this is EliteEnemy ? 2 : this is RangedEnemy ? 1 : 0;
+            return (Walogamejam.Audio.SoundId)((int)Walogamejam.Audio.SoundId.MeleeHit + type * 3 + (int)kind);
+        }
+
+        void PlaySound(SoundKind kind) => Walogamejam.Audio.AudioManager.Play(SoundFor(kind), transform.position + Vector3.up);
 
         // Host, once, right before loot and despawn (e.g. elite weapon drop).
         protected virtual void OnKilled(ulong attacker) { }
@@ -228,6 +242,7 @@ namespace Walogamejam.Enemies
         [Rpc(SendTo.ClientsAndHost)]
         void FlashRpc(Color color)
         {
+            PlaySound(SoundKind.Hit);
             SetTint(color, color);
             flashEnd = Time.time + .16f;
             flashing = true;

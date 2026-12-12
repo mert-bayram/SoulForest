@@ -46,6 +46,7 @@ namespace Walogamejam.Enemies
 
         public override void OnNetworkDespawn()
         {
+            base.OnNetworkDespawn();
             if (barRoot != null) Destroy(barRoot.gameObject);
         }
 

@@ -15,6 +15,7 @@ namespace Walogamejam.UI
         bool working;
         string rosterKey;
         KeyBindingsPage keys;
+        SettingsPage settings;
         string progressReturn = "home";
         public VisualElement Root { get; private set; }
         GameSession Session => GameSession.Instance;
@@ -51,7 +52,9 @@ namespace Walogamejam.UI
             Btn("progress-page").clicked += () => ShowProgress("home");
             Btn("lobby-progress").clicked += () => ShowProgress("lobby");
             keys = new KeyBindingsPage(Get<VisualElement>("bindings"), Status);
-            Btn("keys-page").clicked += () => { Show("keys"); keys.Build(); };
+            settings = new SettingsPage(Get<VisualElement>("settings"));
+            Btn("keys-page").clicked += () => { Show("keys"); settings.Build(); keys.Build(); };
+            UISounds.Attach(root);
             Btn("reset-keys").clicked += () => keys.ResetAll();
             Btn("host-button").clicked += OnHostClicked;
             Btn("single-button").clicked += OnSingleClicked;
@@ -72,12 +75,16 @@ namespace Walogamejam.UI
 
         void Show(string next)
         {
-            if (page == "keys" && next != "keys") keys?.Cancel();
+            if (page == "keys" && next != "keys")
+            {
+                keys?.Cancel();
+                GameSettings.Flush();
+            }
             page = next;
             foreach (var name in new[] { "home", "create", "find", "lobby", "keys", "progress" })
                 Get<VisualElement>(name).style.display = name == page ? DisplayStyle.Flex : DisplayStyle.None;
             Btn("back").style.display = page == "find" || page == "create" || page == "keys" || page == "progress" ? DisplayStyle.Flex : DisplayStyle.None;
-            Get<Label>("title").text = page switch { "create" => "Maç oluştur", "keys" => "Tuş ayarları", "progress" => "Kalıcı gelişim", "find" => "Maç bul", "lobby" => "Lobi", _ => "Walogamejam" };
+            Get<Label>("title").text = page switch { "create" => "Maç oluştur", "keys" => "Ayarlar", "progress" => "Kalıcı gelişim", "find" => "Maç bul", "lobby" => "Lobi", _ => "Walogamejam" };
             rosterKey = null;
             Status(null);
         }

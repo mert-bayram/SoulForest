@@ -7,6 +7,8 @@ namespace Walogamejam.UI
     internal static class AugmentShop
     {
         static Vector2 scroll;
+        static readonly int[] shownChoices = new int[3];
+
 
         public static void Draw(PlayerWallet wallet, GUIStyle title, GUIStyle description)
         {
@@ -15,19 +17,33 @@ namespace Walogamejam.UI
             if (wallet.Choosing)
             {
                 GUILayout.Label("Bir eklenti seç", title);
+                for (int slot = 0; slot < 3; slot++) shownChoices[slot] = wallet.Choice(slot);
                 for (int slot = 0; slot < 3; slot++)
                 {
-                    var card = AugmentCatalog.Cards[wallet.Choice(slot)];
+                    int id = shownChoices[slot];
+                    if (id < 0 || id >= AugmentCatalog.Cards.Length) continue;
+                    var card = AugmentCatalog.Cards[id];
                     GUILayout.BeginHorizontal();
                     GUILayout.BeginVertical(GUILayout.Width(450));
                     GUILayout.Label(card.Name, title);
                     GUILayout.Label(card.Effect, description);
                     GUILayout.EndVertical();
                     if (GUILayout.Button("Seç", GUILayout.Height(45)))
-                        wallet.PickAugmentRpc(slot, false, wave, version);
+                    {
+                        int pick = slot;
+                        PreparationShop.AfterPass(() => wallet.PickAugmentRpc(pick, false, wave, version));
+                        GUILayout.EndHorizontal();
+                        return;
+                    }
                     GUI.enabled = wallet.CanRedraw(slot);
                     if (GUILayout.Button("Yenile", GUILayout.Height(45)))
-                        wallet.PickAugmentRpc(slot, true, wave, version);
+                    {
+                        GUI.enabled = true;
+                        int pick = slot;
+                        PreparationShop.AfterPass(() => wallet.PickAugmentRpc(pick, true, wave, version));
+                        GUILayout.EndHorizontal();
+                        return;
+                    }
                     GUI.enabled = true;
                     GUILayout.EndHorizontal();
                 }
@@ -40,7 +56,14 @@ namespace Walogamejam.UI
                 int price = AugmentCatalog.Prices[tier];
                 GUI.enabled = wallet.Spendable >= price;
                 if (GUILayout.Button(PreparationShop.BuyLabel(wallet, AugmentCatalog.Tiers[tier], price), GUILayout.Height(38)))
-                    wallet.BuyAugmentRpc(tier, wave, version);
+                {
+                    GUI.enabled = true;
+                    int bought = tier;
+                    PreparationShop.AfterPass(() => wallet.BuyAugmentRpc(bought, wave, version));
+                    PreparationShop.Bought();
+                    GUILayout.EndHorizontal();
+                    return;
+                }
             }
             GUI.enabled = true;
             GUILayout.EndHorizontal();
@@ -55,7 +78,14 @@ namespace Walogamejam.UI
                 var card = AugmentCatalog.Cards[i];
                 GUILayout.BeginHorizontal();
                 GUILayout.Label($"{card.Name} ×{copies}   ·   {card.Effect}", description, GUILayout.Width(615));
-                if (GUILayout.Button("× Birini yok et")) wallet.DiscardAugmentRpc(i, wave, version);
+                if (GUILayout.Button("× Birini yok et"))
+                {
+                    int discard = i;
+                    PreparationShop.AfterPass(() => wallet.DiscardAugmentRpc(discard, wave, version));
+                    GUILayout.EndHorizontal();
+                    GUILayout.EndScrollView();
+                    return;
+                }
                 GUILayout.EndHorizontal();
             }
             if (!any) GUILayout.Label("Henüz eklentin yok.", description);

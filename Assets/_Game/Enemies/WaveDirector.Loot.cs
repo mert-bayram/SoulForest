@@ -188,6 +188,15 @@ namespace Walogamejam.Enemies
         [Rpc(SendTo.ClientsAndHost)]
         void ClearLootRpc() => ClearLootViews();
 
+        /// <summary>Host: plays a sound at a point on every peer (for events whose own object is being despawned).</summary>
+        public void BroadcastSound(Walogamejam.Audio.SoundId id, Vector3 at)
+        {
+            if (IsServer && IsSpawned) SoundRpc(id, at);
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        void SoundRpc(Walogamejam.Audio.SoundId id, Vector3 at) => Walogamejam.Audio.AudioManager.Play(id, at);
+
         void ClearLootViews()
         {
             foreach (var view in views.Values)

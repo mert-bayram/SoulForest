@@ -11,6 +11,7 @@ namespace Walogamejam.UI
     [RequireComponent(typeof(PanelRenderer))]
     public class SessionOverlayUI : MonoBehaviour
     {
+        // In-session overlay also opens the "Ayarlar" panel (same controls as the main menu settings page).
         PanelRenderer panelRenderer;
         GameSession session;
         int uiVersion = -1;
@@ -20,6 +21,10 @@ namespace Walogamejam.UI
         VisualElement codeRow;
         TextField codeField;
         Button leaveButton;
+        VisualElement settingsPanel;
+        Label settingsStatus;
+        SettingsPage settings;
+        KeyBindingsPage keys;
 
         public VisualElement Root { get; private set; }
 
@@ -41,6 +46,7 @@ namespace Walogamejam.UI
             panelRenderer.UnregisterUIReloadCallback(OnUIReload);
             if (session != null)
                 session.Changed -= Refresh;
+            CloseSettings();
         }
 
         void OnUIReload(PanelRenderer renderer, VisualElement root, int version)
@@ -60,7 +66,39 @@ namespace Walogamejam.UI
             codeField.isReadOnly = true; // still selectable for Ctrl+C
             root.Q<Button>("copy-button").clicked += CopyCode;
             leaveButton.clicked += Leave;
+
+            settingsPanel = root.Q("settings-panel");
+            settingsStatus = root.Q<Label>("settings-status");
+            UIPointer.Track(settingsPanel);
+            settings = new SettingsPage(root.Q("settings"));
+            keys = new KeyBindingsPage(root.Q("bindings"), text => settingsStatus.text = text ?? "");
+            root.Q<Button>("settings-button").clicked += ToggleSettings;
+            root.Q<Button>("settings-close").clicked += CloseSettings;
+            root.Q<Button>("reset-keys").clicked += () => keys.ResetAll();
+            settingsPanel.style.display = DisplayStyle.None;
+            UISounds.Attach(root);
             Refresh();
+        }
+
+        public void ToggleSettings()
+        {
+            if (settingsPanel == null) return;
+            if (UIPointer.SettingsOpen) { CloseSettings(); return; }
+            settings.Build();
+            keys.Build();
+            settingsStatus.text = "";
+            settingsPanel.style.display = DisplayStyle.Flex;
+            UIPointer.SettingsOpen = true;
+            UnityEngine.Cursor.lockState = CursorLockMode.None;
+            UnityEngine.Cursor.visible = true;
+        }
+
+        public void CloseSettings()
+        {
+            keys?.Cancel();
+            if (settingsPanel != null) settingsPanel.style.display = DisplayStyle.None;
+            if (UIPointer.SettingsOpen) GameSettings.Flush();
+            UIPointer.SettingsOpen = false;
         }
 
         public void CopyCode()
@@ -82,7 +120,9 @@ namespace Walogamejam.UI
                 return;
 
             var mode = session != null ? session.CurrentMode : GameSession.Mode.None;
-            panel.style.display = mode == GameSession.Mode.None || session.InLobby ? DisplayStyle.None : DisplayStyle.Flex;
+            bool hidden = mode == GameSession.Mode.None || session.InLobby;
+            panel.style.display = hidden ? DisplayStyle.None : DisplayStyle.Flex;
+            if (hidden) CloseSettings();
 
             modeLabel.text = mode switch
             {

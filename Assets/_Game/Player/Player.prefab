@@ -696,6 +696,7 @@ GameObject:
   - component: {fileID: 8547461978409673221}
   - component: {fileID: 6427674287333359717}
   - component: {fileID: 6683501639173281447}
+  - component: {fileID: 1086218417053385539}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1077,6 +1078,18 @@ MonoBehaviour:
   holdOffset: {x: -0.04, y: -0.3, z: 0.44}
   armHand: {x: 0.022, y: -0.3, z: 0.06}
   headPitchLimit: 45
+--- !u!114 &1086218417053385539
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3112167045280270617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c1c4df04ac09e141b46f078b2796d97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Audio.PlayerAudio
 --- !u!1 &5072572349573635708
 GameObject:
   m_ObjectHideFlags: 0

@@ -150,6 +150,8 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.ClientsAndHost)]
         void ShowBoltRpc(Vector3 end, double started)
         {
+            Walogamejam.Audio.AudioManager.Play(Weapon == WeaponKind.Staff ? Walogamejam.Audio.SoundId.StaffBolt : Walogamejam.Audio.SoundId.StarwandBolt,
+                transform.position + Vector3.up * 1.2f);
             if (MageGrip == null) return;
             castStarted = started;
             refilling = false;

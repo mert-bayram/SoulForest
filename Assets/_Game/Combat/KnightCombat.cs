@@ -239,6 +239,8 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.ClientsAndHost)]
         void PlayAttackRpc(SwordStrike strike, double started)
         {
+            Walogamejam.Audio.AudioManager.Play(UsesKatana ? Walogamejam.Audio.SoundId.KatanaAttack : Walogamejam.Audio.SoundId.DoubleswordAttack,
+                transform.position + Vector3.up * 1.2f);
             visualStrike = strike;
             attackStarted = started;
         }

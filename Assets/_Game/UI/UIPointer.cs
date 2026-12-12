@@ -12,8 +12,14 @@ namespace Walogamejam.UI
     {
         static readonly HashSet<VisualElement> Hovered = new();
 
-        /// <summary>Set by an IMGUI panel (e.g. Tab player list) while it wants the free cursor.</summary>
-        public static bool PanelOpen { get; set; }
+        static bool panelOpen;
+
+        /// <summary>Set by an IMGUI panel (e.g. Tab player list) while it wants the free cursor. Also true while the
+        /// in-game settings panel is open (gameplay input pauses).</summary>
+        public static bool PanelOpen { get => panelOpen || SettingsOpen; set => panelOpen = value; }
+
+        /// <summary>In-game "Ayarlar" panel (SessionOverlayUI) is open.</summary>
+        public static bool SettingsOpen { get; set; }
 
         public static bool IsOverUI
         {

@@ -108,7 +108,7 @@ namespace Walogamejam.Player
             if (Cursor.lockState != CursorLockMode.Locked)
                 return;
 
-            Vector2 delta = lookAction.ReadValue<Vector2>() * (sensitivity * SensitivityMultiplier);
+            Vector2 delta = lookAction.ReadValue<Vector2>() * (sensitivity * SensitivityMultiplier * Walogamejam.UI.GameSettings.MouseSensitivity);
             transform.Rotate(0f, delta.x, 0f, Space.Self);
             localPitch = Mathf.Clamp(localPitch - delta.y, minPitch, maxPitch);
             cameraRoot.localRotation = Quaternion.Euler(localPitch, 0f, 0f);

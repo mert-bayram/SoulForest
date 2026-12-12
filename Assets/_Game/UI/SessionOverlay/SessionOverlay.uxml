@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="../Common.uss" />
     <ui:Style src="SessionOverlay.uss" />
+    <ui:Style src="../Settings/Settings.uss" />
     <ui:VisualElement name="session-overlay" class="panel session-overlay" picking-mode="Position">
         <ui:Label name="mode" text="Host" class="label" />
         <ui:VisualElement name="code-row" class="row session-overlay__code-row">
@@ -8,6 +9,16 @@
             <ui:Button name="copy-button" text="Kopyala" class="button" />
         </ui:VisualElement>
         <ui:Label name="hint" text="Esc: imleç serbest, tık: kilitle" class="label muted session-overlay__hint" />
+        <ui:Button name="settings-button" text="Ayarlar" class="button" />
         <ui:Button name="leave-button" text="Menüye dön" class="button" />
     </ui:VisualElement>
+    <ui:ScrollView name="settings-panel" class="panel settings-panel" picking-mode="Position">
+        <ui:Label text="Ayarlar" class="label section" />
+        <ui:VisualElement name="settings" />
+        <ui:Label text="Tuş ayarları" class="section" />
+        <ui:VisualElement name="bindings" />
+        <ui:Button name="reset-keys" text="Varsayılan tuşlara dön" class="button" />
+        <ui:Label name="settings-status" class="label muted session-overlay__hint" />
+        <ui:Button name="settings-close" text="Kapat" class="button" />
+    </ui:ScrollView>
 </ui:UXML>

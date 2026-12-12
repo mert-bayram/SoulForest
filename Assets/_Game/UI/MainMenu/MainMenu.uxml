@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="../Common.uss" />
     <ui:Style src="MainMenu.uss" />
+    <ui:Style src="../Settings/Settings.uss" />
     <ui:VisualElement name="main-menu" class="main-menu">
         <ui:ScrollView class="main-menu__panel">
             <ui:Label name="title" text="Walogamejam" class="label main-menu__title" />
@@ -13,7 +14,7 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="menu-secondary">
                     <ui:Button name="progress-page" text="Kalıcı gelişim" class="button" />
-                    <ui:Button name="keys-page" text="Tuş ayarları" class="button" />
+                    <ui:Button name="keys-page" text="Ayarlar" class="button" />
                     <ui:Button name="quit-button" text="Çıkış" class="button" />
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -47,6 +48,8 @@
                 <ui:Button name="leave" text="Lobiden ayrıl" class="button" />
             </ui:VisualElement>
             <ui:VisualElement name="keys">
+                <ui:VisualElement name="settings" />
+                <ui:Label text="Tuş ayarları" class="section" />
                 <ui:Label text="Değiştirmek için tuşa tıkla, sonra yeni tuşa bas. Ayarlar yalnız bu bilgisayarda saklanır." class="slot" />
                 <ui:VisualElement name="bindings" />
                 <ui:Button name="reset-keys" text="Varsayılana dön" class="button" />

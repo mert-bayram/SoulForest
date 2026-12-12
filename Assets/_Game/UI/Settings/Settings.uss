@@ -1,0 +1,74 @@
+/* Ayarlar page (main menu and in-game panel). */
+.settings Label, .settings Toggle, .settings DropdownField, .settings Slider {
+    color: rgb(232, 228, 213);
+}
+.settings .unity-base-field__label {
+    min-width: 190px;
+    color: rgb(232, 228, 213);
+}
+.settings__row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+}
+.settings__slider {
+    flex-grow: 1;
+    margin: 0;
+}
+.settings__value {
+    width: 64px;
+    -unity-text-align: middle-right;
+}
+.settings Toggle, .settings DropdownField {
+    margin: 2px 0 8px 0;
+}
+.settings__note {
+    font-size: 14px;
+    white-space: normal;
+    color: rgb(170, 170, 170);
+}
+.settings .unity-base-popup-field__input {
+    background-color: rgb(23, 30, 28);
+    border-color: rgb(101, 105, 88);
+    color: rgb(236, 227, 206);
+}
+.settings .unity-base-slider__dragger {
+    background-color: rgb(203, 162, 104);
+}
+.settings .unity-base-slider__tracker {
+    background-color: rgb(60, 66, 58);
+}
+
+/* In-game settings panel (Esc → Ayarlar). */
+.settings-panel {
+    position: absolute;
+    left: 50%;
+    top: 6%;
+    width: 560px;
+    max-height: 88%;
+    translate: -50% 0;
+}
+.settings-panel .section {
+    color: rgb(228, 191, 132);
+    font-size: 18px;
+    margin: 10px 0 4px 0;
+}
+.settings-panel .slot {
+    color: rgb(232, 228, 213);
+    font-size: 16px;
+    flex-grow: 1;
+    white-space: normal;
+}
+.settings-panel .key-button {
+    min-width: 140px;
+}
+.settings-panel Button {
+    background-color: rgb(44, 50, 44);
+    color: rgb(246, 237, 215);
+    border-color: rgb(98, 101, 83);
+    border-radius: 2px;
+}
+.settings-panel Button:hover {
+    background-color: rgb(80, 78, 59);
+    border-color: rgb(229, 192, 131);
+}

@@ -12,7 +12,8 @@ namespace Walogamejam.Economy
 
         public int DrawVersion => drawVersion.Value;
         public bool Choosing => choices.Count == 3;
-        public int Choice(int slot) => choices[slot];
+        // -1 when the slot is not offered (the host may clear choices while a UI pass is still drawing them).
+        public int Choice(int slot) => slot >= 0 && slot < choices.Count ? choices[slot] : -1;
         public bool CanRedraw(int slot) => (usedRerolls.Value & (1 << slot)) == 0;
         public int Copies(int id) => id >= 0 && id < augments.Count ? augments[id] : 0;
         public int Bonus(AugStat stat) => effects[(int)stat];

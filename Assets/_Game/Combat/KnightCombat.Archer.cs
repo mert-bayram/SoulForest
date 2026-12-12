@@ -37,7 +37,6 @@ namespace Walogamejam.Combat
         int nextArrowId;
         InputAction aimAction;
         PlayerLook look;
-        float baseFov;
         double bowShot = double.NegativeInfinity;
         Vector3 bowRest;
 
@@ -55,7 +54,6 @@ namespace Walogamejam.Combat
             shieldEnd.OnValueChanged += HasteStarted;
             if (!IsOwner) return;
             aimAction = InputSystem.actions.FindAction("Player/AltAttack", true);
-            if (aimCamera != null) baseFov = aimCamera.fieldOfView;
         }
 
         void ReleaseArcher()
@@ -76,7 +74,15 @@ namespace Walogamejam.Combat
         {
             if (IsServer) SimulateArrows(Time.deltaTime);
             MoveArrowViews(Time.deltaTime);
-            if (!IsArcher) return;
+            if (!IsArcher)
+            {
+                if (IsOwner)
+                {
+                    Aiming = false;
+                    UpdateFov();
+                }
+                return;
+            }
             if (bowGrip != null)
                 bowGrip.localPosition = bowRest - Vector3.forward * (.06f * Mathf.Sin(Mathf.PI * Mathf.Clamp01((float)(Now - bowShot) / .18f)));
             if (!IsOwner) return;
@@ -86,8 +92,15 @@ namespace Walogamejam.Combat
             movement.SpeedMultiplier = speed * (Aiming ? aimMoveMultiplier : 1f);
             movement.DashRechargeOverride = ArcherHasted ? hasteDashRecharge : 0f;
             if (look != null) look.SensitivityMultiplier = Aiming ? aimLookMultiplier : 1f;
-            if (aimCamera != null && baseFov > 0)
-                aimCamera.fieldOfView = Mathf.Lerp(aimCamera.fieldOfView, Aiming ? baseFov / aimZoom : baseFov, 1 - Mathf.Exp(-14 * Time.deltaTime));
+            UpdateFov();
+        }
+
+        // Owner camera FOV: the player's setting (Ayarlar), zoomed in while the Archer aims.
+        void UpdateFov()
+        {
+            if (aimCamera == null) return;
+            float fov = Walogamejam.UI.GameSettings.Fov;
+            aimCamera.fieldOfView = Mathf.Lerp(aimCamera.fieldOfView, Aiming ? fov / aimZoom : fov, 1 - Mathf.Exp(-14 * Time.deltaTime));
         }
 
         // Host: Character Ability 4. +50% move speed, dash charges refilled, 2 s recharge for the effect;
@@ -168,6 +181,7 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.ClientsAndHost)]
         void LaunchArrowRpc(int id, Vector3 origin, Vector3 direction, float speed, float range, double started)
         {
+            Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.ShortbowShot, origin);
             bowShot = started;
             if (arrowPrefab == null) return;
             // The shooter sees the arrow leave its own camera (the host's copy of it lags a little on clients).

@@ -15,6 +15,7 @@ Başlangıçta `AGENTS.md`, bu dosya, `CURRENT_STATE.md`, `TASKS.md` ve Git duru
 | `DEVELOPMENT_ORDER.md` | Geliştirme sırası, kullanıcı seçimi ve okuma rotası | İşe başlarken | Sıra veya başlangıç akışı değişince |
 | `ROADMAP.md` | Planlanan aşamalar | Öncelik ve kapsam | Plan değişince |
 | `KNOWN_ISSUES.md` | Açık, doğrulanmış sorunlar | Bug fix, teslim | Sorun bulunup çözülünce |
+| `AUDIO.md` | Ses kataloğu: ekip sesleri nasıl ekler, olay listesi | Ses/müzik ekleme | Ses olayı eklenince |
 | `WORKFLOW.md` | Branch, görev ve handoff akışı | Paralel çalışma, PR | İş akışı değişince |
 | `Tasks/` | Ayrıntılı görev dosyaları | İlgili görev | Görev ilerledikçe |
 | `Handoffs/` | Geliştiriciler arası devir | Entegrasyon veya bağımlılık | Devir gerektiğinde |

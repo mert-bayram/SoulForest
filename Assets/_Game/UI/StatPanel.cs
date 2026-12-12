@@ -39,7 +39,12 @@ namespace Walogamejam.UI
                 GUI.Label(new Rect(area.x + 186, y, 170, 26), p.Describe(stat), cell);
                 GUI.Label(new Rect(area.x + 356, y, 80, 26), cost.ToString(), cell);
                 GUI.enabled = open && p.SkillPoints >= cost;
-                if (GUI.Button(new Rect(area.x + 450, y - 2, 50, 28), "+")) p.RequestUpgrade(stat);
+                if (GUI.Button(new Rect(area.x + 450, y - 2, 50, 28), "+"))
+                {
+                    GUI.enabled = true;
+                    p.RequestUpgrade(stat); // host: points and ranks change at once; stop drawing this pass
+                    return;
+                }
                 GUI.enabled = true;
                 y += row;
             }
