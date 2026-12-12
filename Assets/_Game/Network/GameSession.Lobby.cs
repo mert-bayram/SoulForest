@@ -77,7 +77,8 @@ namespace Walogamejam.Network
         {
             if (pick < 0 || pick >= Picks.Length || !InLobby || IsBusy || starting || LocalReady) return;
             if (session == null) { soloPick = pick; return; }
-            await SaveLobbyChange(async () =>
+            if (pick == LocalPick) return; // nothing changed, nothing to send
+            await SaveLobbyChange("Karakter seçimi", async () =>
             {
                 session.CurrentPlayer.SetProperty("character", new PlayerProperty(Picks[pick].Key));
                 await session.SaveCurrentPlayerDataAsync();
@@ -110,7 +111,8 @@ namespace Walogamejam.Network
         public static async Task<IList<ISessionInfo>> FindRoomsAsync()
         {
             await SignInAsync();
-            return (await MultiplayerService.Instance.QuerySessionsAsync(new QuerySessionsOptions { Count = 50 })).Sessions;
+            var result = await QueryRequestAsync(() => MultiplayerService.Instance.QuerySessionsAsync(new QuerySessionsOptions { Count = 50 }));
+            return result.Sessions;
         }
 
         public async Task ToggleReadyAsync()
@@ -118,7 +120,7 @@ namespace Walogamejam.Network
             if (!InLobby || IsBusy || starting) return;
             var ready = !LocalReady;
             if (session == null) { soloReady = ready; return; }
-            await SaveLobbyChange(async () =>
+            await SaveLobbyChange("Hazır durumu", async () =>
             {
                 session.CurrentPlayer.SetProperty("client", new PlayerProperty(networkManager.LocalClientId.ToString()));
                 session.CurrentPlayer.SetProperty("ready", new PlayerProperty(ready ? CurrentRound : "0"));
@@ -132,7 +134,8 @@ namespace Walogamejam.Network
             string interval = Mathf.Clamp(Mathf.RoundToInt(seconds / 5f) * 5, 10, 120).ToString();
             string fire = friendly ? "1" : "0";
             if (session == null) { soloInterval = interval; soloFriendly = fire; return; }
-            await SaveLobbyChange(async () =>
+            if (interval == Setting("interval", "60") && fire == Setting("friendly", "0")) return; // unchanged
+            await SaveLobbyChange("Lobi ayarları", async () =>
             {
                 var host = session.AsHost();
                 host.SetProperty("interval", new SessionProperty(interval));
@@ -144,18 +147,21 @@ namespace Walogamejam.Network
         public async Task KickAsync(string id)
         {
             if (CurrentMode != Mode.Host || !InLobby || IsBusy || starting || id == HostId) return;
-            await SaveLobbyChange(() => session.AsHost().RemovePlayerAsync(id));
+            await SaveLobbyChange("Oyuncu çıkarma", () => session.AsHost().RemovePlayerAsync(id));
         }
 
-        async Task SaveLobbyChange(Func<Task> save)
+        async Task SaveLobbyChange(string what, Func<Task> save)
         {
             SetBusy(true);
             LobbyError = null;
-            try { await save(); }
+            try { await LobbyRequestAsync(what, save); }
             catch (Exception ex)
             {
-                LobbyError = "Lobi güncellenemedi: " + ex.Message;
-                if (session != null) try { await session.RefreshAsync(); } catch (Exception) { }
+                Debug.LogWarning($"[Lobi] {what} kaydedilemedi: {ex.Message}");
+                LobbyError = SessionErrorMessages.ForLobby(ex, "Lobi güncellenemedi");
+                // Resync the local view (the failed change may still be applied locally); not after a rate limit.
+                if (session != null && !IsRateLimited(ex))
+                    try { await LobbyRequestAsync("Lobi yenileme", () => session.RefreshAsync()); } catch (Exception) { }
             }
             finally { SetBusy(false); }
         }
@@ -172,13 +178,20 @@ namespace Walogamejam.Network
             {
                 try
                 {
-                    var host = session.AsHost();
-                    int.TryParse(CurrentRound, out var round);
-                    host.SetProperty("round", new SessionProperty((round + 1).ToString()));
-                    host.IsLocked = false;
-                    await host.SavePropertiesAsync();
+                    await LobbyRequestAsync("Lobiye dönüş", () =>
+                    {
+                        var host = session.AsHost();
+                        int.TryParse(CurrentRound, out var round);
+                        host.SetProperty("round", new SessionProperty((round + 1).ToString()));
+                        host.IsLocked = false;
+                        return host.SavePropertiesAsync();
+                    });
                 }
-                catch (Exception ex) { LobbyError = "Lobi güncellenemedi: " + ex.Message; }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning("[Lobi] Lobiye dönüş kaydedilemedi: " + ex.Message);
+                    LobbyError = SessionErrorMessages.ForLobby(ex, "Lobi güncellenemedi");
+                }
             }
             var status = networkManager.SceneManager.LoadScene(menuSceneName, LoadSceneMode.Single);
             if (status != SceneEventProgressStatus.Started) LobbyError = "Lobiye dönülemedi: " + status;
@@ -204,10 +217,15 @@ namespace Walogamejam.Network
         {
             try
             {
-                session.CurrentPlayer.SetProperty("ready", new PlayerProperty("0"));
-                await session.SaveCurrentPlayerDataAsync();
+                // Skip when the flag is already cleared or already belongs to an older round.
+                if (session == null || !Ready(session.CurrentPlayer)) return;
+                await LobbyRequestAsync("Hazır sıfırlama", () =>
+                {
+                    session.CurrentPlayer.SetProperty("ready", new PlayerProperty("0"));
+                    return session.SaveCurrentPlayerDataAsync();
+                });
             }
-            catch (Exception) { }
+            catch (Exception ex) { Debug.LogWarning("[Lobi] Hazır sıfırlanamadı: " + ex.Message); }
         }
 
         void Update()
@@ -229,18 +247,17 @@ namespace Walogamejam.Network
 
         // Lobby changes (ready, class, settings) normally arrive as lobby events. When the event socket drops,
         // the local view freezes (seen: host never saw a client's ready). A quiet refresh every few seconds covers that.
+        // Any other lobby request in the last LobbyPollSeconds counts as fresh data, so the poll waits for a quiet moment.
         const float LobbyPollSeconds = 3f;
-        float nextLobbyPoll;
         bool polling;
 
         async void PollLobby()
         {
-            if (session == null || polling || IsBusy || Time.unscaledTime < nextLobbyPoll) return;
-            nextLobbyPoll = Time.unscaledTime + LobbyPollSeconds;
+            if (session == null || polling || IsBusy || LobbyRequestRunning || SinceLastLobbyRequest < LobbyPollSeconds) return;
             polling = true;
             try
             {
-                await session.RefreshAsync();
+                await LobbyRequestAsync("Lobi yenileme", () => session.RefreshAsync());
                 Changed?.Invoke();
             }
             catch (Exception ex) { Debug.LogWarning("[Lobi] Yenileme başarısız: " + ex.Message); }
@@ -254,10 +271,14 @@ namespace Walogamejam.Network
             {
                 if (session != null)
                 {
-                    var host = session.AsHost();
-                    host.IsLocked = true;
-                    await host.SavePropertiesAsync();
-                    await session.RefreshAsync();
+                    await LobbyRequestAsync("Lobi kilidi", () =>
+                    {
+                        var host = session.AsHost();
+                        host.IsLocked = true;
+                        return host.SavePropertiesAsync();
+                    });
+                    // Last look at the ready flags after locking (someone may have just un-readied).
+                    await LobbyRequestAsync("Lobi yenileme", () => session.RefreshAsync());
                 }
                 if (returningToMenu) return;
                 if (EveryoneReady())
@@ -268,23 +289,39 @@ namespace Walogamejam.Network
                     Changed?.Invoke();
                 }
             }
-            catch (Exception ex) { LobbyError = "Maç başlatılamadı: " + ex.Message; }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[Lobi] Maç başlatılamadı: " + ex.Message);
+                LobbyError = SessionErrorMessages.ForLobby(ex, "Maç başlatılamadı");
+            }
             finally
             {
                 if (InLobby && !returningToMenu)
                 {
                     if (session != null && session.IsHost && session.IsLocked)
                     {
-                        session.AsHost().IsLocked = false;
-                        await SaveLobbyChange(() => session.AsHost().SavePropertiesAsync());
+                        string error = LobbyError;
+                        await SaveLobbyChange("Lobi kilidi", () =>
+                        {
+                            session.AsHost().IsLocked = false;
+                            return session.AsHost().SavePropertiesAsync();
+                        });
+                        LobbyError ??= error; // keep the start error visible
                     }
                     if (LobbyError != null && LocalReady)
                     {
                         if (session == null) soloReady = false;
                         else
                         {
-                            session.CurrentPlayer.SetProperty("ready", new PlayerProperty("0"));
-                            try { await session.SaveCurrentPlayerDataAsync(); } catch (Exception) { }
+                            try
+                            {
+                                await LobbyRequestAsync("Hazır sıfırlama", () =>
+                                {
+                                    session.CurrentPlayer.SetProperty("ready", new PlayerProperty("0"));
+                                    return session.SaveCurrentPlayerDataAsync();
+                                });
+                            }
+                            catch (Exception) { }
                         }
                     }
                 }

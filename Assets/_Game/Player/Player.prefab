@@ -695,6 +695,7 @@ GameObject:
   - component: {fileID: 5297091477196639607}
   - component: {fileID: 8547461978409673221}
   - component: {fileID: 6427674287333359717}
+  - component: {fileID: 6683501639173281447}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -863,7 +864,7 @@ MonoBehaviour:
   PositionThreshold: 0.001
   RotAngleThreshold: 0.01
   ScaleThreshold: 0.01
-  UseQuaternionSynchronization: 0
+  UseQuaternionSynchronization: 1
   UseQuaternionCompression: 0
   UseHalfFloatPrecision: 0
   InLocalSpace: 0
@@ -1061,6 +1062,21 @@ MonoBehaviour:
   placeReach: 8
   maxSlope: 15
   pickReach: 5
+--- !u!114 &6683501639173281447
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3112167045280270617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5db736080e6a59b489bbf6978b9a5581, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerBodyRig
+  holdOffset: {x: -0.04, y: -0.3, z: 0.44}
+  armHand: {x: 0, y: -0.31, z: 0.01}
+  headPitchLimit: 45
 --- !u!1 &5072572349573635708
 GameObject:
   m_ObjectHideFlags: 0

@@ -103,8 +103,10 @@ namespace Walogamejam.UI
         void Start(InputAction action, int index, Button button)
         {
             Cancel();
-            bool wasEnabled = action.enabled;
-            action.Disable(); // an action must be disabled while it is rebound
+            // Every map of the asset stays disabled while a binding changes (see KeyBindings.WhileDisabled).
+            var wasEnabled = new List<InputActionMap>();
+            foreach (var map in action.actionMap.asset.actionMaps)
+                if (map.enabled) { wasEnabled.Add(map); map.Disable(); }
             button.text = "Tuşa bas… (Esc: iptal)";
             status(null);
             operation = action.PerformInteractiveRebinding(index)
@@ -122,11 +124,11 @@ namespace Walogamejam.UI
                 .Start();
         }
 
-        void Finish(InputAction action, int index, bool wasEnabled, bool changed)
+        void Finish(InputAction action, int index, List<InputActionMap> wasEnabled, bool changed)
         {
             operation?.Dispose();
             operation = null;
-            if (wasEnabled) action.Enable();
+            foreach (var map in wasEnabled) map.Enable();
             Refresh();
             if (!changed) return;
             KeyBindings.Save();

@@ -28,7 +28,7 @@ namespace Walogamejam.Combat
         double nextSpinTick;
         Transform visualBody, spinRing;
         Mesh spinRingMesh;
-        bool wasSpinning, showingThirdPersonBody;
+        bool wasSpinning;
         float thirdPersonBlend;
 
         public bool Spinning => IsSpawned && Now < spinEnd.Value && !IsDown &&
@@ -138,7 +138,6 @@ namespace Walogamejam.Combat
                     thirdPersonBlend = 0f;
                     cam.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
                 }
-                showingThirdPersonBody = false;
                 return;
             }
 
@@ -146,14 +145,7 @@ namespace Walogamejam.Combat
             float rate = spinning ? 8.5f : 7.5f;
             thirdPersonBlend = Mathf.MoveTowards(thirdPersonBlend, target, rate * Time.deltaTime);
 
-            bool showBody = thirdPersonBlend > 0.05f;
-            if (showBody != showingThirdPersonBody)
-            {
-                showingThirdPersonBody = showBody;
-                if (visualBody != null)
-                    foreach (var r in visualBody.GetComponentsInChildren<Renderer>(true))
-                        r.shadowCastingMode = showBody ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
-            }
+            // PlayerBodyRig shows the owner's body while ThirdPersonActive (blend > 0.05).
 
             if (thirdPersonBlend <= 0.001f)
             {

@@ -24,7 +24,9 @@ namespace Walogamejam.Combat
         KnightCombat knight;
         PlayerMovement movement;
         PlayerLook look;
-        Transform visual, ghost;
+        Transform visual, ghost, ghostBody;
+        // Ghost figure hangs below the eye point (ghost root = camera position) like the body below its camera.
+        const float GhostEyeHeight = 1.6f;
         Camera ghostCamera;
         InputAction move, lookAction, up, down, interact;
         float yaw, pitch;
@@ -75,29 +77,34 @@ namespace Walogamejam.Combat
                 if (isDown) FlyGhost();
             }
             if (isDown && ghost != null && !IsOwner)
-                ghost.position = Vector3.Lerp(ghost.position, ghostPosition.Value, 1 - Mathf.Exp(-15 * Time.deltaTime));
+            {
+                var before = ghost.position;
+                ghost.position = Vector3.Lerp(before, ghostPosition.Value, 1 - Mathf.Exp(-15 * Time.deltaTime));
+                // Ghost look direction is not synced: other peers turn it toward where it flies.
+                var travel = Vector3.ProjectOnPlane(ghost.position - before, Vector3.up);
+                if (travel.sqrMagnitude > 1e-6f)
+                    ghost.rotation = Quaternion.Slerp(ghost.rotation, Quaternion.LookRotation(travel), 1 - Mathf.Exp(-8 * Time.deltaTime));
+            }
+            if (isDown && ghostBody != null)
+            {
+                // Upright figure under the eye point; only the yaw of the look is used.
+                var forward = Vector3.ProjectOnPlane(ghost.forward, Vector3.up);
+                ghostBody.SetPositionAndRotation(ghost.position - Vector3.up * GhostEyeHeight,
+                    Quaternion.LookRotation(forward.sqrMagnitude > 1e-4f ? forward : Vector3.forward));
+            }
             if (IsServer && isDown) TickRevive();
         }
 
         void SetDown(bool isDown)
         {
             wasDown = isDown;
-            if (visual != null)
-            {
-                visual.localRotation = isDown ? Quaternion.Euler(-90, 0, 0) : Quaternion.identity;
-                visual.localPosition = isDown ? Vector3.up * .4f : Vector3.zero;
-            }
+            // The body pose (lying flat on the ground) and its visibility for the owner belong to PlayerBodyRig.
             EnsureGhost();
             if (isDown) ghost.position = IsOwner || ghostPosition.Value == default
                 ? transform.position + Vector3.up * 1.6f : ghostPosition.Value;
             ghost.gameObject.SetActive(isDown);
             SetWeaponDropped(isDown);
             if (!IsOwner) return;
-
-            // The owner renders its own body as shadow only (first person); the ghost must see the body on the ground.
-            if (visual != null)
-                foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
-                    r.shadowCastingMode = isDown ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
 
             movement.MovementLocked = isDown;
             look.enabled = !isDown;
@@ -158,16 +165,20 @@ namespace Walogamejam.Combat
         void EnsureGhost()
         {
             if (ghost != null) return;
-            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            Destroy(body.GetComponent<Collider>());
-            body.name = "Ghost (" + OwnerClientId + ")";
-            body.transform.localScale = new Vector3(.7f, .55f, .7f);
-            var renderer = body.GetComponent<MeshRenderer>();
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            renderer.sharedMaterial = ghostMaterial;
-            ghost = new GameObject("Ghost root").transform;
-            body.transform.SetParent(ghost, false);
-            renderer.enabled = !IsOwner; // the owner looks out of the ghost
+            ghost = new GameObject("Ghost (" + OwnerClientId + ")").transform;
+            // Same figure as the player body (meshes only, neutral pose), drawn with the see-through ghost material.
+            var rig = GetComponent<PlayerBodyRig>();
+            var figure = rig != null && rig.Figure != null ? rig.Figure : visual != null ? visual.Find("Forest figure") : null;
+            ghostBody = new GameObject("Ghost body").transform;
+            ghostBody.SetParent(ghost, false);
+            if (figure != null)
+            {
+                var copy = CopyMeshes(figure, ghostBody);
+                copy.localPosition = Vector3.zero;
+                copy.localRotation = Quaternion.identity;
+            }
+            foreach (var renderer in ghostBody.GetComponentsInChildren<MeshRenderer>(true))
+                renderer.enabled = !IsOwner; // the owner looks out of the ghost; everyone else sees it
             if (IsOwner)
             {
                 ghostCamera = new GameObject("Ghost camera").AddComponent<Camera>();
@@ -175,6 +186,29 @@ namespace Walogamejam.Combat
                 ghostCamera.gameObject.AddComponent<AudioListener>();
             }
             ghost.gameObject.SetActive(false);
+        }
+
+        // Copies the mesh parts of the body figure (no gait or other components) in a neutral pose, every
+        // sub-mesh drawn with the ghost material.
+        Transform CopyMeshes(Transform source, Transform parent)
+        {
+            var copy = new GameObject(source.name).transform;
+            copy.SetParent(parent, false);
+            copy.SetLocalPositionAndRotation(source.localPosition, Quaternion.identity);
+            copy.localScale = source.localScale;
+            if (source.TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh != null &&
+                source.TryGetComponent<MeshRenderer>(out var sourceRenderer) && sourceRenderer.enabled)
+            {
+                copy.gameObject.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
+                var renderer = copy.gameObject.AddComponent<MeshRenderer>();
+                var materials = new Material[Mathf.Max(1, filter.sharedMesh.subMeshCount)];
+                for (int i = 0; i < materials.Length; i++) materials[i] = ghostMaterial;
+                renderer.sharedMaterials = materials;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+            foreach (Transform child in source) CopyMeshes(child, copy);
+            return copy;
         }
 
         void FlyGhost()

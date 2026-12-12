@@ -140,7 +140,7 @@ namespace Walogamejam.UI
                 if (this == null) return;
                 if (error == null) Show("lobby"); else Status(error);
             }
-            catch (Exception ex) { if (this != null) Status(ex.Message); }
+            catch (Exception ex) { Debug.LogException(ex); if (this != null) Status(SessionErrorMessages.ForLobby(ex, "Bağlanılamadı")); }
             finally { working = false; if (this != null) Root.SetEnabled(true); }
         }
 
@@ -178,7 +178,7 @@ namespace Walogamejam.UI
                 }
                 Apply();
             }
-            catch (Exception ex) { if (this != null && page == "create" && request == regionRequest) Status("Bölge listesi alınamadı: " + ex.Message); }
+            catch (Exception ex) { if (this != null && page == "create" && request == regionRequest) { Debug.LogWarning("[Relay] Bölge listesi alınamadı: " + ex.Message); Status(SessionErrorMessages.ForLobby(ex, "Bölge listesi alınamadı")); } }
         }
 
         int queryVersion;
@@ -203,7 +203,7 @@ namespace Walogamejam.UI
                 }
                 Status(results.Count == 0 ? "Açık lobi bulunamadı." : null);
             }
-            catch (Exception ex) { if (this != null && page == "find" && !working) Status("Liste alınamadı: " + ex.Message); }
+            catch (Exception ex) { if (this != null && page == "find" && !working) { Debug.LogWarning("[Lobi] Oda listesi alınamadı: " + ex.Message); Status(SessionErrorMessages.ForLobby(ex, "Oda listesi alınamadı")); } }
             finally { if (this != null && version == queryVersion) Btn("refresh").SetEnabled(true); }
         }
 

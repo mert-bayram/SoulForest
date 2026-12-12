@@ -10,7 +10,41 @@ namespace Walogamejam.Network
     {
         const string NoInternet = "Unity servislerine ulaşılamadı. İnternet bağlantını kontrol et.";
 
+        const string RateLimited = "Lobi servisine kısa sürede çok fazla istek gitti. Birkaç saniye bekleyip tekrar dene.";
+
         public static string ForHost(Exception e) => Describe(e, joining: false);
+
+        /// <summary>Lobby actions after joining (ready, settings, start, list). `action` is e.g. "Maç başlatılamadı".</summary>
+        public static string ForLobby(Exception e, string action)
+        {
+            if (GameSession.IsRateLimited(e)) return $"{action}: {RateLimited}";
+            for (var inner = e; inner != null; inner = inner.InnerException)
+                if (inner is RequestFailedException rf && IsConnectivity(rf.ErrorCode)) return $"{action}: {NoInternet}";
+            switch (e)
+            {
+                case OperationCanceledException:
+                    return $"{action}: işlem iptal edildi.";
+                case SessionException se:
+                    switch (se.Error)
+                    {
+                        case SessionError.SessionNotFound:
+                        case SessionError.SessionDeleted:
+                            return $"{action}: oda artık yok; host oyundan çıkmış olabilir.";
+                        case SessionError.NotAuthorized:
+                        case SessionError.Forbidden:
+                            return $"{action}: bu işlem için yetkin yok (yalnız host yapabilir).";
+                        case SessionError.OutOfSyncSession:
+                            return $"{action}: lobi bilgisi eskidi. Tekrar dene.";
+                    }
+                    return $"{action}: lobi servisi isteği reddetti. Tekrar dene.";
+                case RequestFailedException:
+                    return $"{action}: Unity servisi isteği reddetti. Tekrar dene.";
+                case InvalidOperationException:
+                    return $"{action}: sahne yüklemesi başlatılamadı. Tekrar dene.";
+                default:
+                    return $"{action}: beklenmeyen bir hata oluştu. Tekrar dene.";
+            }
+        }
         public static string ForJoin(Exception e) => Describe(e, joining: true);
 
         static string Describe(Exception e, bool joining)
@@ -45,7 +79,7 @@ namespace Walogamejam.Network
                 case SessionError.InvalidSessionIdentifier:
                     return "Bu kodla oda bulunamadı. Kodu kontrol et; host oyundan çıkmış olabilir.";
                 case SessionError.RateLimitExceeded:
-                    return "Çok fazla deneme yapıldı. Birkaç saniye bekleyip tekrar dene.";
+                    return RateLimited;
                 case SessionError.NotAuthorized:
                     return "Unity servis girişi geçersiz. Oyunu yeniden başlatıp tekrar dene.";
                 case SessionError.NetworkManagerStartFailed:
@@ -69,7 +103,7 @@ namespace Walogamejam.Network
             switch (e.ErrorCode)
             {
                 case CommonErrorCodes.TooManyRequests:
-                    return "Çok fazla deneme yapıldı. Birkaç saniye bekleyip tekrar dene.";
+                    return RateLimited;
                 case CommonErrorCodes.Forbidden:
                 case CommonErrorCodes.ProjectPolicyAccessDenied:
                     return "Unity servisi bu projede erişime kapalı. Unity Cloud'da Relay/Lobby servislerinin açık olduğunu kontrol et.";

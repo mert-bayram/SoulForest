@@ -8,15 +8,15 @@ namespace Walogamejam.Player
     /// Mouse look. Yaw rotates the player root (replicated by NetworkTransform),
     /// pitch rotates CameraRoot and is replicated through an owner-write NetworkVariable
     /// so other players see where the WeaponSocket points.
-    /// Camera and AudioListener are enabled only on the owner; renderers under the Visual root
-    /// are shadow-only for the owner, so a replacement model needs no relinking.
+    /// Camera and AudioListener are enabled only on the owner. Body visibility (shadow-only for the owner)
+    /// and posing belong to PlayerBodyRig.
     /// </summary>
     public class PlayerLook : NetworkBehaviour
     {
         [SerializeField] Transform cameraRoot;
         [SerializeField] Camera playerCamera;
         [SerializeField] AudioListener audioListener;
-        [Tooltip("Root of the swappable player model. All renderers under it are hidden (shadow only) for the owner.")]
+        [Tooltip("Root of the swappable player model (shown/hidden by PlayerBodyRig).")]
         [SerializeField] Transform visualRoot;
 
         [Header("Geçici değerler")]
@@ -77,12 +77,6 @@ namespace Walogamejam.Player
                 playerCamera.enabled = owner;
             if (audioListener != null)
                 audioListener.enabled = owner;
-            if (visualRoot == null)
-                return;
-            foreach (var r in visualRoot.GetComponentsInChildren<Renderer>(true))
-                r.shadowCastingMode = owner
-                        ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly
-                        : UnityEngine.Rendering.ShadowCastingMode.On;
         }
 
         static void SetCursorLocked(bool locked)
