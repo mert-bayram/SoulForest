@@ -272,7 +272,7 @@ namespace Walogamejam.UI
 
         const float SlotW = 310, SlotGap = 20, CardW = 222, ReelW = 78, SlotH = 300, CellH = 72, ReelIcon = 46;
         static readonly EffectKind[] ReelKinds =
-            { EffectKind.Attack, EffectKind.Defense, EffectKind.Health, EffectKind.Ability, EffectKind.Gold, EffectKind.Regen, EffectKind.Xp };
+            { EffectKind.Attack, EffectKind.Defense, EffectKind.Health, EffectKind.Ability, EffectKind.Gold, EffectKind.Mana, EffectKind.Regen, EffectKind.Xp };
 
         // Reel animation (this peer only): a reel scrolls the category icons downwards and slows to a stop on its card's
         // icon. Results come from the host; the reels start once they arrive and stop left to right (about 2 s in all).

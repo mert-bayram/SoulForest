@@ -8,8 +8,8 @@ namespace Walogamejam.UI
     public static class StatPanel
     {
         static readonly string[] Names = { "Max can", "Can yenileme", "Zırh", "Mana", "Güç", "Yetenek gücü" };
-        // Same icons as the shop and the Kodeks (ShopSkin): heart, regen, shield, ability, sword, ability.
-        static readonly EffectKind[] Icons = { EffectKind.Health, EffectKind.Regen, EffectKind.Defense, EffectKind.Ability, EffectKind.Attack, EffectKind.Ability };
+        // Same icons as the shop and the Kodeks (ShopSkin): heart, regen, shield, mana, sword, ability.
+        static readonly EffectKind[] Icons = { EffectKind.Health, EffectKind.Regen, EffectKind.Defense, EffectKind.Mana, EffectKind.Attack, EffectKind.Ability };
         const float IconSize = 24;
         static GUIStyle cell, bold;
 

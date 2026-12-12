@@ -18,10 +18,13 @@ namespace Walogamejam.Enemies
         [SerializeField] MeleeEnemy prefab;
         [SerializeField] RangedEnemy rangedPrefab;
         [SerializeField] EliteEnemy elitePrefab;
+        [SerializeField] FlyingEye flyingEyePrefab;
 
         [Header("Wave table (balance TBD)")]
+        [Tooltip("Normal enemies in wave 1 (one player); grows by countGrowthPerWave every wave.")]
         [SerializeField, Min(1)] int baseEnemies = 6;
-        [SerializeField, Min(0)] int extraEnemiesPerWave = 2;
+        [Tooltip("Normal enemy count x (1 + this)^(wave - 1). 0.15 = +15% per wave.")]
+        [SerializeField, Min(0)] float countGrowthPerWave = .15f;
         [SerializeField, Min(1)] int groupSize = 3;
         [SerializeField, Min(.1f)] float groupInterval = 3f;
         [SerializeField, Min(1)] int maxAlive = 12;
@@ -29,9 +32,16 @@ namespace Walogamejam.Enemies
         [SerializeField, Min(1)] int rangedFromWave = 2;
         [Tooltip("Share of the wave's normal enemies that are ranged (fixed at wave start, spread randomly across groups).")]
         [SerializeField, Range(0, 1)] float rangedShare = .35f;
-        [Header("Elites (balance TBD)")]
+        [Header("Uçan Göz (balance TBD)")]
+        [Tooltip("First wave with flying eyes (at least one from then on).")]
+        [SerializeField, Min(1)] int flyingEyeFromWave = 1;
+        [Tooltip("Share of the normal enemies that are flying eyes in their first wave; grows by flyingEyeSharePerWave up to flyingEyeMaxShare.")]
+        [SerializeField, Range(0, 1)] float flyingEyeShare = .08f;
+        [SerializeField, Range(0, 1)] float flyingEyeSharePerWave = .03f;
+        [SerializeField, Range(0, 1)] float flyingEyeMaxShare = .3f;
+        [Header("Elites: Süvari Hayalet (balance TBD)")]
         [Tooltip("First wave with elites.")]
-        [SerializeField, Min(1)] int eliteFromWave = 3;
+        [SerializeField, Min(1)] int eliteFromWave = 4;
         [Tooltip("Elites per wave from eliteFromWave on (one joins each group spawn until done).")]
         [SerializeField, Min(0)] int elitesPerWave = 1;
         [Tooltip("Elite count x (1 + this x (players - 1)), rounded.")]
@@ -48,10 +58,12 @@ namespace Walogamejam.Enemies
         [SerializeField, Min(1)] float damageGrowth = 1.1f;
 
         [Header("Move speed growth (every wave, bosses included)")]
-        [Tooltip("Enemy move speed x (1 + this x (wave - 1)). 0.015 = +1.5% per wave.")]
-        [SerializeField, Min(0)] float speedGrowthPerWave = .015f;
-        [Tooltip("Upper limit for the move speed multiplier (keeps enemies slightly below player base run speed).")]
-        [SerializeField, Min(1)] float maxSpeedMultiplier = 1.13f;
+        [Tooltip("Enemy move speed x (1 + this)^(wave - 1). 0.04 = +4% per wave.")]
+        [SerializeField, Min(0)] float speedGrowthPerWave = .04f;
+        [Tooltip("Move speed cap as a share of the player's base run speed, so a player can always run away. A type with its own cap (EnemyBase ownSpeedCap, e.g. a hound) ignores it. Charges and rushes are attacks, not moves: not capped.")]
+        [SerializeField, Range(.1f, 2)] float speedCapOfPlayerRun = .95f;
+        [Tooltip("Player base run speed used when no player is connected yet (else read from PlayerMovement).")]
+        [SerializeField, Min(1)] float fallbackPlayerRunSpeed = 9f;
 
         [Header("Player count scaling (per player beyond the first; fixed for the wave)")]
         [Tooltip("Normal enemy count x (1 + this x (players - 1)).")]
@@ -69,13 +81,13 @@ namespace Walogamejam.Enemies
 
         readonly List<EnemyBase> live = new();
         EnemySpawnPoint[] spawnPoints;
-        int toSpawn, rangedToSpawn, eliteToSpawn;
+        int toSpawn, rangedToSpawn, eliteToSpawn, eyeToSpawn;
         double nextGroup;
         bool bossPending;
         EnemyBase boss; // host: this boss wave's boss once spawned
         int wavePlayers = 1;
         int goldPerNormal, extraGoldDrops, bossGoldPerPlayer;
-        float waveHealthMul = 1, waveDamageMul = 1, waveBossHealthMul = 1, waveSpeedMul = 1;
+        float waveHealthMul = 1, waveDamageMul = 1, waveBossHealthMul = 1, waveSpeedMul = 1, waveSpeedCap = float.PositiveInfinity;
 
         public int Wave => wave.Value;
         public WavePhase Phase => phase.Value;
@@ -196,11 +208,12 @@ namespace Walogamejam.Enemies
             waveHealthMul = Mathf.Pow(healthGrowth, growthSteps);
             waveDamageMul = Mathf.Pow(damageGrowth, growthSteps);
             waveBossHealthMul = 1 + bossHealthPerExtraPlayer * (players - 1);
-            waveSpeedMul = Mathf.Min(1 + speedGrowthPerWave * (number - 1), maxSpeedMultiplier);
+            waveSpeedMul = Mathf.Pow(1 + speedGrowthPerWave, number - 1);
+            waveSpeedCap = speedCapOfPlayerRun * PlayerRunSpeed();
             bool isBoss = number % bossEvery == 0;
             wavePlayers = players;
             float countScale = 1 + normalCountPerExtraPlayer * (players - 1);
-            float normals = (baseEnemies + extraEnemiesPerWave * (number - 1)) * countScale;
+            float normals = baseEnemies * Mathf.Pow(1 + countGrowthPerWave, number - 1) * countScale;
             int augmentElites = ApplyTeamAugments(number, ref normals);
             if (isBoss) { normals = 0; augmentElites = 0; } // boss waves: only the boss
 
@@ -215,6 +228,12 @@ namespace Walogamejam.Enemies
                 ? Mathf.RoundToInt(elitesPerWave * (1 + elitesPerExtraPlayer * (players - 1))) : 0;
             eliteToSpawn += augmentElites; // Kurt Çağrısı: from wave 1 on
             rangedToSpawn = number >= rangedFromWave && rangedPrefab != null ? Mathf.RoundToInt(toSpawn * rangedShare) : 0;
+            eyeToSpawn = 0;
+            if (number >= flyingEyeFromWave && flyingEyePrefab != null && toSpawn > 0)
+            {
+                float share = Mathf.Min(flyingEyeMaxShare, flyingEyeShare + flyingEyeSharePerWave * (number - flyingEyeFromWave));
+                eyeToSpawn = Mathf.Clamp(Mathf.RoundToInt(toSpawn * share), 1, toSpawn - rangedToSpawn); // a few in the first waves
+            }
             int budget = 500 + 100 * (number - 1);
             bossGoldPerPlayer = isBoss ? (toSpawn == 0 ? budget : budget / 2) : 0;
             int normalBudget = budget - bossGoldPerPlayer;
@@ -223,6 +242,21 @@ namespace Walogamejam.Enemies
             remaining.Value = toSpawn + eliteToSpawn + (isBoss ? 1 : 0);
             nextGroup = Now;
         }
+
+        // Base run speed of the players' class (no stat/augment bonus): the reference for the wave's enemy speed cap.
+        float PlayerRunSpeed()
+        {
+            foreach (var client in NetworkManager.ConnectedClientsList)
+                if (client.PlayerObject != null && client.PlayerObject.TryGetComponent<Walogamejam.Player.PlayerMovement>(out var move))
+                    return move.DefaultRunSpeed;
+            return fallbackPlayerRunSpeed;
+        }
+
+        /// <summary>Host: the point kept inside the arena circle (flying enemies; height unchanged).</summary>
+        public Vector3 ClampToArena(Vector3 point, float radius) => boundary.ClampPosition(point, radius);
+
+        /// <summary>Host: this wave's enemy move speed cap (m/s).</summary>
+        public float WaveSpeedCap => waveSpeedCap;
 
         int CountPlayers()
         {
@@ -271,7 +305,7 @@ namespace Walogamejam.Enemies
         // banner shows on every peer and the wave ends at once (EndWave collects every orb on the ground right away).
         void BossDefeated()
         {
-            toSpawn = rangedToSpawn = eliteToSpawn = 0;
+            toSpawn = rangedToSpawn = eliteToSpawn = eyeToSpawn = 0;
             foreach (var enemy in live)
                 if (enemy != null && enemy.IsSpawned) enemy.NetworkObject.Despawn();
             live.Clear();
@@ -302,10 +336,14 @@ namespace Walogamejam.Enemies
 
         bool SpawnOne(bool isBoss)
         {
-            // Ranged picks are spread randomly over the wave so groups come mixed; the total stays exact.
-            bool ranged = !isBoss && rangedToSpawn > 0 && Random.value < rangedToSpawn / (float)Mathf.Max(1, toSpawn);
-            if (!SpawnEnemy(ranged ? rangedPrefab : prefab, isBoss)) return false;
+            // Ranged and flying picks are spread randomly over the wave so groups come mixed; the totals stay exact.
+            float roll = Random.value * Mathf.Max(1, toSpawn);
+            bool ranged = !isBoss && rangedToSpawn > 0 && roll < rangedToSpawn;
+            bool eye = !isBoss && !ranged && eyeToSpawn > 0 && roll < rangedToSpawn + eyeToSpawn;
+            EnemyBase pick = ranged ? rangedPrefab : eye ? flyingEyePrefab : prefab;
+            if (!SpawnEnemy(pick, isBoss)) return false;
             if (ranged) rangedToSpawn--;
+            if (eye) eyeToSpawn--;
             return true;
         }
 
@@ -322,7 +360,7 @@ namespace Walogamejam.Enemies
             }
             origin += new Vector3(Random.Range(-1.5f, 1.5f), 0, Random.Range(-1.5f, 1.5f));
             EnemyBase enemy = Instantiate(enemyPrefab, origin, Quaternion.identity);
-            enemy.Configure(isBoss, waveHealthMul, waveDamageMul, waveBossHealthMul, waveSpeedMul);
+            enemy.Configure(isBoss, waveHealthMul, waveDamageMul, waveBossHealthMul, waveSpeedMul, waveSpeedCap);
             if (!TryEnemyPosition(origin, enemy, out var point))
             {
                 Destroy(enemy.gameObject);

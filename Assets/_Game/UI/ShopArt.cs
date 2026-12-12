@@ -22,6 +22,8 @@ namespace Walogamejam.UI
         public Texture2D goldIcon, xpIcon;
         [Tooltip("Health (heart.png), health regeneration (regen.png) and bank (gold_pot.png) icons.")]
         public Texture2D healthIcon, regenIcon, bankIcon;
+        [Tooltip("Mana stats and mana augments (Art/UI/mana.png, hand drawn).")]
+        public Texture2D manaIcon;
 
         [Header("Shop (B)")]
         [Tooltip("shopUI.png: parchment of the Kumar cards and the bank panel.")]

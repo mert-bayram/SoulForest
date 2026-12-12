@@ -177,6 +177,7 @@ namespace Walogamejam.Tests
                         "Health" => art.healthIcon,
                         "Regen" => art.regenIcon,
                         "Bank" => art.bankIcon,
+                        "Mana" => art.manaIcon,
                         _ => null,
                     };
                     Assert.IsNotNull(icon, $"{card.Name}: {e.Stat} için ikon yok ({kind})");

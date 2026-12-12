@@ -96,6 +96,22 @@ namespace Walogamejam.Player
             dashRechargeTimer = 0f;
         }
 
+        [Tooltip("Knockback from enemies (Süvari Hayalet charge) fades by this many m/s per second.")]
+        [SerializeField, Min(.1f)] float knockDecay = 18f;
+        Vector3 knock;
+
+        /// <summary>Base run speed of the class without stat or augment bonuses (enemy speed cap reference).</summary>
+        public float DefaultRunSpeed => runSpeed;
+
+        /// <summary>Host → owner: knockback (Süvari Hayalet charge). The horizontal push fades on its own; y lifts the player.</summary>
+        [Rpc(SendTo.Owner)]
+        public void KnockbackRpc(Vector3 velocity)
+        {
+            if (knight != null && knight.IsDown) return;
+            knock += new Vector3(velocity.x, 0, velocity.z);
+            if (velocity.y > 0) verticalVelocity = Mathf.Max(verticalVelocity, velocity.y);
+        }
+
         /// <summary>Owner-side: move instantly (Ruh Değişimi swap, sent by the host).</summary>
         public void Teleport(Vector3 position)
         {
@@ -104,6 +120,7 @@ namespace Walogamejam.Player
             transform.position = position;
             controller.enabled = true;
             ResetMomentum();
+            knock = Vector3.zero;
             verticalVelocity = -2f;
             dashTimeLeft = 0f;
             isDashing.Value = false;
@@ -377,7 +394,8 @@ namespace Walogamejam.Player
             verticalVelocity += gravity * dt;
 
             Vector3 before = transform.position;
-            MovePlayer((horizontalVelocity + Vector3.up * verticalVelocity) * dt);
+            MovePlayer((horizontalVelocity + knock + Vector3.up * verticalVelocity) * dt);
+            knock = Vector3.MoveTowards(knock, Vector3.zero, knockDecay * dt);
 
             // Only kill banked bunny speed on a real wall/tree collision, not tiny terrain-mesh creases.
             if (dt > 0.0001f && (controller.collisionFlags & CollisionFlags.Sides) != 0)

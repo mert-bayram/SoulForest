@@ -23,7 +23,7 @@ namespace Walogamejam.Audio
         ArcherQ,
         ArcherE,
 
-        // Enemies: Hit, Death, Warning per type in this order (EnemyBase picks the slot by offset)
+        // Enemies: Hit, Death, Warning per type in this order (EnemyBase picks the slot by offset; Elite = Süvari Hayalet)
         MeleeHit,
         MeleeDeath,
         MeleeWarning,
@@ -80,6 +80,22 @@ namespace Walogamejam.Audio
         SlotStop,
         SlotTake,
         SlotReroll,
+
+        // Enemies, more slots (empty): movement (repeats while moving) and attack (the moment the attack lands / fires /
+        // the charge or rush starts) for the first four types, then all five for Uçan Göz. EnemyBase picks them by offset.
+        MeleeMove,
+        MeleeAttack,
+        RangedMove,
+        RangedAttack,
+        EliteMove,
+        EliteAttack,
+        BossMove,
+        BossAttack,
+        FlyingEyeMove,
+        FlyingEyeWarning,
+        FlyingEyeAttack,
+        FlyingEyeHit,
+        FlyingEyeDeath,
     }
 
     public enum MusicId

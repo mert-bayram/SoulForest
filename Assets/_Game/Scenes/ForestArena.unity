@@ -2095,22 +2095,28 @@ MonoBehaviour:
   prefab: {fileID: 1393757567460484490, guid: 2a581c22ac3f7cf43b3b992928410685, type: 3}
   rangedPrefab: {fileID: 135718439116702914, guid: cabf5b28ead00e94998db147b38e71af, type: 3}
   elitePrefab: {fileID: 8817167643540862975, guid: 80a6f5eedab5b994e86fc84e12d5122b, type: 3}
+  flyingEyePrefab: {fileID: 6021790180397148528, guid: ff845b73fa2e2a44a98880ac3d3832ae, type: 3}
   baseEnemies: 6
-  extraEnemiesPerWave: 2
+  countGrowthPerWave: 0.15
   groupSize: 3
   groupInterval: 3
   maxAlive: 12
   rangedFromWave: 2
   rangedShare: 0.35
-  eliteFromWave: 3
+  flyingEyeFromWave: 1
+  flyingEyeShare: 0.08
+  flyingEyeSharePerWave: 0.03
+  flyingEyeMaxShare: 0.3
+  eliteFromWave: 4
   elitesPerWave: 1
   elitesPerExtraPlayer: 0.5
   fallbackPrepSeconds: 20
   bossEvery: 5
   healthGrowth: 1.2
   damageGrowth: 1.1
-  speedGrowthPerWave: 0.015
-  maxSpeedMultiplier: 1.13
+  speedGrowthPerWave: 0.04
+  speedCapOfPlayerRun: 0.95
+  fallbackPlayerRunSpeed: 9
   normalCountPerExtraPlayer: 0.5
   bossHealthPerExtraPlayer: 0.75
 --- !u!4 &108640425

@@ -112,12 +112,12 @@ namespace Walogamejam.UI
 
         void BuildEnemies()
         {
-            Note("Düşmanlar dalga ilerledikçe hızlanır; her boss dalgasından sonra canları ve hasarları artar.");
+            Note("Her dalgada düşman sayısı ve hızı artar (hız, oyuncunun koşusunu geçmez); her boss dalgasından sonra canları ve hasarları da artar.");
             var grid = Grid();
             foreach (var enemy in EnemyCatalog.Enemies)
             {
                 // Paper by threat: normal enemies bronze, the elite silver, the boss gold.
-                int paper = enemy.FirstWave >= EnemyCatalog.BossEvery ? 2 : enemy.FirstWave >= EnemyCatalog.EliteFromWave ? 1 : 0;
+                int paper = enemy.Tier;
                 var card = Card(grid, enemy.Name, EffectKind.Attack, paper);
                 Line(card, $"İlk göründüğü dalga: {enemy.FirstWave}   ·   {enemy.Appears}", "codex-muted");
                 Line(card, enemy.Behaviour, null);

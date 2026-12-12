@@ -25,6 +25,7 @@ MonoBehaviour:
   healthIcon: {fileID: 2800000, guid: fbd2d377f3890034f89a888fe42467ed, type: 3}
   regenIcon: {fileID: 2800000, guid: 98c97e16cdc41004a8be7403b7ee96f9, type: 3}
   bankIcon: {fileID: 2800000, guid: ae64af3e5bd626349b7a09d17f42136a, type: 3}
+  manaIcon: {fileID: 2800000, guid: 897eea66b339058449710c568e978836, type: 3}
   shopParchment: {fileID: 2800000, guid: 909395e3f362be14a9666c4bc6b0aa10, type: 3}
   actionButton: {fileID: 2800000, guid: 3b0aef487b54e474ca8ed8a9b70db2c9, type: 3}
   menuPanel: {fileID: 2800000, guid: eed552b6dbcf56c4489a9dc583c49587, type: 3}

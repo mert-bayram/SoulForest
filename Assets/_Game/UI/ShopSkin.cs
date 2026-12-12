@@ -6,7 +6,7 @@ using Walogamejam.Economy;
 namespace Walogamejam.UI
 {
     /// <summary>What an effect touches, for its small icon in the shop.</summary>
-    internal enum EffectKind { None, Attack, Defense, Ability, Gold, Xp, Health, Regen, Bank }
+    internal enum EffectKind { None, Attack, Defense, Ability, Gold, Xp, Health, Regen, Bank, Mana }
 
     /// <summary>
     /// Shared look of the shop (IMGUI) and the main menu Kodeks (UI Toolkit): wood board, paper and parchment cards,
@@ -28,6 +28,7 @@ namespace Walogamejam.UI
         static readonly Rect HealthUV = new(.254f, .225f, .514f, .488f);   // heart.png
         static readonly Rect RegenUV = new(.254f, .225f, .514f, .488f);    // regen.png
         static readonly Rect BankUV = new(.227f, .215f, .555f, .586f);     // gold_pot.png
+        static readonly Rect ManaUV = new(.221f, .195f, .521f, .515f);     // mana.png
         static readonly Rect ParchmentUV = new(.065f, .172f, .856f, .604f); // shopUI.png
         static readonly Rect ActionUV = new(.095f, .300f, .821f, .476f);   // button.png
         internal static readonly Rect MenuPanelUV = new(.136f, .048f, .692f, .900f);  // graveyard.png
@@ -228,6 +229,7 @@ namespace Walogamejam.UI
                 EffectKind.Health => (art.healthIcon, HealthUV),
                 EffectKind.Regen => (art.regenIcon, RegenUV),
                 EffectKind.Bank => (art.bankIcon, BankUV),
+                EffectKind.Mana => (art.manaIcon, ManaUV),
                 _ => (null, default(Rect)),
             };
             if (tex == null) return;
@@ -240,7 +242,8 @@ namespace Walogamejam.UI
         }
 
         // Icon by category: attack/damage/attack speed (and enemies, turrets) → sword; max health, lifesteal, health on hit → heart;
-        // health per second → regen; armor/resistance/evasion → shield; mana/spell/ability/cooldown (and movement) → ability;
+        // health per second → regen; armor/resistance/evasion → shield; max mana, mana regen, mana costs → mana;
+        // spell/ability/cooldown (and movement) → ability;
         // gold → coin; gold for the whole team → bank pot; XP/level → souls.
         public static EffectKind KindOf(AugStat stat) => stat switch
         {
@@ -251,12 +254,13 @@ namespace Walogamejam.UI
                 or AugStat.ArrowNova or AugStat.ArrowBlast or AugStat.ArrowBounce or AugStat.Multishot or AugStat.ArrowDamage => EffectKind.Attack,
             AugStat.Health or AugStat.HealthPct or AugStat.Siphon or AugStat.Lifesteal => EffectKind.Health,
             AugStat.Regen => EffectKind.Regen,
-            AugStat.Ward or AugStat.Armor or AugStat.Evasion or AugStat.ManaBurn or AugStat.BloodRisk or AugStat.LightningSelf => EffectKind.Defense,
+            AugStat.Ward or AugStat.Armor or AugStat.Evasion or AugStat.BloodRisk or AugStat.LightningSelf => EffectKind.Defense,
+            AugStat.Mana or AugStat.ManaPct or AugStat.ManaRegen or AugStat.ManaBurn or AugStat.BloodMagic => EffectKind.Mana,
             AugStat.TeamGold => EffectKind.Bank,
             AugStat.Gold or AugStat.GoldNow or AugStat.GoldLoseAll or AugStat.TurretPrice
                 or AugStat.ItemPrice or AugStat.RareDrop => EffectKind.Gold,
             AugStat.XP or AugStat.LevelNow => EffectKind.Xp,
-            _ => EffectKind.Ability, // mana, abilities (lightning, fireballs, star, tornado), cooldowns, movement, dash, jumps, stat shuffle
+            _ => EffectKind.Ability, // abilities (lightning, fireballs, star, tornado), cooldowns, movement, dash, jumps, stat shuffle
         };
 
         public static List<(EffectKind, bool, string)> AugmentEffects(Augment card)
@@ -407,6 +411,7 @@ namespace Walogamejam.UI
                 EffectKind.Health => Cropped(art.healthIcon, HealthUV),
                 EffectKind.Regen => Cropped(art.regenIcon, RegenUV),
                 EffectKind.Bank => Cropped(art.bankIcon, BankUV),
+                EffectKind.Mana => Cropped(art.manaIcon, ManaUV),
                 _ => null,
             };
         }

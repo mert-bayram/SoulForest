@@ -89,6 +89,7 @@ namespace Walogamejam.Tests
             R.Set(WD, "toSpawn", 0);
             R.Set(WD, "eliteToSpawn", 0);
             R.Set(WD, "rangedToSpawn", 0);
+            R.Set(WD, "eyeToSpawn", 0);
             R.Set(WD, "bossPending", false);
         }
 

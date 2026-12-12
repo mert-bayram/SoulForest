@@ -16,7 +16,7 @@ namespace Walogamejam.Enemies
         static int viewerFrame = -1;
 
         // The camera this peer renders with: owner player camera or ghost camera, whichever is enabled.
-        static Camera Viewer()
+        internal static Camera Viewer()
         {
             if (viewerFrame == Time.frameCount) return viewer;
             viewerFrame = Time.frameCount;

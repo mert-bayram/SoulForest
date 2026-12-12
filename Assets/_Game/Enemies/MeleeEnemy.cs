@@ -32,9 +32,9 @@ namespace Walogamejam.Enemies
         protected override float BossSpeed => bossSpeed;
         protected override float BossXpDrop => bossXpDrop;
 
-        public override void Configure(bool isBoss, float healthMultiplier, float damageMultiplier, float bossHealthMultiplier, float speedMultiplier = 1)
+        public override void Configure(bool isBoss, float healthMultiplier, float damageMultiplier, float bossHealthMultiplier, float speedMultiplier = 1, float speedCap = float.PositiveInfinity)
         {
-            base.Configure(isBoss, healthMultiplier, damageMultiplier, bossHealthMultiplier, speedMultiplier);
+            base.Configure(isBoss, healthMultiplier, damageMultiplier, bossHealthMultiplier, speedMultiplier, speedCap);
             if (isBoss) transform.localScale = Vector3.one * bossScale; // NetworkTransform syncs scale
         }
 

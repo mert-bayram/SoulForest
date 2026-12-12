@@ -6,7 +6,8 @@ using Walogamejam.Combat;
 namespace Walogamejam.Enemies
 {
     // Shared host-authoritative enemy core: health, hit flash, attack warning tint, loot, MatchResults damage,
-    // separation and wave multipliers. MeleeEnemy and RangedEnemy only add their own movement/attack.
+    // separation, wave multipliers (with the wave speed cap) and the per-type sound slots. Every enemy type
+    // (MeleeEnemy, RangedEnemy, EliteEnemy = Süvari Hayalet, FlyingEye) only adds its own movement/attack.
     [RequireComponent(typeof(NetworkObject), typeof(NetworkTransform))]
     public abstract class EnemyBase : NetworkBehaviour, IKnightDamageTarget
     {
@@ -17,6 +18,12 @@ namespace Walogamejam.Enemies
         [SerializeField, Min(0)] protected float xpDrop = 10;
         [Tooltip("Body diameter (x) and height (y) at scale 1, used for separation, ground height and reach.")]
         [SerializeField] Vector2 bodySize = Vector2.one;
+        [Tooltip("Move speed limit for a type made faster on purpose (e.g. a hound), in m/s. 0 = the wave cap from WaveDirector (95% of the player's run speed).")]
+        [SerializeField, Min(0)] float ownSpeedCap;
+        [Tooltip("Players walk through this body (rushing / charging types): its collider ignores the player CharacterControllers on every peer, so a charge does not drag the player along. Weapon and turret queries still hit it.")]
+        [SerializeField] bool passThroughPlayers;
+        [Tooltip("Seconds between movement sounds while the body moves (each peer, local).")]
+        [SerializeField, Min(.1f)] float moveSoundInterval = 1.4f;
 
         [Header("Separation (host; enemies do not overlap, heavier bodies push lighter ones)")]
         [Tooltip("Extra gap kept between bodies, in metres.")]
@@ -62,14 +69,20 @@ namespace Walogamejam.Enemies
         }
 
         // Host only, before Spawn. Multipliers are fixed for the whole wave (WaveDirector computes them at wave start).
-        public virtual void Configure(bool isBoss, float healthMultiplier, float damageMultiplier, float bossHealthMultiplier, float speedMultiplier = 1)
+        // speedCap: the wave's move speed limit (WaveDirector: share of the player's run speed); ownSpeedCap replaces it.
+        public virtual void Configure(bool isBoss, float healthMultiplier, float damageMultiplier, float bossHealthMultiplier, float speedMultiplier = 1, float speedCap = float.PositiveInfinity)
         {
             configured = true;
             configuredBoss = isBoss;
             configuredHealth = (isBoss ? BossHealth * bossHealthMultiplier : health) * healthMultiplier;
             hitDamage = (isBoss ? BossDamage : damage) * damageMultiplier;
-            moveSpeed = (isBoss ? BossSpeed : speed) * speedMultiplier;
+            float cap = ownSpeedCap > 0 ? ownSpeedCap : speedCap;
+            float baseSpeed = isBoss ? BossSpeed : speed;
+            moveSpeed = Mathf.Min(baseSpeed * speedMultiplier, Mathf.Max(cap, 0)); // never above the cap, even when the base is
         }
+
+        /// <summary>Host: chase / move speed this enemy got for its wave (after growth and the cap).</summary>
+        public float MoveSpeed => moveSpeed;
 
         public override void OnNetworkSpawn()
         {
@@ -82,8 +95,20 @@ namespace Walogamejam.Enemies
             ApplyBaseTint();
         }
 
+        Vector3 lastSoundPos;
+        float nextMoveSound, nextIgnoreScan;
+        Collider[] bodyColliders;
+
         protected virtual void Update()
         {
+            if (passThroughPlayers && IsSpawned && Time.time >= nextIgnoreScan) IgnorePlayers();
+            // Movement sound, every peer: the body moved enough since the last one.
+            if (IsSpawned && Time.time >= nextMoveSound)
+            {
+                nextMoveSound = Time.time + moveSoundInterval;
+                if ((transform.position - lastSoundPos).sqrMagnitude > .25f) PlaySound(SoundKind.Move);
+                lastSoundPos = transform.position;
+            }
             if (flashing && Time.time >= flashEnd)
             {
                 flashing = false;
@@ -103,13 +128,30 @@ namespace Walogamejam.Enemies
             if (warning)
             {
                 float progress = 1f - Mathf.Clamp01((float)(strikeAt.Value - Now) / WarningSeconds);
-                var color = Color.Lerp(new Color(1f, .3f, .02f), new Color(1f, .9f, .25f), progress);
+                var color = WarningTint(progress);
                 SetTint(color, color * (.3f + progress));
             }
             else if (showingWarning) ApplyBaseTint();
             if (warning && !showingWarning) PlaySound(SoundKind.Warning);
+            if (!warning && showingWarning && !dead) PlaySound(SoundKind.Attack); // the wind-up ended: the attack goes off
             showingWarning = warning;
         }
+
+        // Players joining later are picked up by the next scan (once a second).
+        void IgnorePlayers()
+        {
+            nextIgnoreScan = Time.time + 1;
+            bodyColliders ??= GetComponentsInChildren<Collider>(true);
+            foreach (var player in FindObjectsByType<CharacterController>())
+                foreach (var body in bodyColliders)
+                    if (body != null && player != null) Physics.IgnoreCollision(body, player, true);
+        }
+
+        // Body tint while an attack winds up (progress 0 → 1). Default: orange to yellow.
+        protected virtual Color WarningTint(float progress) => Color.Lerp(new Color(1f, .3f, .02f), new Color(1f, .9f, .25f), progress);
+
+        /// <summary>Flies (Uçan Göz): its height is its own, ground and obstacle placement do not apply.</summary>
+        protected virtual bool Flying => false;
 
         void FixedUpdate()
         {
@@ -124,6 +166,7 @@ namespace Walogamejam.Enemies
         public void ServerShove(Vector3 offset)
         {
             if (!IsServer || !IsSpawned || dead || Arena == null) return;
+            if (Flying) { offset.y = 0; transform.position = Arena.ClampToArena(transform.position + offset, Radius); return; }
             if (Arena.TryEnemyPosition(transform.position + offset, this, out var grounded)) transform.position = grounded;
         }
 
@@ -153,6 +196,7 @@ namespace Walogamejam.Enemies
             {
                 if (other == null || other == this || other.dead || !other.IsSpawned) continue;
                 Vector3 offset = here - other.transform.position;
+                if (Mathf.Abs(offset.y) > HalfHeight + other.HalfHeight) continue; // one flies above the other
                 offset.y = 0;
                 float minGap = Radius + other.Radius + separationPadding;
                 float sqr = offset.sqrMagnitude;
@@ -232,16 +276,23 @@ namespace Walogamejam.Enemies
             NetworkObject.Despawn();
         }
 
-        enum SoundKind { Hit, Death, Warning }
+        protected enum SoundKind { Hit, Death, Warning, Move, Attack }
 
-        // Sound slot by enemy type; the boss (any type in boss mode) has its own.
+        // Sound slot by enemy type (SoundId comments); the boss (any type in boss mode) has its own.
         Walogamejam.Audio.SoundId SoundFor(SoundKind kind)
         {
+            if (this is FlyingEye && !IsBoss)
+            {
+                int i = kind switch { SoundKind.Move => 0, SoundKind.Warning => 1, SoundKind.Attack => 2, SoundKind.Hit => 3, _ => 4 };
+                return Walogamejam.Audio.SoundId.FlyingEyeMove + i;
+            }
             int type = IsBoss ? 3 : this is EliteEnemy ? 2 : this is RangedEnemy ? 1 : 0;
+            if (kind == SoundKind.Move || kind == SoundKind.Attack)
+                return Walogamejam.Audio.SoundId.MeleeMove + type * 2 + (kind == SoundKind.Attack ? 1 : 0);
             return (Walogamejam.Audio.SoundId)((int)Walogamejam.Audio.SoundId.MeleeHit + type * 3 + (int)kind);
         }
 
-        void PlaySound(SoundKind kind) => Walogamejam.Audio.AudioManager.Play(SoundFor(kind), transform.position + Vector3.up);
+        protected void PlaySound(SoundKind kind) => Walogamejam.Audio.AudioManager.Play(SoundFor(kind), transform.position + Vector3.up);
 
         // Host, once, right before loot and despawn (e.g. elite weapon drop).
         protected virtual void OnKilled(ulong attacker) { }

@@ -65,7 +65,7 @@ Yükseltme (her silah, Sv.1 → Sv.5): 350 / 550 / 800 / 1100 altın. Seviye ba�
 
 ## Eklentiler (Kumar havuzu)
 
-Bütün eklentiler tek havuzdadır: dükkânın Kumar sekmesinde şansla düşer (nadirlik yok; makaraları döndürmek dalga başına bir kez ücretlidir: 150 altın, her dalga +%20; kart almak ve slot yenilemek bedava; ayrıntı GAME_DESIGN “Hazırlık, dükkân, kumar, banka”). Çekiliş sınıf filtresine uyar; sahip olunan tek kopyalık kart (Hava Adımı, Sessiz Yemin) yeniden düşmez. Diğer etkiler maç boyunca birikir. Kayıtlar koddaki sırayla `AugmentCatalog.Cards` ID'leridir: AUG-BASE-01..30 = ID 0–29, AUG-BASE-31 (Hava Adımı) = ID 30, AUG-SIDE = ID 31–63, AUG-AUTO = ID 64–72, AUG-ITEM = ID 73–75. Kodeks ve dükkân kartları kategoriye göre gösterilir (Saldırı / Savunma / Yetenek / Ekonomi; ilk artının ikonundan). Sayılar ilk oyun testi içindir. Yetenek hızı pozitifken bekleme süresi kısalır. Yakınlık hedef gövdesinin oyuncuya en yakın noktasına göre hesaplanır.
+Bütün eklentiler tek havuzdadır: dükkânın Kumar sekmesinde şansla düşer (nadirlik yok; makaraları döndürmek dalga başına bir kez ücretlidir: 150 altın, her dalga +%20; kart almak ve slot yenilemek bedava; ayrıntı GAME_DESIGN “Hazırlık, dükkân, kumar, banka”). Çekiliş sınıf filtresine uyar; sahip olunan tek kopyalık kart (Hava Adımı, Sessiz Yemin) yeniden düşmez. Diğer etkiler maç boyunca birikir. Kayıtlar koddaki sırayla `AugmentCatalog.Cards` ID'leridir: AUG-BASE-01..30 = ID 0–29, AUG-BASE-31 (Hava Adımı) = ID 30, AUG-SIDE = ID 31–63, AUG-AUTO = ID 64–72, AUG-ITEM = ID 73–75. Kodeks ve dükkân kartları kategoriye göre gösterilir (Saldırı / Savunma / Yetenek / Ekonomi; ilk artının ikonundan). Mana ile ilgili statlar (azami mana, mana %, mana yenilenmesi, mana yakma, Kan Büyüsü) mana ikonunu (`Art/UI/mana.png`, `EffectKind.Mana`) kullanır ve Yetenek grubunda sayılır. Sayılar ilk oyun testi içindir. Yetenek hızı pozitifken bekleme süresi kısalır. Yakınlık hedef gövdesinin oyuncuya en yakın noktasına göre hesaplanır.
 
 İlham alınan eklenti listeleri. [Arena](https://wiki.leagueoflegends.com/en-us/Arena/Augments) · [ARAM Mayhem](https://arammayhem.com/augments/)
 
@@ -173,11 +173,25 @@ Eski Eşyalar sekmesinin itemleri artık ayrı satın alınmaz; Kumar havuzunda 
 | AUG-ITEM-02 | Ay Taşı | +20 azami mana | −5 azami can |
 | AUG-ITEM-03 | Kabuk Tılsımı | +20 azami can | −%5 normal saldırı hasarı |
 
+## Düşmanlar (2026-12-13; değerler prefab/WaveDirector Inspector'ında, geçici)
+
+Kodeks “Düşmanlar” sekmesi `EnemyCatalog.Enemies` listesini ve ilk göründükleri dalgayı gösterir (ilk dalgaları EnemyTests sahneyle karşılaştırır). Taban hızlar dalga başına ×1,04 artar; tavan oyuncu taban koşusunun %95'i (8,55 m/sn). Normal düşman sayısı 6 × 1,15^(dalga−1) × oyuncu çarpanı.
+
+| ID | Ad | İlk dalga / sıklık | Can | Hasar | XP | Taban hız | Davranış (özet) |
+|---|---|---|---|---|---|---|---|
+| ENEMY-MELEE | Yakın dövüşçü | 1, her dalga | 50 | prefab | prefab | 7,8 | Kovalar, turuncu uyarıdan sonra vurur |
+| ENEMY-EYE | Uçan Göz | 1; ilk dalgada normallerin %8'i (en az 1), dalga başına +%3, en çok %30 | 34 | 16 | 12 | 6,5 | ~3,5 m yüksekte süzülür; kilitlenince kırmızı çizgi + yer dairesi (0,65 sn), 24 m/sn dalış, ~4 m ileri gidip durur; 2–3 dalış, 3 sn dinlenme |
+| ENEMY-RANGED | Menzilli | 2, normallerin %35'i | 30 | prefab | prefab | 7,2 | 8–13 m'de durur, yavaş mermi |
+| ENEMY-ELITE | Süvari Hayalet (elite) | 4, boss dışı her dalga 1 (+%50/ek oyuncu, Kurt Çağrısı +1) | 220 | 28 | 40 | 7,4 | Yaylarla döner (7 m), 12 m'de kilitlenir; 0,8 sn çizgi uyarısı, 22 m/sn × 16 m hücum, 11 m/sn itme; ıskalarsa U dönüşü; ölünce başlangıç silahı düşürür |
+| ENEMY-BOSS | Boss | Her 5. dalga, yalnız | 600 (+%75/ek oyuncu) | prefab | prefab | 6,8 | Büyük yakın dövüşçü; ölünce dalga biter |
+
+Ses slotları (SoundLibrary, boş): her tür için hareket, saldırı uyarısı, saldırı, vuruş, ölüm (`SoundId.Melee*`, `Ranged*`, `Elite*`, `Boss*`, `FlyingEye*`).
+
 ## Diğer içerik
 
 - Boss 1, Boss 2, Boss 3: isim, davranış ve statlar TBD; sıra sabit ve döngülü. Slice'ta Boss 1. Boss dalgasında (5, 10, 15…) yalnız boss gelir; ölünce dalga biter, kalan düşmanlar ganimetsiz ölür, yerdeki ganimet hemen toplanır.
 - Zombi, iskelet, canlı mantar: örnek düşman türleri, stat/AI/drop ayrıntıları TBD.
-- Elite türleri: ayrı düşmanlar; sayı ve içerik henüz sınırlandırılmadı.
+- Elite türleri: ayrı düşmanlar; sayı ve içerik henüz sınırlandırılmadı. Şu an tek elite Süvari Hayalet (yukarıdaki tablo).
 - Özel mantar drop'u: tutma/yeme/forcefeed fikri; ayrıntılı tasarım ve etkiler TBD.
 - Kalıcı upgrade listesi, fiyat/XP eğrileri: TBD.
 
