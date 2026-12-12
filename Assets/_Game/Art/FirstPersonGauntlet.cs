@@ -18,6 +18,7 @@ namespace Walogamejam.Art
             view = combat.GetComponent<PlayerLook>().PlayerCamera.transform;
             glove = GetComponent<MeshRenderer>();
             glove.enabled = false;
+            glove.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // the body figure casts the arm's shadow
         }
 
         void LateUpdate()

@@ -14,7 +14,10 @@ namespace Walogamejam.Player
     ///   visible parts. The owner sees the body while down (from the ghost) and during the Doublesword third-person spin.
     /// - Other peers: the weapon socket is moved so the held weapon sits in the figure's right hand, and the right arm
     ///   aims along the look pitch. The owner's socket stays under its camera (first-person weapon).
-    /// - Down: the body lies flat on its back on the ground under the player.
+    /// - Down: the body lies flat on its back on the ground under the player; the held weapon is hidden on every peer
+    ///   (PlayerDownState throws a local physics copy instead).
+    /// - Owner shadows: the first-person weapon casts none; a shadow-only copy of the weapon in the body's right hand
+    ///   (mirroring the real weapon's local poses, swings included) casts it with the body.
     /// </summary>
     [DefaultExecutionOrder(1000)]
     public sealed class PlayerBodyRig : MonoBehaviour
@@ -38,6 +41,16 @@ namespace Walogamejam.Player
         bool wasDown;
         float downLift;
         static readonly List<Vector3> vertexBuffer = new();
+        // Weapon visuals under the socket (all grips) and whether each is drawn when the weapon is in hand.
+        readonly List<(Renderer renderer, bool enabled)> weaponRenderers = new();
+        // Owner only: shadow-only copy of the socket subtree, held by the body figure.
+        Transform shadowWeapon;
+        readonly List<(Transform real, Transform copy)> shadowNodes = new();
+        // Baked skinned meshes (Stargrimoire): bone scales make the bake's size differ from the drawn one, so each copy
+        // is scaled once to the real renderer's measured size.
+        readonly List<(Renderer real, Renderer copy)> bakedNodes = new();
+        readonly List<float> bakedScale = new();
+        readonly List<Mesh> bakedMeshes = new();
 
         public Transform Figure => figure;
 
@@ -71,6 +84,8 @@ namespace Walogamejam.Player
             {
                 socketRestPosition = socket.localPosition;
                 socketRestRotation = socket.localRotation;
+                foreach (var r in socket.GetComponentsInChildren<Renderer>(true))
+                    if (r is MeshRenderer || r is SkinnedMeshRenderer) weaponRenderers.Add((r, r.enabled));
             }
             SplitHead();
             if (visual != null) visual.GetComponentsInChildren(true, bodyRenderers);
@@ -140,13 +155,16 @@ namespace Walogamejam.Player
             Quaternion upright = Quaternion.LookRotation(flat.sqrMagnitude > 1e-4f ? flat : Vector3.forward, Vector3.up);
             float pitch = look != null && look.CameraRoot != null ? Mathf.DeltaAngle(0f, look.CameraRoot.localEulerAngles.x) : 0f;
 
-            UpdateVisibility(owner && !down && !combat.ThirdPersonActive);
+            bool firstPerson = owner && !down && !combat.ThirdPersonActive;
+            UpdateVisibility(firstPerson);
+            UpdateWeaponRenderers(down, firstPerson);
 
             if (down)
             {
                 LieDown(upright);
                 if (head != null) head.localRotation = Quaternion.identity;
                 RestoreSocket();
+                SetShadowWeapon(false);
                 return;
             }
             if (wasDown) { wasDown = false; visual.localPosition = Vector3.zero; }
@@ -158,13 +176,119 @@ namespace Walogamejam.Player
 
             if (head != null) head.localRotation = Quaternion.Euler(spinning ? 0f : Mathf.Clamp(pitch, -headPitchLimit, headPitchLimit), 0f, 0f);
 
-            // The spin places the sword itself; the owner's weapon stays in first person under the camera.
-            if (owner || spinning || !spawned || combat.HeldWeapon == null || rightArm == null || socket == null)
+            // The spin places the sword itself; the owner's weapon stays in first person under the camera, and only its
+            // shadow copy is held by the body.
+            bool holding = spawned && !spinning && combat.HeldWeapon != null && rightArm != null && socket != null;
+            SetShadowWeapon(holding && firstPerson);
+            if (!holding)
             {
                 if (!spinning) RestoreSocket();
                 return;
             }
-            HoldWeapon(upright * Quaternion.Euler(pitch, 0f, 0f), upright);
+            Quaternion aim = upright * Quaternion.Euler(pitch, 0f, 0f);
+            Vector3 hand = AimArm(aim, upright);
+            if (owner)
+            {
+                RestoreSocket();
+                if (firstPerson) PlaceShadowWeapon(aim, hand);
+                return;
+            }
+            socket.SetPositionAndRotation(socket.parent.TransformPoint(socketRestPosition), aim * socketRestRotation);
+            socket.position += hand - HandPoint(combat);
+        }
+
+        // Down hides the weapon in hand everywhere. Owner first person: the weapon is drawn but casts no shadow.
+        void UpdateWeaponRenderers(bool down, bool firstPerson)
+        {
+            var mode = firstPerson ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            foreach (var (r, enabled) in weaponRenderers)
+            {
+                if (r == null) continue;
+                bool show = enabled && !down;
+                if (r.enabled != show) r.enabled = show;
+                if (r.shadowCastingMode != mode) r.shadowCastingMode = mode;
+            }
+        }
+
+        void SetShadowWeapon(bool active)
+        {
+            if (active && shadowWeapon == null) BuildShadowWeapon();
+            if (shadowWeapon != null && shadowWeapon.gameObject.activeSelf != active) shadowWeapon.gameObject.SetActive(active);
+        }
+
+        // Copies the socket subtree (transforms + meshes, shadow-only). Skinned meshes (Stargrimoire) are baked once.
+        void BuildShadowWeapon()
+        {
+            shadowWeapon = new GameObject("Weapon shadow").transform;
+            shadowWeapon.SetParent(transform, false);
+            CopyNode(socket, shadowWeapon);
+        }
+
+        void CopyNode(Transform real, Transform copyParent)
+        {
+            foreach (Transform child in real)
+            {
+                var copy = new GameObject(child.name).transform;
+                copy.SetParent(copyParent, false);
+                Mesh mesh = null;
+                Renderer bakedFrom = null;
+                Material[] materials = null;
+                if (child.TryGetComponent<MeshRenderer>(out var meshRenderer) && child.TryGetComponent<MeshFilter>(out var filter))
+                {
+                    mesh = filter.sharedMesh;
+                    materials = meshRenderer.sharedMaterials;
+                }
+                else if (child.TryGetComponent<SkinnedMeshRenderer>(out var skinned) && skinned.sharedMesh != null)
+                {
+                    mesh = new Mesh { name = skinned.sharedMesh.name + " shadow" };
+                    skinned.BakeMesh(mesh);
+                    bakedMeshes.Add(mesh);
+                    bakedFrom = skinned;
+                    materials = skinned.sharedMaterials;
+                }
+                if (mesh != null)
+                {
+                    copy.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    var r = copy.gameObject.AddComponent<MeshRenderer>();
+                    r.sharedMaterials = materials;
+                    r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                    if (bakedFrom != null) { bakedNodes.Add((bakedFrom, r)); bakedScale.Add(0f); }
+                }
+                shadowNodes.Add((child, copy));
+                CopyNode(child, copy);
+            }
+        }
+
+        // The copy root stands where the socket would be if the body's hand held the weapon (as other peers see it).
+        void PlaceShadowWeapon(Quaternion aim, Vector3 hand)
+        {
+            foreach (var (real, copy) in shadowNodes)
+            {
+                if (copy.gameObject.activeSelf != real.gameObject.activeSelf) copy.gameObject.SetActive(real.gameObject.activeSelf);
+                copy.SetLocalPositionAndRotation(real.localPosition, real.localRotation);
+                copy.localScale = real.localScale;
+            }
+            shadowWeapon.rotation = aim * socketRestRotation;
+            Vector3 gripInSocket = socket.InverseTransformPoint(HandPoint(combat));
+            shadowWeapon.position = hand - shadowWeapon.rotation * Vector3.Scale(gripInSocket, socket.lossyScale);
+            for (int i = 0; i < bakedNodes.Count; i++)
+            {
+                var (real, copy) = bakedNodes[i];
+                if (real == null || copy == null) continue;
+                if (bakedScale[i] <= 0f)
+                {
+                    float drawn = real.bounds.size.magnitude, baked = copy.bounds.size.magnitude;
+                    if (drawn < 1e-4f || baked < 1e-6f) continue;
+                    bakedScale[i] = drawn / baked;
+                }
+                copy.transform.localScale *= bakedScale[i];
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (shadowWeapon != null) Destroy(shadowWeapon.gameObject);
+            foreach (var mesh in bakedMeshes) if (mesh != null) Destroy(mesh);
         }
 
         void UpdateVisibility(bool firstPerson)
@@ -174,17 +298,13 @@ namespace Walogamejam.Player
                 if (r != null && r.shadowCastingMode != mode) r.shadowCastingMode = mode;
         }
 
-        // Other peers: right arm reaches along the look direction; the weapon socket follows so the grip lands in the hand.
-        void HoldWeapon(Quaternion aim, Quaternion upright)
+        // Right arm reaches along the look direction; returns the hand point at its end.
+        Vector3 AimArm(Quaternion aim, Quaternion upright)
         {
-            Vector3 shoulder = rightArm.position;
             Vector3 reach = aim * holdOffset;
-            if (reach.sqrMagnitude < 1e-4f) return;
-            rightArm.rotation = Quaternion.FromToRotation(upright * Vector3.down, reach.normalized) * upright;
-            Vector3 hand = rightArm.TransformPoint(armHand);
-
-            socket.SetPositionAndRotation(socket.parent.TransformPoint(socketRestPosition), aim * socketRestRotation);
-            socket.position += hand - HandPoint(combat);
+            if (reach.sqrMagnitude > 1e-4f)
+                rightArm.rotation = Quaternion.FromToRotation(upright * Vector3.down, reach.normalized) * upright;
+            return rightArm.TransformPoint(armHand);
         }
 
         void RestoreSocket()

@@ -131,7 +131,7 @@ namespace Walogamejam.Combat
         {
             var heldWeapon = knight.HeldWeapon;
             if (heldWeapon == null) return;
-            foreach (var r in heldWeapon.GetComponentsInChildren<MeshRenderer>(true)) r.enabled = !dropped;
+            // PlayerBodyRig hides the weapon in hand while down (every peer) and shows it again on revive.
             if (droppedWeapon != null) Destroy(droppedWeapon);
             droppedWeapon = null;
             if (!dropped) return;
@@ -146,12 +146,24 @@ namespace Walogamejam.Combat
             foreach (var motion in droppedWeapon.GetComponentsInChildren<BroadswordMotion>(true)) Destroy(motion);
             foreach (var beam in droppedWeapon.GetComponentsInChildren<LineRenderer>(true)) beam.enabled = false;
             foreach (var collider in droppedWeapon.GetComponentsInChildren<Collider>(true)) Destroy(collider);
-            foreach (var r in droppedWeapon.GetComponentsInChildren<MeshRenderer>(true))
+            foreach (var r in droppedWeapon.GetComponentsInChildren<Renderer>(true))
             {
+                if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue;
                 r.enabled = true;
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                 if (r.TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh != null)
                     r.gameObject.AddComponent<BoxCollider>(); // auto-fits the mesh bounds
+            }
+            if (droppedWeapon.GetComponentInChildren<Collider>() == null)
+            {
+                // Skinned-only weapons (Stargrimoire) have no MeshFilter: one box around the whole copy.
+                var root = droppedWeapon.transform;
+                var bounds = new Bounds(root.position, Vector3.zero);
+                foreach (var r in droppedWeapon.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
+                var box = droppedWeapon.AddComponent<BoxCollider>();
+                box.center = root.InverseTransformPoint(bounds.center);
+                var size = root.InverseTransformVector(bounds.size);
+                box.size = new Vector3(Mathf.Max(.05f, Mathf.Abs(size.x)), Mathf.Max(.05f, Mathf.Abs(size.y)), Mathf.Max(.05f, Mathf.Abs(size.z)));
             }
             var body = droppedWeapon.AddComponent<Rigidbody>();
             body.mass = 3;
