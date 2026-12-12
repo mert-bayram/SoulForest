@@ -21,7 +21,7 @@ namespace Walogamejam.Enemies
         [Tooltip("Boss bar materials (Assets/_Game/Materials/Runtime). Assigned on the prefab so the shaders are included in builds.")]
         [SerializeField] Material healthBarBackMaterial, healthBarFillMaterial;
 
-        KnightCombat strikeTarget;
+        IEnemyTarget strikeTarget;
         Transform barRoot, barFill;
         float nextAttack;
 
@@ -68,17 +68,17 @@ namespace Walogamejam.Enemies
             {
                 if (Now < strikeAt.Value) return;
                 strikeAt.Value = 0;
-                if (strikeTarget != null && strikeTarget.IsSpawned && !strikeTarget.IsDown)
+                if (IsAlive(strikeTarget))
                 {
                     var feet = strikeTarget.transform.position;
                     var gap = new Vector2(feet.x - here.x, feet.z - here.z);
                     if (gap.magnitude <= attackRange + reach && Mathf.Abs(feet.y - (here.y - HalfHeight)) < 1.8f)
-                        strikeTarget.TakeDamage(hitDamage);
+                        strikeTarget.TakeEnemyDamage(hitDamage);
                 }
                 strikeTarget = null;
                 return;
             }
-            var target = NearestStanding(out float distance);
+            var target = NearestTarget(out float distance);
             if (target == null)
             {
                 if (push != Vector3.zero) MoveTo(here + push);

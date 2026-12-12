@@ -26,7 +26,12 @@ namespace Walogamejam.Combat
 
         void InitializeWeapon()
         {
-            if (IsServer) weapon.Value = Weapons.StarterOf(Character);
+            if (IsServer)
+            {
+                // Lobby pick's weapon (e.g. Gandalf (Grimoire)); falls back to the class starter.
+                var picked = GameSession.Instance != null ? GameSession.Instance.SpawnWeapon(OwnerClientId) : WeaponKind.None;
+                weapon.Value = Weapons.ClassOf(picked) == Character && picked != WeaponKind.None ? picked : Weapons.StarterOf(Character);
+            }
             weapon.OnValueChanged += WeaponChanged;
             if (!IsOwner) return;
             var map = InputSystem.actions.FindActionMap("Player", true);

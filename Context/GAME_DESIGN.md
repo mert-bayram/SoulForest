@@ -111,7 +111,7 @@ Tablodaki tuşlar varsayılandır. Ana menüdeki “Tuş ayarları” ekranında
 
 ## Hazırlık, shop, eklenti, banka
 
-Oynanabilir prototipte dört kişisel slot için geçici denge: Kızıl diken (180 altın, +%15 normal saldırı, −5 azami mana), Ay taşı (120 altın, +20 azami mana, −5 azami can), Kabuk tılsımı (150 altın, +20 azami can, −%5 normal saldırı). Her satın alma maç boyunca birikir. Ücretli yenileme 30 altından başlar. Üç nadirlikte eklenti çekilişi dükkânda uygulanmıştır. Kartlar CONTENT_CATALOG.md içinde listelenir. Turret sonraki kapsamdadır. Ortak banka uygulandı (claude/elite-silah): shop'ta Banka sekmesi, +50/+100/+500/Tümü yatır/çek, başlıkta kişisel ve banka bakiyesi.
+Oynanabilir prototipte dört kişisel slot için geçici denge: Kızıl diken (180 altın, +%15 normal saldırı, −5 azami mana), Ay taşı (120 altın, +20 azami mana, −5 azami can), Kabuk tılsımı (150 altın, +20 azami can, −%5 normal saldırı). Her satın alma maç boyunca birikir. Ücretli yenileme 30 altından başlar. Üç nadirlikte eklenti çekilişi dükkânda uygulanmıştır. Kartlar CONTENT_CATALOG.md içinde listelenir. Turret uygulandı (aşağıdaki Turret bölümü). Ortak banka uygulandı (claude/elite-silah): shop'ta Banka sekmesi, +50/+100/+500/Tümü yatır/çek, başlıkta kişisel ve banka bakiyesi.
 
 - Hazırlıkta “Hazırım” (H): bağlı tüm oyuncular (ayakta ve yerdeki) hazırsa kalan süre atlanır, sonraki wave başlar. Ekranın üstünde “Hazır: 2/3”. Her yeni wave başında sıfırlanır.
 - Kişisel shop: 4 rastgele slot + sabit turret + 3 sabit eklenti ürünü. Rastgele ürünler class'a uygun silahlar ve ortak kullanılabilir shop eşyaları.
@@ -127,9 +127,9 @@ Oynanabilir prototipte dört kişisel slot için geçici denge: Kızıl diken (1
 - Ortak bankada herkes yatırma/çekme yetkili. Yalnız wave arasında shop üzerinden. Satın alma kişisel altınla; banka parası önce çekilir. Kişisel altın yetmezse düğme "Banka ile al" olur ve eksik kısım alım anında otomatik bankadan çekilir; ikisi birlikte yetmezse eksik miktar yazar. Banka maç başında (dalga 1) sıfırlanır; 30 sn kopma aktarımı henüz yok.
 - Herkes hazırsa wave arası süre atlanır. Shop/stat panelinde imleç serbest, hareket/kamera kontrolü durur; maç sürer. Wave başında paneller kapanır.
 
-## Turret — slice sonrası
+## Turret — uygulandı (main, test bekliyor)
 
-- Sabit shop ürünü, sınırsız satın alma/yerleştirme. Fiyat/statlar TBD. Kendi statlarıyla çalışır, oyuncu statlarından bonus almaz. Sınırsız cephane; menzilde en yakın düşmana otomatik ateş.
+- Sabit shop ürünü (Eşyalar sekmesinin altı), sınırsız satın alma/yerleştirme. Fiyat/statlar TBD; geçici değerler Turret prefab'ında (300 altın, 150 can, 3/sn regen, 14 m menzil, 0,6 sn'de 12 hasar). Bedel bankadan da tamamlanabilir; iptalde kişisel ve banka payı ayrı iade edilir. Kendi statlarıyla çalışır, oyuncu statlarından bonus almaz. Sınırsız cephane; menzilde en yakın düşmana otomatik ateş.
 - Herkes tüm turretlerde tamir/taşıma yetkili. Satın alan kimliği hasar istatistiği için korunur.
 - Satın alım önizleme açar; açıklıkta düz/uygun zemine yerleştirme. Üst üste turret olmaz. Esc/wave başlangıcı iptal eder, bedel iade edilir.
 - Çalışan veya kırık hiçbir turret geçiş engelleyen collision taşımaz; oyuncu/düşman içinden geçer. Çalışan turret yine hedef alınabilir ve hasar alır. Yerleştirmede üst üste gelme kontrolü ayrı kalır.

@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 
 namespace Walogamejam.Network
 {
-    // Lobby class choice; the "character" player property stores the lower-case name.
+    // Character class (lobby picks below map to a class and a starting weapon).
     public enum CharacterClass : byte { Knight, Mage, Archer }
 
     public partial class GameSession
@@ -24,36 +24,62 @@ namespace Walogamejam.Network
         public IReadOnlyList<IReadOnlyPlayer> Members => session?.Players;
         public string HostId => session?.Host;
         bool soloReady, starting;
-        CharacterClass soloCharacter;
-        public CharacterClass LocalCharacter => session == null ? soloCharacter : CharacterOf(session.CurrentPlayer);
-        public bool LocalMage => LocalCharacter == CharacterClass.Mage;
-        public static CharacterClass CharacterOf(IReadOnlyPlayer player)
+        // Lobby pick = class + starting weapon. The "character" player property stores Key.
+        // "Gandalf (Grimoire)" / "Gandalf (Asa)" are temporary test picks (Mage class, Mage stats and Q/E).
+        public readonly struct CharacterPick
         {
-            if (!player.Properties.TryGetValue("character", out var value)) return CharacterClass.Knight;
-            return value.Value switch { "mage" => CharacterClass.Mage, "archer" => CharacterClass.Archer, _ => CharacterClass.Knight };
+            public readonly string Key, Label;
+            public readonly CharacterClass Class;
+            public readonly Walogamejam.Combat.WeaponKind Weapon;
+            public CharacterPick(string key, CharacterClass cls, Walogamejam.Combat.WeaponKind weapon, string label)
+            { Key = key; Class = cls; Weapon = weapon; Label = label; }
         }
+
+        public static readonly CharacterPick[] Picks =
+        {
+            new("knight", CharacterClass.Knight, Walogamejam.Combat.WeaponKind.Broadsword, "Knight · Garen / Broadsword"),
+            new("mage", CharacterClass.Mage, Walogamejam.Combat.WeaponKind.Wand, "Mage · Gandalf / Starwand"),
+            new("archer", CharacterClass.Archer, Walogamejam.Combat.WeaponKind.Shortbow, "Archer · Ishida / Shortbow"),
+            new("mage-grimoire", CharacterClass.Mage, Walogamejam.Combat.WeaponKind.Grimoire, "Mage · Gandalf (Grimoire) / Stargrimoire"),
+            new("mage-staff", CharacterClass.Mage, Walogamejam.Combat.WeaponKind.Staff, "Mage · Gandalf (Asa) / Asa"),
+        };
+
+        int soloPick;
+        public int LocalPick => session == null ? soloPick : PickOf(session.CurrentPlayer);
+        public CharacterClass LocalCharacter => Picks[LocalPick].Class;
+        public bool LocalMage => LocalCharacter == CharacterClass.Mage;
+        public static int PickOf(IReadOnlyPlayer player)
+        {
+            if (!player.Properties.TryGetValue("character", out var value)) return 0;
+            int i = Array.FindIndex(Picks, p => p.Key == value.Value);
+            return i < 0 ? 0 : i;
+        }
+        public static CharacterClass CharacterOf(IReadOnlyPlayer player) => Picks[PickOf(player)].Class;
         public static bool MageSelected(IReadOnlyPlayer player) => CharacterOf(player) == CharacterClass.Mage;
 
-        // Class chosen in the lobby by the player that owns this network client (host applies it at spawn).
-        public CharacterClass SpawnClass(ulong clientId)
+        // Pick chosen in the lobby by the player that owns this network client (host applies it at spawn).
+        int SpawnPick(ulong clientId)
         {
-            if (session == null) return soloCharacter;
+            if (session == null) return soloPick;
             foreach (var p in session.Players)
                 if (p.Properties.TryGetValue("client", out var value) && ulong.TryParse(value.Value, out var id) && id == clientId)
-                    return CharacterOf(p);
-            return CharacterClass.Knight;
+                    return PickOf(p);
+            return 0;
         }
+        public CharacterClass SpawnClass(ulong clientId) => Picks[SpawnPick(clientId)].Class;
+        public Walogamejam.Combat.WeaponKind SpawnWeapon(ulong clientId) => Picks[SpawnPick(clientId)].Weapon;
         public bool SpawnAsMage(ulong clientId) => SpawnClass(clientId) == CharacterClass.Mage;
 
         public Task SelectMageAsync(bool mage) => SelectCharacterAsync(mage ? CharacterClass.Mage : CharacterClass.Knight);
+        public Task SelectCharacterAsync(CharacterClass character) => SelectPickAsync(Array.FindIndex(Picks, p => p.Class == character));
 
-        public async Task SelectCharacterAsync(CharacterClass character)
+        public async Task SelectPickAsync(int pick)
         {
-            if (!InLobby || IsBusy || starting || LocalReady) return;
-            if (session == null) { soloCharacter = character; return; }
+            if (pick < 0 || pick >= Picks.Length || !InLobby || IsBusy || starting || LocalReady) return;
+            if (session == null) { soloPick = pick; return; }
             await SaveLobbyChange(async () =>
             {
-                session.CurrentPlayer.SetProperty("character", new PlayerProperty(character.ToString().ToLowerInvariant()));
+                session.CurrentPlayer.SetProperty("character", new PlayerProperty(Picks[pick].Key));
                 await session.SaveCurrentPlayerDataAsync();
             });
         }

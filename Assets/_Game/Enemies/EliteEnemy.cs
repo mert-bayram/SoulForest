@@ -27,7 +27,7 @@ namespace Walogamejam.Enemies
         State state;
         Vector3 chargeDir;
         float chargeLeft, stateEnd, nextCharge;
-        readonly HashSet<KnightCombat> struck = new();
+        readonly HashSet<IEnemyTarget> struck = new();
 
         protected override float WarningSeconds => chargeWindup;
 
@@ -51,7 +51,7 @@ namespace Walogamejam.Enemies
                     return;
             }
 
-            var target = NearestStanding(out float distance);
+            var target = NearestTarget(out float distance);
             if (target == null)
             {
                 if (push != Vector3.zero) MoveTo(here + push);
@@ -101,6 +101,17 @@ namespace Walogamejam.Enemies
                 knight.TakeDamage(hitDamage);
                 hit = true;
             }
+            // Working turrets in the path are rammed too (no collider, same footprint test).
+            if (Arena != null)
+                foreach (var turret in Arena.Turrets)
+                {
+                    if (!IsAlive(turret) || struck.Contains(turret)) continue;
+                    var foot = turret.transform.position;
+                    if (new Vector2(foot.x - here.x, foot.z - here.z).sqrMagnitude > (reach + .3f) * (reach + .3f)) continue;
+                    struck.Add(turret);
+                    turret.TakeEnemyDamage(hitDamage);
+                    hit = true;
+                }
             return hit;
         }
 

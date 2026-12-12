@@ -19,7 +19,7 @@ namespace Walogamejam.Enemies
         [Tooltip("Placeholder body tint so ranged enemies read differently from melee ones (alpha 0 = material colour).")]
         [SerializeField] Color bodyColor = new(.2f, .75f, .7f);
 
-        KnightCombat aimTarget;
+        IEnemyTarget aimTarget;
         float nextShot;
 
         protected override float WarningSeconds => fireWindup;
@@ -29,20 +29,20 @@ namespace Walogamejam.Enemies
         {
             if (strikeAt.Value > 0)
             {
-                if (aimTarget != null && aimTarget.IsSpawned) Face(here, aimTarget.transform.position);
+                if (IsAlive(aimTarget)) Face(here, aimTarget.transform.position);
                 if (Now < strikeAt.Value) return;
                 strikeAt.Value = 0;
-                if (aimTarget != null && aimTarget.IsSpawned && !aimTarget.IsDown)
+                if (IsAlive(aimTarget))
                 {
                     var muzzle = here + Vector3.up * muzzleHeight + transform.forward * (Radius + .2f);
-                    var chest = aimTarget.transform.position + Vector3.up * 1.1f;
+                    var chest = aimTarget.transform.position + Vector3.up * aimTarget.AimHeight;
                     Arena.ServerFireProjectile(muzzle, chest - muzzle, projectileSpeed, projectileRange, hitDamage);
                 }
                 aimTarget = null;
                 return;
             }
 
-            var target = NearestStanding(out float distance);
+            var target = NearestTarget(out float distance);
             if (target == null)
             {
                 if (push != Vector3.zero) MoveTo(here + push);
@@ -74,10 +74,10 @@ namespace Walogamejam.Enemies
         }
 
         // Only solid scenery blocks the shot (other enemies and players do not).
-        bool HasLineOfSight(Vector3 here, KnightCombat target)
+        bool HasLineOfSight(Vector3 here, IEnemyTarget target)
         {
             var from = here + Vector3.up * muzzleHeight;
-            var to = target.transform.position + Vector3.up * 1.1f;
+            var to = target.transform.position + Vector3.up * target.AimHeight;
             foreach (var hit in Physics.RaycastAll(from, to - from, Vector3.Distance(from, to), Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 if (hit.collider.GetComponentInParent<EnemyBase>() == null && hit.collider.GetComponentInParent<KnightCombat>() == null)
                     return false;

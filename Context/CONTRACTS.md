@@ -72,7 +72,7 @@ Asset: `Assets/InputSystem_Actions.inputactions` (project-wide; kodda `InputSyst
 | Drop | Button | G | combat |
 | Shop | Button | B | UI/shop |
 | Stats | Button | Tab | UI/stat |
-| MoveTurret | Button | R | turret (slice sonrası) |
+| MoveTurret | Button | R | turret (TurretPlacer; wave arası taşıma) |
 | Ready | Button | H | UI/wave arası hazır |
 | VoteYes | Button | Y | UI/kick oylaması evet |
 | VoteNo | Button | N | UI/kick oylaması hayır |
@@ -222,7 +222,7 @@ Maç içi level/stat ve kalıcı gelişim (prestij). Kod `Assets/_Game/Economy`.
 
 ### Silah taşıma ve pickup (taslak, uygulandı, claude/elite-silah)
 
-- `Walogamejam.Combat.WeaponKind` (`None, Broadsword, Shortbow, Wand`; ağda senkron, yenisi sona eklenir). `Weapons.ClassOf(kind)`, `StarterOf(class)`, `Name(kind)`, `ClassName(class)`.
+- `Walogamejam.Combat.WeaponKind` (`None, Broadsword, Shortbow, Wand, Grimoire, Staff`; ağda senkron, yenisi sona eklenir; Grimoire/Staff = Mage). `Weapons.ClassOf(kind)`, `StarterOf(class)`, `Name(kind)`, `ClassName(class)`.
 - `KnightCombat` (eklemedir, `KnightCombat.Weapon.cs`): host-yazar `weapon` NetworkVariable'ı; `Weapon`, `HasWeapon` (silah var ve class'a uygun), owner'da `LookedAtPickup`. Spawn'da class'ın başlangıç silahı verilir. Silahsız: sol tık, E ve Archer nişanı yok; Q (karakter aktifi) çalışır. `HeldWeapon` silah yokken `null` döner (`PlayerDownState` yerel düşme kopyası bununla çakışmaz; down iken G/F reddedilir).
 - E cooldown'ı silahındır: `slamReady` (mutlak sunucu zamanı) bırakınca pickup'a, alınca oyuncuya taşınır; yerdeyken akar. Shortbow E etkisi silah bırakılınca biter.
 - `WeaponPickup` (NetworkBehaviour, `Assets/_Game/Weapons/WeaponPickup.prefab`, DefaultNetworkPrefabs'ta): `Kind`, `AbilityReady`, `Available`; host `WeaponPickup.ServerSpawn(prefab, kind, abilityReady, pos, rot, vel, angVel)` ve `ServerTake()` (ilk gelen alır, ikinci istek false). Rigidbody + NetworkTransform + NetworkRigidbody, host simülasyonu; collider'lar `Ignore Raycast` katmanında (saldırı/zemin raycast'lerini kesmez). `Spawn(destroyWithScene: true)`: maç sahnesi boyunca kalır. Elite düşüşü (parça 2) aynı `ServerSpawn`'u kullanacak.
@@ -237,3 +237,5 @@ Maç içi level/stat ve kalıcı gelişim (prestij). Kod `Assets/_Game/Economy`.
 - `PlayerDownState`: owner yerdeyken kendi `Visual` renderer'larını tam çizer, kalkınca yalnız gölgeye döner (`PlayerLook.SetOwnerView` ile aynı alan).
 - `GameSession` lobi: lobideyken 3 sn'de bir `session.RefreshAsync()` (olay soketi koparsa yedek). Lobi API hız sınırına dikkat; başka periyodik yenileme eklenecekse burada birleştirin.
 - Banka (claude/elite-silah, taslak, uygulandı): `WaveDirector.Bank` (int NetworkVariable, host yazar), `ServerBankDeposit/ServerBankWithdraw`. `PlayerWallet.BankGold`, `BankOpen` (= `PlayerProgression.SpendingOpen`), `Spendable`, owner `DepositRpc(int)` / `WithdrawRpc(int)` (`BankAll` = tümü), host `ServerSpendWithBank(int)`. Shop eşya ve eklenti alımı artık `ServerSpendWithBank` kullanır (Mert'in `PlayerWallet.Shop/Augments` dosyalarında tek satır değişti); ücretli reroll yalnız kişisel altınla.
+- Turret (main, taslak, uygulandı): `Walogamejam.Combat.IEnemyTarget` (`transform`, `IsTargetable`, `AimHeight`, `Dodging`, `TakeEnemyDamage`) — KnightCombat ve Turret uygular. `EnemyBase.NearestTarget(out distance)` ayakta oyuncu + çalışan turret arasından en yakını döner; Melee/Ranged/Elite bunu kullanır, düşman mermisi ve elite hücumu turret'e de çarpar. `Turret.All` (her peer), `WaveDirector.Turrets`, dalga 1'de host temizler. `Turret` host: `TakeEnemyDamage`, `ServerMoveTo`, hasarını `EnemyBase.ReceiveKnightHit(damage, Buyer)` ile verir (MatchResults satın alana). `TurretPlacer` (Player prefab): `Local`, `LocalBusy` (KnightCombat saldırı girdisini keser, shop'u kapatır), owner `BuyRpc()`; yerleştirme/iptal/taşıma RPC'leri host doğrular. `PlayerWallet.ServerRefund(personal, fromBank)`. `PlayerDownState.InteractHeld` (F basılı; revive ve tamir).
+- Lobi seçimi (main, taslak, uygulandı): `GameSession.Picks` (`CharacterPick` = Key, Class, Weapon, Label); "character" oyuncu özelliği artık Key tutar (`knight`, `mage`, `archer`, `mage-grimoire`, `mage-staff`; eski değerler aynı). `LocalPick`, `PickOf(player)`, `SelectPickAsync(int)`, `SpawnWeapon(clientId)`; `CharacterOf/SpawnClass` class döndürmeye devam eder. KnightCombat başlangıç silahını `SpawnWeapon`'dan alır. Stargrimoire: `KnightCombat.Grimoire.cs` (host `CastStar`/`ExplodeStar`, `StarFallRpc` → her peer'de yerel `FallingStar`), Mage tutamakları `grimoireGrip`, `staffGrip`, `staffTip`; `HeldWeapon` aktif Mage tutamağını döner.

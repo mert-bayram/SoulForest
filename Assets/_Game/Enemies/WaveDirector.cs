@@ -187,6 +187,7 @@ namespace Walogamejam.Enemies
                 PlayerWallet.ServerResetAll();
                 PlayerProgression.ServerResetAll(); // after the wallet: re-applies permanent gold/XP multipliers
                 ServerResetBank();
+                ServerClearTurrets();
             }
             foreach (var client in NetworkManager.ConnectedClientsList)
                 client.PlayerObject?.GetComponent<PlayerWallet>()?.ResolvePendingDraw();

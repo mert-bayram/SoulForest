@@ -13,7 +13,7 @@ namespace Walogamejam.Combat
         void ReceiveKnightHit(float damage, ulong attacker);
     }
 
-    public partial class KnightCombat : NetworkBehaviour, IKnightDamageTarget
+    public partial class KnightCombat : NetworkBehaviour, IKnightDamageTarget, IEnemyTarget
     {
         [Header("Prototype tuning")]
         [SerializeField, Min(1)] float maxHealth = 100, maxMana = 100;
@@ -95,7 +95,7 @@ namespace Walogamejam.Combat
         double Now => NetworkManager.ServerTime.Time;
         public bool ShieldActive => Character == Walogamejam.Network.CharacterClass.Knight && IsSpawned && Now < shieldEnd.Value;
         public bool SlamLocked => IsSpawned && Now < lockEnd.Value;
-        public Transform HeldWeapon => !HasWeapon ? null : IsMage ? wandGrip : IsArcher ? bowGrip : sword != null ? sword.transform : null;
+        public Transform HeldWeapon => !HasWeapon ? null : IsMage ? MageGrip : IsArcher ? bowGrip : sword != null ? sword.transform : null;
         public bool IsDown => IsSpawned && health.Value <= 0;
         public float MaxHealth => maxHealthNow.Value > 0 ? maxHealthNow.Value : maxHealth;
         public float MaxMana => maxManaNow.Value > 0 ? maxManaNow.Value : maxMana;
@@ -142,6 +142,7 @@ namespace Walogamejam.Combat
                 pendingImpact = false;
                 if (health.Value > 0) ApplyHit(pendingSlam);
             }
+            if (IsServer) TickStars();
             if (IsServer && Now >= nextManaTick)
             {
                 float dt = (float)(Now - nextManaTick + 0.25);
@@ -153,6 +154,7 @@ namespace Walogamejam.Combat
             }
             if (!IsOwner || Cursor.lockState != CursorLockMode.Locked) { if (IsOwner) LookedAtPickup = null; return; }
             UpdateWeaponInput();
+            if (Walogamejam.Turrets.TurretPlacer.LocalBusy) return; // left click confirms turret placement
             if (shield.WasPressedThisFrame()) UseShieldRpc();
             if (!HasWeapon) return; // no normal attack and no weapon E without a weapon
             if (IsArcher)
@@ -285,6 +287,12 @@ namespace Walogamejam.Combat
             strengthMultiplier = Mathf.Max(0, strength);
             abilityMultiplier = Mathf.Max(0, abilityPower);
         }
+
+        // IEnemyTarget (host): enemies target standing players.
+        public bool IsTargetable => IsSpawned && !IsDown;
+        public float AimHeight => 1.1f;
+        public bool Dodging => movement != null && movement.IsDashing;
+        public void TakeEnemyDamage(float amount) => TakeDamage(amount);
 
         public void TakeDamage(float amount)
         {

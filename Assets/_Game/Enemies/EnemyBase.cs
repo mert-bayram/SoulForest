@@ -149,6 +149,31 @@ namespace Walogamejam.Enemies
             return push * separationStrength;
         }
 
+        // Nearest thing enemies may attack: standing players and working turrets (IEnemyTarget).
+        protected IEnemyTarget NearestTarget(out float distance)
+        {
+            var knight = NearestStanding(out distance);
+            IEnemyTarget best = knight;
+            float bestSqr = knight != null ? distance * distance : float.PositiveInfinity;
+            Vector3 here = transform.position;
+            if (Arena != null)
+                foreach (var turret in Arena.Turrets)
+                {
+                    if (!IsAlive(turret)) continue;
+                    var pos = turret.transform.position;
+                    pos.y = here.y;
+                    float sqr = (pos - here).sqrMagnitude;
+                    if (sqr >= bestSqr) continue;
+                    best = turret;
+                    bestSqr = sqr;
+                }
+            distance = best == null ? 0 : Mathf.Sqrt(bestSqr);
+            return best;
+        }
+
+        // Unity-null safe check for an interface reference.
+        protected static bool IsAlive(IEnemyTarget target) => target is UnityEngine.Object o && o != null && target.IsTargetable;
+
         protected KnightCombat NearestStanding(out float distance)
         {
             KnightCombat best = null;

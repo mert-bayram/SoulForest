@@ -65,6 +65,15 @@ namespace Walogamejam.Enemies
                 knight.TakeDamage(damage);
                 return true;
             }
+            // Working turrets: vertical segment (base + 0.2 .. base + 1.4 m), radius 0.5 m.
+            foreach (var turret in Turrets)
+            {
+                if (turret == null || !turret.IsTargetable) continue;
+                var foot = turret.transform.position;
+                if (SegmentDistance(from, to, foot + Vector3.up * .2f, foot + Vector3.up * 1.4f) > .5f + projectileRadius) continue;
+                turret.TakeEnemyDamage(damage);
+                return true;
+            }
             return false;
         }
 

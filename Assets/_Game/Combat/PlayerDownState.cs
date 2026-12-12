@@ -33,6 +33,8 @@ namespace Walogamejam.Combat
         GameObject droppedWeapon;
 
         public float ReviveProgress => reviveProgress.Value;
+        // Owner holds Interact (F) while standing; read by the host for revive and turret repair.
+        public bool InteractHeld => interactHeld.Value;
 
         public override void OnNetworkSpawn()
         {

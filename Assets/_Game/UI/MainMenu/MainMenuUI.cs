@@ -59,7 +59,7 @@ namespace Walogamejam.UI
             Btn("refresh").clicked += RefreshRooms;
             Btn("quit-button").clicked += Application.Quit;
             Btn("leave").clicked += async () => await Session.LeaveAsync();
-            Btn("character").clicked += async () => await Session.SelectCharacterAsync((CharacterClass)(((int)Session.LocalCharacter + 1) % 3));
+            Btn("character").clicked += async () => await Session.SelectPickAsync((Session.LocalPick + 1) % GameSession.Picks.Length);
             Btn("ready").clicked += async () => await Session.ToggleReadyAsync();
             Btn("plus").clicked += async () => await Session.ConfigureAsync(Session.WaveInterval + 5, Session.FriendlyFire);
             Btn("minus").clicked += async () => await Session.ConfigureAsync(Session.WaveInterval - 5, Session.FriendlyFire);
@@ -212,12 +212,7 @@ namespace Walogamejam.UI
             var code = Btn("copy");
             code.style.display = string.IsNullOrEmpty(s.SessionCode) ? DisplayStyle.None : DisplayStyle.Flex;
             code.text = "Oda kodunu kopyala   " + s.SessionCode;
-            Btn("character").text = s.LocalCharacter switch
-            {
-                CharacterClass.Mage => "‹   Mage · Gandalf / Starwand   ›",
-                CharacterClass.Archer => "‹   Archer · Ishida / Shortbow   ›",
-                _ => "‹   Knight · Garen / Broadsword   ›"
-            };
+            Btn("character").text = $"‹   {GameSession.Picks[s.LocalPick].Label}   ›";
             Btn("character").SetEnabled(s.InLobby && !s.LocalReady && !s.IsBusy);
             Btn("ready").text = s.LocalReady ? "Hazır durumunu kaldır" : "Hazırım";
             Btn("ready").SetEnabled(!s.IsBusy && s.InLobby);
@@ -232,14 +227,14 @@ namespace Walogamejam.UI
             Status(s.LobbyError);
             string key = $"{s.LocalReady}/{s.IsBusy}";
             if (s.Members != null)
-                foreach (var p in s.Members) key += $"/{p.Id}/{GameSession.MemberName(p)}/{GameSession.CharacterOf(p)}/{GameSession.Ready(p)}";
+                foreach (var p in s.Members) key += $"/{p.Id}/{GameSession.MemberName(p)}/{GameSession.PickOf(p)}/{GameSession.Ready(p)}";
             if (rosterKey == key) return;
             rosterKey = key;
             var list = Get<VisualElement>("members");
             list.Clear();
             if (s.Members == null) AddMember(list, PlayerProfile.Nickname, s.LocalReady, null);
             else foreach (var p in s.Members)
-                AddMember(list, GameSession.MemberName(p) + " · " + GameSession.CharacterOf(p) + (p.Id == s.HostId ? "  (Host)" : ""), GameSession.Ready(p),
+                AddMember(list, GameSession.MemberName(p) + " · " + GameSession.Picks[GameSession.PickOf(p)].Label + (p.Id == s.HostId ? "  (Host)" : ""), GameSession.Ready(p),
                     s.CurrentMode == GameSession.Mode.Host && p.Id != s.HostId ? p.Id : null);
             for (int i = list.childCount; i < 4; i++) AddMember(list, "Boş yer", false, null, true);
         }

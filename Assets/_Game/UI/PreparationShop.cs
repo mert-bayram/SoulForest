@@ -57,9 +57,29 @@ namespace Walogamejam.UI
                 }
                 GUILayout.EndHorizontal();
             }
+            if (page == Page.Items && !wallet.Choosing) DrawTurret(wallet);
             if (!wallet.Choosing) GUILayout.Label(KeyBindings.Display("Shop")+" · Kapat",description);
             GUILayout.EndArea();
             GUI.matrix=saved;
+        }
+
+        // Fixed product, unlimited purchases: buying opens the placement preview (Turrets.TurretPlacer).
+        static void DrawTurret(PlayerWallet wallet)
+        {
+            var placer = Walogamejam.Turrets.TurretPlacer.Local;
+            if (placer == null || placer.Prefab == null) return;
+            int mine = 0;
+            foreach (var t in Walogamejam.Turrets.Turret.All) if (t != null && t.IsSpawned && t.Buyer == wallet.OwnerClientId) mine++;
+            GUILayout.BeginHorizontal(GUILayout.Height(55));
+            GUILayout.BeginVertical(GUILayout.Width(316));
+            GUILayout.Label($"Taret (sabit ürün)   ×{mine}", description);
+            GUILayout.Label("Menzildeki en yakın düşmana ateş eder. Kırılırsa F ile tamir, R ile taşı.", description);
+            GUILayout.EndVertical();
+            int price = placer.Price;
+            GUI.enabled = wallet.Spendable >= price && !placer.Busy;
+            if (GUILayout.Button(BuyLabel(wallet, "Al", price), GUILayout.Height(38), GUILayout.Width(190))) placer.BuyRpc();
+            GUI.enabled = true;
+            GUILayout.EndHorizontal();
         }
 
         // Buy button text: personal gold covers it / the bank covers the rest / still short.

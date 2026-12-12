@@ -35,6 +35,14 @@ namespace Walogamejam.Economy
         }
 
         // Host only: spend personal gold, withdrawing the shortfall from the bank first. False (nothing moved) if both together are short.
+        // Host: gives back a cancelled purchase (turret placement); the bank part returns to the bank.
+        public void ServerRefund(int personal, int fromBank)
+        {
+            if (!IsServer) return;
+            if (personal > 0) gold.Value += personal;
+            if (fromBank > 0) WaveDirector.Instance?.ServerBankDeposit(fromBank);
+        }
+
         public bool ServerSpendWithBank(int amount)
         {
             if (!IsServer || amount < 0) return false;

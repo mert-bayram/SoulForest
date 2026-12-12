@@ -5,14 +5,14 @@ using Walogamejam.Network;
 namespace Walogamejam.Combat
 {
     // None = empty hands. Values are synced; append new weapons at the end.
-    public enum WeaponKind : byte { None, Broadsword, Shortbow, Wand }
+    public enum WeaponKind : byte { None, Broadsword, Shortbow, Wand, Grimoire, Staff }
 
     public static class Weapons
     {
         public static CharacterClass ClassOf(WeaponKind kind) => kind switch
         {
             WeaponKind.Shortbow => CharacterClass.Archer,
-            WeaponKind.Wand => CharacterClass.Mage,
+            WeaponKind.Wand or WeaponKind.Grimoire or WeaponKind.Staff => CharacterClass.Mage,
             _ => CharacterClass.Knight,
         };
 
@@ -27,7 +27,9 @@ namespace Walogamejam.Combat
         {
             WeaponKind.Broadsword => "Broadsword",
             WeaponKind.Shortbow => "Shortbow",
-            WeaponKind.Wand => "Wand",
+            WeaponKind.Wand => "Starwand",
+            WeaponKind.Grimoire => "Stargrimoire",
+            WeaponKind.Staff => "Asa",
             _ => "Silah yok",
         };
 
@@ -45,8 +47,8 @@ namespace Walogamejam.Combat
     [RequireComponent(typeof(NetworkObject))]
     public sealed class WeaponPickup : NetworkBehaviour
     {
-        [Tooltip("One child per WeaponKind (Broadsword, Shortbow, Wand); only the matching one is active.")]
-        [SerializeField] GameObject broadswordVisual, shortbowVisual, wandVisual;
+        [Tooltip("One child per WeaponKind (Broadsword, Shortbow, Wand, Grimoire, Staff); only the matching one is active.")]
+        [SerializeField] GameObject broadswordVisual, shortbowVisual, wandVisual, grimoireVisual, staffVisual;
 
         readonly NetworkVariable<WeaponKind> kind = new();
         readonly NetworkVariable<double> abilityReady = new();
@@ -76,6 +78,8 @@ namespace Walogamejam.Combat
             if (broadswordVisual != null) broadswordVisual.SetActive(current == WeaponKind.Broadsword);
             if (shortbowVisual != null) shortbowVisual.SetActive(current == WeaponKind.Shortbow);
             if (wandVisual != null) wandVisual.SetActive(current == WeaponKind.Wand);
+            if (grimoireVisual != null) grimoireVisual.SetActive(current == WeaponKind.Grimoire);
+            if (staffVisual != null) staffVisual.SetActive(current == WeaponKind.Staff);
         }
 
         // Host only. prefab: Assets/_Game/Weapons/WeaponPickup.prefab (registered in DefaultNetworkPrefabs).

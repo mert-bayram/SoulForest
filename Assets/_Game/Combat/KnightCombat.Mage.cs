@@ -9,26 +9,45 @@ namespace Walogamejam.Combat
     {
         [Header("Starwand prototype")]
         [SerializeField] Transform wandGrip;
+        [Tooltip("Other Mage weapons: Stargrimoire (star fall) and Asa (Starwand bolt for now). Tip = where the bolt starts.")]
+        [SerializeField] Transform grimoireGrip, staffGrip, staffTip;
         [SerializeField] Material boltMaterial;
         [SerializeField, Min(1)] float boltDamage = 20, boltRange = 45;
         readonly NetworkVariable<CharacterClass> character = new();
         LineRenderer bolt;
         Camera aimCamera;
         double flashUntil, castStarted = double.NegativeInfinity;
-        Quaternion wandRest;
+        Quaternion wandRest, grimoireRest, staffRest;
+
+        // The Mage weapon in hand (Starwand, Stargrimoire or Asa grip).
+        Transform MageGrip => weapon.Value switch
+        {
+            WeaponKind.Grimoire => grimoireGrip,
+            WeaponKind.Staff => staffGrip,
+            _ => wandGrip,
+        };
+        Quaternion MageRest => weapon.Value switch
+        {
+            WeaponKind.Grimoire => grimoireRest,
+            WeaponKind.Staff => staffRest,
+            _ => wandRest,
+        };
+        Vector3 BoltOrigin => weapon.Value == WeaponKind.Staff && staffTip != null ? staffTip.position
+            : MageGrip != null ? MageGrip.TransformPoint(Vector3.up * .95f) : aimCamera.transform.position;
         bool refilling;
 
         void UpdateWandPose()
         {
-            if (wandGrip == null) return;
+            var grip = MageGrip;
+            if (grip == null) return;
             float t = (float)(Now - castStarted);
             float angle = refilling
                 ? 28f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t))
                 : -14f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / .24f));
-            wandGrip.localRotation = wandRest * Quaternion.Euler(angle, 0, 0);
+            grip.localRotation = MageRest * Quaternion.Euler(angle, 0, 0);
             if (bolt != null && bolt.enabled)
             {
-                bolt.SetPosition(0, wandGrip.TransformPoint(Vector3.up * .95f));
+                bolt.SetPosition(0, BoltOrigin);
                 if (Now >= flashUntil) bolt.enabled = false;
             }
         }
@@ -41,6 +60,9 @@ namespace Walogamejam.Combat
         {
             if (IsServer) character.Value = GameSession.Instance != null ? GameSession.Instance.SpawnClass(OwnerClientId) : CharacterClass.Knight;
             if (wandGrip != null) wandRest = wandGrip.localRotation;
+            if (grimoireGrip != null) grimoireRest = grimoireGrip.localRotation;
+            if (grimoireGrip != null) grimoireAnimator = grimoireGrip.GetComponentInChildren<Animator>(true);
+            if (staffGrip != null) staffRest = staffGrip.localRotation;
             aimCamera = GetComponentInChildren<Camera>(true);
             character.OnValueChanged += LoadoutChanged;
             InitializeArcher();
@@ -60,6 +82,8 @@ namespace Walogamejam.Combat
         {
             if (sword != null) sword.gameObject.SetActive(Holds(selected, WeaponKind.Broadsword));
             if (wandGrip != null) wandGrip.gameObject.SetActive(Holds(selected, WeaponKind.Wand));
+            if (grimoireGrip != null) grimoireGrip.gameObject.SetActive(Holds(selected, WeaponKind.Grimoire));
+            if (staffGrip != null) staffGrip.gameObject.SetActive(Holds(selected, WeaponKind.Staff));
             if (bowGrip != null) bowGrip.gameObject.SetActive(Holds(selected, WeaponKind.Shortbow));
         }
 
@@ -83,6 +107,7 @@ namespace Walogamejam.Combat
                 WandRefillRpc(Now);
                 return;
             }
+            if (weapon.Value == WeaponKind.Grimoire) { CastStar(); return; }
 
             swingReady = Now + AttackInterval;
             var origin = aimCamera.transform.position;
@@ -119,20 +144,20 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.ClientsAndHost)]
         void ShowBoltRpc(Vector3 end, double started)
         {
-            if (wandGrip == null) return;
+            if (MageGrip == null) return;
             castStarted = started;
             refilling = false;
             if (bolt == null)
             {
                 var effect = new GameObject("Wand bolt");
-                effect.transform.SetParent(wandGrip, false);
+                effect.transform.SetParent(transform, false); // not under a grip: any Mage weapon may fire it
                 bolt = effect.AddComponent<LineRenderer>();
                 bolt.sharedMaterial = boltMaterial;
                 bolt.startWidth = .038f;
                 bolt.endWidth = .012f;
                 bolt.positionCount = 2;
             }
-            bolt.SetPosition(0, wandGrip.TransformPoint(Vector3.up * .95f));
+            bolt.SetPosition(0, BoltOrigin);
             bolt.SetPosition(1, end);
             bolt.enabled = true;
             flashUntil = Now + .10;
