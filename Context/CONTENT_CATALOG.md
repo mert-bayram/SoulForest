@@ -41,9 +41,11 @@ Başlangıç karakterleri class'ın ilk karakteridir. Aşağıdaki eşleme içer
 | WPN-LONGBOW | Archer Longbow | Weapon Ability 4: TBD | 5 sn yer tutucu | Weapon Passive 4: TBD |
 | WPN-SHORTBOW | Archer Shortbow | Weapon Ability 5; hız/menzil | 4 sn | Weapon Passive 5: TBD |
 | WPN-CROSSBOW | Archer Crossbow | Weapon Ability 6: TBD | 5 sn yer tutucu | Weapon Passive 6: TBD |
-| WPN-STAFF | Mage Asa | Weapon Ability 7: TBD | 5 sn yer tutucu | Weapon Passive 7: TBD |
-| WPN-BOOK | Mage Büyü kitabı | Weapon Ability 8: TBD | 5 sn yer tutucu | Weapon Passive 8: TBD |
-| WPN-WAND | Mage Wand / Değnek | Weapon Ability 9; mana dolumu/hareket kilidi | 10 sn | Weapon Passive 9: TBD |
+| WPN-STAFF | Mage Asa (Weapons/Models/firire_asa.fbx, `WeaponKind.Staff`) | Şimdilik Starwand ile aynı: normal saldırı Starwand ışını, E mana dolumu (Weapon Ability 7 TBD) | 10 sn (Starwand E) | Weapon Passive 7: TBD · yan etki (+/−) TBD |
+| WPN-BOOK | Mage Stargrimoire (Weapons/Models/stargrimore.fbx, `WeaponKind.Grimoire`) | Normal saldırı: nişan noktasına gökten yıldız düşer (menzil 30, 0,6 sn düşüş, 3 m yarıçap, 45 × strength alan hasarı, 1,5 sn aralık; değerler Player prefab'ında). E şimdilik Starwand mana dolumu (Weapon Ability 8 TBD) | 10 sn (Starwand E) | Weapon Passive 8: TBD · yan etki (+/−) TBD |
+| WPN-WAND | Mage Starwand / Değnek (model 2026-12-12: Assets/_Game/Weapons/Models/starwand.fbx) | Weapon Ability 9; mana dolumu/hareket kilidi | 10 sn | Weapon Passive 9: TBD |
+
+Geçici test karakterleri (lobi): "Gandalf (Grimoire)" ve "Gandalf (Asa)" — Mage class'ı, Mage statları ve Q/E; yalnız başlangıç silahı farklı. Kalıcı seçim tasarımı belirlenince kaldırılacak.
 
 Mage sağ tık her silah için ayrı tasarlanacak. Bütün boş pasif/aktiflere olumlu ve olumsuz özellik birlikte tanımlanmalı; 5 sn yalnız henüz tanımlanmamış aktiflerin geçici cooldown'ıdır, gerçek tasarımın üzerine yazılmaz.
 
@@ -93,3 +95,21 @@ Kişisel dükkânda üç seçenek açılır. Bedeller gümüş 500, altın 1000,
 - Elite türleri: ayrı düşmanlar; sayı ve içerik henüz sınırlandırılmadı.
 - Özel mantar drop'u: tutma/yeme/forcefeed fikri; ayrıntılı tasarım ve etkiler TBD.
 - Shop pasif eşyaları, kalıcı upgrade listesi, fiyat/XP eğrileri: TBD.
+
+## Kaynağı/lisansı teyit edilecek texture'lar (teslim öncesi)
+
+Ekip modellerinde kullanılan, internetten gelmiş olabilecek görseller. Kaynak ve lisans **ekipten teyit edilecek**; teslimde kaynak listesine yazılmalı veya ekip yapımı/lisanssız ise değiştirilmeli. Durum: NOT_CONFIRMED.
+
+| Dosya | Yer (Assets/_Game/Weapons/Models/Textures/…) | Kullanan model |
+| --- | --- | --- |
+| gold-stars-bright-yellow-white.png | Starwand/, Stargrimoire/, StarEffect/ | starwand, stargrimore, starefect |
+| black leather büny.jpeg | Starwand/, Stargrimoire/, StarEffect/ | starwand, stargrimore, starefect |
+| fullmoon.jpg | Stargrimoire/ | stargrimore |
+| sağ sayfa.jpeg, sol sayfa.jpeg | Stargrimoire/ | stargrimore |
+| whitestar.jpeg | StarEffect/ | starefect (düşen yıldız) |
+| redgem1.jpg | Asa/ | firire_asa |
+| flat iron.jpg | Assets/_Game/Weapons/ | Broadsword için gelmiş olabilir (asset referansı bulunamadı) |
+| 16treetexture.png | Assets/_Game/Environment/Textures/ | orman ağaçları |
+| xp_orb.png | Assets/_Game/Art/Loot/ | XP küresi sprite'ı |
+
+Not: "ny.jpeg" adlı dosya projede bulunamadı (muhtemelen "black leather büny.jpeg" kastedildi).
