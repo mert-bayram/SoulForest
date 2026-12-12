@@ -64,6 +64,16 @@ namespace Walogamejam.Audio
         AugmentMiss,
         AugmentEvade,
         AugmentSwap,
+
+        // Prizmatik auto abilities and arrow augments (empty slots)
+        LightningFlash,
+        Thunder,
+        FireballHit,
+        ArrowNova,
+        StarCall,
+        TornadoStart,
+        ArrowBlast,
+        ArrowBounce,
     }
 
     public enum MusicId

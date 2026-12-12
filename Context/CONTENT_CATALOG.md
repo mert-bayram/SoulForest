@@ -133,6 +133,24 @@ Kayıt sırası koddaki kart sırasıdır (`AugmentCatalog.Cards`, ID 31–63; m
 
 Kurallar: Zırh yüzdesi hasar direnciyle toplanır (alınan hasar × (1 − toplam), en az ×0,1). Negatif saldırı hızı aralığı uzatır: hız çarpanı 1/(1+|x|), yani −%100 = aralık 2 katı. "Mezar Soyucu" öncesinde nadir düşme sistemi yoktu: şans = taban (Inspector, %6) × bonus (%50 → %3 / öldürme). Iskalama/kaçınma, can çalma ve vuruş başı hasar bütün silahların host'taki `DealHit`/`TakeDamage` yolundan geçer.
 
+## Prizmatik eklentiler (Parça B, 2026-12-12)
+
+Hepsi Prizmatik (2000), üst üste alınabilir. Kod sırası `AugmentCatalog.Cards` ID 64–72. Sayılar `Assets/_Game/Combat/Resources/AugmentFx.asset` içinde Inspector'dan ayarlanır (aşağıdakiler varsayılan). Otomatik yetenekler yalnız aktif dalgada ve oyuncu ayaktayken çalışır, host otoriteli. Hasar `DealHit` üzerinden gider: MatchResults'a yazılır, ıskalama ve can çalma uygulanır. Eksiler geçici; ekip değiştirecek. Efektler Particle System prefab'ı (`Weapons/Effects/Augments/`), materyaller `Materials/Runtime/AugSpark.mat` ve `AugLightningRing.mat` (URP Particles/Unlit, ekip üretimi, dış asset yok). Yeniden üretmek için `Walogamejam/Build Augment FX` menüsü (asset ayarları korunur).
+
+| Kayıt | Eklenti | Sınıf | Artı | Eksi | Kopya başına |
+| --- | --- | --- | --- | --- | --- |
+| AUG-PRISM-01 | Gök Öfkesi | Hepsi | 6 sn'de bir yıldırım: menzildeki (30 m) rastgele düşmana, 2,5 m alana 60 × yetenek gücü; 0,6 sn önce yerde daralan halka | %15 ihtimalle sahibinin yanına düşer: halkada kalırsa 25 hasar (kaçınma ve zırh geçerli; can 1'in altına inmez) | Bekleme ×0,75 |
+| AUG-PRISM-02 | Ateş Halesi | Hepsi | 2 m yarıçapta dönen 2 ateş topu; değdiği düşmana 15 × yetenek gücü (aynı düşmana 0,5 sn'de bir) | −%15 azami mana | +2 top |
+| AUG-PRISM-03 | Ok Fırtınası | Hepsi | 5 sn'de bir 360° 12 ok (ok hasarı × 0,6, menzil yarım); ok eklentilerinden etkilenir | −%10 hareket hızı | +6 ok, aralık ×0,8 |
+| AUG-PRISM-04 | Yıldız Lütfu | Hepsi | 6 sn'de bir menzildeki rastgele düşmana gökten yıldız (FallingStar); hasar %50 yetenek gücü + %50 strength ile ölçeklenir | −%10 azami can | Aralık ×0,75 |
+| AUG-PRISM-05 | Barut Ucu | Archer / Ok Fırtınası sahibi | Ok çarpınca 2 m patlama; çevredeki düşmanlara ok hasarının %50'si | −%15 ok hızı | Etki aynı (eksi birikir) |
+| AUG-PRISM-06 | Sekme Teli | Archer / Ok Fırtınası sahibi | Ok isabetten sonra 8 m içindeki en yakın vurulmamış düşmana seker | −%15 ok hasarı | +1 sekme |
+| AUG-PRISM-07 | Kemik Delgi | Archer / Ok Fırtınası sahibi | +1 düşman delme | −%10 saldırı hızı | +1 delme |
+| AUG-PRISM-08 | İkiz Tüy | Archer / Ok Fırtınası sahibi | Her atışta +1 ok (5° yelpaze); Ok Fırtınası'na +1 halka | −%20 ok hasarı | +1 ok / halka |
+| AUG-PRISM-09 | Rüzgâr Çemberi | Hepsi | 9 sn'de bir oyuncuyu izleyen 3 sn'lik kasırga (4 m): 0,25 sn'de bir 6 × yetenek gücü ve 1,2 m dışarı savurma | −%10 saldırı hızı | Yarıçap +%25, süre +1 sn |
+
+Ok kartları yalnız Archer'ın ya da Ok Fırtınası sahibinin çekilişinde çıkar. Sabırsız Ruh (bekleme süresi) bu aralıkları da kısaltır. İkonlar: ok kartları kılıç (saldırı), diğerleri yetenek. Ses slotları (boş): `LightningFlash` (çakma), `Thunder` (gök gürültüsü, uyarıda), `FireballHit`, `ArrowNova`, `StarCall`, `TornadoStart`, `ArrowBlast`, `ArrowBounce`.
+
 ## Diğer içerik
 
 - Boss 1, Boss 2, Boss 3: isim, davranış ve statlar TBD; sıra sabit ve döngülü. Slice'ta Boss 1.

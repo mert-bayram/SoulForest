@@ -156,13 +156,14 @@ namespace Walogamejam.UI
             AugStat.Attack or AugStat.Tempo or AugStat.Range or AugStat.Close or AugStat.Distant or AugStat.Desperate
                 or AugStat.Damage or AugStat.Boss or AugStat.OnHit or AugStat.Miss or AugStat.Pierce or AugStat.ProjectileSpeed
                 or AugStat.MeleeSize or AugStat.TurretRate or AugStat.TurretBlast or AugStat.EnemyHealth or AugStat.EnemyCount
-                or AugStat.EliteExtra or AugStat.NextWaveHealth or AugStat.NextWaveCount or AugStat.Swap => EffectKind.Attack,
+                or AugStat.EliteExtra or AugStat.NextWaveHealth or AugStat.NextWaveCount or AugStat.Swap
+                or AugStat.ArrowNova or AugStat.ArrowBlast or AugStat.ArrowBounce or AugStat.Multishot or AugStat.ArrowDamage => EffectKind.Attack,
             AugStat.Health or AugStat.Siphon or AugStat.Regen or AugStat.Ward or AugStat.HealthPct or AugStat.Armor
-                or AugStat.Lifesteal or AugStat.Evasion or AugStat.ManaBurn or AugStat.BloodRisk => EffectKind.Defense,
+                or AugStat.Lifesteal or AugStat.Evasion or AugStat.ManaBurn or AugStat.BloodRisk or AugStat.LightningSelf => EffectKind.Defense,
             AugStat.Gold or AugStat.GoldNow or AugStat.GoldLoseAll or AugStat.TeamGold or AugStat.TurretPrice
                 or AugStat.ItemPrice or AugStat.RareDrop => EffectKind.Gold,
             AugStat.XP or AugStat.LevelNow => EffectKind.Xp,
-            _ => EffectKind.Ability, // mana, abilities, cooldowns, movement, dash, jumps, stat shuffle
+            _ => EffectKind.Ability, // mana, abilities (lightning, fireballs, star, tornado), cooldowns, movement, dash, jumps, stat shuffle
         };
 
         // Shop item effect text ("+%15 normal saldırı, −5 azami mana"): one part per comma, kind from its words.

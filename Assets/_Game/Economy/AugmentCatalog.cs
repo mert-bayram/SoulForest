@@ -13,10 +13,13 @@ namespace Walogamejam.Economy
         EnemyHealth, EnemyCount, EliteExtra,
         // Applied once when picked (never reversed)
         GoldNow, GoldLoseAll, LevelNow, TeamGold, NextWaveHealth, NextWaveCount,
+        // Prizmatik auto abilities and arrow augments (Parça B)
+        Lightning, LightningSelf, Fireballs, ArrowNova, StarCall, Tornado, ArrowBlast, ArrowBounce, Multishot, ArrowDamage,
     }
 
     [System.Flags]
-    public enum AugClass : byte { Any = 0, Knight = 1, Archer = 2, Mage = 4 }
+    // ArrowUser: Archers, and anyone holding Ok Fırtınası (its arrows use the arrow augments).
+    public enum AugClass : byte { Any = 0, Knight = 1, Archer = 2, Mage = 4, ArrowUser = 8 }
 
     public readonly struct AugEffect
     {
@@ -146,6 +149,17 @@ namespace Walogamejam.Economy
             Card("Tavşan Ayağı", 0, Plus(AugStat.DashCharges, 3), Minus(AugStat.Miss, 10)),
             Card("Sis Pelerini", 0, Plus(AugStat.Evasion, 30), Minus(AugStat.Miss, 10)),
             Card("Ruh Değişimi", 1, Plus(AugStat.TeamGold, 750), Minus(AugStat.Swap, 1)),
+
+            // Prizmatik (ID 64-72, CONTENT_CATALOG AUG-PRISM-01..09): auto abilities and arrow augments. Tuning: AugmentFx asset.
+            Card("Gök Öfkesi", 2, Plus(AugStat.Lightning, 1), Minus(AugStat.LightningSelf, 15)),
+            Card("Ateş Halesi", 2, Plus(AugStat.Fireballs, 2), Minus(AugStat.ManaPct, -15)),
+            Card("Ok Fırtınası", 2, Plus(AugStat.ArrowNova, 1), Minus(AugStat.MoveSpeed, -10)),
+            Card("Yıldız Lütfu", 2, Plus(AugStat.StarCall, 1), Minus(AugStat.HealthPct, -10)),
+            Card("Barut Ucu", 2, AugClass.ArrowUser, Plus(AugStat.ArrowBlast, 1), Minus(AugStat.ProjectileSpeed, -15)),
+            Card("Sekme Teli", 2, AugClass.ArrowUser, Plus(AugStat.ArrowBounce, 1), Minus(AugStat.ArrowDamage, -15)),
+            Card("Kemik Delgi", 2, AugClass.ArrowUser, Plus(AugStat.Pierce, 1), Minus(AugStat.Tempo, -10)),
+            Card("İkiz Tüy", 2, AugClass.ArrowUser, Plus(AugStat.Multishot, 1), Minus(AugStat.ArrowDamage, -20)),
+            Card("Rüzgâr Çemberi", 2, Plus(AugStat.Tornado, 1), Minus(AugStat.Tempo, -10)),
         };
 
         public static bool IsInstant(AugStat s) => s is AugStat.GoldNow or AugStat.GoldLoseAll or AugStat.LevelNow
@@ -178,6 +192,15 @@ namespace Walogamejam.Economy
                 case AugStat.TeamGold: return $"Takıma +{abs}'er altın";
                 case AugStat.NextWaveHealth: return $"Sonraki dalga düşman canı +%{abs}";
                 case AugStat.NextWaveCount: return value == 100 ? "Sonraki dalga düşman sayısı 2 katı" : $"Sonraki dalga düşman sayısı +%{abs}";
+                case AugStat.Lightning: return "Yıldırımlar düşer (kopya: daha sık)";
+                case AugStat.LightningSelf: return $"%{abs} ihtimalle sana düşer (öldürmez)";
+                case AugStat.Fireballs: return $"+{abs} dönen ateş topu";
+                case AugStat.ArrowNova: return "Aralıklarla 360° ok yağmuru";
+                case AugStat.StarCall: return "Aralıklarla düşmana gökten yıldız";
+                case AugStat.Tornado: return "Aralıklarla savuran kasırga";
+                case AugStat.ArrowBlast: return "Oklar çarpınca patlar";
+                case AugStat.ArrowBounce: return $"Ok {abs} kez yakın düşmana seker";
+                case AugStat.Multishot: return $"Her atışta +{abs} ok";
                 case AugStat.Tempo when value <= -100: return "Saldırı aralığı 2 katı (−%100 hız)";
             }
             string label = stat switch
@@ -220,6 +243,7 @@ namespace Walogamejam.Economy
                 AugStat.ItemPrice => "eşya fiyatları",
                 AugStat.EnemyHealth => "düşman canı",
                 AugStat.EnemyCount => "düşman sayısı",
+                AugStat.ArrowDamage => "ok hasarı",
                 _ => throw new System.ArgumentOutOfRangeException(nameof(stat))
             };
             bool flat = stat is AugStat.Health or AugStat.Mana or AugStat.Siphon or AugStat.Regen;

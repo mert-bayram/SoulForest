@@ -120,6 +120,13 @@ namespace Walogamejam.Enemies
         // Host, every physics tick while alive: move and attack. push = separation to add to the move.
         protected abstract void Think(Vector3 here, Vector3 push);
 
+        // Host: knock the body by `offset` (e.g. Rüzgâr Çemberi tornado) when the new spot is free ground.
+        public void ServerShove(Vector3 offset)
+        {
+            if (!IsServer || !IsSpawned || dead || Arena == null) return;
+            if (Arena.TryEnemyPosition(transform.position + offset, this, out var grounded)) transform.position = grounded;
+        }
+
         // Moves to the grounded point (host). False when off the arena ground.
         protected bool MoveTo(Vector3 next, bool steer = true)
         {

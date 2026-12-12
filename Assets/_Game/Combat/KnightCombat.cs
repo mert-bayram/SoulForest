@@ -198,6 +198,8 @@ namespace Walogamejam.Combat
             if (IsServer) TickStars();
             if (IsServer) TickKatana();
             if (IsServer) TickSpinServer();
+            if (IsServer) TickAutoAbilities();
+            UpdateFireballViews();
             if (IsServer && Now >= nextManaTick)
             {
                 float dt = (float)(Now - nextManaTick + 0.25);
@@ -391,7 +393,10 @@ namespace Walogamejam.Combat
         public bool Dodging => movement != null && movement.IsDashing;
         public void TakeEnemyDamage(float amount) => TakeDamage(amount);
 
-        public void TakeDamage(float amount)
+        public void TakeDamage(float amount) => TakeDamage(amount, false);
+
+        // nonLethal (Gök Öfkesi self strike): same dodge/evasion/armor, but never below 1 health.
+        public void TakeDamage(float amount, bool nonLethal)
         {
             if (!IsSpawned || !IsServer || amount <= 0 || movement.IsDashing || IsDown) return;
             // Sis Pelerini: the whole hit is ignored.
@@ -401,7 +406,8 @@ namespace Walogamejam.Combat
                 return;
             }
             float resist = .01f * (wallet.Bonus(AugStat.Ward) + wallet.Bonus(AugStat.Armor));
-            health.Value = Mathf.Max(0, health.Value - amount * Mathf.Max(.1f, 1 - resist) * (1 - armorReduction) * (ShieldActive ? 0.2f : 1f));
+            float left = health.Value - amount * Mathf.Max(.1f, 1 - resist) * (1 - armorReduction) * (ShieldActive ? 0.2f : 1f);
+            health.Value = nonLethal ? Mathf.Max(Mathf.Min(1f, health.Value), left) : Mathf.Max(0, left);
         }
     }
 }

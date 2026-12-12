@@ -383,6 +383,78 @@ MonoBehaviour:
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
+  - name: LightningFlash
+    id: 41
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: Thunder
+    id: 42
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: FireballHit
+    id: 43
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: ArrowNova
+    id: 44
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: StarCall
+    id: 45
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: TornadoStart
+    id: 46
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: ArrowBlast
+    id: 47
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: ArrowBounce
+    id: 48
+    clips: []
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
   music:
   - name: MainMenu
     id: 0

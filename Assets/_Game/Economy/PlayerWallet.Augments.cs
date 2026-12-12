@@ -78,7 +78,9 @@ namespace Walogamejam.Economy
         {
             var knight = GetComponent<KnightCombat>();
             var c = knight != null ? knight.Character : CharacterClass.Knight;
-            return c switch { CharacterClass.Archer => AugClass.Archer, CharacterClass.Mage => AugClass.Mage, _ => AugClass.Knight };
+            var mine = c switch { CharacterClass.Archer => AugClass.Archer | AugClass.ArrowUser, CharacterClass.Mage => AugClass.Mage, _ => AugClass.Knight };
+            if (Bonus(AugStat.ArrowNova) > 0) mine |= AugClass.ArrowUser; // Ok Fırtınası arrows use the arrow augments
+            return mine;
         }
 
         System.Collections.Generic.List<int> Pool(int tier, int replacing)

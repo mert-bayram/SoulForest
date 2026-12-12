@@ -252,3 +252,22 @@ Maç içi level/stat ve kalıcı gelişim (prestij). Kod `Assets/_Game/Economy`.
 - Host: anlık etkiler `ChangeCopies(+1)` içinde (`PlayerProgression.ServerShiftLevels`, `WaveDirector.ServerAddNextWave`); takım etkileri `WaveDirector.ApplyTeamAugments` (StartWave) ve `TickSwaps`; nadir düşme `KnightCombat.ServerRollRareDrop` (DropEnemyLoot). Q/E bedeli `KnightCombat.CanPay/Pay` üzerinden (Kan Büyüsü, Sessiz Yemin).
 - `TurretPlacer.Price` alıcının `TurretPrice` bonusunu içerir; turret atış hızı/patlama alıcının cüzdanından okunur. `PlayerMovement.MaxDashCharges` ve `BaseRunSpeed` eklentileri içerir; yeni `Teleport(Vector3)` (owner).
 - Debug: `PlayerWallet.DebugGrantAugmentRpc/DebugAddGoldRpc` ve F9 `AugmentDebugPanel` yalnız `UNITY_EDITOR || DEBUG` derlemesinde.
+- Parça B (2026-12-12): `AugClass.ArrowUser` (Archer veya Ok Fırtınası sahibi). `AugmentFx` ScriptableObject (`Combat/Resources/AugmentFx.asset`, `AugmentFx.Get`): prizmatik ayarları ve efekt prefab'ları. `KnightCombat.TakeDamage(amount, nonLethal)` aşırı yüklemesi (eski imza aynı). `EnemyBase.ServerShove(Vector3)` (host). `KnightCombat.fireballCount` host yazar, her peer okur. `LaunchArrowRpc` artık `quiet` parametresi alır; yeni `RedirectArrowRpc`, `ArrowBlastRpc`.
+
+### Eklenti testleri (kural, ACTIVE, 2026-12-12)
+
+Otomatik testler `Assets/_Game/Tests/Editor/` içindedir (Editor klasörü: yalnız Editor'de derlenir, build'e girmez). Unity Test Framework EditMode testleri her test için ForestArena'da Play Mode'a girip solo host açar.
+
+- `AugmentTests.Effects(id)`: her kartın her etkisini oyunun kullandığı gerçek değerden ölçer (stat, altın, XP, level, bekleme, dash/zıplama, fiyat, dalga çarpanı, oto yetenek tetiklenmesi). Artının ve eksinin kartın söylediği yönde değiştiğini kontrol eder, sonra kısa bir dalga simüle eder.
+- `AugmentTests.StackThree(id)`: her kartı 3 kez üst üste uygular ve dalga simüle eder.
+- `AugmentTests.DrawsFitClass`: sınıf başına 500 çekiliş yapar ve sınıf filtresini kontrol eder. `ArrowCardsWithNova`: Ok Fırtınası'nın ok kartlarını açtığını kontrol eder.
+- `AugmentCatalogTests`: isimlerin benzersizliğini, her etkinin metnini ve ikonunu, her `AugStat` için ölçüm olup olmadığını kontrol eder.
+- Herhangi bir exception ya da `Debug.LogError` testi düşürür. Rapor her çalıştırmada `Temp/AugmentTestReport.tsv` dosyasına yazılır.
+- Çalıştırma: Test Runner penceresi (EditMode, `Walogamejam.Tests`) ya da `unity command test run --mode editor --filter Walogamejam.Tests --async-tests true` (yaklaşık 6 dakika).
+
+**Kural:** Yeni bir eklenti kartı ya da `AugStat` ekleyen geliştirici aynı commit'te şunları yapar:
+1. Yeni stat için `AugmentProbes.All` içine oyunun gerçekten okuduğu değeri ölçen bir giriş ekler: `Probe.Of` ya da kare bekliyorsa `Probe.Timed`. Pozitif değer okumayı düşürüyorsa yön −1 verir.
+2. Ölçüm başlangıç durumu istiyorsa (altın, level) `AugmentProbes.Prepare` içine ekler.
+3. Testlerin tamamını çalıştırır; sonuç yeşil değilse kartı `DONE` saymaz.
+
+Yeni kartlar `AugmentCatalog.Cards` üzerinden otomatik olarak teste girer. Ölçümü eksik bir `AugStat` `EveryStatHasProbe` testini düşürür.

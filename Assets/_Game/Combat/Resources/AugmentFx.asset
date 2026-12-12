@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6265045a588e17747b3ba74607773d1b, type: 3}
+  m_Name: AugmentFx
+  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.AugmentFx
+  lightningBolt: {fileID: 7680145706494682583, guid: 5da9d6513d9db3b49b65116f9c88bbec, type: 3}
+  lightningImpact: {fileID: 7010195044286844909, guid: 2d8eb4b77f2a73541bded47966dea7a7, type: 3}
+  fireball: {fileID: 6627968786608809884, guid: 7f71d2b11f9efb049855688461c48c45, type: 3}
+  tornado: {fileID: 751749425487656735, guid: 5a1cf8a724cf4cb4492e348ba6518c51, type: 3}
+  arrowBlast: {fileID: 8233409278058158215, guid: 09c456683a588614dbdd78770f89caa1, type: 3}
+  ringMaterial: {fileID: 2100000, guid: b0b2c35139fed374485a8b58227392c8, type: 2}
+  lightningCooldown: 6
+  lightningCooldownPerStack: 0.75
+  lightningDamage: 60
+  lightningSelfChance: 0.15
+  lightningSelfDamage: 25
+  lightningRadius: 2.5
+  lightningWarnSeconds: 0.6
+  lightningRange: 30
+  fireballOrbitRadius: 2
+  fireballOrbitSpeed: 200
+  fireballHitRadius: 0.8
+  fireballDamage: 15
+  fireballHitInterval: 0.5
+  novaInterval: 5
+  novaIntervalPerStack: 0.8
+  novaArrows: 12
+  novaArrowsPerStack: 6
+  novaDamageScale: 0.6
+  starInterval: 6
+  starIntervalPerStack: 0.75
+  starRange: 30
+  tornadoInterval: 9
+  tornadoDuration: 3
+  tornadoDurationPerStack: 1
+  tornadoRadius: 4
+  tornadoRadiusPerStack: 0.25
+  tornadoDamage: 6
+  tornadoTick: 0.25
+  tornadoPush: 1.2
+  arrowBlastRadius: 2
+  arrowBlastShare: 0.5
+  arrowBounceRange: 8
+  multishotSpread: 5

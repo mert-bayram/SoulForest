@@ -78,6 +78,7 @@ namespace Walogamejam.Combat
             character.OnValueChanged -= LoadoutChanged;
             ReleaseArcher();
             ReleaseWeapon();
+            ReleaseAutoAbilities();
             base.OnNetworkDespawn();
         }
 
