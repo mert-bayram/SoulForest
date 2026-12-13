@@ -63,9 +63,11 @@ namespace Walogamejam.Enemies
                     case "special atk enter": chargeClip = clip; break;
                     case "special atk": specialClip = clip; break;
                     case "special atk out": recoveryClip = clip; break;
-                    case "atack string 1.001": attacks[0] = clip; break;
+                    case "atack string 1.001":
+                    case "atack string 1": attacks[0] = clip; break;
                     case "atack string 2": attacks[1] = clip; break;
-                    case "atack string 3.001": attacks[2] = clip; break;
+                    case "atack string 3.001":
+                    case "atack string 3": attacks[2] = clip; break;
                 }
             }
             if (!prefab || !idle || !walk || !run || System.Array.Exists(attacks, c => !c)) return;
