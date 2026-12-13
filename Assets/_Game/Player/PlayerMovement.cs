@@ -81,7 +81,18 @@ namespace Walogamejam.Player
         int AirJumps => wallet != null ? Mathf.Max(0, wallet.Bonus(AugStat.AirJump)) : 0;
         float AugFactor(AugStat stat, float min = .1f) => wallet != null ? wallet.Factor(stat, min) : 1f;
         // Run speed multiplier: other systems' SpeedMultiplier x the move speed augment.
-        float Speed => SpeedMultiplier * AugFactor(AugStat.MoveSpeed);
+        double witchSlowUntil;
+        float witchSlow;
+        float Speed => SpeedMultiplier * AugFactor(AugStat.MoveSpeed) *
+            (IsSpawned && NetworkManager.ServerTime.Time < witchSlowUntil ? 1 - witchSlow : 1);
+
+        [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
+        internal void WitchSlowRpc(double until, float fraction)
+        {
+            if (until <= witchSlowUntil) return;
+            witchSlowUntil = until;
+            witchSlow = Mathf.Clamp01(fraction);
+        }
         /// <summary>0..1 progress of the charge currently refilling (1 when full).</summary>
         public float DashRechargeProgress => dashCharges >= MaxDashCharges ? 1f : Mathf.Clamp01(dashRechargeTimer / RechargeSeconds);
         /// <summary>Owner-side: seconds per dash charge while above 0 (e.g. Archer Q), otherwise the Inspector value.</summary>
@@ -157,6 +168,7 @@ namespace Walogamejam.Player
             if (!IsOwner)
                 return;
 
+            witchSlowUntil = 0;
             var actions = InputSystem.actions;
             moveAction = actions.FindAction("Player/Move", true);
             airJumpsUsed = 0;

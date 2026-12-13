@@ -5,13 +5,13 @@ using Walogamejam.Network;
 namespace Walogamejam.Combat
 {
     // None = empty hands. Values are synced; append new weapons at the end.
-    public enum WeaponKind : byte { None, Broadsword, Shortbow, Wand, Grimoire, Staff, Katana }
+    public enum WeaponKind : byte { None, Broadsword, Shortbow, Wand, Grimoire, Staff, Katana, HeavyBlade, Longbow, Swiftbow }
 
     public static class Weapons
     {
         public static CharacterClass ClassOf(WeaponKind kind) => kind switch
         {
-            WeaponKind.Shortbow => CharacterClass.Archer,
+            WeaponKind.Shortbow or WeaponKind.Longbow or WeaponKind.Swiftbow => CharacterClass.Archer,
             WeaponKind.Wand or WeaponKind.Grimoire or WeaponKind.Staff => CharacterClass.Mage,
             _ => CharacterClass.Knight,
         };
@@ -28,6 +28,9 @@ namespace Walogamejam.Combat
             WeaponKind.Broadsword => "Doublesword", // Knight starter weapon
             WeaponKind.Katana => "Katana",
             WeaponKind.Shortbow => "Shortbow",
+            WeaponKind.HeavyBlade => "Ağır Kılıç",
+            WeaponKind.Longbow => "Uzun Yay",
+            WeaponKind.Swiftbow => "Seri Yay",
             WeaponKind.Wand => "Starwand",
             WeaponKind.Grimoire => "Stargrimoire",
             WeaponKind.Staff => "Asa",
@@ -47,6 +50,9 @@ namespace Walogamejam.Combat
         {
             WeaponKind.Broadsword => "Önündeki düşmanlara yakın vuruş (en az 2,5 m menzil).",
             WeaponKind.Katana => "Hızlı yakın vuruş.",
+            WeaponKind.HeavyBlade => "Vuruş hasarı +%40, saldırı aralığı +%25.",
+            WeaponKind.Longbow => "Ok hasarı +%35, atış aralığı +%20.",
+            WeaponKind.Swiftbow => "Atış aralığı −%35, ok hasarı −%20.",
             WeaponKind.Shortbow => "Ok atar; sağ tık nişan alır (yakınlaştırır).",
             WeaponKind.Wand => "Nişan yönüne yıldız ışını atar.",
             WeaponKind.Grimoire => "Nişan noktasına gökten yıldız düşürür (3 m alan hasarı). Kitap saldırıda açılır.",
@@ -56,16 +62,16 @@ namespace Walogamejam.Combat
 
         public static string Ability(WeaponKind kind) => kind switch
         {
-            WeaponKind.Broadsword => "Kasırga: 1,5 sn dönerek 2,5 m çevreye 360° alan hasarı; dönerken yürüyebilirsin. Bekleme 5 sn.",
+            WeaponKind.Broadsword or WeaponKind.HeavyBlade => "Kasırga: 1,5 sn dönerek 2,5 m çevreye 360° alan hasarı; dönerken yürüyebilirsin. Bekleme 5 sn.",
             WeaponKind.Katana => "Basılı tut ve şarj et, bırakınca ani darbe + yere yayılan geniş kesik dalgası (7,5 m). Bekleme 5 sn.",
-            WeaponKind.Shortbow => "Hızlı atış: 4 sn oklar mermi gibi hızlı uçar, menzil yarıya iner. Bekleme 4 sn.",
+            WeaponKind.Shortbow or WeaponKind.Longbow or WeaponKind.Swiftbow => "Hızlı atış: 4 sn oklar mermi gibi hızlı uçar, menzil yarıya iner. Bekleme 4 sn.",
             WeaponKind.Wand or WeaponKind.Grimoire or WeaponKind.Staff => "Mana dolumu: mana anında dolar, 1 sn hareket edemezsin. Bekleme 10 sn.",
             _ => "",
         };
 
         public static string Source(WeaponKind kind) =>
             StarterOf(ClassOf(kind)) == kind ? "Başlangıç silahı · elite düşmandan da düşer"
-            : kind == WeaponKind.Katana ? "Dükkân · Silahlar"
+            : kind is WeaponKind.Katana or WeaponKind.HeavyBlade or WeaponKind.Longbow or WeaponKind.Swiftbow ? "Dükkân · Silahlar"
             : "Dükkân · Silahlar veya lobi seçimi";
 
         public static string ClassRole(CharacterClass character) => character switch
@@ -117,9 +123,9 @@ namespace Walogamejam.Combat
 
         void ShowKind(WeaponKind previous, WeaponKind current)
         {
-            if (broadswordVisual != null) broadswordVisual.SetActive(current == WeaponKind.Broadsword);
+            if (broadswordVisual != null) broadswordVisual.SetActive(current is WeaponKind.Broadsword or WeaponKind.HeavyBlade);
             if (katanaVisual != null) katanaVisual.SetActive(current == WeaponKind.Katana);
-            if (shortbowVisual != null) shortbowVisual.SetActive(current == WeaponKind.Shortbow);
+            if (shortbowVisual != null) shortbowVisual.SetActive(current is WeaponKind.Shortbow or WeaponKind.Longbow or WeaponKind.Swiftbow);
             if (wandVisual != null) wandVisual.SetActive(current == WeaponKind.Wand);
             if (grimoireVisual != null) grimoireVisual.SetActive(current == WeaponKind.Grimoire);
             if (staffVisual != null) staffVisual.SetActive(current == WeaponKind.Staff);

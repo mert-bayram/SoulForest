@@ -124,7 +124,7 @@ namespace Walogamejam.Economy
             return stat switch
             {
                 PlayerStat.MaxHealth => knight != null ? Mathf.RoundToInt(knight.MaxHealth).ToString() : "-",
-                PlayerStat.HealthRegen => $"{regenPerPoint * r:0.#}/sn",
+                PlayerStat.HealthRegen => $"{regenPerPoint * r + wallet.Bonus(AugStat.Regen):0.#}/sn",
                 PlayerStat.Armor => $"{armorPerPoint * r:0} (%{Mathf.RoundToInt(ArmorReduction(r) * 100)})",
                 PlayerStat.Mana => knight != null ? Mathf.RoundToInt(knight.MaxMana).ToString() : "-",
                 PlayerStat.Strength => $"%{Mathf.RoundToInt((1 + strengthPerPoint * r) * 100)} vuruş",

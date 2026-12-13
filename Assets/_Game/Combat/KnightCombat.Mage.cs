@@ -20,7 +20,7 @@ namespace Walogamejam.Combat
         LineRenderer bolt;
         Camera aimCamera;
         double flashUntil, castStarted = double.NegativeInfinity;
-        Quaternion wandRest, grimoireRest, staffRest;
+        Quaternion wandRest, staffRest;
 
         // The Mage weapon in hand (Starwand, Stargrimoire or Asa grip).
         Transform MageGrip => weapon.Value switch
@@ -31,7 +31,6 @@ namespace Walogamejam.Combat
         };
         Quaternion MageRest => weapon.Value switch
         {
-            WeaponKind.Grimoire => grimoireRest,
             WeaponKind.Staff => staffRest,
             _ => wandRest,
         };
@@ -47,7 +46,8 @@ namespace Walogamejam.Combat
             float angle = refilling
                 ? 28f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t))
                 : -14f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / .24f));
-            grip.localRotation = MageRest * Quaternion.Euler(angle, 0, 0);
+            if (Weapon != WeaponKind.Grimoire)
+                grip.localRotation = Quaternion.Euler(angle, 0, 0) * MageRest;
             if (bolt != null && bolt.enabled)
             {
                 bolt.SetPosition(0, BoltOrigin);
@@ -59,11 +59,27 @@ namespace Walogamejam.Combat
         public bool IsArcher => character.Value == CharacterClass.Archer;
         public bool Empowered => IsMage && IsSpawned && Now < shieldEnd.Value;
 
+        Vector3 bladeScale;
         void InitializeLoadout()
         {
+            if (doubleswordVisual) bladeScale = doubleswordVisual.transform.localScale;
             if (IsServer) character.Value = GameSession.Instance != null ? GameSession.Instance.SpawnClass(OwnerClientId) : CharacterClass.Knight;
+            if (IsOwner)
+            {
+                if (wandGrip)
+                {
+                    wandGrip.SetLocalPositionAndRotation(new Vector3(.15f, -.20f, .065f), Quaternion.Euler(25, -8, 0));
+                    wandGrip.localScale = Vector3.one * .9f;
+                }
+                if (staffGrip)
+                {
+                    staffGrip.SetLocalPositionAndRotation(new Vector3(.185f, -.12f, .1f), Quaternion.Euler(28, 0, 3) * Quaternion.Euler(0, 90, 0));
+                    staffGrip.localScale = Vector3.one * .815f;
+                }
+                if (grimoireGrip) grimoireGrip.localScale = Vector3.one * .55f;
+                if (bowGrip) bowGrip.localPosition = new Vector3(.025f, .12f, .06f);
+            }
             if (wandGrip != null) wandRest = wandGrip.localRotation;
-            if (grimoireGrip != null) grimoireRest = grimoireGrip.localRotation;
             if (grimoireGrip != null) grimoireAnimator = grimoireGrip.GetComponentInChildren<Animator>(true);
             if (staffGrip != null) staffRest = staffGrip.localRotation;
             aimCamera = GetComponentInChildren<Camera>(true);
@@ -76,6 +92,7 @@ namespace Walogamejam.Combat
         public override void OnNetworkDespawn()
         {
             character.OnValueChanged -= LoadoutChanged;
+            soulExpiries.Clear();
             ReleaseArcher();
             ReleaseWeapon();
             ReleaseAutoAbilities();
@@ -84,15 +101,28 @@ namespace Walogamejam.Combat
 
         void LoadoutChanged(CharacterClass previous, CharacterClass selected)
         {
-            bool holdsDoublesword = Holds(selected, WeaponKind.Broadsword);
+            bool holdsDoublesword = Holds(selected, WeaponKind.Broadsword) || Holds(selected, WeaponKind.HeavyBlade);
             bool holdsKatana = Holds(selected, WeaponKind.Katana);
             if (sword != null) sword.gameObject.SetActive(holdsDoublesword || holdsKatana);
-            if (doubleswordVisual != null) doubleswordVisual.SetActive(holdsDoublesword);
+            if (doubleswordVisual != null)
+            {
+                doubleswordVisual.SetActive(holdsDoublesword);
+                doubleswordVisual.transform.localScale = bladeScale * (Weapon == WeaponKind.HeavyBlade ? 1.15f : 1f);
+            }
             if (katanaVisual != null) katanaVisual.SetActive(holdsKatana);
             if (wandGrip != null) wandGrip.gameObject.SetActive(Holds(selected, WeaponKind.Wand));
-            if (grimoireGrip != null) grimoireGrip.gameObject.SetActive(Holds(selected, WeaponKind.Grimoire));
+            if (grimoireGrip != null)
+            {
+                bool equipped = Holds(selected, WeaponKind.Grimoire);
+                grimoireGrip.gameObject.SetActive(equipped);
+                if (!equipped) { bookOpen = 0; bookOpenUntil = 0; bookStrike = double.NegativeInfinity; }
+            }
             if (staffGrip != null) staffGrip.gameObject.SetActive(Holds(selected, WeaponKind.Staff));
-            if (bowGrip != null) bowGrip.gameObject.SetActive(Holds(selected, WeaponKind.Shortbow));
+            if (bowGrip != null)
+            {
+                bowGrip.gameObject.SetActive(selected == CharacterClass.Archer && HasWeapon);
+                bowGrip.localScale = Vector3.one * (Weapon == WeaponKind.Longbow ? 1.3f : Weapon == WeaponKind.Swiftbow ? .83f : 1f);
+            }
         }
 
         void EmpowerMage()

@@ -13,7 +13,7 @@ namespace Walogamejam.UI
     public sealed class PlayerListScreen : MonoBehaviour
     {
         InputAction shop, stats, ready, voteYes, voteNo;
-        bool open, shopOpen;
+        bool open, shopOpen, statsOpen, edgeCursor, wasPreparing;
         GUIStyle center, cell, bold;
         PlayerName[] players = Array.Empty<PlayerName>();
         float nextRefresh;
@@ -53,10 +53,29 @@ namespace Walogamejam.UI
                 else if (voteNo.WasPressedThisFrame()) director.RequestVote(false);
             }
 
-            if (director.Phase != WavePhase.Preparation || Walogamejam.Turrets.TurretPlacer.LocalBusy) shopOpen = false; // placing a turret closes the shop
-            else if (stats.IsPressed()) shopOpen = false;
-            else if (shop.WasPressedThisFrame()) shopOpen = !shopOpen;
-            SetOpen(stats.IsPressed() || shopOpen);
+            bool preparing = director.Phase == WavePhase.Preparation;
+            if (!preparing || Walogamejam.Turrets.TurretPlacer.LocalBusy)
+            {
+                shopOpen = statsOpen = edgeCursor = false;
+                PreparationShop.Close();
+            }
+            else
+            {
+                if (!wasPreparing) edgeCursor = true;
+                if (shop.WasPressedThisFrame())
+                {
+                    shopOpen = !shopOpen;
+                    edgeCursor = shopOpen;
+                }
+                if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+                {
+                    edgeCursor = !open;
+                    shopOpen = statsOpen = false;
+                }
+                if (!shopOpen) PreparationShop.Close();
+            }
+            wasPreparing = preparing;
+            SetOpen(stats.IsPressed() || shopOpen || statsOpen || edgeCursor);
             if (open)
             {
                 Cursor.lockState = CursorLockMode.None;
@@ -104,11 +123,16 @@ namespace Walogamejam.UI
             if (!open && director.Phase == WavePhase.Active && Event.current.type == EventType.Repaint)
                 DrawTeamHealth(me);
             if (director.KickActive) DrawVote(director, me);
-            if (shopOpen) PreparationShop.Draw();
-            else if (open)
+            if (stats.IsPressed())
             {
                 StatPanel.Draw();
                 DrawList(director, me);
+            }
+            else if (director.Phase == WavePhase.Preparation && !Walogamejam.Turrets.TurretPlacer.LocalBusy)
+            {
+                PreparationShop.Draw(ref shopOpen, ref statsOpen);
+                if (edgeCursor && !shopOpen && !statsOpen && Event.current.type == EventType.MouseUp && GUIUtility.hotControl == 0)
+                    edgeCursor = false;
             }
         }
 

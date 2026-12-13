@@ -90,7 +90,7 @@ namespace Walogamejam.Combat
         // Q/E cooldowns: ability haste, then "bütün bekleme süreleri" (Sabırsız Ruh).
         float Cooldown(float seconds, AugStat stat) => seconds / Mathf.Max(.1f, 1f + .01f * (wallet.Bonus(AugStat.Haste) + wallet.Bonus(stat)))
                                                        * wallet.Factor(AugStat.Cooldown);
-        float AttackInterval => Mathf.Max(.18f, .45f / Rate(AugStat.Tempo));
+        float AttackInterval => Mathf.Max(.18f, (Weapon == WeaponKind.HeavyBlade ? .5625f : .45f) / Rate(AugStat.Tempo));
 
         [Header("Augment effects (Yan Etki, CONTENT_CATALOG)")]
         [Tooltip("Health lost per second per ManaBurn point while mana is full (never below 1 health).")]
@@ -181,6 +181,7 @@ namespace Walogamejam.Combat
         void Update()
         {
             if (!IsSpawned) return;
+            while (soulExpiries.Count > 0 && soulExpiries.Peek() <= Now) soulExpiries.Dequeue();
             ShowShields();
             UpdateMeleeScale();
             if (IsMage) { UpdateWandPose(); UpdateGrimoireBook(); }
@@ -392,6 +393,23 @@ namespace Walogamejam.Combat
         public float AimHeight => 1.1f;
         public bool Dodging => movement != null && movement.IsDashing;
         public void TakeEnemyDamage(float amount) => TakeDamage(amount);
+
+        readonly Queue<double> soulExpiries = new();
+        internal int SoulStacks => soulExpiries.Count;
+
+        internal void TakeSoulHit(float amount)
+        {
+            if (!IsServer) return;
+            float before = Health;
+            TakeEnemyDamage(amount);
+            if (Health < before) DarkenVisionRpc(Now + 5);
+        }
+
+        [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
+        void DarkenVisionRpc(double expiry)
+        {
+            if (expiry > Now) soulExpiries.Enqueue(expiry);
+        }
 
         public void TakeDamage(float amount) => TakeDamage(amount, false);
 

@@ -51,6 +51,53 @@ namespace Walogamejam.Tests
             yield return null;
         }
 
+        [UnityTest]
+        public IEnumerator WitchRingHitsThenMissesAfterEscape()
+        {
+            var origin = W.transform.position;
+            float speed = Mv.BaseRunSpeed, hp = K.Health;
+            var witch = SpawnFar<RangedEnemy>("rangedPrefab", Vector3.forward * 9);
+            yield return Wait(.25f);
+            var cast = R.NV<double>(witch, "cast");
+            Assert.Less(cast.Value, 0, "Expected a ring cast");
+            double first = -cast.Value;
+            Assert.AreEqual(hp, K.Health);
+            yield return Wait(1.1f);
+            Assert.Less(K.Health, hp);
+            Assert.AreEqual(speed * .6f, Mv.BaseRunSpeed, .001f);
+            hp = K.Health;
+            yield return Wait(1.35f);
+            Assert.Greater(-cast.Value, first);
+            Vector3 center = R.NV<Vector3>(witch, "center").Value;
+            Mv.Teleport(origin + Vector3.right * 5);
+            yield return Wait(1.1f);
+            Assert.AreEqual(center, R.NV<Vector3>(witch, "center").Value);
+            Assert.AreEqual(hp, K.Health);
+            Assert.AreEqual(speed, Mv.BaseRunSpeed, .001f);
+            Mv.Teleport(origin);
+        }
+
+        [UnityTest]
+        public IEnumerator SoulHitsExpireIndependently()
+        {
+            K.TakeEnemyDamage(1);
+            R.Call(K, "TakeSoulHit", 0f);
+            Assert.AreEqual(0, R.Get<int>(K, "SoulStacks"));
+            R.Call(K, "TakeSoulHit", 1f);
+            double first = Now;
+            Assert.AreEqual(1, R.Get<int>(K, "SoulStacks"));
+            while (Now < first + 1.2) yield return null;
+            R.Call(K, "TakeSoulHit", 1f);
+            double second = Now;
+            Assert.AreEqual(2, R.Get<int>(K, "SoulStacks"));
+            while (Now < first + 4.7) yield return null;
+            Assert.AreEqual(2, R.Get<int>(K, "SoulStacks"));
+            while (Now < first + 5.3) yield return null;
+            Assert.AreEqual(1, R.Get<int>(K, "SoulStacks"));
+            while (Now < second + 5.3) yield return null;
+            Assert.AreEqual(0, R.Get<int>(K, "SoulStacks"));
+        }
+
         [Test]
         public void WaveCountAndSpeedGrowWithCap()
         {

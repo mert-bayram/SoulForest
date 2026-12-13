@@ -1,6 +1,7 @@
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Walogamejam.Player;
@@ -9,6 +10,27 @@ namespace Walogamejam.Environment.Editor
 {
     internal static class ForestPlayTest
     {
+        const string TestMenu = "Tools/Walogamejam/Play From Current Scene";
+        const string TestKey = "Walogamejam.PlayFromCurrentScene";
+
+        [InitializeOnLoadMethod]
+        static void InitializePlayScene() => EditorApplication.delayCall += ApplyPlayScene;
+
+        static void ApplyPlayScene()
+        {
+            bool current = SessionState.GetBool(TestKey, false);
+            EditorSceneManager.playModeStartScene = current ? null :
+                AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/_Game/Scenes/MainMenu.unity");
+            Menu.SetChecked(TestMenu, current);
+        }
+
+        [MenuItem(TestMenu)]
+        static void TogglePlayScene()
+        {
+            SessionState.SetBool(TestKey, !SessionState.GetBool(TestKey, false));
+            ApplyPlayScene();
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void ScheduleStart() => EditorApplication.delayCall += StartFromArena;
 

@@ -201,7 +201,7 @@ namespace Walogamejam.Enemies
                 ServerClearTurrets();
             }
             foreach (var client in NetworkManager.ConnectedClientsList)
-                client.PlayerObject?.GetComponent<PlayerWallet>()?.ServerClearGamble(); // untaken Şeytanın Gözü results are lost
+                client.PlayerObject?.GetComponent<PlayerWallet>()?.ServerClearGamble(); // Resolve pending paid deals.
             // Difficulty is fixed for the whole wave; recomputed next wave from the connected player count.
             int players = Mathf.Max(1, CountPlayers());
             int growthSteps = (number - 1) / bossEvery; // 1-5: 0, 6-10: 1, 11-15: 2 ...
@@ -377,7 +377,7 @@ namespace Walogamejam.Enemies
         readonly Collider[] bodyOverlaps = new Collider[48];
         readonly RaycastHit[] pathHits = new RaycastHit[48];
 
-        internal bool TryEnemyPosition(Vector3 requested, EnemyBase enemy, out Vector3 center)
+        internal bool TryEnemyPosition(Vector3 requested, EnemyBase enemy, out Vector3 center, bool teleport = false)
         {
             float radius = enemy.Radius;
             if (!TryGround(boundary.ClampPosition(requested, radius), out center, enemy.HalfHeight))
@@ -389,7 +389,7 @@ namespace Walogamejam.Enemies
             if (count == bodyOverlaps.Length) return false;
             for (int i = 0; i < count; i++)
                 if (BlocksEnemy(bodyOverlaps[i])) return false;
-            if (!enemy.IsSpawned) return true;
+            if (teleport || !enemy.IsSpawned) return true;
             Vector3 start = enemy.transform.position;
             Vector3 travel = center - start;
             if (travel.sqrMagnitude < .0000001f) return false;

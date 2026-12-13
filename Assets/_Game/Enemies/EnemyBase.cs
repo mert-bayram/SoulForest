@@ -7,7 +7,7 @@ namespace Walogamejam.Enemies
 {
     // Shared host-authoritative enemy core: health, hit flash, attack warning tint, loot, MatchResults damage,
     // separation, wave multipliers (with the wave speed cap) and the per-type sound slots. Every enemy type
-    // (MeleeEnemy, RangedEnemy, EliteEnemy = Süvari Hayalet, FlyingEye) only adds its own movement/attack.
+    // (MeleeEnemy, RangedEnemy, EliteEnemy = Wraith, FlyingEye) only adds its own movement/attack.
     [RequireComponent(typeof(NetworkObject), typeof(NetworkTransform))]
     public abstract class EnemyBase : NetworkBehaviour, IKnightDamageTarget
     {
@@ -39,7 +39,7 @@ namespace Walogamejam.Enemies
         // Server time the current attack lands / fires (0 = no attack winding up). Drives the warning tint everywhere.
         protected readonly NetworkVariable<double> strikeAt = new();
 
-        MeshRenderer[] surfaces;
+        Renderer[] surfaces;
         MaterialPropertyBlock tint;
         float flashEnd;
         bool flashing, showingWarning;
@@ -66,6 +66,12 @@ namespace Walogamejam.Enemies
         {
             surfaces = GetComponentsInChildren<MeshRenderer>(true);
             tint = new MaterialPropertyBlock();
+        }
+
+        protected void UseModelRenderers(GameObject model)
+        {
+            surfaces = model.GetComponentsInChildren<Renderer>(true);
+            ApplyBaseTint();
         }
 
         // Host only, before Spawn. Multipliers are fixed for the whole wave (WaveDirector computes them at wave start).

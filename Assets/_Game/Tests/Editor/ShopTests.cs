@@ -113,12 +113,23 @@ namespace Walogamejam.Tests
             yield return null;
             Assert.AreEqual(card2, W.GambleCard(2), "Eski sürümle gelen istek uygulandı.");
 
-            // Wave start: results are cleared (the taken card stays); the next preparation phase rolls again with fresh rerolls.
+            Assert.IsFalse(W.GambleRolled);
+            int other = W.Copies(card2);
+            W.TakeGambleRpc(2, wave, W.GambleVersion);
+            yield return null;
+            Assert.AreEqual(other, W.Copies(card2));
+            R.NV<int>(W, "gold").Value = price;
+            W.RollGambleRpc(wave);
+            yield return null;
+            Assert.AreEqual(0, W.Gold);
+            Assert.IsTrue(W.GambleRolled);
+            Assert.IsFalse(W.GambleRerolled(0));
+            int total = Enumerable.Range(0, AugmentCatalog.Cards.Length).Sum(W.Copies);
             R.Call(WD, "StartWave", wave + 1);
             yield return null;
             Assert.IsFalse(W.GambleRolled, "Dalga başında sonuçlar silinmedi.");
             Assert.AreEqual(-1, W.GambleCard(0));
-            Assert.AreEqual(copies + 1, W.Copies(id), "Alınan eklenti dalga başında kayboldu.");
+            Assert.AreEqual(total + 1, Enumerable.Range(0, AugmentCatalog.Cards.Length).Sum(W.Copies));
             W.RollGambleRpc(WD.Wave);
             yield return null;
             Assert.IsFalse(W.GambleRolled, "Dalga sürerken Şeytanın Gözü döndü.");
@@ -195,7 +206,9 @@ namespace Walogamejam.Tests
             for (int i = 0; i < 6; i++) { K.UpgradeWeaponRpc(WeaponKind.Broadsword); yield return null; }
             Assert.AreEqual(WeaponShop.MaxLevel, K.WeaponLevel(WeaponKind.Broadsword));
             Assert.AreEqual(-1, K.UpgradePrice(WeaponKind.Broadsword));
-            Assert.AreEqual(WeaponKind.None, WeaponShop.At(CharacterClass.Knight, 2), "Knight 3. slot Yakında olmalı.");
+            Assert.AreEqual(WeaponKind.HeavyBlade, WeaponShop.At(CharacterClass.Knight, 2));
+            Assert.AreEqual(WeaponKind.Longbow, WeaponShop.At(CharacterClass.Archer, 1));
+            Assert.AreEqual(WeaponKind.Swiftbow, WeaponShop.At(CharacterClass.Archer, 2));
             Assert.AreEqual(WeaponKind.Staff, WeaponShop.At(CharacterClass.Mage, 2));
         }
     }

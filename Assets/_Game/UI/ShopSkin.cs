@@ -28,7 +28,7 @@ namespace Walogamejam.UI
         static readonly Rect HealthUV = new(.254f, .225f, .514f, .488f);   // heart.png
         static readonly Rect RegenUV = new(.254f, .225f, .514f, .488f);    // regen.png
         static readonly Rect BankUV = new(.227f, .215f, .555f, .586f);     // gold_pot.png
-        static readonly Rect ManaUV = new(.221f, .195f, .521f, .515f);     // mana.png
+        internal static readonly Rect ManaUV = new(.221f, .195f, .521f, .515f);     // mana.png
         static readonly Rect ParchmentUV = new(.065f, .172f, .856f, .604f); // shopUI.png
         static readonly Rect ActionUV = new(.095f, .300f, .821f, .476f);   // button.png
         internal static readonly Rect MenuPanelUV = new(.136f, .048f, .692f, .900f);  // graveyard.png
@@ -232,7 +232,7 @@ namespace Walogamejam.UI
                 EffectKind.Health => (art.healthIcon, HealthUV),
                 EffectKind.Regen => (art.regenIcon, RegenUV),
                 EffectKind.Bank => (art.bankIcon, BankUV),
-                EffectKind.Mana => (art.manaIcon, ManaUV),
+                EffectKind.Mana => (art.manaDrop, new Rect(0, 0, 1, 1)),
                 _ => (null, default(Rect)),
             };
             if (tex == null) return;
@@ -414,7 +414,7 @@ namespace Walogamejam.UI
                 EffectKind.Health => Cropped(art.healthIcon, HealthUV),
                 EffectKind.Regen => Cropped(art.regenIcon, RegenUV),
                 EffectKind.Bank => Cropped(art.bankIcon, BankUV),
-                EffectKind.Mana => Cropped(art.manaIcon, ManaUV),
+                EffectKind.Mana => Cropped(art.manaDrop, new Rect(0, 0, 1, 1)),
                 _ => null,
             };
         }

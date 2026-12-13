@@ -10,6 +10,7 @@ namespace Walogamejam.UI
         KnightCombat knight;
         PlayerMovement movement;
 
+        Texture2D soulMask;
         Texture2D disc, gradH, sheen, edgeFadeTop, edgeFadeBottom, edgeFadeLeft, edgeFadeRight;
         GUIStyle styleBold, styleSmall, styleKey, styleWeapon, styleCooldown, styleBadge;
         int styledScalePx;
@@ -55,6 +56,7 @@ namespace Walogamejam.UI
 
         void OnDestroy()
         {
+            DestroyTex(soulMask);
             DestroyTex(disc); DestroyTex(gradH); DestroyTex(sheen);
             DestroyTex(edgeFadeTop); DestroyTex(edgeFadeBottom); DestroyTex(edgeFadeLeft); DestroyTex(edgeFadeRight);
         }
@@ -112,12 +114,39 @@ namespace Walogamejam.UI
             EnsureResources(s);
 
             var savedColor = GUI.color;
+            DrawSoulShadow(w, h);
             DrawHurtVignette(w, h, s);
             DrawCrosshairAndPrompts(w, h, s);
             DrawVitalsDock(w, h, s);
             DrawManaOrb(w, h, s);
             DrawAbilityDock(w, h, s);
             GUI.color = savedColor;
+        }
+
+        void DrawSoulShadow(float w, float h)
+        {
+            int stacks = knight.SoulStacks;
+            if (stacks == 0) return;
+            if (!soulMask)
+            {
+                const int side = 128;
+                soulMask = new Texture2D(side, side, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                var pixels = new Color32[side * side];
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    float x = 2f * (i % side) / (side - 1) - 1;
+                    float y = 2f * (i / side) / (side - 1) - 1;
+                    float radial = Mathf.Sqrt(x*x + y*y);
+                    float shade = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.24f, 1.04f, radial));
+                    pixels[i] = new Color32(0, 0, 0, (byte)(shade * 255));
+                }
+                soulMask.SetPixels32(pixels);
+                soulMask.Apply(false, true);
+            }
+            var saved = GUI.color;
+            GUI.color = new Color(1, 1, 1, 1 - Mathf.Pow(.64f, stacks));
+            GUI.DrawTexture(new Rect(0, 0, w, h), soulMask);
+            GUI.color = saved;
         }
 
         void DrawHurtVignette(float w, float h, float s)
@@ -297,9 +326,13 @@ namespace Walogamejam.UI
                 Srgb(1f, 1f, 1f, 0.16f), disc);
             RoundedBorder(orb, Srgb(0.48f, 0.76f, 1f, 0.68f), size * 0.5f, Mathf.Max(1.5f, 1.8f * s));
 
+            var art = ShopArt.Get;
+            if (art && art.manaIcon)
+                GUI.DrawTextureWithTexCoords(new Rect(orb.x - 3*s, orb.y - 3*s, size + 6*s, size + 6*s), art.manaIcon, ShopSkin.ManaUV);
+
             int curMana = Mathf.RoundToInt(knight.ManaFraction * knight.MaxMana);
-            ShadowLabel(new Rect(orb.x, orb.y + orb.height * .17f, orb.width, orb.height * .46f), curMana.ToString(), styleBadge, Color.white);
-            ShadowLabel(new Rect(orb.x, orb.y + orb.height * .57f, orb.width, orb.height * .26f), "MANA", styleSmall, Srgb(0.74f, 0.90f, 1f, 0.90f));
+            ShadowLabel(new Rect(orb.x, orb.y + orb.height * .26f, orb.width, orb.height * .46f), curMana.ToString(), styleBadge, Color.white);
+            ShadowLabel(new Rect(orb.x, orb.y + orb.height * .59f, orb.width, orb.height * .26f), "MANA", styleSmall, Srgb(0.74f, 0.90f, 1f, 0.90f));
         }
 
         void DrawAbilityDock(float w, float h, float s)
@@ -325,8 +358,8 @@ namespace Walogamejam.UI
             string eName = !knight.HasWeapon ? "—" : knight.Weapon switch
             {
                 WeaponKind.Katana => "DALGA",
-                WeaponKind.Broadsword => "DÖNÜŞ",
-                WeaponKind.Shortbow => "SERİ",
+                WeaponKind.Broadsword or WeaponKind.HeavyBlade => "DÖNÜŞ",
+                WeaponKind.Shortbow or WeaponKind.Longbow or WeaponKind.Swiftbow => "SERİ",
                 _ => "MANA",
             };
 

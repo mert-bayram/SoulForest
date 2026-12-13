@@ -15,7 +15,7 @@ namespace Walogamejam.Combat
         public const float KatanaImpact = 0.32f;
 
         static readonly Vector3 Rest = new Vector3(35.939f, -15.243f, -7.807f);
-        static readonly Vector3 RestPosition = new Vector3(-0.05f, -0.0571f, 0.06f);
+        static readonly Vector3 RestPosition = new Vector3(.06f, -.09f, .05f);
         const float KatanaRoll = 33f;
         static readonly Vector3 KatanaRaised = new Vector3(14, 24, -64);
         static readonly Vector3 KatanaLift = new Vector3(0.06f, 0.05f, 0.05f);

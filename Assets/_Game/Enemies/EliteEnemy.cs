@@ -6,7 +6,7 @@ using Walogamejam.Player;
 
 namespace Walogamejam.Enemies
 {
-    // Elite: Süvari Hayalet (GAME_DESIGN "Düşmanlar"). A dark see-through rider floating about 0.5 m up, moving like a horse:
+    // Elite: Wraith (GAME_DESIGN "Düşmanlar"). A cloaked specter floating about 0.5 m up, moving like a horse:
     // no sharp turns (heading turns along a circle of turnRadius), smooth speed changes, leaning into turns. When it faces
     // a player in range it locks on: a thin red line from it along the charge (charge length) blinks, then thickens and
     // turns white (~0.8 s); then it charges along the line very fast, hitting and knocking back every player on the way.
@@ -15,7 +15,7 @@ namespace Walogamejam.Enemies
     // On death it drops a random class's starter weapon (GAME_DESIGN "Silahlar ve özel drop'lar").
     public sealed class EliteEnemy : EnemyBase
     {
-        [Header("Süvari Hayalet: riding (balance TBD)")]
+        [Header("Wraith: riding (balance TBD)")]
         [Tooltip("Speed change per second (m/s²) while riding and warning.")]
         [SerializeField, Min(.1f)] float acceleration = 7f;
         [Tooltip("Turning circle radius (wide, horse-like arcs; also the U-turn).")]
@@ -48,7 +48,7 @@ namespace Walogamejam.Enemies
         [SerializeField, Min(.1f)] float brake = 16f;
 
         [Header("Look (every peer, local)")]
-        [Tooltip("Child holding the cube figure (floats, bobs and leans; the root keeps the heading).")]
+        [Tooltip("Child holding the Wraith model (floats, bobs and leans; the root keeps the heading).")]
         [SerializeField] Transform visual;
         [SerializeField, Min(0)] float hoverHeight = .5f, bobAmplitude = .12f, bobFrequency = 1.1f;
         [SerializeField, Range(0, 45)] float bankAngle = 15f;

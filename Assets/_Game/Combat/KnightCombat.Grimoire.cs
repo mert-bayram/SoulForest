@@ -25,7 +25,7 @@ namespace Walogamejam.Combat
         [SerializeField, Min(0)] float starSlant = .7f;
 
         [Tooltip("Seconds the book stays open after a star; each new star restarts the countdown. Closes after it runs out.")]
-        [SerializeField, Min(0)] float bookOpenSeconds = 5f;
+        [SerializeField, Min(0)] float bookOpenSeconds = 3f;
         [Tooltip("Open/close speed of the book (multiples of the team clip's own speed).")]
         [SerializeField, Min(.1f)] float bookTurnSpeed = 2.5f;
 
@@ -35,6 +35,9 @@ namespace Walogamejam.Combat
         Animator grimoireAnimator;
         double bookOpenUntil;
         float bookOpen;
+        float bookDuration = 1f;
+        double bookStrike = double.NegativeInfinity;
+        internal Vector3 BookHand => Vector3.Lerp(new Vector3(0, -.21f, -.26f), new Vector3(.32f, -.21f, -.04f), bookOpen);
 
         // Every peer (StarFallRpc sets bookOpenUntil everywhere).
         void UpdateGrimoireBook()
@@ -42,10 +45,20 @@ namespace Walogamejam.Combat
             if (grimoireAnimator == null || !grimoireAnimator.isActiveAndEnabled || grimoireAnimator.runtimeAnimatorController == null) return;
             float target = Now < bookOpenUntil ? 1f : 0f;
             var clips = grimoireAnimator.runtimeAnimatorController.animationClips;
-            float length = clips.Length > 0 && clips[0] != null ? Mathf.Max(.05f, clips[0].length) : 1f;
-            bookOpen = Mathf.MoveTowards(bookOpen, target, Time.deltaTime * bookTurnSpeed / length);
+            bookDuration = clips.Length > 0 && clips[0] != null ? Mathf.Max(.05f, clips[0].length) : 1f;
+            bookOpen = Mathf.MoveTowards(bookOpen, target, Time.deltaTime * bookTurnSpeed / bookDuration);
             grimoireAnimator.speed = 0f;
-            grimoireAnimator.Play(OpenState, 0, bookOpen);
+            grimoireAnimator.Play(OpenState, 0, Mathf.Min(.9999f, bookOpen));
+            if (!IsOwner) return;
+
+            // Turn the moon cover towards the camera at rest, then present both pages.
+            float stance = Mathf.SmoothStep(0, 1, bookOpen);
+            var pos = Vector3.Lerp(new Vector3(.015f, .035f, .17f), new Vector3(.105f, -.015f, .22f), stance);
+            var rot = Quaternion.Slerp(Quaternion.Euler(0, -65, 10), Quaternion.Euler(28, 28, -8), stance);
+            float t = Mathf.Clamp01((float)(Now - bookStrike) / .32f);
+            float pulse = Mathf.Sin(Mathf.PI * t) * stance;
+            pos += new Vector3(-.012f, .035f, .04f) * pulse;
+            grimoireGrip.SetLocalPositionAndRotation(pos, Quaternion.Euler(-6 * pulse, 0, 3 * pulse) * rot);
         }
 
         struct PendingStar { public double At; public Vector3 Point; public float Damage; }
@@ -131,7 +144,9 @@ namespace Walogamejam.Combat
             Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.GrimoireStarFall, point);
             castStarted = started;
             refilling = false;
-            bookOpenUntil = Now + bookOpenSeconds;
+            // On the opening cast, finish turning the cover before the short attack pulse.
+            bookStrike = started + (1f - bookOpen) * bookDuration / bookTurnSpeed;
+            bookOpenUntil = started + bookOpenSeconds;
             if (starPrefab == null) return;
             var star = Instantiate(starPrefab);
             star.Launch(from, point, started, fallSeconds, starRadius);

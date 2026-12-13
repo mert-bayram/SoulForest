@@ -6,10 +6,10 @@ using UnityEngine;
 
 namespace Walogamejam.Enemies.Editor
 {
-    // Builds the look of Uçan Göz and Süvari Hayalet:
+    // Builds the look of Uçan Göz and Wraith:
     // - sprite import settings of the hand-drawn eye sprites and the mana icon (Sprite, alpha is transparency, no mipmaps),
     // - materials in Materials/Runtime, cloned from shipped ones so builds keep the URP shaders (no runtime Shader.Find),
-    // - Enemies/FlyingEye.prefab (new) and the Visual + charge line of Enemies/EliteEnemy.prefab (the rider made of cubes).
+    // - Enemies/FlyingEye.prefab (new) and the Visual + charge line of Enemies/EliteEnemy.prefab (Wraith).
     // Safe to re-run: materials and figures are rebuilt, Inspector tuning on the enemy components is kept.
     internal static class EnemyArtBuilder
     {
@@ -19,10 +19,9 @@ namespace Walogamejam.Enemies.Editor
         const string EyePrefab = "Assets/_Game/Enemies/FlyingEye.prefab";
         const string ElitePrefab = "Assets/_Game/Enemies/EliteEnemy.prefab";
         const string SpriteSource = MaterialDir + "/XpOrbSprite.mat";   // URP Unlit, transparent, textured
-        const string GhostSource = MaterialDir + "/Ghost.mat";          // URP Unlit, transparent
         const string LineSource = MaterialDir + "/AugLightningRing.mat"; // URP Particles Unlit: vertex colours for lines
 
-        [MenuItem("Walogamejam/Build Enemy Art (Uçan Göz, Süvari Hayalet)")]
+        [MenuItem("Walogamejam/Build Enemy Art (Uçan Göz, Wraith)")]
         public static void Build()
         {
             ImportSettings();
@@ -30,18 +29,15 @@ namespace Walogamejam.Enemies.Editor
             var side = SpriteMaterial("FlyingEyeSide", "eyebossLef_rig");
             var back = SpriteMaterial("FlyingEyeBack", "eyeboss_back");
             var line = Clone("EnemyIndicator", LineSource, Color.white);
-            line.SetFloat("_Cull", 0); // double sided: the rider's charge line lies flat on the ground
+            line.SetFloat("_Cull", 0); // double sided: Wraith's charge line lies flat on the ground
             line.SetFloat("_Blend", 0); // alpha blend: red stays red on the dark ground (the source ring is additive)
             line.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
             line.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            var ghost = Clone("SpectralRider", GhostSource, new Color(.09f, .07f, .14f, .62f));
-            var ghostDark = Clone("SpectralRiderDark", GhostSource, new Color(.03f, .02f, .05f, .8f));
-            var ghostGlow = Clone("SpectralRiderEyes", GhostSource, new Color(.85f, .2f, .25f, .9f));
             BuildEye(front, side, back, line);
-            BuildRider(ghost, ghostDark, ghostGlow, line);
+            BuildWraith();
             RegisterNetworkPrefab(EyePrefab);
             AssetDatabase.SaveAssets();
-            Debug.Log("Enemy art built: FlyingEye.prefab, EliteEnemy.prefab (Süvari Hayalet), materials in " + MaterialDir);
+            Debug.Log("Enemy art built: FlyingEye.prefab, EliteEnemy.prefab (Wraith), materials in " + MaterialDir);
         }
 
         static void ImportSettings()
@@ -167,65 +163,25 @@ namespace Walogamejam.Enemies.Editor
             return go.transform;
         }
 
-        // ---------- Süvari Hayalet ----------
+        // ---------- Wraith ----------
 
-        static void BuildRider(Material ghost, Material dark, Material eyes, Material line)
+        [MenuItem("Walogamejam/Refresh Wraith Visual")]
+        public static void BuildWraith()
         {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Enemies/Wraith/WraithView.prefab");
+            if (!model) throw new System.InvalidOperationException("Missing WraithView prefab");
             var root = PrefabUtility.LoadPrefabContents(ElitePrefab);
-            var visual = Fresh(root.transform, "Visual");
-            // Local units under the root (scale 1.5); y -0.75 is the ground before the hover lift. Forward is +z.
-            Cube(visual, "Steed body", ghost, new Vector3(0, -.12f, 0), new Vector3(.7f, .55f, 1.5f));
-            Cube(visual, "Steed chest", ghost, new Vector3(0, -.02f, .62f), new Vector3(.62f, .6f, .4f), new Vector3(-12, 0, 0));
-            Cube(visual, "Steed neck", ghost, new Vector3(0, .32f, .8f), new Vector3(.32f, .65f, .32f), new Vector3(30, 0, 0));
-            Cube(visual, "Steed head", ghost, new Vector3(0, .58f, 1.06f), new Vector3(.3f, .28f, .55f), new Vector3(18, 0, 0));
-            Cube(visual, "Steed eyes", eyes, new Vector3(0, .63f, 1.15f), new Vector3(.34f, .06f, .08f), new Vector3(18, 0, 0));
-            Cube(visual, "Mane", dark, new Vector3(0, .5f, .72f), new Vector3(.12f, .5f, .3f), new Vector3(30, 0, 0));
-            // Legs fade into wisps: short, tilted back like a gallop frozen in mid-air.
-            Cube(visual, "Fore wisp L", ghost, new Vector3(-.22f, -.52f, .5f), new Vector3(.16f, .4f, .16f), new Vector3(-25, 0, 0));
-            Cube(visual, "Fore wisp R", ghost, new Vector3(.22f, -.5f, .35f), new Vector3(.16f, .36f, .16f), new Vector3(20, 0, 0));
-            Cube(visual, "Hind wisp L", ghost, new Vector3(-.22f, -.5f, -.5f), new Vector3(.16f, .38f, .16f), new Vector3(35, 0, 0));
-            Cube(visual, "Hind wisp R", ghost, new Vector3(.22f, -.5f, -.62f), new Vector3(.16f, .34f, .16f), new Vector3(-20, 0, 0));
-            Cube(visual, "Tail", dark, new Vector3(0, .02f, -.85f), new Vector3(.12f, .14f, .5f), new Vector3(-35, 0, 0));
-            // Rider: torso, head, lance on the right, shield on the left.
-            Cube(visual, "Rider torso", dark, new Vector3(0, .42f, -.05f), new Vector3(.46f, .55f, .3f), new Vector3(-8, 0, 0));
-            Cube(visual, "Rider head", dark, new Vector3(0, .8f, .0f), new Vector3(.26f, .28f, .26f));
-            Cube(visual, "Rider eyes", eyes, new Vector3(0, .82f, .13f), new Vector3(.2f, .05f, .03f));
-            Cube(visual, "Helm crest", ghost, new Vector3(0, .98f, -.05f), new Vector3(.05f, .14f, .34f));
-            Cube(visual, "Lance", dark, new Vector3(.34f, .45f, .55f), new Vector3(.07f, .07f, 2.1f), new Vector3(4, 0, 0));
-            Cube(visual, "Lance guard", ghost, new Vector3(.34f, .42f, -.05f), new Vector3(.2f, .2f, .12f));
-            Cube(visual, "Shield", ghost, new Vector3(-.34f, .35f, .08f), new Vector3(.06f, .5f, .4f));
-            Cube(visual, "Shield boss", eyes, new Vector3(-.38f, .37f, .08f), new Vector3(.04f, .1f, .1f));
-            Cube(visual, "Cloak", ghost, new Vector3(0, .32f, -.32f), new Vector3(.5f, .55f, .1f), new Vector3(25, 0, 0));
-            var chargeLine = Line(root.transform, "ChargeLine", line, .07f, false);
-            chargeLine.alignment = LineAlignment.TransformZ; // flat on the ground
-            chargeLine.transform.rotation = Quaternion.Euler(90, 0, 0);
-
-            var elite = root.GetComponent<EliteEnemy>();
-            var so = new SerializedObject(elite);
-            so.FindProperty("passThroughPlayers").boolValue = true;
-            so.FindProperty("visual").objectReferenceValue = visual;
-            so.FindProperty("chargeLine").objectReferenceValue = chargeLine;
-            so.FindProperty("bodySize").vector2Value = new Vector2(1.1f, 1.5f);
-            so.ApplyModifiedPropertiesWithoutUndo();
-            var box = root.GetComponent<BoxCollider>();
-            if (box != null) { box.center = Vector3.zero; box.size = new Vector3(.75f, 1.5f, 1.6f); }
-
-            PrefabUtility.SaveAsPrefabAsset(root, ElitePrefab);
-            PrefabUtility.UnloadPrefabContents(root);
-        }
-
-        static void Cube(Transform parent, string name, Material material, Vector3 position, Vector3 scale, Vector3 euler = default)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.name = name;
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = position;
-            go.transform.localRotation = Quaternion.Euler(euler);
-            go.transform.localScale = scale;
-            var r = go.GetComponent<MeshRenderer>();
-            r.sharedMaterial = material;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            try
+            {
+                // Preserve the network root, charge indicator, collider and hover pivot.
+                var visual = root.transform.Find("Visual");
+                for (int i = visual.childCount - 1; i >= 0; i--)
+                    Object.DestroyImmediate(visual.GetChild(i).gameObject);
+                var view = (GameObject)PrefabUtility.InstantiatePrefab(model, visual);
+                view.transform.localPosition = Vector3.down * .79f;
+                PrefabUtility.SaveAsPrefabAsset(root, ElitePrefab);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         static void RegisterNetworkPrefab(string path)

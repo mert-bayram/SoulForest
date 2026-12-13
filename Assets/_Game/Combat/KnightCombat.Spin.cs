@@ -32,7 +32,7 @@ namespace Walogamejam.Combat
         float thirdPersonBlend;
 
         public bool Spinning => IsSpawned && Now < spinEnd.Value && !IsDown &&
-            Character == CharacterClass.Knight && weapon.Value == WeaponKind.Broadsword;
+            Character == CharacterClass.Knight && weapon.Value is WeaponKind.Broadsword or WeaponKind.HeavyBlade;
         // True while the owner camera is pulled out in third-person (hides the FPS gauntlet).
         public bool ThirdPersonActive => Spinning || thirdPersonBlend > 0.05f;
 

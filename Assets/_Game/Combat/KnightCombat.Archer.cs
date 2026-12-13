@@ -45,7 +45,7 @@ namespace Walogamejam.Combat
         public bool QuickShotActive => IsArcher && IsSpawned && Now < quickShotEnd.Value;
         // Owner only: right mouse held with the bow.
         public bool Aiming { get; private set; }
-        float ArrowInterval => Mathf.Max(.15f, arrowInterval / Rate(AugStat.Tempo));
+        float ArrowInterval => Mathf.Max(.15f, arrowInterval * (Weapon == WeaponKind.Longbow ? 1.2f : Weapon == WeaponKind.Swiftbow ? .65f : 1f) / Rate(AugStat.Tempo));
 
         void InitializeArcher()
         {

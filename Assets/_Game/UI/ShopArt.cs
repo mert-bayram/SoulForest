@@ -22,13 +22,15 @@ namespace Walogamejam.UI
         public Texture2D goldIcon, xpIcon;
         [Tooltip("Health (heart.png), health regeneration (regen.png) and bank (gold_pot.png) icons.")]
         public Texture2D healthIcon, regenIcon, bankIcon;
-        [Tooltip("Mana stats and mana augments (Art/UI/mana.png, hand drawn).")]
+        [Tooltip("Gold frame for the HUD mana orb (Art/UI/mana.png).")]
         public Texture2D manaIcon;
+        [Tooltip("Blue water drop for mana stats. Leave empty until the drawing is ready.")]
+        public Texture2D manaDrop;
 
         [Header("Shop (B)")]
-        [Tooltip("shopUI.png: parchment of the Şeytanın Gözü cards and the bank panel.")]
+        [Tooltip("shopUI.png: inventory and bank parchment.")]
         public Texture2D shopParchment;
-        [Tooltip("button.png: the Şeytanın Gözü button and the buy/upgrade buttons.")]
+        [Tooltip("button.png: Şeytanın Gözü.")]
         public Texture2D actionButton;
 
         [Header("Main menu")]

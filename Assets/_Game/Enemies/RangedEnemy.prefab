@@ -278,14 +278,15 @@ MonoBehaviour:
   bodySize: {x: 0.7, y: 1.6}
   separationPadding: 0.15
   separationStrength: 0.5
-  keepDistance: {x: 8, y: 13}
-  fireRange: 18
+  ringDistance: 12
+  ringRadius: 3
+  slowFraction: 0.4
+  slowSeconds: 2
   fireCooldown: 2.4
   fireWindup: 0.6
   projectileSpeed: 9
-  projectileRange: 26
+  projectileRange: 120
   muzzleHeight: 0.45
-  bodyColor: {r: 0, g: 0, b: 0, a: 0}
 --- !u!1 &1860472963588062940
 GameObject:
   m_ObjectHideFlags: 0

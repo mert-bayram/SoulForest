@@ -58,7 +58,15 @@ namespace Walogamejam.Player
         public static Vector3 HandPoint(KnightCombat combat)
         {
             var grip = combat.HeldWeapon;
-            return grip == null ? default : grip.TransformPoint(GripHandOffset(combat.Weapon));
+            if (grip == null) return default;
+            var point = combat.Weapon switch
+            {
+                WeaponKind.Wand => new Vector3(0, .17f, 0),
+                WeaponKind.Staff => new Vector3(-.005f, .065f, -.06f),
+                WeaponKind.Grimoire => combat.BookHand,
+                _ => GripHandOffset(combat.Weapon)
+            };
+            return grip.TransformPoint(point);
         }
 
         // Grip-local point the hand closes around. Most grips are authored at the handle; the Stargrimoire grip sits in
@@ -76,6 +84,7 @@ namespace Walogamejam.Player
         static Vector3 BodyGripOffset(WeaponKind kind) => kind switch
         {
             WeaponKind.Staff => new Vector3(-.005f, -.05f, -.06f),
+            WeaponKind.Wand => new Vector3(0, .17f, 0),
             WeaponKind.Broadsword => Vector3.zero,
             _ => GripHandOffset(kind),
         };
@@ -83,7 +92,7 @@ namespace Walogamejam.Player
         static Vector3 BodyHandPoint(KnightCombat combat)
         {
             var grip = combat.HeldWeapon;
-            return grip == null ? default : grip.TransformPoint(BodyGripOffset(combat.Weapon));
+            return grip == null ? default : grip.TransformPoint(combat.Weapon == WeaponKind.Grimoire ? combat.BookHand : BodyGripOffset(combat.Weapon));
         }
 
         // Stargrimoire read pose in body space: pages (grip -z) face the head, top of the spine (grip +y) tips away.

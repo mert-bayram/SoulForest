@@ -20,10 +20,13 @@ namespace Walogamejam.Combat
         {
             (CharacterClass.Knight, WeaponKind.Broadsword),
             (CharacterClass.Knight, WeaponKind.Katana),
+            (CharacterClass.Knight, WeaponKind.HeavyBlade),
             (CharacterClass.Mage, WeaponKind.Wand),
             (CharacterClass.Mage, WeaponKind.Grimoire),
             (CharacterClass.Mage, WeaponKind.Staff),
             (CharacterClass.Archer, WeaponKind.Shortbow),
+            (CharacterClass.Archer, WeaponKind.Longbow),
+            (CharacterClass.Archer, WeaponKind.Swiftbow),
         };
 
         /// <summary>Weapon in a class's shop slot (0..2); None = "Yakında".</summary>
@@ -82,13 +85,19 @@ namespace Walogamejam.Combat
         public string UpgradeEffect(WeaponKind kind)
         {
             string text = $"+%{Mathf.RoundToInt(upgradeAttackPerLevel * 100)} saldırı hasarı";
-            if (kind is WeaponKind.Broadsword or WeaponKind.Katana) text += $", +%{Mathf.RoundToInt(upgradeAbilityPerLevel * 100)} E hasarı";
+            if (kind is WeaponKind.Broadsword or WeaponKind.HeavyBlade or WeaponKind.Katana) text += $", +%{Mathf.RoundToInt(upgradeAbilityPerLevel * 100)} E hasarı";
             if (kind == WeaponKind.Katana) text += $", dalga +{katanaRangePerLevel:0.#} m";
             return text;
         }
 
         // Held weapon's upgrade factors (1 at Sv.1).
-        float WeaponAttackFactor => 1f + Mathf.Max(0, HeldLevel - 1) * upgradeAttackPerLevel;
+        float WeaponAttackFactor => (1f + Mathf.Max(0, HeldLevel - 1) * upgradeAttackPerLevel) * (Weapon switch
+        {
+            WeaponKind.HeavyBlade => 1.4f,
+            WeaponKind.Longbow => 1.35f,
+            WeaponKind.Swiftbow => .8f,
+            _ => 1f
+        });
         float WeaponAbilityFactor => 1f + Mathf.Max(0, HeldLevel - 1) * upgradeAbilityPerLevel;
 
         // Host: the starter and the lobby pick are owned at Sv.1 (spawn and match reset); a held weapon stays owned.

@@ -117,7 +117,8 @@ namespace Walogamejam.Enemies
                 Speed = speed,
                 Remaining = range - travelled,
             };
-            view.Body.name = "Enemy projectile";
+            view.Body.name = "Witch fireball";
+            WitchMagic.Ignite(view.Body);
             shotViews[id] = view;
         }
 

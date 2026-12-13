@@ -13,6 +13,34 @@ namespace Walogamejam.UI
         const float IconSize = 24;
         static GUIStyle cell, bold;
 
+        internal static void DrawDrawer()
+        {
+            var p = PlayerProgression.Local;
+            var wallet = PlayerWallet.Local;
+            if (!p || !wallet) return;
+            cell ??= new GUIStyle(GUI.skin.label) { fontSize = 17 };
+            bold ??= new GUIStyle(cell) { fontStyle = FontStyle.Bold };
+            var panel = new Rect(0, 145, 222, 516);
+            ShopSkin.Fill(panel, new Color(.075f,.055f,.04f,.96f));
+            ShopSkin.Frame(panel, new Color(.8f,.61f,.32f),2);
+            int level = p.LevelFor(wallet.Xp, out int into, out int needed);
+            ShopSkin.Label(new Rect(12,159,206,30), $"Seviye {level}   ·   {into}/{needed} XP", bold);
+            ShopSkin.Label(new Rect(12,190,206,28), $"Gelişim puanı  {p.SkillPoints}", bold);
+            for (int i = 0; i < PlayerProgression.StatCount; i++)
+            {
+                float y = 230 + i * 70;
+                var stat = (PlayerStat)i;
+                int cost = p.Cost(stat);
+                ShopSkin.Icon(new Rect(11,y+10,34,34),Icons[i],false);
+                ShopSkin.Label(new Rect(50,y,122,26),Names[i],cell);
+                ShopSkin.Label(new Rect(50,y+26,125,27),p.Describe(stat),bold);
+                GUI.enabled = PlayerProgression.SpendingOpen && p.SkillPoints >= cost;
+                bool clicked = GUI.Button(new Rect(166,y+8,46,39), $"+ {cost}");
+                GUI.enabled = true;
+                if (clicked) p.RequestUpgrade(stat);
+            }
+        }
+
         public static void Draw()
         {
             var p = PlayerProgression.Local;

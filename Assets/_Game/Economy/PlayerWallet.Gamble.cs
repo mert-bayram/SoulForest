@@ -7,23 +7,20 @@ using Walogamejam.Network;
 
 namespace Walogamejam.Economy
 {
-    // Şeytanın Gözü (shop slot machine, GAME_DESIGN "Şeytanın Gözü"): host authoritative, per player. Spinning the 3 reels costs gold once
-    // per preparation phase (GamblePrice, grows every wave); paying makes the host draw 3 cards from the one pool
-    // (AugmentCatalog.Cards, class filter). Each slot can be taken once (the card is applied) and rerolled once per wave for
-    // free; a taken slot is locked. Results stay for the whole preparation phase and are cleared when the next wave starts.
+    // One paid deal presents three distinct offers. Each can be rerolled once before choosing one.
     public sealed partial class PlayerWallet
     {
         public const int GambleSlots = 3;
 
         [Header("Şeytanın Gözü (temporary balance)")]
-        [Tooltip("Price of spinning the 3 reels in the preparation phase after wave 1.")]
-        [SerializeField, Min(0)] int gambleBasePrice = 150;
+        [Tooltip("Price of one deal in the preparation phase after wave 1.")]
+        [SerializeField, Min(1)] int gambleBasePrice = 150;
         [Tooltip("Price growth per wave: price = base x (1 + this)^(wave - 1), rounded. 0.2 = +20% per wave.")]
         [SerializeField, Min(0)] float gamblePriceGrowth = .2f;
 
-        /// <summary>Gold to spin the reels in this preparation phase (paid once per wave; personal gold, then the bank).</summary>
+        /// <summary>Price per deal during this preparation phase.</summary>
         public int GamblePrice => GamblePriceFor(CurrentWave);
-        public int GamblePriceFor(int wave) => Mathf.RoundToInt(gambleBasePrice * Mathf.Pow(1 + gamblePriceGrowth, Mathf.Max(0, wave - 1)));
+        public int GamblePriceFor(int wave) => (int)System.Math.Clamp(System.Math.Round(gambleBasePrice * System.Math.Pow(1d + gamblePriceGrowth, Mathf.Max(0, wave - 1))), 1d, int.MaxValue);
         const int TakenBits = 0, RerolledBits = 3; // gambleState: bit slot (taken), bit 3+slot (rerolled)
 
         NetworkList<int> gamble; // card id per slot; empty when nothing is rolled
@@ -37,7 +34,7 @@ namespace Walogamejam.Economy
 
         static int CurrentWave => WaveDirector.Instance != null ? WaveDirector.Instance.Wave : 0;
 
-        /// <summary>The 3 slots were paid for and rolled in this preparation phase (stored as wave + 1, 0 = none).</summary>
+        /// <summary>Three paid offers are awaiting a choice in this preparation phase.</summary>
         public bool GambleRolled => gamble.Count == GambleSlots && gambleRolledFor.Value == CurrentWave + 1;
         /// <summary>Changes with every roll, reroll and take: requests carry it so a stale click does nothing.</summary>
         public int GambleVersion => gambleVersion.Value;
@@ -54,13 +51,16 @@ namespace Walogamejam.Economy
             gambleVersion.Value++;
         }
 
-        /// <summary>Host, at the start of every wave: untaken results are lost; the next preparation phase rolls again.</summary>
+        /// <summary>Host resolves an unfinished paid deal before the next wave.</summary>
         internal void ServerClearGamble()
         {
             if (!IsServer || (gamble.Count == 0 && gambleState.Value == 0)) return;
-            gamble.Clear();
-            gambleState.Value = 0;
-            gambleVersion.Value++;
+            if (gambleRolledFor.Value != 0 && gamble.Count == GambleSlots)
+            {
+                int id = gamble[Random.Range(0, GambleSlots)];
+                if (id >= 0) ChangeCopies(id, 1);
+            }
+            ResetGamble();
         }
 
         bool GambleOpen(int wave) => PlayerProgression.SpendingOpen && WaveDirector.Instance != null && WaveDirector.Instance.Wave == wave;
@@ -68,7 +68,7 @@ namespace Walogamejam.Economy
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void RollGambleRpc(int wave)
         {
-            if (!GambleOpen(wave) || gambleRolledFor.Value == wave + 1) return;
+            if (!GambleOpen(wave) || GambleRolled) return;
             if (!ServerSpendWithBank(GamblePriceFor(wave))) return;
             if (augments.Count == 0) ResetAugments();
             gamble.Clear();
@@ -85,6 +85,7 @@ namespace Walogamejam.Economy
             int id = gamble[slot];
             if (id < 0) return;
             gambleState.Value |= 1 << (TakenBits + slot);
+            gambleRolledFor.Value = 0;
             gambleVersion.Value++;
             ChangeCopies(id, 1);
         }

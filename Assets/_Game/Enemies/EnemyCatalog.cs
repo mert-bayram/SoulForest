@@ -23,13 +23,13 @@ namespace Walogamejam.Enemies
 
         public static readonly EnemyInfo[] Enemies =
         {
-            new("Yakın dövüşçü", 1, "Her dalga",
-                "En yakın ayaktaki oyuncuyu kovalar; turuncu uyarı renginden sonra yakından vurur."),
+            new("Soul Stealer", 1, "Boss dalgaları dışında",
+                "Sağ veya sol eliyle saldırır. Her isabet görüşün kenarlarını 5 saniye karartır. Her vuruşun etkisi ayrı sona erer."),
             new("Uçan Göz", FlyingEyeFromWave, "İlk dalgalarda 1–2, sonra normal düşmanların en çok %30'u",
                 "3–4 m yüksekte hedefinin çevresinde süzülür. Titreyip kızarınca gözden kırmızı bir çizgi ve yerde kırmızı bir daire çıkar: oraya çok hızlı dalar, biraz ileri gidip yavaşlar. 2–3 dalıştan sonra dinlenir. Yalnız dalışta kılıç menziline iner."),
-            new("Menzilli", RangedFromWave, "Normal grupların yaklaşık üçte biri",
-                "8–13 m mesafede durur; uyarıdan sonra yavaş, görünür bir mermi atar. Dash ile mermiden kaçılır."),
-            new("Süvari Hayalet", EliteFromWave, "Elite: boss dalgaları dışında her dalgada 1 (oyuncu sayısıyla artar; Kurt Çağrısı ile 1. dalgadan)",
+            new("Witch", RangedFromWave, "Normal grupların yaklaşık üçte biri",
+                "Uzaktan mor ateş topları fırlatır. Yaklaştığında mor halka bir saniyede yere düşer. İçinde kalırsan hasar alır ve yavaşlarsın."),
+            new("Wraith", EliteFromWave, "Elite: boss dalgaları dışında her dalgada 1 (oyuncu sayısıyla artar; Kurt Çağrısı ile 1. dalgadan)",
                 "Yerden yarım metre yukarıda at gibi geniş yaylarla döner. Oyuncuya kilitlenince önünde kırmızı bir çizgi yanıp söner, kalınlaşıp beyaza döner; sonra çizgi boyunca hücum eder, yolundaki herkese vurup iter. Iskalasa da durmaz, geniş bir U dönüşüyle geri gelir. Ölünce rastgele bir sınıfın başlangıç silahını düşürür.", 1),
             new("Boss", BossEvery, $"Her {BossEvery}. dalgada tek başına",
                 "Büyük, dayanıklı, hızlı yakın dövüşçü; uzun uyarıyla ağır vurur. Üstünde can çubuğu görünür. Ölünce dalga hemen biter ve yerdeki bütün altın ve ruhlar toplanır.", 2),
