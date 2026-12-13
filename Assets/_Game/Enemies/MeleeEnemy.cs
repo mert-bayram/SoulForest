@@ -74,6 +74,7 @@ namespace Walogamejam.Enemies
             }
             if (!prefab || !idle || !walk || !run || System.Array.Exists(attacks, c => !c)) return;
             bossView = Instantiate(prefab, transform, false);
+            foreach (var a in bossView.GetComponentsInChildren<Animator>(true)) a.enabled = false;
             bossView.transform.localPosition = Vector3.down * .5f;
             bossView.transform.localScale = Vector3.one * .25f;
             transform.Find("Forest figure")?.gameObject.SetActive(false);
