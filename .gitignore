@@ -150,3 +150,6 @@ InitTestScene*.unity*
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
+
+# Team-downloaded raw sound packs (only the picked clips are copied to Assets/_Game/Audio/Clips)
+/SesPaketleri/

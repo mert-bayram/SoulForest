@@ -16,7 +16,10 @@ MonoBehaviour:
   sounds:
   - name: DoubleswordAttack
     id: 0
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 40e980382ddd04447a639b363cadb8c2, type: 3}
+    - {fileID: 8300000, guid: 8b283f6b9b4c19d438038d6dc6264810, type: 3}
+    - {fileID: 8300000, guid: f1af0897c7d693d458c9d5c5b181dcde, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -25,7 +28,9 @@ MonoBehaviour:
     minInterval: 0.04
   - name: KatanaAttack
     id: 1
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 0444954c8406b7341840c432532be4e0, type: 3}
+    - {fileID: 8300000, guid: 642e26353d4ed764ebd8cc1514239d51, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -34,7 +39,9 @@ MonoBehaviour:
     minInterval: 0.04
   - name: ShortbowShot
     id: 2
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 41f628e097662e6489d720b5864206b5, type: 3}
+    - {fileID: 8300000, guid: 42a36d453060ee04693e37a2474eabf1, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -43,16 +50,19 @@ MonoBehaviour:
     minInterval: 0.04
   - name: StarwandBolt
     id: 3
-    clips: []
-    volume: 1
-    pitch: {x: 0.95, y: 1.05}
+    clips:
+    - {fileID: 8300000, guid: 4ee6135c2dffd9a48997059f495b2097, type: 3}
+    volume: 0.87
+    pitch: {x: 0.92, y: 1.08}
     spatial: 1
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: GrimoireStarFall
     id: 4
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 624f0c3f8dcff84409441de858fa058d, type: 3}
+    - {fileID: 8300000, guid: 3ba3e1ab91e1a2f43935d9088baf648d, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -61,8 +71,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: GrimoireStarImpact
     id: 5
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 1b2b01348aef81e4dbcf329ba61dcfd6, type: 3}
+    - {fileID: 8300000, guid: e27470f45157f2e479740d35a76b03f8, type: 3}
+    volume: 0.87
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -70,7 +82,9 @@ MonoBehaviour:
     minInterval: 0.04
   - name: StaffBolt
     id: 6
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 67aa102a61ae1b84fb58ee9afda7a460, type: 3}
+    - {fileID: 8300000, guid: f038685e2339b704f9d7f5e5a05b7ed9, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -79,7 +93,9 @@ MonoBehaviour:
     minInterval: 0.04
   - name: KnightQ
     id: 7
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: c3c7acaafc8187f43bef59f6c6a027e2, type: 3}
+    - {fileID: 8300000, guid: b9f3e5454d73ced4dbc17d5801a8de41, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -88,7 +104,9 @@ MonoBehaviour:
     minInterval: 0.04
   - name: KnightE
     id: 8
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 0c734240a885ce845b90240f50593f46, type: 3}
+    - {fileID: 8300000, guid: fe8c1344cf005bc46a3d0cd840717513, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -97,16 +115,19 @@ MonoBehaviour:
     minInterval: 0.04
   - name: MageQ
     id: 9
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 06834008fdaa6e44aa10957a5e298865, type: 3}
     volume: 1
-    pitch: {x: 0.95, y: 1.05}
+    pitch: {x: 0.92, y: 1.08}
     spatial: 1
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: MageE
     id: 10
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 04d8f98cd38515e41ae8c4988398e434, type: 3}
+    - {fileID: 8300000, guid: 3a9403d95faf125469af3fb7f42ee764, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -115,7 +136,9 @@ MonoBehaviour:
     minInterval: 0.04
   - name: ArcherQ
     id: 11
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: eb093ffe7e403844a8b3721287319c35, type: 3}
+    - {fileID: 8300000, guid: 1246960ac019abc4fa1d3b41032d901c, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -124,7 +147,9 @@ MonoBehaviour:
     minInterval: 0.04
   - name: ArcherE
     id: 12
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: a7032a854f21a074187d17451b569ee5, type: 3}
+    - {fileID: 8300000, guid: 5528f78166f10ca48bdb42a88b251faf, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -133,8 +158,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: MeleeHit
     id: 13
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 38cca19dbb7f56041921ddf48eae3ce3, type: 3}
+    - {fileID: 8300000, guid: 07d043e4651dfe74b84346b7dc2810eb, type: 3}
+    volume: 0.7
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -142,8 +169,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: MeleeDeath
     id: 14
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 27d5224ee759133478ee49a985c76cb2, type: 3}
+    - {fileID: 8300000, guid: ce190163a3d08cb438057a64c0ca5b60, type: 3}
+    volume: 0.81
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -151,8 +180,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: MeleeWarning
     id: 15
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 8b08c36766ecb9147bdf9896bab0bdc6, type: 3}
+    - {fileID: 8300000, guid: cd91899cbd5a0e4459c5d2b9f8426756, type: 3}
+    volume: 0.89
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -160,8 +191,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: RangedHit
     id: 16
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: dbfd1f3aa7b9a7e49a09d00096e7b20a, type: 3}
+    - {fileID: 8300000, guid: 8e989e444906ae147b3658ac7a7d5746, type: 3}
+    volume: 0.44
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -169,8 +202,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: RangedDeath
     id: 17
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 10da68aea0e433c4e820513c582fea6f, type: 3}
+    - {fileID: 8300000, guid: 8824c89fc26541d4182c212ff218352c, type: 3}
+    volume: 0.77
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -178,8 +213,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: RangedWarning
     id: 18
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 80403dd6eca49ab4c9b2d40894e3c2cc, type: 3}
+    - {fileID: 8300000, guid: f4944106805f523438d4e435ee62a494, type: 3}
+    volume: 0.6
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -187,8 +224,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: EliteHit
     id: 19
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: c74b7da872f9ac142b647d6ba9d14fd7, type: 3}
+    - {fileID: 8300000, guid: 083d82f530aeaaa498388dd810ec65c3, type: 3}
+    volume: 0.95
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -196,8 +235,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: EliteDeath
     id: 20
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 4c156246a5eb9e84f9c08101a875c896, type: 3}
+    - {fileID: 8300000, guid: ffe4ec9007af1df4590344da716cf4ae, type: 3}
+    volume: 0.48
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -205,17 +246,20 @@ MonoBehaviour:
     minInterval: 0.04
   - name: EliteWarning
     id: 21
-    clips: []
-    volume: 1
-    pitch: {x: 0.95, y: 1.05}
+    clips:
+    - {fileID: 8300000, guid: 9a586e57a9f6c164f8150bfd9bf34297, type: 3}
+    volume: 0.47
+    pitch: {x: 0.92, y: 1.08}
     spatial: 1
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: BossHit
     id: 22
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 8b970e5e32da7a149bf35b43409e6363, type: 3}
+    - {fileID: 8300000, guid: 42f8f0326d0f2de49848ef167d1b97c3, type: 3}
+    volume: 0.81
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -223,8 +267,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: BossDeath
     id: 23
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 9ba767d765da65b4883b186bfa188207, type: 3}
+    - {fileID: 8300000, guid: ceb6043c3723a52449bab9c49fba3fbe, type: 3}
+    volume: 0.67
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -232,8 +278,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: BossWarning
     id: 24
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 2ba1a30c6f9016c4ba74730b269996e7, type: 3}
+    - {fileID: 8300000, guid: cc6507b0ff406fe4c827b7487281292b, type: 3}
+    volume: 0.59
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -241,8 +289,11 @@ MonoBehaviour:
     minInterval: 0.04
   - name: PlayerHurt
     id: 25
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 89d36047acf8a204b8e01f67434209fa, type: 3}
+    - {fileID: 8300000, guid: cf6347feba8960240ab8f1c0255c53e8, type: 3}
+    - {fileID: 8300000, guid: ce3b5e63fe2edf540a54b41e0f385585, type: 3}
+    volume: 0.72
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -250,8 +301,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: PlayerDown
     id: 26
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 83b06bafeed0a1242becf5f5de122986, type: 3}
+    - {fileID: 8300000, guid: 43fc5180b6770df4d9f7fa1d0359b125, type: 3}
+    volume: 0.59
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -259,17 +312,21 @@ MonoBehaviour:
     minInterval: 0.04
   - name: PlayerRevive
     id: 27
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 5f4734138219d6540940ca65330faec5, type: 3}
     volume: 1
-    pitch: {x: 0.95, y: 1.05}
+    pitch: {x: 0.92, y: 1.08}
     spatial: 1
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: GoldPickup
     id: 28
-    clips: []
-    volume: 0.6
+    clips:
+    - {fileID: 8300000, guid: 8eb500e191f981c4fae59d849b78985e, type: 3}
+    - {fileID: 8300000, guid: 66183dcf1e423964994cf4ed497063e4, type: 3}
+    - {fileID: 8300000, guid: 929094b26fb4b04479dea4a25e411af0, type: 3}
+    volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -277,8 +334,10 @@ MonoBehaviour:
     minInterval: 0.06
   - name: XpPickup
     id: 29
-    clips: []
-    volume: 0.6
+    clips:
+    - {fileID: 8300000, guid: c76eaac9d12214843b14339bf64079ad, type: 3}
+    - {fileID: 8300000, guid: c3b9cfa87d87e3e40a58f224345ebd68, type: 3}
+    volume: 0.94
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -286,8 +345,9 @@ MonoBehaviour:
     minInterval: 0.06
   - name: LevelUp
     id: 30
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: c88fbd4e3309b344994d3805f6d2d0bd, type: 3}
+    volume: 0.45
     pitch: {x: 1, y: 1}
     spatial: 0
     minDistance: 3
@@ -295,17 +355,20 @@ MonoBehaviour:
     minInterval: 0.04
   - name: ShopBuy
     id: 31
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: b81b35a5620307f4480c31f6f9b3caab, type: 3}
+    - {fileID: 8300000, guid: d6a4f5de32ee0cb41b55e2e18917026f, type: 3}
     volume: 1
-    pitch: {x: 1, y: 1}
+    pitch: {x: 0.95, y: 1.05}
     spatial: 0
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: WaveStart
     id: 32
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: bfbd94fdccf010f43a446dae913eadd7, type: 3}
+    volume: 0.59
     pitch: {x: 1, y: 1}
     spatial: 0
     minDistance: 3
@@ -313,8 +376,9 @@ MonoBehaviour:
     minInterval: 0.04
   - name: WaveEnd
     id: 33
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 062232ada81441d43881de2e4ef809cf, type: 3}
+    volume: 0.62
     pitch: {x: 1, y: 1}
     spatial: 0
     minDistance: 3
@@ -322,8 +386,9 @@ MonoBehaviour:
     minInterval: 0.04
   - name: BossIntro
     id: 34
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 60102d28c13dfea4a842cea04e2ecb47, type: 3}
+    volume: 0.99
     pitch: {x: 1, y: 1}
     spatial: 0
     minDistance: 3
@@ -331,7 +396,9 @@ MonoBehaviour:
     minInterval: 0.04
   - name: TurretFire
     id: 35
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 8492904217a2bd743a6fe127caa72fad, type: 3}
+    - {fileID: 8300000, guid: bcf2502ee2c66f74bae2c7d5b34cd439, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -340,8 +407,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: TurretBreak
     id: 36
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: cd0ed0148687c2c49b930794c9df2d94, type: 3}
+    - {fileID: 8300000, guid: 35abe1c507f90194e9ef851072bcc284, type: 3}
+    volume: 0.99
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -349,44 +418,51 @@ MonoBehaviour:
     minInterval: 0.04
   - name: UiClick
     id: 37
-    clips: []
-    volume: 1
-    pitch: {x: 1, y: 1}
+    clips:
+    - {fileID: 8300000, guid: bdb74347f38684542aec6dfeaea6058b, type: 3}
+    - {fileID: 8300000, guid: 13cfa63298d4ee24e8a88431e5452224, type: 3}
+    volume: 0.34
+    pitch: {x: 0.95, y: 1.05}
     spatial: 0
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: AugmentMiss
     id: 38
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: c4e9877cda106514cae6a5ac7ec98481, type: 3}
     volume: 1
-    pitch: {x: 0.95, y: 1.05}
+    pitch: {x: 0.92, y: 1.08}
     spatial: 1
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: AugmentEvade
     id: 39
-    clips: []
-    volume: 1
-    pitch: {x: 0.95, y: 1.05}
+    clips:
+    - {fileID: 8300000, guid: e42adc78d1ef5e846a5d4024aad4858b, type: 3}
+    volume: 0.56
+    pitch: {x: 0.92, y: 1.08}
     spatial: 1
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: AugmentSwap
     id: 40
-    clips: []
-    volume: 1
-    pitch: {x: 0.95, y: 1.05}
+    clips:
+    - {fileID: 8300000, guid: 4c68c5f9d7eb9db4793f80b950104bcb, type: 3}
+    volume: 0.28
+    pitch: {x: 0.92, y: 1.08}
     spatial: 1
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: LightningFlash
     id: 41
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: e6ba28fcb7e485f41bce0973c6a83171, type: 3}
+    - {fileID: 8300000, guid: d4d2861f1fa3c1c409444983cf48f863, type: 3}
+    volume: 0.24
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -394,7 +470,9 @@ MonoBehaviour:
     minInterval: 0.04
   - name: Thunder
     id: 42
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: a3a973be5f36b354e87e51e3c275da8d, type: 3}
+    - {fileID: 8300000, guid: f8020f7b70ff1a34c881ca7a3162d951, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -403,7 +481,9 @@ MonoBehaviour:
     minInterval: 0.04
   - name: FireballHit
     id: 43
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 481357845e0d1f540850b38f23c8829e, type: 3}
+    - {fileID: 8300000, guid: 4c21174d165af01489bac0a1fa79521f, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -412,35 +492,40 @@ MonoBehaviour:
     minInterval: 0.04
   - name: ArrowNova
     id: 44
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: bf73d582251f28048acde35d1cb13cd2, type: 3}
     volume: 1
-    pitch: {x: 0.95, y: 1.05}
+    pitch: {x: 0.92, y: 1.08}
     spatial: 1
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: StarCall
     id: 45
-    clips: []
-    volume: 1
-    pitch: {x: 0.95, y: 1.05}
+    clips:
+    - {fileID: 8300000, guid: c2c77bfcf2ceabf4086a3561c1efad91, type: 3}
+    volume: 0.22
+    pitch: {x: 0.92, y: 1.08}
     spatial: 1
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: TornadoStart
     id: 46
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: c73a92e5cad3924409a8020d5323ebf5, type: 3}
     volume: 1
-    pitch: {x: 0.95, y: 1.05}
+    pitch: {x: 0.92, y: 1.08}
     spatial: 1
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: ArrowBlast
     id: 47
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: dbf72d99ac3f19145b44c6fca9cbaf11, type: 3}
+    - {fileID: 8300000, guid: 5ce54a02577523d4293d0373aa737b35, type: 3}
+    volume: 0.77
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
     minDistance: 3
@@ -448,7 +533,10 @@ MonoBehaviour:
     minInterval: 0.04
   - name: ArrowBounce
     id: 48
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 8ded7c5e4210d52459cc2ad9ce1cb249, type: 3}
+    - {fileID: 8300000, guid: b9c66b7ba98f3e040831fc43c7e0ea9a, type: 3}
+    - {fileID: 8300000, guid: 6065f6d72651fb944a70d72e059d52f9, type: 3}
     volume: 1
     pitch: {x: 0.95, y: 1.05}
     spatial: 1
@@ -457,54 +545,219 @@ MonoBehaviour:
     minInterval: 0.04
   - name: SlotSpin
     id: 49
-    clips: []
-    volume: 1
-    pitch: {x: 1, y: 1}
+    clips:
+    - {fileID: 8300000, guid: 25fe2ed38b4c18c4288193f37bdc2178, type: 3}
+    - {fileID: 8300000, guid: 81d9906837e4b444cbf753ed89352b1b, type: 3}
+    volume: 0.65
+    pitch: {x: 0.95, y: 1.05}
     spatial: 0
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: SlotStop
     id: 50
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 5abc076b27103ee45a5a8132cb829080, type: 3}
+    - {fileID: 8300000, guid: 5d3f7d1f874f959438b7d95c34093fa0, type: 3}
     volume: 1
-    pitch: {x: 1, y: 1}
+    pitch: {x: 0.95, y: 1.05}
     spatial: 0
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: SlotTake
     id: 51
-    clips: []
-    volume: 1
-    pitch: {x: 1, y: 1}
+    clips:
+    - {fileID: 8300000, guid: d5ac4bfcd73a47041b021efe245acb37, type: 3}
+    - {fileID: 8300000, guid: 26594ce66360f604e900174914715889, type: 3}
+    volume: 0.66
+    pitch: {x: 0.95, y: 1.05}
     spatial: 0
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   - name: SlotReroll
     id: 52
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 415b07b1f23452541bed7a921aeb4cae, type: 3}
+    - {fileID: 8300000, guid: 50dbce68d3cd6334d9644790c5b26232, type: 3}
     volume: 1
-    pitch: {x: 1, y: 1}
+    pitch: {x: 0.95, y: 1.05}
     spatial: 0
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: MeleeMove
+    id: 53
+    clips:
+    - {fileID: 8300000, guid: 0d5dad17657cba44c9969c37bf00984e, type: 3}
+    - {fileID: 8300000, guid: 2903335a1fad0ee4e95afdc8832b0f77, type: 3}
+    - {fileID: 8300000, guid: dcd52459bbbe61b4c946d604f4684dc0, type: 3}
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 22
+    minInterval: 0.25
+  - name: MeleeAttack
+    id: 54
+    clips:
+    - {fileID: 8300000, guid: 5eceb88990a228948a932e3e01abb397, type: 3}
+    - {fileID: 8300000, guid: ccaba5e3814ce554db1b431049b9d36d, type: 3}
+    - {fileID: 8300000, guid: 7c0b59a941d335d42b54515e71f81e85, type: 3}
+    volume: 0.71
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: RangedMove
+    id: 55
+    clips:
+    - {fileID: 8300000, guid: 38fd171341702f445ae13561b66dbf33, type: 3}
+    - {fileID: 8300000, guid: 20c01397717258a46957af4b8307381e, type: 3}
+    volume: 0.5
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 22
+    minInterval: 0.25
+  - name: RangedAttack
+    id: 56
+    clips:
+    - {fileID: 8300000, guid: 583c97a2e64f6d441853a20f7029f695, type: 3}
+    - {fileID: 8300000, guid: fa386466368fb254d8ef73cbc2f26b11, type: 3}
+    - {fileID: 8300000, guid: 894396ba45e6d1749a1e1a1d808a5ae8, type: 3}
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: EliteMove
+    id: 57
+    clips:
+    - {fileID: 8300000, guid: 4f202e4289ca3a24b9831d901f419aca, type: 3}
+    - {fileID: 8300000, guid: 55f84067a0ff2904e955ca9f34b25ad8, type: 3}
+    volume: 0.25
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 22
+    minInterval: 0.25
+  - name: EliteAttack
+    id: 58
+    clips:
+    - {fileID: 8300000, guid: 0c276e8936baa834d9e2735a2332594d, type: 3}
+    - {fileID: 8300000, guid: 3534c6e4966ec804191e6cb3c5200621, type: 3}
+    volume: 0.44
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: BossMove
+    id: 59
+    clips:
+    - {fileID: 8300000, guid: 0b7ad37a2a037fd4dae69b609be8cf4c, type: 3}
+    volume: 0.22
+    pitch: {x: 0.92, y: 1.08}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 22
+    minInterval: 0.25
+  - name: BossAttack
+    id: 60
+    clips:
+    - {fileID: 8300000, guid: 8bde7177b8d9c26468692ee1976cd202, type: 3}
+    - {fileID: 8300000, guid: 078fcc626d88f474b8d78dd0a8729976, type: 3}
+    volume: 0.42
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: FlyingEyeMove
+    id: 61
+    clips:
+    - {fileID: 8300000, guid: fe056d9136175eb46a56a72b46226583, type: 3}
+    - {fileID: 8300000, guid: 4a05313aa1850f44e8d4b58f71154784, type: 3}
+    - {fileID: 8300000, guid: 6a869c849baa1004e94915ed7fb233c9, type: 3}
+    volume: 0.4
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 22
+    minInterval: 0.25
+  - name: FlyingEyeWarning
+    id: 62
+    clips:
+    - {fileID: 8300000, guid: 0ae3cc32cdb7b06439b1f56713215ec1, type: 3}
+    - {fileID: 8300000, guid: cac7e4aa1ffed1543ac63b97d76e07d3, type: 3}
+    volume: 0.97
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: FlyingEyeAttack
+    id: 63
+    clips:
+    - {fileID: 8300000, guid: 8f01905f36484184798def72c0d9833f, type: 3}
+    - {fileID: 8300000, guid: 60ded71dc5219584899df9414f213184, type: 3}
+    volume: 0.62
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: FlyingEyeHit
+    id: 64
+    clips:
+    - {fileID: 8300000, guid: f53d681049a82e34bb099c0c427c1f51, type: 3}
+    - {fileID: 8300000, guid: 4aa7c3c57a9e34d4ba92c95a687ab8b6, type: 3}
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
+    minDistance: 3
+    maxDistance: 40
+    minInterval: 0.04
+  - name: FlyingEyeDeath
+    id: 65
+    clips:
+    - {fileID: 8300000, guid: 05a34e313ab3b974caa455051b3ccc7a, type: 3}
+    - {fileID: 8300000, guid: 548240e545a876c49a78cc8e684fd7a8, type: 3}
+    volume: 1
+    pitch: {x: 0.95, y: 1.05}
+    spatial: 1
     minDistance: 3
     maxDistance: 40
     minInterval: 0.04
   music:
   - name: MainMenu
     id: 0
-    clip: {fileID: 0}
-    volume: 0.6
+    clip: {fileID: 8300000, guid: a6fdbc18cb06f8440a9c2fd3d3deb2b1, type: 3}
+    clips: []
+    volume: 0.55
+    endSilence: 0
   - name: Match
     id: 1
     clip: {fileID: 0}
-    volume: 0.6
+    clips:
+    - {fileID: 8300000, guid: 7f7b0357b1657ca4ea0cfe086c695146, type: 3}
+    - {fileID: 8300000, guid: 25b2b58fd815eb248ab786911ad3a13c, type: 3}
+    - {fileID: 8300000, guid: 6bd8214318c402141a196a7548499bb5, type: 3}
+    volume: 0.55
+    endSilence: 1.1
   - name: BossWave
     id: 2
     clip: {fileID: 0}
-    volume: 0.6
+    clips: []
+    volume: 0.45
+    endSilence: 0
   - name: Defeat
     id: 3
     clip: {fileID: 0}
-    volume: 0.6
+    clips: []
+    volume: 0.5
+    endSilence: 0

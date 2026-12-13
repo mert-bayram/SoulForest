@@ -11,9 +11,9 @@ namespace Walogamejam.UI
     /// <summary>
     /// Preparation shop (B between waves; PlayerListScreen opens it). IMGUI on a 1280×720 canvas scaled to the screen:
     /// one wood2 board with three fixed buttons — Silahlar (top left, the default tab), Banka (bottom left: a panel over
-    /// the board) and Kumar (bottom right, button.png). Silahlar and Kumar are never open together; Banka can be open
-    /// over either. Kumar's reels cost gold once per wave (the slanted price tag under the button). Every action is a host
-    /// RPC (KnightCombat weapons, PlayerWallet Kumar/bank, TurretPlacer).
+    /// the board) and Şeytanın Gözü (bottom right, button.png). Silahlar and Şeytanın Gözü are never open together; Banka can be open
+    /// over either. Şeytanın Gözü's reels cost gold once per wave (the slanted price tag under the button). Every action is a host
+    /// RPC (KnightCombat weapons, PlayerWallet Şeytanın Gözü/bank, TurretPlacer).
     /// </summary>
     internal static class PreparationShop
     {
@@ -60,7 +60,7 @@ namespace Walogamejam.UI
             DrawCorners(wallet);
             if (tab == Tab.Weapons) DrawWeapons(wallet);
             else if (tab == Tab.Gamble) DrawGamble(wallet);
-            else ShopSkin.Label(Content, "Silahlar veya Kumar'ı aç.", smallCenter);
+            else ShopSkin.Label(Content, "Silahlar veya Şeytanın Gözü'nü aç.", smallCenter);
             blocked = false;
             if (bankOpen) DrawBank(wallet);
 
@@ -110,13 +110,13 @@ namespace Walogamejam.UI
                 tab = tab == Tab.Weapons ? Tab.None : Tab.Weapons;
             if (CornerButton(BankButton, "Banka", EffectKind.Bank, bankOpen)) bankOpen = !bankOpen;
 
-            // Kumar: the first press of a wave pays and spins; later presses only show the results. Open: closes.
+            // Şeytanın Gözü: the first press of a wave pays and spins; later presses only show the results. Open: closes.
             bool gamble = tab == Tab.Gamble, paid = wallet.GambleRolled || rollPending;
             int price = wallet.GamblePrice;
             bool canPay = wallet.Spendable >= price;
             if (gamble) ShopSkin.Frame(new Rect(GambleButton.x - 4, GambleButton.y - 4, GambleButton.width + 8, GambleButton.height + 8), Gold, 3);
             GUI.enabled = gamble || paid || canPay;
-            bool pressed = ShopSkin.ActionButton(GambleButton, gamble ? "Kumar · Kapat" : "Kumar", 21);
+            bool pressed = ShopSkin.ActionButton(GambleButton, gamble ? "Şeytanın Gözü\nKapat" : "Şeytanın Gözü", 21); // two lines when open: the name stays readable
             GUI.enabled = true;
             DrawPriceTag(price, paid, canPay);
             if (!pressed) return;
@@ -130,7 +130,7 @@ namespace Walogamejam.UI
             Bought();
         }
 
-        // Gold tag slanted about -12° under the Kumar button: coin and price; "Ödendi" (faded) once paid, red price when short.
+        // Gold tag slanted about -12° under the Şeytanın Gözü button: coin and price; "Ödendi" (faded) once paid, red price when short.
         static void DrawPriceTag(int price, bool paid, bool canPay)
         {
             var r = PriceTag;
@@ -268,7 +268,7 @@ namespace Walogamejam.UI
             Bought();
         }
 
-        // ---------- Kumar: 3 reels, each with its card on the left and its reroll under it ----------
+        // ---------- Şeytanın Gözü: 3 reels, each with its card on the left and its reroll under it ----------
 
         const float SlotW = 310, SlotGap = 20, CardW = 222, ReelW = 78, SlotH = 300, CellH = 72, ReelIcon = 46;
         static readonly EffectKind[] ReelKinds =
@@ -289,7 +289,7 @@ namespace Walogamejam.UI
             bool rolled = wallet.GambleRolled;
             if (!rolled)
             {
-                // Not paid this wave (the Kumar button pays), or the host refused the payment: back to Silahlar.
+                // Not paid this wave (the Şeytanın Gözü button pays), or the host refused the payment: back to Silahlar.
                 if (!rollPending || now - pendingSince > 3f) { rollPending = false; tab = Tab.Weapons; return; }
             }
             else if (rollPending)

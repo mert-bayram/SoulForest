@@ -201,7 +201,7 @@ namespace Walogamejam.Enemies
                 ServerClearTurrets();
             }
             foreach (var client in NetworkManager.ConnectedClientsList)
-                client.PlayerObject?.GetComponent<PlayerWallet>()?.ServerClearGamble(); // untaken Kumar results are lost
+                client.PlayerObject?.GetComponent<PlayerWallet>()?.ServerClearGamble(); // untaken Şeytanın Gözü results are lost
             // Difficulty is fixed for the whole wave; recomputed next wave from the connected player count.
             int players = Mathf.Max(1, CountPlayers());
             int growthSteps = (number - 1) / bossEvery; // 1-5: 0, 6-10: 1, 11-15: 2 ...

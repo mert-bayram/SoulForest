@@ -38,8 +38,30 @@ namespace Walogamejam.Audio
         {
             [HideInInspector] public string name;
             public MusicId id;
+            [Tooltip("Single track, loops. Ignored when Clips has a track.")]
             public AudioClip clip;
+            [Tooltip("Playlist: played in this order, then again from the first; tracks cross-fade. Used instead of Clip when not empty.")]
+            public AudioClip[] clips = Array.Empty<AudioClip>();
             [Range(0f, 1f)] public float volume = .6f;
+            [Tooltip("Playlist only: seconds of silence at the end of the tracks (MP3 encoder padding, fade-out tail). " +
+                     "The cross-fade to the next track starts this much earlier so no gap is heard.")]
+            [Min(0f)] public float endSilence;
+
+            /// <summary>The tracks to play: Clips without empty entries, or Clip alone when Clips is empty.</summary>
+            public AudioClip[] GetClips()
+            {
+                var list = new List<AudioClip>();
+                if (clips != null) foreach (var c in clips) if (c != null) list.Add(c);
+                if (list.Count == 0 && clip != null) list.Add(clip);
+                return list.ToArray();
+            }
+
+            public bool HasAnyClip()
+            {
+                if (clip != null) return true;
+                if (clips != null) foreach (var c in clips) if (c != null) return true;
+                return false;
+            }
         }
 
         [Tooltip("Seconds a music track takes to fade out/in when the state changes.")]

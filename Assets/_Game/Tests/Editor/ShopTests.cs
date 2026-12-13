@@ -12,7 +12,7 @@ using static Walogamejam.Tests.Arena;
 
 namespace Walogamejam.Tests
 {
-    // Shop tests (CONTRACTS "Dükkân"): Kumar slots and the weapon shop, through the same host RPCs the shop buttons send.
+    // Shop tests (CONTRACTS "Dükkân"): Şeytanın Gözü slots and the weapon shop, through the same host RPCs the shop buttons send.
     // Play Mode in ForestArena (solo host, Arena helpers), like the augment tests. Editor only.
     public sealed class ShopTests
     {
@@ -48,10 +48,10 @@ namespace Walogamejam.Tests
         public IEnumerator GambleSlotsRerollTakeAndWaveReset()
         {
             int wave = WD.Wave;
-            Assert.IsFalse(W.GambleRolled, "Kumar açılmadan dönmüş.");
+            Assert.IsFalse(W.GambleRolled, "Şeytanın Gözü açılmadan dönmüş.");
 
             // Paid: price grows 20% a wave from 150 (rounded); without enough gold the reels do not spin.
-            Assert.AreEqual(150, W.GamblePriceFor(1), "1. dalga kumar fiyatı");
+            Assert.AreEqual(150, W.GamblePriceFor(1), "1. dalga Şeytanın Gözü fiyatı");
             Assert.AreEqual(180, W.GamblePriceFor(2));
             Assert.AreEqual(216, W.GamblePriceFor(3));
             Assert.AreEqual(311, W.GamblePriceFor(5));
@@ -60,15 +60,15 @@ namespace Walogamejam.Tests
             R.NV<int>(W, "gold").Value = price - 1;
             W.RollGambleRpc(wave);
             yield return null;
-            Assert.IsFalse(W.GambleRolled, "Altın yetmeden kumar döndü.");
-            Assert.AreEqual(price - 1, W.Gold, "Reddedilen kumarda altın gitti.");
+            Assert.IsFalse(W.GambleRolled, "Altın yetmeden Şeytanın Gözü döndü.");
+            Assert.AreEqual(price - 1, W.Gold, "Reddedilen Şeytanın Gözü'nde altın gitti.");
             R.NV<int>(W, "gold").Value = price + 50;
             W.RollGambleRpc(wave);
             yield return null;
-            Assert.AreEqual(50, W.Gold, "Kumar ücreti alınmadı.");
+            Assert.AreEqual(50, W.Gold, "Şeytanın Gözü ücreti alınmadı.");
 
             // 3 slots, all filled, all different, no reroll used.
-            Assert.IsTrue(W.GambleRolled, "Kumar dönmedi.");
+            Assert.IsTrue(W.GambleRolled, "Şeytanın Gözü dönmedi.");
             var first = Cards;
             Assert.That(first, Has.All.InRange(0, AugmentCatalog.Cards.Length - 1), "Boş slot var.");
             Assert.AreEqual(3, first.Distinct().Count(), "Aynı kart iki slotta.");
@@ -121,17 +121,17 @@ namespace Walogamejam.Tests
             Assert.AreEqual(copies + 1, W.Copies(id), "Alınan eklenti dalga başında kayboldu.");
             W.RollGambleRpc(WD.Wave);
             yield return null;
-            Assert.IsFalse(W.GambleRolled, "Dalga sürerken kumar döndü.");
+            Assert.IsFalse(W.GambleRolled, "Dalga sürerken Şeytanın Gözü döndü.");
             Calm(); // ends the wave: next preparation phase
             yield return null;
             int next = W.GamblePrice;
             Assert.AreEqual(W.GamblePriceFor(WD.Wave), next);
-            Assert.Greater(next, price, "Kumar fiyatı dalgayla artmadı.");
+            Assert.Greater(next, price, "Şeytanın Gözü fiyatı dalgayla artmadı.");
             R.NV<int>(W, "gold").Value = next;
             W.RollGambleRpc(WD.Wave);
             yield return null;
             Assert.IsTrue(W.GambleRolled, "Sonraki hazırlık evresinde dönmedi.");
-            Assert.AreEqual(0, W.Gold, "Yeni dalgada kumar yeniden ücret almadı.");
+            Assert.AreEqual(0, W.Gold, "Yeni dalgada Şeytanın Gözü yeniden ücret almadı.");
             for (int i = 0; i < 3; i++) Assert.IsFalse(W.GambleRerolled(i) || W.GambleTaken(i), $"Slot {i}: haklar yenilenmedi.");
         }
 

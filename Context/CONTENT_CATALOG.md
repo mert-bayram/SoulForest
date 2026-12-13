@@ -63,9 +63,9 @@ Sınıf başına 3 kart, sıra koddaki `WeaponShop` listesindedir (yeni silah = 
 
 Yükseltme (her silah, Sv.1 → Sv.5): 350 / 550 / 800 / 1100 altın. Seviye başına eldeki silahın normal saldırı hasarı +%20, E hasarı (Doublesword kasırgası, Katana darbe ve dalgası) +%25; Katana dalgası +0,8 m menzil, +0,25 m genişlik. Silah ve yükseltme fiyatlarına “silah fiyatları” eklentileri (Demirci Borcu) etki eder.
 
-## Eklentiler (Kumar havuzu)
+## Eklentiler (Şeytanın Gözü havuzu)
 
-Bütün eklentiler tek havuzdadır: dükkânın Kumar sekmesinde şansla düşer (nadirlik yok; makaraları döndürmek dalga başına bir kez ücretlidir: 150 altın, her dalga +%20; kart almak ve slot yenilemek bedava; ayrıntı GAME_DESIGN “Hazırlık, dükkân, kumar, banka”). Çekiliş sınıf filtresine uyar; sahip olunan tek kopyalık kart (Hava Adımı, Sessiz Yemin) yeniden düşmez. Diğer etkiler maç boyunca birikir. Kayıtlar koddaki sırayla `AugmentCatalog.Cards` ID'leridir: AUG-BASE-01..30 = ID 0–29, AUG-BASE-31 (Hava Adımı) = ID 30, AUG-SIDE = ID 31–63, AUG-AUTO = ID 64–72, AUG-ITEM = ID 73–75. Kodeks ve dükkân kartları kategoriye göre gösterilir (Saldırı / Savunma / Yetenek / Ekonomi; ilk artının ikonundan). Mana ile ilgili statlar (azami mana, mana %, mana yenilenmesi, mana yakma, Kan Büyüsü) mana ikonunu (`Art/UI/mana.png`, `EffectKind.Mana`) kullanır ve Yetenek grubunda sayılır. Sayılar ilk oyun testi içindir. Yetenek hızı pozitifken bekleme süresi kısalır. Yakınlık hedef gövdesinin oyuncuya en yakın noktasına göre hesaplanır.
+Bütün eklentiler tek havuzdadır: dükkânın Şeytanın Gözü sekmesinde şansla düşer (nadirlik yok; makaraları döndürmek dalga başına bir kez ücretlidir: 150 altın, her dalga +%20; kart almak ve slot yenilemek bedava; ayrıntı GAME_DESIGN “Hazırlık, dükkân, Şeytanın Gözü, banka”). Çekiliş sınıf filtresine uyar; sahip olunan tek kopyalık kart (Hava Adımı, Sessiz Yemin) yeniden düşmez. Diğer etkiler maç boyunca birikir. Kayıtlar koddaki sırayla `AugmentCatalog.Cards` ID'leridir: AUG-BASE-01..30 = ID 0–29, AUG-BASE-31 (Hava Adımı) = ID 30, AUG-SIDE = ID 31–63, AUG-AUTO = ID 64–72, AUG-ITEM = ID 73–75. Kodeks ve dükkân kartları kategoriye göre gösterilir (Saldırı / Savunma / Yetenek / Ekonomi; ilk artının ikonundan). Mana ile ilgili statlar (azami mana, mana %, mana yenilenmesi, mana yakma, Kan Büyüsü) mana ikonunu (`Art/UI/mana.png`, `EffectKind.Mana`) kullanır ve Yetenek grubunda sayılır. Sayılar ilk oyun testi içindir. Yetenek hızı pozitifken bekleme süresi kısalır. Yakınlık hedef gövdesinin oyuncuya en yakın noktasına göre hesaplanır.
 
 İlham alınan eklenti listeleri. [Arena](https://wiki.leagueoflegends.com/en-us/Arena/Augments) · [ARAM Mayhem](https://arammayhem.com/augments/)
 
@@ -163,9 +163,9 @@ Kurallar: Zırh yüzdesi hasar direnciyle toplanır (alınan hasar × (1 − top
 
 Ok kartları yalnız Archer'ın ya da Ok Fırtınası sahibinin çekilişinde çıkar. Sabırsız Ruh (bekleme süresi) bu aralıkları da kısaltır. İkonlar: ok kartları kılıç (saldırı), diğerleri yetenek. Ses slotları (boş): `LightningFlash` (çakma), `Thunder` (gök gürültüsü, uyarıda), `FireballHit`, `ArrowNova`, `StarCall`, `TornadoStart`, `ArrowBlast`, `ArrowBounce`.
 
-## Eski dükkân eşyaları (kumar havuzunda, 2026-12-12)
+## Eski dükkân eşyaları (Şeytanın Gözü havuzunda, 2026-12-12)
 
-Eski Eşyalar sekmesinin itemleri artık ayrı satın alınmaz; Kumar havuzunda birer artı/eksi çifti olarak düşer. Üçünün de eksisi zaten vardı, isimler korunur.
+Eski Eşyalar sekmesinin itemleri artık ayrı satın alınmaz; Şeytanın Gözü havuzunda birer artı/eksi çifti olarak düşer. Üçünün de eksisi zaten vardı, isimler korunur.
 
 | Kayıt | Eklenti | Artı | Eksi |
 | --- | --- | --- | --- |
@@ -185,9 +185,11 @@ Kodeks “Düşmanlar” sekmesi `EnemyCatalog.Enemies` listesini ve ilk görün
 | ENEMY-ELITE | Süvari Hayalet (elite) | 4, boss dışı her dalga 1 (+%50/ek oyuncu, Kurt Çağrısı +1) | 220 | 28 | 40 | 7,4 | Yaylarla döner (7 m), 12 m'de kilitlenir; 0,8 sn çizgi uyarısı, 22 m/sn × 16 m hücum, 11 m/sn itme; ıskalarsa U dönüşü; ölünce başlangıç silahı düşürür |
 | ENEMY-BOSS | Boss | Her 5. dalga, yalnız | 600 (+%75/ek oyuncu) | prefab | prefab | 6,8 | Büyük yakın dövüşçü; ölünce dalga biter |
 
-Ses slotları (SoundLibrary, boş): her tür için hareket, saldırı uyarısı, saldırı, vuruş, ölüm (`SoundId.Melee*`, `Ranged*`, `Elite*`, `Boss*`, `FlyingEye*`).
+Ses slotları (SoundLibrary, 2026-12-13'ten beri CC0 seslerle dolu, ayrıntı AUDIO.md): her tür için hareket, saldırı uyarısı, saldırı, vuruş, ölüm (`SoundId.Melee*`, `Ranged*`, `Elite*`, `Boss*`, `FlyingEye*`).
 
 ## Diğer içerik
+
+- **Müzik (2026-12-13):** Ekip yapımı (FL Studio, insan eseri). Ana menü/lobi `gamejammenumusic` döngüde; maç `gamejammusic1 → 2 → 4` çalma listesi, sonra başa döner. Boss dalgası ve yenilgi slotları boş. Ayrıntı: AUDIO.md.
 
 - Boss 1, Boss 2, Boss 3: isim, davranış ve statlar TBD; sıra sabit ve döngülü. Slice'ta Boss 1. Boss dalgasında (5, 10, 15…) yalnız boss gelir; ölünce dalga biter, kalan düşmanlar ganimetsiz ölür, yerdeki ganimet hemen toplanır.
 - Zombi, iskelet, canlı mantar: örnek düşman türleri, stat/AI/drop ayrıntıları TBD.
@@ -213,7 +215,7 @@ Ekip modellerinde kullanılan, internetten gelmiş olabilecek görseller. Kaynak
 
 Font: `Assets/_Game/Fonts/MedievalSharp/MedievalSharp-Regular.ttf` (MedievalSharp, wmk69, Google Fonts; SIL Open Font License 1.1, `OFL.txt` aynı klasörde). Oyundaki bütün yazılar bu fonttur; Türkçe harflerin hepsi var. Fontta olmayan ★ ✔ → işaretleri Windows'un Segoe UI Symbol fontundan çalışma anında gelir (dosya projeye eklenmedi). Eski Cinzel fontu silindi.
 
-Dükkân UI çizimleri (`Assets/_Game/Art/UI/`: wood2, bronze_paper, silver_paper, gold_paper, sword_icon, shield, ability, reroll): ekip çizimi; `UI/Resources/ShopArt.asset` üzerinden kullanılır (wood2 dükkân tahtası, gold_paper dükkân ve Kodeks kartları, bronze/silver_paper yalnız Kodeks düşman kartları, reroll Kumar yenileme butonu).
+Dükkân UI çizimleri (`Assets/_Game/Art/UI/`: wood2, bronze_paper, silver_paper, gold_paper, sword_icon, shield, ability, reroll): ekip çizimi; `UI/Resources/ShopArt.asset` üzerinden kullanılır (wood2 dükkân tahtası, gold_paper dükkân ve Kodeks kartları, bronze/silver_paper yalnız Kodeks düşman kartları, reroll Şeytanın Gözü yenileme butonu).
 | xp_orb.png | Assets/_Game/Art/Loot/ | XP küresi sprite'ı |
 
 Not: "ny.jpeg" adlı dosya projede bulunamadı (muhtemelen "black leather büny.jpeg" kastedildi).

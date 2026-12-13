@@ -27,6 +27,10 @@ namespace Walogamejam.Audio
         AudioSource musicA, musicB;
         MusicId currentMusic = MusicId.None;
         float currentMusicVolume, fadeOutFrom;
+        SoundLibrary.Music currentTrack;
+        AudioClip[] playlist = System.Array.Empty<AudioClip>();
+        int playlistIndex;
+        float lastMusicTime;
 
         // Wave events (WaveDirector state seen on this peer)
         WaveDirector seenDirector;
@@ -150,32 +154,45 @@ namespace Walogamejam.Audio
             seenWave = director.Wave;
         }
 
+        bool HasMusic(MusicId id) => library != null && library.Get(id) is { } m && m.HasAnyClip();
+
         MusicId WantedMusic()
         {
             var director = WaveDirector.Instance;
             if (director == null || !director.IsSpawned)
                 return SceneManager.GetActiveScene().name == "MainMenu" ? MusicId.MainMenu : MusicId.None;
             if (director.Phase == WavePhase.Defeat) return MusicId.Defeat;
-            if (director.IsBossWave && director.Phase == WavePhase.Active) return MusicId.BossWave;
+            // An empty BossWave slot keeps the match playlist going without a break.
+            if (director.IsBossWave && director.Phase == WavePhase.Active && HasMusic(MusicId.BossWave)) return MusicId.BossWave;
             return MusicId.Match;
         }
 
         // musicA is the current track (fading in), musicB the previous one (fading out).
+        // One track loops; a playlist plays in order and cross-fades to the next track before the current one ends.
         void UpdateMusic()
         {
             var wanted = WantedMusic();
             float fade = library != null ? library.musicFadeSeconds : 1f;
             if (wanted != currentMusic)
             {
-                var track = library != null && wanted != MusicId.None ? library.Get(wanted) : null;
-                (musicA, musicB) = (musicB, musicA);
-                fadeOutFrom = musicB.volume;
-                musicA.Stop();
-                musicA.clip = track != null ? track.clip : null;
-                musicA.volume = 0f;
-                currentMusicVolume = track != null ? track.volume : 0f;
-                if (musicA.clip != null) musicA.Play();
+                currentTrack = library != null && wanted != MusicId.None ? library.Get(wanted) : null;
+                playlist = currentTrack != null ? currentTrack.GetClips() : System.Array.Empty<AudioClip>();
+                playlistIndex = 0;
+                currentMusicVolume = currentTrack != null ? currentTrack.volume : 0f;
+                StartTrack(playlist.Length > 0 ? playlist[0] : null, playlist.Length == 1);
                 currentMusic = wanted;
+            }
+            else if (playlist.Length > 1 && musicA.clip != null)
+            {
+                float switchAt = musicA.clip.length - fade - (currentTrack != null ? currentTrack.endSilence : 0f);
+                if (musicA.isPlaying)
+                {
+                    lastMusicTime = musicA.time;
+                    if (lastMusicTime >= switchAt) NextTrack();
+                }
+                // Ended on its own (e.g. frames were skipped). A focus-loss pause is not an end: nothing is skipped.
+                else if (Application.isFocused && !AudioListener.pause && lastMusicTime >= switchAt - 1f)
+                    NextTrack();
             }
             float step = fade > 0f ? Time.unscaledDeltaTime / fade : 1f;
             float target = currentMusicVolume * GameSettings.MusicVolume;
@@ -185,6 +202,25 @@ namespace Walogamejam.Audio
                 musicB.volume = Mathf.MoveTowards(musicB.volume, 0f, step * Mathf.Max(fadeOutFrom, .01f));
                 if (musicB.volume <= 0f) musicB.Stop();
             }
+        }
+
+        void NextTrack()
+        {
+            playlistIndex = (playlistIndex + 1) % playlist.Length;
+            StartTrack(playlist[playlistIndex], false);
+        }
+
+        // The old track moves to musicB and fades out; the new one fades in on musicA.
+        void StartTrack(AudioClip clip, bool loop)
+        {
+            (musicA, musicB) = (musicB, musicA);
+            fadeOutFrom = musicB.volume;
+            musicA.Stop();
+            musicA.clip = clip;
+            musicA.loop = loop;
+            musicA.volume = 0f;
+            lastMusicTime = 0f;
+            if (clip != null) musicA.Play();
         }
     }
 }

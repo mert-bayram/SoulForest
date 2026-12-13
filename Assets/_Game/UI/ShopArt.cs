@@ -26,9 +26,9 @@ namespace Walogamejam.UI
         public Texture2D manaIcon;
 
         [Header("Shop (B)")]
-        [Tooltip("shopUI.png: parchment of the Kumar cards and the bank panel.")]
+        [Tooltip("shopUI.png: parchment of the Şeytanın Gözü cards and the bank panel.")]
         public Texture2D shopParchment;
-        [Tooltip("button.png: the Kumar button and the buy/upgrade buttons.")]
+        [Tooltip("button.png: the Şeytanın Gözü button and the buy/upgrade buttons.")]
         public Texture2D actionButton;
 
         [Header("Main menu")]

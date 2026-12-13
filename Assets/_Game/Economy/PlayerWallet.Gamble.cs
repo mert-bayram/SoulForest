@@ -7,7 +7,7 @@ using Walogamejam.Network;
 
 namespace Walogamejam.Economy
 {
-    // Kumar (shop slot machine, GAME_DESIGN "Kumar"): host authoritative, per player. Spinning the 3 reels costs gold once
+    // Şeytanın Gözü (shop slot machine, GAME_DESIGN "Şeytanın Gözü"): host authoritative, per player. Spinning the 3 reels costs gold once
     // per preparation phase (GamblePrice, grows every wave); paying makes the host draw 3 cards from the one pool
     // (AugmentCatalog.Cards, class filter). Each slot can be taken once (the card is applied) and rerolled once per wave for
     // free; a taken slot is locked. Results stay for the whole preparation phase and are cleared when the next wave starts.
@@ -15,7 +15,7 @@ namespace Walogamejam.Economy
     {
         public const int GambleSlots = 3;
 
-        [Header("Kumar (temporary balance)")]
+        [Header("Şeytanın Gözü (temporary balance)")]
         [Tooltip("Price of spinning the 3 reels in the preparation phase after wave 1.")]
         [SerializeField, Min(0)] int gambleBasePrice = 150;
         [Tooltip("Price growth per wave: price = base x (1 + this)^(wave - 1), rounded. 0.2 = +20% per wave.")]

@@ -5,7 +5,7 @@ Başlangıçta `AGENTS.md`, bu dosya, `CURRENT_STATE.md`, `TASKS.md` ve Git duru
 | Dosya | İçerik | Ne zaman oku | Ne zaman güncelle |
 | --- | --- | --- | --- |
 | `GAME_DESIGN.md` | Onaylı oyun tasarımı ve açık sorular | Mekanik, seviye, tasarım | Tasarım kararı değişince |
-| `CONTENT_CATALOG.md` | Kesinleşen aktifler, karakter/silah, dükkân silahları ve eklenti (kumar havuzu) listesi | İçerik/yetenek tasarımı ve uygulaması | İçerik kararı değişince |
+| `CONTENT_CATALOG.md` | Kesinleşen aktifler, karakter/silah, dükkân silahları ve eklenti (Şeytanın Gözü havuzu) listesi | İçerik/yetenek tasarımı ve uygulaması | İçerik kararı değişince |
 | `UI_ART_BRIEF.md` | Çizilecek UI parçaları ve Unity'nin oluşturacağı göstergeler | UI çizimi veya uygulaması | Görsel karar değişince |
 | `ARCHITECTURE.md` | Teknik yapı, sistemler, bağımlılıklar | Yeni sistem, entegrasyon | Mimari değişince |
 | `CURRENT_STATE.md` | Kısa ve doğrulanmış mevcut durum | Her oturum | Anlamlı durum değişince |

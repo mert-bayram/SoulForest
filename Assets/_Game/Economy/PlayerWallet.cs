@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Walogamejam.Economy
 {
     // Single source of a player's match gold and XP (CONTRACTS.md, C-ECONOMY).
-    // Host writes, everyone reads. Stat panel / shop (weapons, Kumar) / bank read from here and spend through the host methods.
+    // Host writes, everyone reads. Stat panel / shop (weapons, Şeytanın Gözü) / bank read from here and spend through the host methods.
     public sealed partial class PlayerWallet : NetworkBehaviour
     {
         readonly NetworkVariable<int> gold = new();

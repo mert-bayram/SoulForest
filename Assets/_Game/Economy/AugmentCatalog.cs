@@ -74,7 +74,7 @@ namespace Walogamejam.Economy
         static Augment Card(string name, params AugEffect[] e) => new(name, AugClass.Any, false, e);
         static Augment Card(string name, AugClass c, params AugEffect[] e) => new(name, c, false, e);
 
-        // One pool: the Kumar tab draws any card that fits the player's class (PlayerWallet.Gamble.cs). Card IDs are synced:
+        // One pool: the Şeytanın Gözü tab draws any card that fits the player's class (PlayerWallet.Gamble.cs). Card IDs are synced:
         // append new cards at the end. The comments keep the old groups only to find a card (CONTENT_CATALOG IDs).
         public static readonly Augment[] Cards =
         {

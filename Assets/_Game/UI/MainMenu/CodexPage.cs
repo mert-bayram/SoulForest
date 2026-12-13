@@ -91,7 +91,7 @@ namespace Walogamejam.UI
 
         void BuildAugments()
         {
-            Note($"Eklentiler dükkânın Kumar sekmesinde bedava düşer: her biri bir artı ({ShopSkin.EffectRich("yeşil", false)}) ve bir eksi ({ShopSkin.EffectRich("kırmızı", true)}) çiftidir. [T] işaretli etkiler bütün takımın dalgasını etkiler.");
+            Note($"Eklentiler dükkânın Şeytanın Gözü sekmesinde bedava düşer: her biri bir artı ({ShopSkin.EffectRich("yeşil", false)}) ve bir eksi ({ShopSkin.EffectRich("kırmızı", true)}) çiftidir. [T] işaretli etkiler bütün takımın dalgasını etkiler.");
             foreach (var group in ShopSkin.Groups)
             {
                 int count = 0;

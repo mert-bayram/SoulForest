@@ -149,8 +149,11 @@ namespace Walogamejam.UI
             Draw(new Rect(rect.x, rect.y, edge, rect.height), art.actionButton, Rect.MinMaxRect(uv.x, uv.y, ActEdgeEnd, uv.yMax), tint);
             Draw(new Rect(rect.x + edge, rect.y, strip, rect.height), art.actionButton, Rect.MinMaxRect(ActEdgeEnd, uv.y, ActStripEnd, uv.yMax), tint);
             Draw(new Rect(rect.xMax - eyes, rect.y, eyes, rect.height), art.actionButton, Rect.MinMaxRect(ActStripEnd, uv.y, uv.xMax, uv.yMax), tint);
-            // Text on the plain red part when it fits there, else across the whole button (the outline keeps it readable on the eyes).
+            // Text on the plain red part: a long label shrinks (to 70%) to fit there; if it still does not fit it spans
+            // the whole button (the outline keeps it readable on the eyes).
             var textRect = new Rect(rect.x, rect.y, edge + strip + eyes * .12f, rect.height);
+            int minSize = Mathf.Max(10, Mathf.RoundToInt(fontSize * .7f));
+            while (actionText.fontSize > minSize && actionText.CalcSize(content).x > textRect.width) actionText.fontSize--;
             if (actionText.CalcSize(content).x > textRect.width) textRect = rect;
             ShadowLabel(textRect, content, actionText, GUI.enabled ? Color.white : new Color(.85f, .82f, .8f));
             return clicked;
@@ -197,7 +200,7 @@ namespace Walogamejam.UI
 
         /// <summary>
         /// Effects one under the other inside `area`, each with its category icon (costs tinted red), benefits green and
-        /// costs red, wrapped to the width. Returns the height used. Shop Kumar cards; the Kodeks uses the same colours.
+        /// costs red, wrapped to the width. Returns the height used. Shop Şeytanın Gözü cards; the Kodeks uses the same colours.
         /// </summary>
         public static float EffectColumn(Rect area, List<(EffectKind kind, bool negative, string text)> parts, int fontSize = 13)
         {
