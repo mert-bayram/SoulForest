@@ -16,7 +16,7 @@ namespace Walogamejam.UI
         static readonly int[] shown = { -1, -1, -1 };
         static readonly float[] changed = new float[3];
         static readonly Texture2D[] icons = new Texture2D[System.Enum.GetValues(typeof(WeaponKind)).Length];
-        static GUIStyle body, small, smallLine, centered, heading;
+        static GUIStyle body, small, smallLine, centered, heading, eyePrice;
         static Texture2D ring;
         static System.Action afterPass;
         static bool bankOpen;
@@ -33,11 +33,12 @@ namespace Walogamejam.UI
         static void Styles()
         {
             if (body != null && ring) return;
-            body = new GUIStyle(GUI.skin.label) { fontSize = 17, richText = true, alignment = TextAnchor.MiddleLeft, normal = { textColor = Color.white } };
+            body = new GUIStyle(GUI.skin.label) { font = GameFont.Font ?? GUI.skin.font, fontSize = 17, richText = true, alignment = TextAnchor.MiddleLeft, normal = { textColor = Color.white } };
             small = new GUIStyle(body) { fontSize = 14, wordWrap = true };
             smallLine = new GUIStyle(small) { wordWrap = false };
             centered = new GUIStyle(body) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             heading = new GUIStyle(centered) { fontSize = 24 };
+            eyePrice = new GUIStyle(heading) { fontSize = 22, normal = { textColor = new Color(.72f, .16f, .13f) } };
             ring = new Texture2D(64,64,TextureFormat.RGBA32,false) { hideFlags = HideFlags.HideAndDontSave };
             for (int y = 0; y < 64; y++)
                 for (int x = 0; x < 64; x++)
@@ -59,12 +60,13 @@ namespace Walogamejam.UI
             GUI.matrix = Matrix4x4.TRS(new Vector3(0, (Screen.height - 810 * scale) / 2, 0), Quaternion.identity, Vector3.one * scale);
             if (Event.current.type == EventType.Repaint)
                 drawer = Mathf.MoveTowards(drawer, statsOpen ? 1 : 0, Time.unscaledDeltaTime * 6);
-            float left = Mathf.Lerp(4, 222, Mathf.SmoothStep(0, 1, drawer));
+            float left = Mathf.Lerp(4, StatPanel.DrawerWidth, Mathf.SmoothStep(0, 1, drawer));
             var toggle = new Rect(left, 357, 44, 44);
             GUI.DrawTexture(toggle, ring);
             ShopSkin.Label(toggle, statsOpen ? "<" : ">", heading);
             if (GUI.Button(toggle, GUIContent.none, GUIStyle.none)) statsOpen = !statsOpen;
-            if (Button(new Rect(statsOpen ? 225 : 0, 420, statsOpen ? 38 : 106, 42), (statsOpen ? "" : "Mağaza · ") + KeyBindings.Display("Shop"), true))
+            if (Button(new Rect(statsOpen ? StatPanel.DrawerWidth + 3 : 0, 420, statsOpen ? 38 : 106, 42),
+                (statsOpen ? "" : "Mağaza · ") + KeyBindings.Display("Shop"), true))
             {
                 shopOpen = !shopOpen;
                 Close();
@@ -72,7 +74,7 @@ namespace Walogamejam.UI
             if (drawer > 0)
             {
                 var transform = GUI.matrix;
-                GUI.matrix *= Matrix4x4.Translate(new Vector3(left - 222, 0, 0));
+                GUI.matrix *= Matrix4x4.Translate(new Vector3(left - StatPanel.DrawerWidth, 0, 0));
                 StatPanel.DrawDrawer();
                 GUI.matrix = transform;
             }
@@ -96,13 +98,15 @@ namespace Walogamejam.UI
             send?.Invoke();
         }
 
-        static bool Button(Rect rect, string label, bool enabled)
+        internal static bool Button(Rect rect, string label, bool enabled)
         {
-            bool hover = enabled && rect.Contains(Event.current.mousePosition);
-            ShopSkin.Fill(rect, hover ? new Color(.36f,.18f,.08f) : Ink);
-            ShopSkin.Frame(rect, enabled ? Gold : new Color(.46f,.38f,.29f), 1);
-            ShopSkin.Label(rect, enabled ? label : $"<color=#B9AB96>{label}</color>", centered);
-            return enabled && GUI.Button(rect, GUIContent.none, GUIStyle.none);
+            ShopSkin.SmallButtonFace(rect, enabled);
+            ShopSkin.Label(rect, enabled ? label : $"<color=#B8B5A4>{label}</color>", centered);
+            var saved = GUI.enabled;
+            GUI.enabled = saved && enabled;
+            bool clicked = GUI.Button(rect, GUIContent.none, GUIStyle.none);
+            GUI.enabled = saved;
+            return clicked;
         }
 
         static void DrawInventory(PlayerWallet wallet, float x)
@@ -145,15 +149,18 @@ namespace Walogamejam.UI
                 AfterPass(placer.BuyRpc);
             }
             if (wallet.Spendable > wallet.Gold)
-                ShopSkin.Label(new Rect(x,549,280,36), "Eksik altın ortak bankadan alınır.", small);
-            GUI.enabled = !wallet.GambleRolled && wallet.Spendable >= wallet.GamblePrice;
-            if (ShopSkin.ActionButton(new Rect(x-7,590,291,78), $"Şeytanın Gözü · {wallet.GamblePrice}", 18))
+                ShopSkin.Label(new Rect(x, 549, 280, 24), "Eksik altın ortak bankadan alınır.", small);
+            int gamblePrice = wallet.GamblePrice;
+            const float eyeSize = 88f;
+            var eye = new Rect(x + (276f - eyeSize) / 2f, 574, eyeSize, eyeSize);
+            var priceLabel = new Rect(eye.x, eye.yMax + 4, eye.width, 28);
+            ShopSkin.Label(priceLabel, gamblePrice.ToString(), eyePrice);
+            if (ShopSkin.EyeButton(eye, !wallet.GambleRolled && wallet.Spendable >= gamblePrice))
             {
                 int wave = WaveDirector.Instance.Wave;
                 bankOpen = false;
                 AfterPass(() => wallet.RollGambleRpc(wave));
             }
-            GUI.enabled = true;
         }
 
         static void DrawDeals(PlayerWallet wallet, float width)
@@ -183,7 +190,6 @@ namespace Walogamejam.UI
                 GUI.color = new Color(1,1,1,falling ? 1-t : t);
                 var sheet = ShopSkin.Paper(2);
                 GUI.DrawTextureWithTexCoords(card, sheet, ShopSkin.PaperUV(sheet));
-                ShopSkin.Fill(new Rect(card.x+15,card.y+28,206,257), new Color(.13f,.075f,.035f,.78f));
                 var deal = AugmentCatalog.Cards[falling ? previous[i] : id];
                 ShopSkin.Label(new Rect(card.x+20,card.y+28,196,45),deal.Name,centered);
                 ShopSkin.EffectColumn(new Rect(card.x+21,card.y+76,194,164),ShopSkin.AugmentEffects(deal),15);
@@ -207,9 +213,7 @@ namespace Walogamejam.UI
         // reroll.png icon and text on a dark plate.
         static bool RerollButton(Rect r, string text, bool enabled)
         {
-            bool hover = enabled && r.Contains(Event.current.mousePosition);
-            ShopSkin.Fill(r, !enabled ? new Color(.06f, .05f, .04f, .7f) : hover ? new Color(.22f, .15f, .08f, .95f) : new Color(.10f, .07f, .045f, .92f));
-            ShopSkin.Frame(r, enabled ? new Color(.62f, .47f, .26f) : new Color(.3f, .26f, .2f), 2);
+            ShopSkin.SmallButtonFace(r, enabled);
             var icon = ShopArt.Get != null ? ShopArt.Get.reroll : null;
             float tw = smallLine.CalcSize(new GUIContent(text)).x, iw = icon != null ? 30 : 0;
             float x = r.center.x - (iw + tw) / 2;
@@ -222,7 +226,7 @@ namespace Walogamejam.UI
             }
             ShopSkin.Label(new Rect(x + iw, r.y, tw + 4, r.height), enabled ? text : $"<color=#9A9184>{text}</color>", smallLine);
             var saved = GUI.enabled;
-            GUI.enabled = enabled;
+            GUI.enabled = saved && enabled;
             bool clicked = GUI.Button(r, GUIContent.none, GUIStyle.none);
             GUI.enabled = saved;
             return clicked;
@@ -263,13 +267,10 @@ namespace Walogamejam.UI
             bool pressed = false;
             foreach (int step in Steps)
             {
-                GUI.enabled = open && available >= step;
-                if (GUI.Button(new Rect(x, r.y, bw, r.height), $"+{step}")) { int amount = step; AfterPass(() => move(amount)); pressed = true; }
+                if (Button(new Rect(x, r.y, bw, r.height), $"+{step}", open && available >= step)) { int amount = step; AfterPass(() => move(amount)); pressed = true; }
                 x += bw + 6;
             }
-            GUI.enabled = open && available > 0;
-            if (GUI.Button(new Rect(x, r.y, bw, r.height), $"Tümü ({available})")) { AfterPass(() => move(PlayerWallet.BankAll)); pressed = true; }
-            GUI.enabled = true;
+            if (Button(new Rect(x, r.y, bw, r.height), $"Tümü ({available})", open && available > 0)) { AfterPass(() => move(PlayerWallet.BankAll)); pressed = true; }
             return pressed;
         }
 

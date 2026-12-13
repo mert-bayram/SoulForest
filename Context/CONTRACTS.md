@@ -26,8 +26,8 @@ Model, animasyon, texture, materyal ve world building/level design'ı ekip kendi
 | `Art/UI/gold_pot.png` | `EffectKind.Bank`: dükkân Banka butonu ve paneli, başlıktaki banka bakiyesi, `TeamGold` eklentisi. |
 | `Art/UI/mana.png` (2026-12-13) | `ShopArt.manaIcon` HUD mana küresinin süsüdür. `EffectKind.Mana` için `ShopArt.manaDrop` mavi damla çizimi gelene kadar boş kalır. Ekip çizeri, el çizimi. |
 | `Art/Enemies/FlyingEye/eyeboss_front.png`, `eyebossLef_rig.png`, `eyeboss_back.png` (2026-12-13) | Uçan Göz sprite'ları (ön / yan, göz bebeği solda / arka), `FlyingEye*.mat` → `FlyingEye.prefab` quad'ları. Ekip çizeri, el çizimi; import Sprite, alpha is transparency, mipmap kapalı. Göz merkezi `FlyingEye.frontCenter`/`sideCenter` (UV) ile ayarlanır, görsel kırpılmaz. |
-| `Art/UI/shopUI.png` | Sağdaki mağaza ve banka parşömeni. Pazarlık tahtası `wood2.png`, teklifler asılı kâğıtlar. |
-| `Art/UI/button.png` | Dükkân Şeytanın Gözü butonu ve satın alma/geliştirme butonları (`ShopSkin.ActionButton`). |
+| `Art/UI/shopUI.png` | Sağdaki mağaza ve banka parşömeni. Soldaki stat çekmecesi aynı çizimin yatay aynasını kullanır. Pazarlık tahtası `wood2.png`, teklifler asılı kâğıtlar. |
+| `Art/UI/button.png` | Şeytanın Gözü için kırpılan kare simge. Dinamik fiyat simgenin altında ayrı bir etiket olarak gösterilir. |
 | `Art/UI/graveyard.png` | Ana menü panel arka planı (`MenuSkin`, 9-slice mezar taşı). |
 | `Art/UI/namestone1.png` / `namestone2.png` | Mezar taşı içindeki düğmelerin normal ve üzerine gelindiğindeki görselleri. İlk iki ekranda özgün görsel oranları korunur. |
 | `Art/UI/goldname.png` | Ana ekrandaki oyuncu adı girişinin arka planı. Yazı alanı boşken plaketin içinde “Oyuncu adı” görünür. |
