@@ -30,7 +30,7 @@ namespace Walogamejam.UI
         static readonly Rect BankUV = new(.227f, .215f, .555f, .586f);     // gold_pot.png
         internal static readonly Rect ManaUV = new(.221f, .195f, .521f, .515f);     // mana.png
         static readonly Rect ParchmentUV = new(.065f, .172f, .856f, .604f); // shopUI.png
-        static readonly Rect ActionUV = new(.095f, .300f, .821f, .476f);   // button.png
+        static readonly Rect EyeUV = new(.24f, .19f, .68f, .68f); // Square crop around the eyes in button.png.
         internal static readonly Rect MenuPanelUV = new(.136f, .048f, .692f, .900f);  // graveyard.png
         internal static readonly Rect StoneUV = new(.266f, .353f, .439f, .184f);      // namestone1.png
         internal static readonly Rect StoneHoverUV = new(.255f, .182f, .465f, .177f); // namestone2.png
@@ -69,9 +69,8 @@ namespace Walogamejam.UI
 
         // ---------- IMGUI ----------
 
-        static GUIStyle cardTitle, richButton;
+        static GUIStyle cardTitle;
         public static GUIStyle CardTitle => cardTitle ??= new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, richText = true, normal = { textColor = Color.white }, wordWrap = false };
-        public static GUIStyle RichButton => richButton ??= new GUIStyle(GUI.skin.button) { richText = true };
 
         /// <summary>Wood board (wood2.png), stretched over the rect. Flat dark fill if the drawing is missing.</summary>
         public static void Panel(Rect rect)
@@ -93,14 +92,14 @@ namespace Walogamejam.UI
         }
 
         /// <summary>shopUI parchment 9-sliced to the rect (roll and torn edges keep their size), dimmed by `tint`. Paper colour if missing.</summary>
-        public static void Parchment(Rect rect, Color tint, float scale = ParchCardScale)
+        public static void Parchment(Rect rect, Color tint, float scale = ParchCardScale, bool mirrored = false)
         {
             if (Event.current.type != EventType.Repaint) return;
             var art = ShopArt.Get;
             if (art == null || art.shopParchment == null) { Draw(rect, Texture2D.whiteTexture, new Rect(0, 0, 1, 1), new Color(.62f, .52f, .36f) * tint); return; }
             var old = GUI.color;
             GUI.color = tint;
-            NineSlice(rect, art.shopParchment, ParchmentUV, new Vector4(ParchLeft, ParchRight, ParchTop, ParchBottom), scale);
+            NineSlice(rect, art.shopParchment, ParchmentUV, new Vector4(ParchLeft, ParchRight, ParchTop, ParchBottom), scale, mirrored);
             GUI.color = old;
         }
 
@@ -116,50 +115,37 @@ namespace Walogamejam.UI
             Fill(new Rect(r.xMax - width, r.y + width, width, r.height - 2 * width), color);
         }
 
-        // ---------- Action button (button.png): the main buy/pick buttons of the shop ----------
-
-        // Columns of the drawing (u, full texture): the left edge and the eyes block (with the right edge) keep their aspect,
-        // the plain red strip between them stretches, so the eyes are never squashed.
-        const float ActEdgeEnd = .19f, ActStripEnd = .27f;
-        static GUIStyle actionText;
-        static readonly Color ActionIdle = new(.9f, .9f, .9f, 1f), ActionOff = new(.42f, .38f, .38f, .85f);
-
-        public static bool ActionButton(Rect rect, string text, int fontSize = 15)
+        internal static void SmallButtonFace(Rect rect, bool enabled)
         {
-            actionText ??= new GUIStyle(GUI.skin.label)
+            if (Event.current.type != EventType.Repaint) return;
+            bool hover = enabled && GUI.enabled && rect.Contains(Event.current.mousePosition);
+            var fill = !enabled ? new Color(.17f, .17f, .14f, .94f)
+                : hover ? new Color(.30f, .33f, .23f) : new Color(.20f, .23f, .17f);
+            var border = enabled ? new Color(.64f, .60f, .43f) : new Color(.39f, .38f, .30f);
+            var corners = Vector4.one * 6f;
+            GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, fill, Vector4.zero, corners);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, border, Vector4.one, corners);
+        }
+
+        internal static bool EyeButton(Rect rect, bool enabled)
+        {
+            var image = ShopArt.Get != null ? ShopArt.Get.actionButton : null;
+            if (Event.current.type == EventType.Repaint)
             {
-                richText = true, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false,
-                padding = new RectOffset(10, 10, 4, 4), normal = { textColor = Color.white },
-            };
-            actionText.fontSize = fontSize;
-            var content = new GUIContent(text);
-            var art = ShopArt.Get;
-            if (art == null || art.actionButton == null) return GUI.Button(rect, content, RichButton);
-            bool clicked = GUI.Button(rect, GUIContent.none, GUIStyle.none);
-            if (Event.current.type != EventType.Repaint) return clicked;
-            bool hover = GUI.enabled && rect.Contains(Event.current.mousePosition);
-            var tint = !GUI.enabled ? ActionOff : hover ? Color.white : ActionIdle;
-            var uv = ActionUV;
-            float k = rect.height / (uv.height * art.actionButton.height);
-            float edge = (ActEdgeEnd - uv.x) * art.actionButton.width * k;
-            float eyes = (uv.xMax - ActStripEnd) * art.actionButton.width * k;
-            float fit = Mathf.Min(1f, rect.width / (edge + eyes + 4)); // a very narrow button scales the fixed parts down
-            edge *= fit; eyes *= fit;
-            float strip = rect.width - edge - eyes;
-            Draw(new Rect(rect.x, rect.y, edge, rect.height), art.actionButton, Rect.MinMaxRect(uv.x, uv.y, ActEdgeEnd, uv.yMax), tint);
-            Draw(new Rect(rect.x + edge, rect.y, strip, rect.height), art.actionButton, Rect.MinMaxRect(ActEdgeEnd, uv.y, ActStripEnd, uv.yMax), tint);
-            Draw(new Rect(rect.xMax - eyes, rect.y, eyes, rect.height), art.actionButton, Rect.MinMaxRect(ActStripEnd, uv.y, uv.xMax, uv.yMax), tint);
-            // Text on the plain red part: a long label shrinks (to 70%) to fit there; if it still does not fit it spans
-            // the whole button (the outline keeps it readable on the eyes).
-            var textRect = new Rect(rect.x, rect.y, edge + strip + eyes * .12f, rect.height);
-            int minSize = Mathf.Max(10, Mathf.RoundToInt(fontSize * .7f));
-            while (actionText.fontSize > minSize && actionText.CalcSize(content).x > textRect.width) actionText.fontSize--;
-            if (actionText.CalcSize(content).x > textRect.width) textRect = rect;
-            ShadowLabel(textRect, content, actionText, GUI.enabled ? Color.white : new Color(.85f, .82f, .8f));
+                if (image != null)
+                    Draw(rect, image, EyeUV, enabled && rect.Contains(Event.current.mousePosition)
+                        ? Color.white : enabled ? new Color(.9f, .9f, .9f) : new Color(.65f, .55f, .55f, .85f));
+                else
+                    Label(rect, "◉", new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 28 });
+            }
+
+            var saved = GUI.enabled;
+            GUI.enabled = saved && enabled;
+            bool clicked = GUI.Button(rect, new GUIContent("", "Şeytanın Gözü"), GUIStyle.none);
+            GUI.enabled = saved;
             return clicked;
         }
 
-        /// <summary>Paper of a rank (0 bronze, 1 silver, 2 gold_paper). Shop and Kodeks augment cards all use gold (2).</summary>
         public static Texture2D Paper(int rank)
         {
             var art = ShopArt.Get;
@@ -345,11 +331,12 @@ namespace Walogamejam.UI
             NineSlice(rect, tex, uv, new Vector4(SliceLeft, SliceRight, SliceTop, SliceBottom), SliceScale);
 
         // borders: left, right, top, bottom as a share of the cropped content; scale: screen size of a border vs. its PNG size.
-        static void NineSlice(Rect rect, Texture tex, Rect uv, Vector4 borders, float scale)
+        static void NineSlice(Rect rect, Texture tex, Rect uv, Vector4 borders, float scale, bool mirrored = false)
         {
             float contentW = uv.width * tex.width, contentH = uv.height * tex.height;
             float l = Mathf.Min(borders.x * contentW * scale, rect.width * .3f), r = Mathf.Min(borders.y * contentW * scale, rect.width * .3f);
             float t = Mathf.Min(borders.z * contentH * scale, rect.height * .45f), b = Mathf.Min(borders.w * contentH * scale, rect.height * .3f);
+            if (mirrored) (l, r) = (r, l);
             float[] dx = { rect.x, rect.x + l, rect.xMax - r, rect.xMax };
             float[] dy = { rect.y, rect.y + t, rect.yMax - b, rect.yMax };
             // UV v grows upward: the top band of the screen is the top of the uv rect.
@@ -360,7 +347,10 @@ namespace Walogamejam.UI
                 {
                     var dst = Rect.MinMaxRect(dx[i], dy[j], dx[i + 1], dy[j + 1]);
                     if (dst.width <= 0 || dst.height <= 0) continue;
-                    var src = Rect.MinMaxRect(ux[i], vy[j + 1], ux[i + 1], vy[j]);
+                    int column = mirrored ? 2 - i : i;
+                    var src = mirrored
+                        ? new Rect(ux[column + 1], vy[j + 1], ux[column] - ux[column + 1], vy[j] - vy[j + 1])
+                        : Rect.MinMaxRect(ux[column], vy[j + 1], ux[column + 1], vy[j]);
                     GUI.DrawTextureWithTexCoords(dst, tex, src, true);
                 }
         }

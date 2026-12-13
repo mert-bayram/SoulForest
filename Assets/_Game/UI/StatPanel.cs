@@ -11,33 +11,52 @@ namespace Walogamejam.UI
         // Same icons as the shop and the Kodeks (ShopSkin): heart, regen, shield, mana, sword, ability.
         static readonly EffectKind[] Icons = { EffectKind.Health, EffectKind.Regen, EffectKind.Defense, EffectKind.Mana, EffectKind.Attack, EffectKind.Ability };
         const float IconSize = 24;
-        static GUIStyle cell, bold;
+        internal const float DrawerWidth = 276f;
+        static readonly Color DrawerDivider = new(.25f, .14f, .06f, .26f);
+        static GUIStyle cell, bold, drawerCell, drawerBold;
+
+        static void EnsureStyles()
+        {
+            if (cell != null) return;
+            cell = new GUIStyle(GUI.skin.label) { font = GameFont.Font ?? GUI.skin.font, fontSize = 17 };
+            bold = new GUIStyle(cell) { fontStyle = FontStyle.Bold };
+            drawerCell = new GUIStyle(cell)
+            {
+                fontSize = 15, padding = new RectOffset(), alignment = TextAnchor.MiddleLeft,
+                clipping = TextClipping.Clip, normal = { textColor = new Color(.16f, .095f, .055f) }
+            };
+            drawerBold = new GUIStyle(drawerCell) { fontStyle = FontStyle.Bold, fontSize = 17 };
+        }
 
         internal static void DrawDrawer()
         {
             var p = PlayerProgression.Local;
             var wallet = PlayerWallet.Local;
             if (!p || !wallet) return;
-            cell ??= new GUIStyle(GUI.skin.label) { fontSize = 17 };
-            bold ??= new GUIStyle(cell) { fontStyle = FontStyle.Bold };
-            var panel = new Rect(0, 145, 222, 516);
-            ShopSkin.Fill(panel, new Color(.075f,.055f,.04f,.96f));
-            ShopSkin.Frame(panel, new Color(.8f,.61f,.32f),2);
+            EnsureStyles();
+            var panel = new Rect(0, 145, DrawerWidth, 546);
+            ShopSkin.Parchment(panel, Color.white, mirrored: true);
+            const float contentLeft = 18f, textLeft = 55f, buttonWidth = 41f;
+            // The mirrored parchment puts the original left roll on the right.
+            float contentRight = panel.xMax - ShopSkin.ParchmentBorders().x - 16f;
+            float buttonLeft = contentRight - buttonWidth;
+            float textWidth = buttonLeft - textLeft - 12f;
+            float contentWidth = contentRight - contentLeft;
             int level = p.LevelFor(wallet.Xp, out int into, out int needed);
-            ShopSkin.Label(new Rect(12,159,206,30), $"Seviye {level}   ·   {into}/{needed} XP", bold);
-            ShopSkin.Label(new Rect(12,190,206,28), $"Gelişim puanı  {p.SkillPoints}", bold);
+            GUI.Label(new Rect(contentLeft, 174, contentWidth, 22), $"Seviye {level}", drawerBold);
+            GUI.Label(new Rect(contentLeft, 198, contentWidth, 20), $"{into}/{needed} XP", drawerCell);
+            GUI.Label(new Rect(contentLeft, 221, contentWidth, 22), $"Gelişim puanı: {p.SkillPoints}", drawerBold);
+            ShopSkin.Fill(new Rect(contentLeft, 251, contentWidth, 1), DrawerDivider);
             for (int i = 0; i < PlayerProgression.StatCount; i++)
             {
-                float y = 230 + i * 70;
+                float y = 261 + i * 63;
                 var stat = (PlayerStat)i;
                 int cost = p.Cost(stat);
-                ShopSkin.Icon(new Rect(11,y+10,34,34),Icons[i],false);
-                ShopSkin.Label(new Rect(50,y,122,26),Names[i],cell);
-                ShopSkin.Label(new Rect(50,y+26,125,27),p.Describe(stat),bold);
-                GUI.enabled = PlayerProgression.SpendingOpen && p.SkillPoints >= cost;
-                bool clicked = GUI.Button(new Rect(166,y+8,46,39), $"+ {cost}");
-                GUI.enabled = true;
-                if (clicked) p.RequestUpgrade(stat);
+                ShopSkin.Icon(new Rect(contentLeft, y + 10, 29, 29), Icons[i], false);
+                GUI.Label(new Rect(textLeft, y + 3, textWidth, 21), Names[i], drawerCell);
+                GUI.Label(new Rect(textLeft, y + 27, textWidth, 23), p.Describe(stat), drawerBold);
+                if (PreparationShop.Button(new Rect(buttonLeft, y + 9, buttonWidth, 36), $"+{cost}", PlayerProgression.SpendingOpen && p.SkillPoints >= cost))
+                    p.RequestUpgrade(stat);
             }
         }
 
@@ -46,8 +65,7 @@ namespace Walogamejam.UI
             var p = PlayerProgression.Local;
             var wallet = PlayerWallet.Local;
             if (p == null || wallet == null) return;
-            cell ??= new GUIStyle(GUI.skin.label) { fontSize = 17 };
-            bold ??= new GUIStyle(cell) { fontStyle = FontStyle.Bold };
+            EnsureStyles();
 
             float w = 520, row = 34;
             var area = new Rect(40, 140, w, 120 + PlayerProgression.StatCount * row);
