@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using Walogamejam.Combat;
 using Walogamejam.Economy;
 using Walogamejam.Environment;
@@ -126,6 +127,8 @@ namespace Walogamejam.Enemies
                 Defeat();
                 return;
             }
+            if (IsHost && (phase.Value == WavePhase.Active || phase.Value == WavePhase.Preparation))
+                CheckBossShortcut();
             switch (phase.Value)
             {
                 case WavePhase.WaitingForPlayers:
@@ -138,6 +141,34 @@ namespace Walogamejam.Enemies
                 case WavePhase.Active:
                     TickActiveWave();
                     break;
+            }
+        }
+
+        int bossCode;
+        float lastDigitAt;
+
+        // Secret host shortcut. Read key edges so holding a zero cannot enter both zeros.
+        void CheckBossShortcut()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return;
+            for (int digit = 0; digit <= 9; digit++)
+            {
+                var top = digit == 0 ? Key.Digit0 : Key.Digit1 + (digit - 1);
+                if (!keyboard[top].wasPressedThisFrame && !keyboard[Key.Numpad0 + digit].wasPressedThisFrame) continue;
+                if (Time.unscaledTime - lastDigitAt > 3f) bossCode = 0;
+                lastDigitAt = Time.unscaledTime;
+                bossCode = (bossCode % 1000) * 10 + digit;
+                if (bossCode != 2007) continue;
+
+                bossCode = 0;
+                foreach (var enemy in live)
+                    if (enemy != null && enemy.IsSpawned) enemy.NetworkObject.Despawn();
+                live.Clear();
+                ServerClearProjectiles();
+                ServerCollectAllLoot();
+                StartWave(5);
+                return;
             }
         }
 

@@ -104,3 +104,4 @@ Tarihsel dosya adları korunur; içlerindeki eski ID'ler yeni işler için gerek
 | Vertical slice uygulama sırasını agent protokolüne ekle | Codex (AI) | HIGH | DONE | ROADMAP ve GAME_DESIGN | [Tasks/TASK-20261209-slice-guidance-c3e9.md](Tasks/TASK-20261209-slice-guidance-c3e9.md) |
 - Boss FBX animasyon adları ve 5. dalga görünümü | Codex | main | Unity Play Mode 5. dalgada BossView ve boss mesh etkin, Forest figure kapalı.
 - Boss özel saldırı alt sınırı 18 metreden 10 metreye indirildi | Codex | main | REVIEW
+- Mağaza ve stat UI birleşimi, 2007 ile boss dalgası | Codex | main | Birleşimde ShopTests 6/6, BossWaveTests 1/1 geçti. Kısayol eklendikten sonra solo Play Mode klavye testi 1 → 5, tek düşman, boss modeli etkin. Çok oyunculu test edilmedi.
