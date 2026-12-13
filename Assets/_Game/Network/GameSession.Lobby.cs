@@ -25,7 +25,6 @@ namespace Walogamejam.Network
         public string HostId => session?.Host;
         bool soloReady, starting;
         // Lobby pick = class + starting weapon. The "character" player property stores Key.
-        // "Gandalf (Grimoire)" / "Gandalf (Asa)" are temporary test picks (Mage class, Mage stats and Q/E).
         public readonly struct CharacterPick
         {
             public readonly string Key, Label;
@@ -35,14 +34,18 @@ namespace Walogamejam.Network
             { Key = key; Class = cls; Weapon = weapon; Label = label; }
         }
 
+        static CharacterPick Pick(string key, CharacterClass cls) =>
+            new(key, cls, Walogamejam.Combat.Weapons.StarterOf(cls), Walogamejam.Combat.Weapons.ClassName(cls));
+
         public static readonly CharacterPick[] Picks =
         {
-            new("knight", CharacterClass.Knight, Walogamejam.Combat.WeaponKind.Broadsword, "Knight · Garen / Doublesword"),
-            new("mage", CharacterClass.Mage, Walogamejam.Combat.WeaponKind.Wand, "Mage · Gandalf / Starwand"),
-            new("archer", CharacterClass.Archer, Walogamejam.Combat.WeaponKind.Shortbow, "Archer · Ishida / Shortbow"),
-            new("mage-grimoire", CharacterClass.Mage, Walogamejam.Combat.WeaponKind.Grimoire, "Mage · Gandalf (Grimoire) / Stargrimoire"),
-            new("mage-staff", CharacterClass.Mage, Walogamejam.Combat.WeaponKind.Staff, "Mage · Gandalf (Asa) / Asa"),
+            Pick("knight", CharacterClass.Knight),
+            Pick("mage", CharacterClass.Mage),
+            Pick("archer", CharacterClass.Archer),
         };
+
+        // Old solo saves had two additional Mage variants in slots 3 and 4.
+        internal static int NormalizePick(int pick) => pick is 3 or 4 ? 1 : Mathf.Clamp(pick, 0, Picks.Length - 1);
 
         int soloPick;
         public int LocalPick => session == null ? soloPick : PickOf(session.CurrentPlayer);
@@ -51,7 +54,8 @@ namespace Walogamejam.Network
         public static int PickOf(IReadOnlyPlayer player)
         {
             if (!player.Properties.TryGetValue("character", out var value)) return 0;
-            int i = Array.FindIndex(Picks, p => p.Key == value.Value);
+            string key = value.Value is "mage-grimoire" or "mage-staff" ? "mage" : value.Value;
+            int i = Array.FindIndex(Picks, p => p.Key == key);
             return i < 0 ? 0 : i;
         }
         public static CharacterClass CharacterOf(IReadOnlyPlayer player) => Picks[PickOf(player)].Class;

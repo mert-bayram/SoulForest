@@ -167,6 +167,21 @@ namespace Walogamejam.Tests
         }
 
         [Test]
+        public void ThreeClassesHaveMatchingStarters()
+        {
+            CollectionAssert.AreEqual(new[] { "Knight", "Mage", "Archer" }, GameSession.Picks.Select(p => p.Label));
+            CollectionAssert.AreEqual(new[] { "Doublesword", "Frieren Asası", "Icebow" },
+                GameSession.Picks.Select(p => Weapons.Name(p.Weapon)));
+            foreach (var pick in GameSession.Picks)
+            {
+                Assert.AreEqual(WeaponShop.At(pick.Class, 0), pick.Weapon);
+                Assert.AreEqual(0, K.WeaponBasePrice(pick.Weapon));
+            }
+            foreach (int index in new[] { 3, 4 })
+                Assert.AreEqual(1, typeof(GameSession).GetMethod("NormalizePick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, new object[] { index }));
+        }
+
+        [Test]
         public void MageProjectilesSplashBounceAndSalvo()
         {
             var character = R.NV<CharacterClass>(K, "character");
@@ -294,7 +309,7 @@ namespace Walogamejam.Tests
             Assert.AreEqual(WeaponKind.HeavyBlade, WeaponShop.At(CharacterClass.Knight, 2));
             Assert.AreEqual(WeaponKind.Longbow, WeaponShop.At(CharacterClass.Archer, 1));
             Assert.AreEqual(WeaponKind.Swiftbow, WeaponShop.At(CharacterClass.Archer, 2));
-            Assert.AreEqual(WeaponKind.Staff, WeaponShop.At(CharacterClass.Mage, 2));
+            Assert.AreEqual(WeaponKind.Wand, WeaponShop.At(CharacterClass.Mage, 2));
         }
     }
 }

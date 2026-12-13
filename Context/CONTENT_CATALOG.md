@@ -21,15 +21,9 @@ Başlangıç karakterleri class'ın ilk karakteridir. Aşağıdaki eşleme içer
 
 | ID | Class / geçici ad | Aktif | Cooldown | Pasif / başlangıç silahı |
 | --- | --- | --- | --- | --- |
-| CHAR-KNIGHT-01 | Knight / Garen | Character Ability 1; yukarıdaki kalkan | 12 sn | Character Passive 1: TBD / Doublesword (`WeaponKind.Broadsword`) |
-| CHAR-KNIGHT-02 | Knight / Dante | Character Ability 2: TBD | 5 sn yer tutucu | Character Passive 2: TBD / TBD |
-| CHAR-KNIGHT-03 | Knight / Gus | Character Ability 3: TBD | 5 sn yer tutucu | Character Passive 3: TBD / TBD |
-| CHAR-ARCHER-01 | Archer / Ishida | Character Ability 4; yukarıdaki hız/dash | 15 sn, etki sonrası | Character Passive 4: TBD / Shortbow |
-| CHAR-ARCHER-02 | Archer / Ashe | Character Ability 5: TBD | 5 sn yer tutucu | Character Passive 5: TBD / TBD |
-| CHAR-ARCHER-03 | Archer / Mia | Character Ability 6: TBD | 5 sn yer tutucu | Character Passive 6: TBD / TBD |
-| CHAR-MAGE-01 | Mage / Gandalf | Character Ability 7; yukarıdaki hasar/mana | 12 sn | Character Passive 7: TBD / Wand |
-| CHAR-MAGE-02 | Mage / Harry Potter | Character Ability 8: TBD | 5 sn yer tutucu | Character Passive 8: TBD / TBD |
-| CHAR-MAGE-03 | Mage / Bilgecan Dede | Character Ability 9: TBD | 5 sn yer tutucu | Character Passive 9: TBD / TBD |
+| CHAR-KNIGHT-01 | Knight | Character Ability 1; yukarıdaki kalkan | 12 sn | Character Passive 1: TBD / Doublesword (`WeaponKind.Broadsword`) |
+| CHAR-ARCHER-01 | Archer | Character Ability 4; yukarıdaki hız/dash | 15 sn, etki sonrası | Character Passive 4: TBD / Icebow |
+| CHAR-MAGE-01 | Mage | Character Ability 7; yukarıdaki hasar/mana | 12 sn | Character Passive 7: TBD / Frieren Asası |
 
 ## Silah yer tutucuları
 
@@ -47,7 +41,7 @@ Başlangıç karakterleri class'ın ilk karakteridir. Aşağıdaki eşleme içer
 
 Ekip kararı (2026-12-12): ekip modellerinin ölçeği değiştirilmez; FBX import scale ve modelin kendi düğüm ölçeği olduğu gibi kullanılır. Model dosyasına ve model düğümüne ölçek verilmez; gereken boyut elde/pickup tutuş objesinde ayarlanır (weaponbundle ile: Doublesword tutuşu ×0,7509 = 1,5 m, Katana tutuşu ×0,6977 = 0,94 m; Starwand, Stargrimoire, Asa birinci şahıs tutuş ölçekleri sırasıyla 0,90 / 0,55 / 0,815). İstisna: düşen yıldız efekti `FallingStar.prefab` içinde starefect 700 ölçekli (eklendiği `e0bbcc4`’ten beri; karar bekliyor).
 
-Geçici test karakterleri (lobi): "Gandalf (Grimoire)" ve "Gandalf (Asa)" — Mage class'ı, Mage statları ve Q/E; yalnız başlangıç silahı farklı. Kalıcı seçim tasarımı belirlenince kaldırılacak.
+Solo ve lobide yalnızca Knight, Mage ve Archer seçilir.
 
 Mage sağ tık her silah için ayrı tasarlanacak. Bütün boş pasif/aktiflere olumlu ve olumsuz özellik birlikte tanımlanmalı; 5 sn yalnız henüz tanımlanmamış aktiflerin geçici cooldown'ıdır, gerçek tasarımın üzerine yazılmaz.
 
@@ -58,8 +52,8 @@ Sınıf başına 3 kart, sıra koddaki `WeaponShop` listesindedir (yeni silah = 
 | Sınıf | 1. kart | 2. kart (400 altın) | 3. kart (600 altın) |
 | --- | --- | --- | --- |
 | Knight | Doublesword | Katana | Yakında |
-| Mage | Starwand | Stargrimoire | Asa |
-| Archer | Shortbow | Yakında | Yakında |
+| Mage | Frieren Asası | Stargrimoire | Starwand |
+| Archer | Icebow | Uzun Yay | Seri Yay |
 
 Yükseltme (her silah, Sv.1 → Sv.5): 350 / 550 / 800 / 1100 altın. Seviye başına eldeki silahın normal saldırı hasarı +%20, E hasarı (Doublesword kasırgası, Katana darbe ve dalgası) +%25; Katana dalgası +0,8 m menzil, +0,25 m genişlik. Silah ve yükseltme fiyatlarına “silah fiyatları” eklentileri (Demirci Borcu) etki eder.
 

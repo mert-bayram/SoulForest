@@ -185,11 +185,20 @@ namespace Walogamejam.Combat
             ghostBody.SetParent(ghost, false);
             if (figure != null)
             {
-                var copy = CopyMeshes(figure, ghostBody);
+                var copy = figure.TryGetComponent<SkinnedMeshRenderer>(out _)
+                    ? Instantiate(figure, ghostBody, false) : CopyMeshes(figure, ghostBody);
+                if (copy.TryGetComponent<SkinnedMeshRenderer>(out var skin))
+                {
+                    var materials = skin.sharedMaterials;
+                    for (int i=0; i<materials.Length; i++) materials[i] = ghostMaterial;
+                    skin.sharedMaterials = materials;
+                    skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    skin.receiveShadows = false;
+                }
                 copy.localPosition = Vector3.zero;
                 copy.localRotation = Quaternion.identity;
             }
-            foreach (var renderer in ghostBody.GetComponentsInChildren<MeshRenderer>(true))
+            foreach (var renderer in ghostBody.GetComponentsInChildren<Renderer>(true))
                 renderer.enabled = !IsOwner; // the owner looks out of the ghost; everyone else sees it
             if (IsOwner)
             {

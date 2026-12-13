@@ -135,7 +135,7 @@ namespace Walogamejam.Enemies
             {
                 float progress = 1f - Mathf.Clamp01((float)(strikeAt.Value - Now) / WarningSeconds);
                 var color = WarningTint(progress);
-                SetTint(color, color * (.3f + progress));
+                if (color.a > 0f) SetTint(color, color * (.3f + progress));
             }
             else if (showingWarning) ApplyBaseTint();
             if (warning && !showingWarning) PlaySound(SoundKind.Warning);
@@ -153,8 +153,8 @@ namespace Walogamejam.Enemies
                     if (body != null && player != null) Physics.IgnoreCollision(body, player, true);
         }
 
-        // Body tint while an attack winds up (progress 0 → 1). Default: orange to yellow.
-        protected virtual Color WarningTint(float progress) => Color.Lerp(new Color(1f, .3f, .02f), new Color(1f, .9f, .25f), progress);
+        // Only enemies with their own wind-up color override the normal material.
+        protected virtual Color WarningTint(float progress) => Color.clear;
 
         /// <summary>Flies (Uçan Göz): its height is its own, ground and obstacle placement do not apply.</summary>
         protected virtual bool Flying => false;

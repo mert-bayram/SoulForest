@@ -8,7 +8,7 @@ namespace Walogamejam.Enemies
     public sealed partial class MeleeEnemy
     {
         [Header("Boss teleport strike")]
-        [SerializeField, Min(4)] float teleportDistance = 18f;
+        [SerializeField, Min(4)] float teleportDistance = 10f;
         [SerializeField, Min(1)] float teleportCooldown = 10f;
         readonly NetworkVariable<double> specialStart = new(-1);
         AnimationClip chargeClip, specialClip, recoveryClip;

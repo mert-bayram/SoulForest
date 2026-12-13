@@ -92,7 +92,7 @@ namespace Walogamejam.Network
         {
             var error = StartSinglePlayer();
             if (error != null) return error;
-            soloPick = Mathf.Clamp(pick, 0, Picks.Length - 1);
+            soloPick = NormalizePick(pick);
             soloReady = true; // the lobby Update starts the match on the next frame (no countdown in single player)
             return null;
         }

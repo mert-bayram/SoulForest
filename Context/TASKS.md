@@ -11,6 +11,9 @@ Durumlar: `BACKLOG`, `READY`, `IN_PROGRESS`, `BLOCKED`, `REVIEW`, `DONE`, `CANCE
 | Üç yayın Unity asset aktarımı | Codex | REVIEW | main (yerel) | Assets/_Game/Weapons/Bows içinde ok_3Yay.blend kaynaklı üç Generic FBX, 9 klip, 13 URP materyali ve özgün çözünürlükte 3 JPEG. Mor yay materyal renkli. Unity önizlemesinde 216 kare, rig, UV ve doku bağlantıları doğrulandı. Console 0 hata ve 0 uyarı. Gameplay değişmedi. |
 | Üç yay için bağımsız Blender iskeletleri | Codex | REVIEW | main (yerel) | Repo dışındaki ok.blend üzerinden ok_3Yay.blend kaydedildi. 3 bağımsız rig, 9 Action, rig başına 4 NLA kanalı. Blender 5.3.1 yeniden açma, izolasyon ve 216 kare testi geçti. Unity Generic ve FBX testi yapılmadı. |
 | ForestArena çim zemini | Codex | REVIEW | main (yerel) | codex/gorsel-assetler/Gorsel-Assetler/grass.png ekip dokusu. ForestGroundMatte 38×38, Play Mode gece görünümü doğrulandı. |
+| Saldırı öncesi sarı parlama | Codex | REVIEW | main (yerel) | Yakıncı ve boss için varsayılan renk kapalı. Unity renk kontrolü dört düşman türünde geçti. |
+| Üç sınıf ve başlangıç silahları | Codex | REVIEW | main (yerel) | Knight Doublesword, Mage Frieren Asası, Archer Icebow. Eski Mage seçimleri dönüştürülüyor. ShopTests 6/6. |
+| Mavi oyuncu modeli | Codex | REVIEW | main (yerel) | Ekip mavi.fbx, beş gömülü doku, 15 kemik ve prosedürel animasyon. Üç sınıf ortak. Solo ForestArena duruş, koşu, sıçrama, dash, spin, gölge, düşüş ve hayalet iskeleti kontrol edildi. ShopTests 5/5. İki istemci ve build denenmedi. |
 | Soul Forest menü aktarımı | Codex | REVIEW | main (yerel) | HamerOfficial/Gamejam MainMenuFixBunyamin 44b7f9a ana menü ve ekip dişli çizimi. Yerel Kodeks fiyat metni korundu. Unity MainMenu 16:9 ve sayfa geçişleri denendi. |
 | Büyücü mermileri ve Takımyıldız | Codex | REVIEW | main (yerel) | Asa kırmızı enerji, ateş topu ve alan hasarı. Starwand seken yıldız ve üçlü E. Solo ForestArena ve ShopTests 5/5 geçti. İki istemci ve Windows build denenmedi. |
 | Doublesword metal dokusu | Codex | REVIEW | main (yerel) | Ekip broadsword.fbx gömülü metalic metal.jpg, 512×512. Unity doğrusal parlaklık, siyah 0,204, beyaz 1 ve HSV değer 0,7 DoubleswordBlade.png üzerine işlendi. Material.015 ve iki mağaza renderı doğrulandı. |
@@ -99,3 +102,5 @@ Tarihsel dosya adları korunur; içlerindeki eski ID'ler yeni işler için gerek
 | Onaylı oyun tasarımını ortak bağlama aktar | Codex (AI, bu oturum) | HIGH | REVIEW | Unity başlangıç projesi | [Tasks/TASK-20261209-design-context-f6b2.md](Tasks/TASK-20261209-design-context-f6b2.md) |
 | Unity ve Codex entegrasyonu | Codex (AI) | HIGH | DONE | Unity ve tasarım belgeleri | [Tasks/TASK-20261209-unity-ai-integration-d8a1.md](Tasks/TASK-20261209-unity-ai-integration-d8a1.md) |
 | Vertical slice uygulama sırasını agent protokolüne ekle | Codex (AI) | HIGH | DONE | ROADMAP ve GAME_DESIGN | [Tasks/TASK-20261209-slice-guidance-c3e9.md](Tasks/TASK-20261209-slice-guidance-c3e9.md) |
+- Boss FBX animasyon adları ve 5. dalga görünümü | Codex | main | Unity Play Mode 5. dalgada BossView ve boss mesh etkin, Forest figure kapalı.
+- Boss özel saldırı alt sınırı 18 metreden 10 metreye indirildi | Codex | main | REVIEW

@@ -19,7 +19,7 @@ namespace Walogamejam.Combat
         public static WeaponKind StarterOf(CharacterClass character) => character switch
         {
             CharacterClass.Archer => WeaponKind.Shortbow,
-            CharacterClass.Mage => WeaponKind.Wand,
+            CharacterClass.Mage => WeaponKind.Staff,
             _ => WeaponKind.Broadsword,
         };
 
@@ -27,13 +27,13 @@ namespace Walogamejam.Combat
         {
             WeaponKind.Broadsword => "Doublesword", // Knight starter weapon
             WeaponKind.Katana => "Katana",
-            WeaponKind.Shortbow => "Shortbow",
+            WeaponKind.Shortbow => "Icebow",
             WeaponKind.HeavyBlade => "Ağır Kılıç",
             WeaponKind.Longbow => "Uzun Yay",
             WeaponKind.Swiftbow => "Seri Yay",
             WeaponKind.Wand => "Starwand",
             WeaponKind.Grimoire => "Stargrimoire",
-            WeaponKind.Staff => "Asa",
+            WeaponKind.Staff => "Frieren Asası",
             _ => "Silah yok",
         };
 
@@ -72,8 +72,7 @@ namespace Walogamejam.Combat
 
         public static string Source(WeaponKind kind) =>
             StarterOf(ClassOf(kind)) == kind ? "Başlangıç silahı · elite düşmandan da düşer"
-            : kind is WeaponKind.Katana or WeaponKind.HeavyBlade or WeaponKind.Longbow or WeaponKind.Swiftbow ? "Dükkân · Silahlar"
-            : "Dükkân · Silahlar veya lobi seçimi";
+            : "Dükkân · Silahlar";
 
         public static string ClassRole(CharacterClass character) => character switch
         {

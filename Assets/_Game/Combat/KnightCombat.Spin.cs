@@ -7,7 +7,7 @@ using Walogamejam.Network;
 
 namespace Walogamejam.Combat
 {
-    // Doublesword E (Knight starter weapon, WeaponKind.Broadsword): Garen-style whirlwind spin attack!
+    // Doublesword E (Knight starter weapon, WeaponKind.Broadsword): whirlwind spin attack.
     // - Host authoritative: spins for spinDuration seconds, dealing 360° AoE ticks every spinTickInterval around the
     //   player (the player can keep moving freely while spinning).
     // - All peers see the Knight's body and horizontally extended Doublesword spin rapidly inside a glowing slash ring.

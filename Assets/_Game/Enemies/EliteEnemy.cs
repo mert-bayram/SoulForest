@@ -273,8 +273,8 @@ namespace Walogamejam.Enemies
         // Host: a random class's starter weapon pops out of the body.
         protected override void OnKilled(ulong attacker)
         {
-            var kinds = new[] { WeaponKind.Broadsword, WeaponKind.Shortbow, WeaponKind.Wand };
-            var kind = kinds[Random.Range(0, kinds.Length)];
+            var picks = Walogamejam.Network.GameSession.Picks;
+            var kind = picks[Random.Range(0, picks.Length)].Weapon;
             var toss = Quaternion.Euler(0, Random.Range(0f, 360f), 0) * Vector3.forward;
             WeaponPickup.ServerSpawn(weaponPickupPrefab, kind, 0, transform.position + Vector3.up * .5f,
                 Quaternion.LookRotation(toss), toss * 1.5f + Vector3.up * 4f, Random.onUnitSphere * 4f);

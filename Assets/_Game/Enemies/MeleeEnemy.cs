@@ -55,7 +55,9 @@ namespace Walogamejam.Enemies
             var prefab = Resources.Load<GameObject>("Boss/BossView");
             foreach (var clip in Resources.LoadAll<AnimationClip>("Boss/boss"))
             {
-                switch (clip.name.Trim())
+                // Blender may prefix action names with the armature name.
+                string action = clip.name;
+                switch (action.Substring(action.LastIndexOf('|') + 1).Trim())
                 {
                     case "boss idle": idle = clip; break;
                     case "bosswalk": walk = clip; break;
@@ -63,8 +65,10 @@ namespace Walogamejam.Enemies
                     case "special atk enter": chargeClip = clip; break;
                     case "special atk": specialClip = clip; break;
                     case "special atk out": recoveryClip = clip; break;
+                    case "atack string 1":
                     case "atack string 1.001": attacks[0] = clip; break;
                     case "atack string 2": attacks[1] = clip; break;
+                    case "atack string 3":
                     case "atack string 3.001": attacks[2] = clip; break;
                 }
             }

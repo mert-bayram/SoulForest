@@ -144,7 +144,7 @@ namespace Walogamejam.UI
         }
 
         // Character for "Tek oyunculu" (no lobby page in single player), remembered on this computer.
-        int SoloPick => Mathf.Clamp(PlayerPrefs.GetInt(SoloPickKey, 0), 0, GameSession.Picks.Length - 1);
+        int SoloPick => GameSession.NormalizePick(PlayerPrefs.GetInt(SoloPickKey, 0));
         void ShowSoloPick() => Btn("solo-pick").text = $"‹   {GameSession.Picks[SoloPick].Label}   ›";
 
         void ShowProgress(string from)

@@ -29,7 +29,7 @@ namespace Walogamejam.Combat
         {
             if (IsServer)
             {
-                // Lobby pick's weapon (e.g. Gandalf (Grimoire)); falls back to the class starter.
+                // Use the selected class starter for solo and network play.
                 var picked = GameSession.Instance != null ? GameSession.Instance.SpawnWeapon(OwnerClientId) : WeaponKind.None;
                 weapon.Value = Weapons.ClassOf(picked) == Character && picked != WeaponKind.None ? picked : Weapons.StarterOf(Character);
                 ServerResetWeapons(); // starter and lobby pick are owned (shop "Mevcut")

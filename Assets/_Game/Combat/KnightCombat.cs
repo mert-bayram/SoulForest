@@ -141,6 +141,18 @@ namespace Walogamejam.Combat
         double Now => NetworkManager.ServerTime.Time;
         public bool ShieldActive => Character == Walogamejam.Network.CharacterClass.Knight && IsSpawned && Now < shieldEnd.Value;
         public bool SlamLocked => IsSpawned && Now < lockEnd.Value;
+        internal float BodyStrike
+        {
+            get
+            {
+                if (!IsSpawned) return 0;
+                double start = IsArcher ? bowShot : IsMage ? (Weapon == WeaponKind.Grimoire ? bookStrike : castStarted) : attackStarted;
+                float duration = IsArcher ? .28f : IsMage && refilling ? 1f : .38f;
+                float t = (float)(Now - start)/duration;
+                return t > 0 && t < 1 ? Mathf.Sin(t*Mathf.PI) : 0;
+            }
+        }
+
         public Transform HeldWeapon => !HasWeapon ? null : IsMage ? MageGrip : IsArcher ? bowGrip : sword != null ? sword.transform : null;
         public bool IsDown => IsSpawned && health.Value <= 0;
         public float MaxHealth => maxHealthNow.Value > 0 ? maxHealthNow.Value : maxHealth;

@@ -33,6 +33,8 @@ namespace Walogamejam.Player
         [SerializeField, Range(0f, 80f)] float headPitchLimit = 45f;
 
         KnightCombat combat;
+        MaviMotion mavi;
+        PlayerAnimationState motionState;
         PlayerLook look;
         Transform visual, figure, rightArm, head, socket;
         Vector3 socketRestPosition;
@@ -126,7 +128,10 @@ namespace Walogamejam.Player
                 foreach (var r in socket.GetComponentsInChildren<Renderer>(true))
                     if (r is MeshRenderer || r is SkinnedMeshRenderer) weaponRenderers.Add((r, r.enabled));
             }
-            SplitHead();
+            motionState = GetComponent<PlayerAnimationState>();
+            if (figure && motionState && figure.TryGetComponent<SkinnedMeshRenderer>(out var skin))
+                mavi = new MaviMotion(skin);
+            else SplitHead();
             if (visual != null) visual.GetComponentsInChildren(true, bodyRenderers);
         }
 
@@ -200,6 +205,7 @@ namespace Walogamejam.Player
 
             if (down)
             {
+                mavi?.Pose(motionState, combat, 0);
                 LieDown(upright);
                 if (head != null) head.localRotation = Quaternion.identity;
                 RestoreSocket();
@@ -213,11 +219,12 @@ namespace Walogamejam.Player
             visual.localPosition = Vector3.zero;
             visual.rotation = upright * Quaternion.Euler(0f, spinYaw, 0f);
 
+            mavi?.Pose(motionState, combat, pitch);
             if (head != null) head.localRotation = Quaternion.Euler(spinning ? 0f : Mathf.Clamp(pitch, -headPitchLimit, headPitchLimit), 0f, 0f);
 
             // The spin places the sword itself; the owner's weapon stays in first person under the camera, and only its
             // shadow copy is held by the body.
-            bool holding = spawned && !spinning && combat.HeldWeapon != null && rightArm != null && socket != null;
+            bool holding = spawned && !spinning && combat.HeldWeapon != null && (mavi != null || rightArm != null) && socket != null;
             SetShadowWeapon(holding && firstPerson);
             if (!holding)
             {
@@ -225,7 +232,7 @@ namespace Walogamejam.Player
                 return;
             }
             Quaternion aim = upright * Quaternion.Euler(pitch, 0f, 0f);
-            Vector3 hand = AimArm(aim, upright);
+            Vector3 hand = mavi != null ? mavi.Hand : AimArm(aim, upright);
             if (owner)
             {
                 RestoreSocket();
@@ -373,7 +380,17 @@ namespace Walogamejam.Player
             float lowest = float.MaxValue;
             foreach (var r in bodyRenderers)
             {
-                if (r == null || !r.enabled || !r.TryGetComponent<MeshFilter>(out var filter) || filter.sharedMesh == null) continue;
+                if (r == null || !r.enabled) continue;
+                if (r is SkinnedMeshRenderer skin)
+                {
+                    var baked = new Mesh();
+                    skin.BakeMesh(baked);
+                    baked.GetVertices(vertexBuffer);
+                    foreach (var v in vertexBuffer) lowest = Mathf.Min(lowest, skin.transform.TransformPoint(v).y);
+                    Destroy(baked);
+                    continue;
+                }
+                if (!r.TryGetComponent<MeshFilter>(out var filter) || filter.sharedMesh == null) continue;
                 var m = r.transform.localToWorldMatrix;
                 if (filter.sharedMesh.isReadable)
                 {

@@ -8,7 +8,7 @@ using Walogamejam.Player;
 
 namespace Walogamejam.Combat
 {
-    // Archer (CHAR-ARCHER-01 Ishida) with the Shortbow (WPN-SHORTBOW). Arrows are host-simulated projectiles:
+    // Archer (CHAR-ARCHER-01) with the Shortbow (WPN-SHORTBOW). Arrows are host-simulated projectiles:
     // the host steps them with raycasts and applies hits; every peer moves a local, non-networked arrow visual.
     public partial class KnightCombat
     {
