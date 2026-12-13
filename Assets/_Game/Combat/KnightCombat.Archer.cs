@@ -29,8 +29,8 @@ namespace Walogamejam.Combat
         [SerializeField] bool quickShotCooldownAfterEffect;
 
         readonly NetworkVariable<double> quickShotEnd = new();
-        struct Arrow { public int Id, Pierce, Bounces; public Vector3 Origin, Position, Direction; public float Speed, Remaining, Damage; public HashSet<Component> Struck; }
-        class ArrowView { public Transform Body; public Vector3 Position, Direction; public float Speed, Remaining; public double StuckUntil = double.MaxValue; }
+        struct Arrow { public WeaponKind Spell; public int Id, Pierce, Bounces; public Vector3 Origin, Position, Direction; public float Speed, Remaining, Damage; public HashSet<Component> Struck; }
+        class ArrowView { public WeaponKind Spell; public Vector3 TipOffset; public Transform Body; public Vector3 Position, Direction; public float Speed, Remaining; public double StuckUntil = double.MaxValue; }
         readonly List<Arrow> flying = new();
         readonly Dictionary<int, ArrowView> arrowViews = new();
         readonly List<int> finishedViews = new();
@@ -39,6 +39,8 @@ namespace Walogamejam.Combat
         PlayerLook look;
         double bowShot = double.NegativeInfinity;
         Vector3 bowRest;
+        BowVisual activeBow;
+        float bowCycle = .5f;
 
         public bool ArcherHasted => IsArcher && IsSpawned && Now < shieldEnd.Value;
         public bool ArcherSlowed => IsArcher && IsSpawned && shieldEnd.Value > 0 && !ArcherHasted && Now < shieldEnd.Value + hasteSlowSeconds;
@@ -83,6 +85,7 @@ namespace Walogamejam.Combat
                 }
                 return;
             }
+            if (activeBow) activeBow.Pose((float)(Now - bowShot) / bowCycle);
             if (bowGrip != null)
                 bowGrip.localPosition = bowRest - Vector3.forward * (.06f * Mathf.Sin(Mathf.PI * Mathf.Clamp01((float)(Now - bowShot) / .18f)));
             if (!IsOwner) return;
@@ -163,7 +166,7 @@ namespace Walogamejam.Combat
                 Damage = damage * wallet.Factor(AugStat.ArrowDamage),
             };
             flying.Add(arrow);
-            LaunchArrowRpc(arrow.Id, arrow.Origin, arrow.Direction, arrow.Speed, arrow.Remaining, Now, quiet);
+            LaunchArrowRpc(arrow.Id, arrow.Origin, arrow.Direction, arrow.Speed, arrow.Remaining, Now, quiet, ArrowInterval);
         }
 
         void SimulateArrows(float dt)
@@ -189,7 +192,7 @@ namespace Walogamejam.Combat
                         ConfirmHitRpc();
                     }
                     // Barut Ucu: small explosion where the arrow lands (target or ground).
-                    if (wallet.Bonus(AugStat.ArrowBlast) > 0 && fx != null) ArrowBlast(hit.point, arrow.Damage * fx.arrowBlastShare, target as Component, fx);
+                    if (arrow.Spell == WeaponKind.None && wallet.Bonus(AugStat.ArrowBlast) > 0 && fx != null) ArrowBlast(hit.point, arrow.Damage * fx.arrowBlastShare, target as Component, fx);
                     if (target != null)
                     {
                         (arrow.Struck ??= new HashSet<Component>()).Add((Component)target);
@@ -200,16 +203,25 @@ namespace Walogamejam.Combat
                             continue;
                         }
                         // Sekme Teli: turn toward the nearest other enemy.
-                        if (arrow.Bounces > 0 && fx != null && BounceTarget(hit.point, arrow.Struck, fx.arrowBounceRange, out var next))
+                        float reach = arrow.Spell == WeaponKind.Wand ? 8f : fx != null ? fx.arrowBounceRange : 0;
+                        if (arrow.Bounces > 0 && reach > 0 && BounceTarget(hit.point, arrow.Struck, reach, out var next))
                         {
                             arrow.Bounces--;
                             arrow.Direction = (next - hit.point).normalized;
                             arrow.Position = hit.point;
-                            arrow.Remaining = Mathf.Max(arrow.Remaining, fx.arrowBounceRange + 2);
+                            arrow.Remaining = Mathf.Max(arrow.Remaining, reach + 2);
+                            if (arrow.Spell == WeaponKind.Wand) arrow.Damage *= .6f;
                             RedirectArrowRpc(arrow.Id, hit.point, arrow.Direction);
                             redirected = true;
                             break;
                         }
+                    }
+                    if (arrow.Spell == WeaponKind.Staff && health.Value > 0)
+                    {
+                        LiveEnemiesNear(hit.point, 2.4f);
+                        foreach (var enemy in scratchEnemies)
+                            if (enemy && enemy.IsSpawned && arrow.Struck?.Contains(enemy) != true)
+                                DealHit(enemy, arrow.Damage * .4f, Vector3.Distance(arrow.Origin, hit.point));
                     }
                     StopArrowRpc(arrow.Id, hit.point, target != null);
                     stopped = true;
@@ -268,22 +280,25 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.ClientsAndHost)]
         void RedirectArrowRpc(int id, Vector3 from, Vector3 direction)
         {
-            Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.ArrowBounce, from);
             if (!arrowViews.TryGetValue(id, out var view) || view.Body == null) return;
+            if (view.Spell == WeaponKind.Wand) MageVfx.Burst(from, false);
+            else Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.ArrowBounce, from);
+            view.TipOffset = Vector3.zero;
             view.Position = from;
             view.Direction = direction;
-            view.Remaining = Mathf.Max(view.Remaining, (AugmentFx.Get != null ? AugmentFx.Get.arrowBounceRange : 8f) + 2);
+            view.Remaining = Mathf.Max(view.Remaining, (view.Spell == WeaponKind.Wand || AugmentFx.Get == null ? 8f : AugmentFx.Get.arrowBounceRange) + 2);
             view.Body.SetPositionAndRotation(from, Quaternion.LookRotation(direction));
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        void LaunchArrowRpc(int id, Vector3 origin, Vector3 direction, float speed, float range, double started, bool quiet)
+        void LaunchArrowRpc(int id, Vector3 origin, Vector3 direction, float speed, float range, double started, bool quiet, float interval)
         {
             // quiet: extra arrows of one shot / Ok Fırtınası (one sound, no bow recoil, no camera origin snap).
             if (!quiet)
             {
                 Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.ShortbowShot, origin);
                 bowShot = started;
+                bowCycle = interval;
             }
             if (arrowPrefab == null) return;
             // The shooter sees the arrow leave its own camera (the host's copy of it lags a little on clients).
@@ -306,7 +321,8 @@ namespace Walogamejam.Combat
         void StopArrowRpc(int id, Vector3 point, bool hitTarget)
         {
             if (!arrowViews.TryGetValue(id, out var view)) return;
-            if (hitTarget || view.Body == null)
+            if (view.Spell != WeaponKind.None) MageVfx.Burst(point, view.Spell == WeaponKind.Staff);
+            if (view.Spell != WeaponKind.None || hitTarget || view.Body == null)
             {
                 if (view.Body != null) Destroy(view.Body.gameObject);
                 arrowViews.Remove(id);
@@ -329,7 +345,8 @@ namespace Walogamejam.Combat
                 float step = Mathf.Min(view.Speed * dt, view.Remaining);
                 view.Position += view.Direction * step;
                 view.Remaining -= step;
-                view.Body.position = view.Position;
+                view.TipOffset = Vector3.MoveTowards(view.TipOffset, Vector3.zero, dt * 12f);
+                view.Body.position = view.Position + view.TipOffset;
                 if (view.Remaining <= 0) finishedViews.Add(pair.Key);
             }
             foreach (var id in finishedViews)

@@ -15,12 +15,12 @@ namespace Walogamejam.Economy
         [Header("Şeytanın Gözü (temporary balance)")]
         [Tooltip("Price of one deal in the preparation phase after wave 1.")]
         [SerializeField, Min(1)] int gambleBasePrice = 150;
-        [Tooltip("Price growth per wave: price = base x (1 + this)^(wave - 1), rounded. 0.2 = +20% per wave.")]
-        [SerializeField, Min(0)] float gamblePriceGrowth = .2f;
+        [Tooltip("Additional gold per completed wave.")]
+        [SerializeField, Min(0)] int gamblePriceStep = 50;
 
         /// <summary>Price per deal during this preparation phase.</summary>
         public int GamblePrice => GamblePriceFor(CurrentWave);
-        public int GamblePriceFor(int wave) => (int)System.Math.Clamp(System.Math.Round(gambleBasePrice * System.Math.Pow(1d + gamblePriceGrowth, Mathf.Max(0, wave - 1))), 1d, int.MaxValue);
+        public int GamblePriceFor(int wave) => (int)System.Math.Clamp(gambleBasePrice + (long)gamblePriceStep * Mathf.Max(0, wave - 1), 1L, int.MaxValue);
         const int TakenBits = 0, RerolledBits = 3; // gambleState: bit slot (taken), bit 3+slot (rerolled)
 
         NetworkList<int> gamble; // card id per slot; empty when nothing is rolled

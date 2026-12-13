@@ -52,7 +52,15 @@ namespace Walogamejam.Economy
                 if (!BankOpen || BankGold < missing) return false;
                 gold.Value += WaveDirector.Instance.ServerBankWithdraw(missing);
             }
-            return ServerSpendGold(amount);
+            if (!ServerSpendGold(amount)) return false;
+            PurchaseConfirmedRpc();
+            return true;
+        }
+
+        [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
+        void PurchaseConfirmedRpc()
+        {
+            Walogamejam.Audio.AudioManager.Play2D(Walogamejam.Audio.SoundId.ShopBuy);
         }
     }
 }

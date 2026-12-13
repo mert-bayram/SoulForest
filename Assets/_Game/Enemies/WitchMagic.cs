@@ -10,9 +10,9 @@ namespace Walogamejam.Enemies
         LineRenderer landing, falling, halo;
         ParticleSystem sparks;
 
-        static ParticleSystem Motes(Transform parent, float size, float life, float rate, float radius, float speed)
+        internal static ParticleSystem Motes(Transform parent, float size, float life, float rate, float radius, float speed, Color? low = null, Color? high = null)
         {
-            var go = new GameObject("Violet sparks");
+            var go = new GameObject("Magic sparks");
             go.transform.SetParent(parent, false);
             var ps = go.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -21,7 +21,7 @@ namespace Walogamejam.Enemies
             main.startLifetime = life;
             main.startSize = new ParticleSystem.MinMaxCurve(size * .35f, size);
             main.startSpeed = speed;
-            main.startColor = new ParticleSystem.MinMaxGradient(Purple, Lilac);
+            main.startColor = new ParticleSystem.MinMaxGradient(low ?? Purple, high ?? Lilac);
             main.maxParticles = 160;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Sphere;
@@ -36,17 +36,19 @@ namespace Walogamejam.Enemies
             return ps;
         }
 
-        internal static void Ignite(Transform shot)
+        internal static void Ignite(Transform shot, bool crimson = false)
         {
-            Motes(shot, .86f, .23f, 68, .11f, .55f);
-            Motes(shot, .21f, .43f, 85, .19f, 1.45f);
+            var outer = crimson ? new Color(1, .013f, .004f) : Purple;
+            var core = crimson ? new Color(1, .22f, .025f) : Lilac;
+            Motes(shot, .86f, .23f, 68, .11f, .55f, outer, core);
+            Motes(shot, .21f, .43f, 85, .19f, 1.45f, outer, core);
             var trail = shot.gameObject.AddComponent<TrailRenderer>();
             trail.sharedMaterial = Resources.Load<Material>("Witch/Arcane");
             trail.time = .24f;
             trail.startWidth = .34f;
             trail.endWidth = 0;
-            trail.startColor = Purple;
-            trail.endColor = new Color(.28f, 0, .8f, 0);
+            trail.startColor = outer;
+            trail.endColor = crimson ? new Color(.7f, 0, 0, 0) : new Color(.28f, 0, .8f, 0);
         }
 
         internal static WitchMagic CreateRing(Vector3 center, float radius)

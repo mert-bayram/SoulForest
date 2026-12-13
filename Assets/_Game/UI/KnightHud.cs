@@ -360,6 +360,7 @@ namespace Walogamejam.UI
                 WeaponKind.Katana => "DALGA",
                 WeaponKind.Broadsword or WeaponKind.HeavyBlade => "DÖNÜŞ",
                 WeaponKind.Shortbow or WeaponKind.Longbow or WeaponKind.Swiftbow => "SERİ",
+                WeaponKind.Wand => "YILDIZ",
                 _ => "MANA",
             };
 

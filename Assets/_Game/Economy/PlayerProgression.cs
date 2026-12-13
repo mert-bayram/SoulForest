@@ -68,6 +68,7 @@ namespace Walogamejam.Economy
             }
             if (IsOwner)
             {
+                LevelUpUntil = -1f;
                 Local = this;
                 shownLevel = Level;
                 ReportPrestigeRpc(PersistentProgress.Rank(PrestigeUpgrade.GoldGain),

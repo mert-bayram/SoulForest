@@ -11,7 +11,7 @@ Bu dosya GAME_DESIGN.md'nin içerik ekidir; onaylı değerleri ve boş yer tutuc
 | CHAR-MAGE-01 / Character Ability 7 | Verilen tüm hasar +%50 | Tüm mana bedelleri +%30 | Etki 8 sn, cooldown 12 sn; başlangıcı açık |
 | WPN-BROADSWORD / Weapon Ability 1 | İki elle kılıç kaldırıp yere vurma; darbe alanında basit düşmanları tek vuruşta öldürecek hasar | Vuruştan sonra 1 sn hareket ve dash kullanılamaz | Cooldown 5 sn; alan/hasar ve vuruş zamanlaması açık |
 | WPN-SHORTBOW / Weapon Ability 5 | Projectile speed çok artar, oklar mermi gibi neredeyse anında ulaşır; hitscan kararı değildir | Ok menzili %50 azalır; hasar azaltımı yok | Etki 4 sn, cooldown 4 sn; başlangıcı açık |
-| WPN-WAND / Weapon Ability 9 | Mana anında tamamen dolar | Kullanım sırasında 1 sn hareket edilemez; hasar azaltımı yok | Kullanım kilidi 1 sn, cooldown 10 sn; genel başlangıç kuralı açık |
+| WPN-WAND / Weapon Ability 9 | Takımyıldız manayı doldurur ve 25 m içindeki hedeflere sırayla üç yıldız atar | Kullanım sırasında 1 sn hareket edilemez; hasar azaltımı yok | Kullanım kilidi 1 sn, cooldown 10 sn; genel başlangıç kuralı açık |
 
 Q ve E mana tüketir; normal saldırı ücretsizdir. Mana bedelleri ve Wand E'nin sıfır manada kullanılabilirliği ayrıca netleştirilecek. Knight kalkanları görsel simgedir; 3 tüketilebilir kalkan yükü tanımlanmadı. Mage Q, turret'in kendi statlarını kullanma kararını sessizce değiştirmez.
 
@@ -41,9 +41,9 @@ Başlangıç karakterleri class'ın ilk karakteridir. Aşağıdaki eşleme içer
 | WPN-LONGBOW | Archer Longbow | Weapon Ability 4: TBD | 5 sn yer tutucu | Weapon Passive 4: TBD |
 | WPN-SHORTBOW | Archer Shortbow | Weapon Ability 5; hız/menzil | 4 sn | Weapon Passive 5: TBD |
 | WPN-CROSSBOW | Archer Crossbow | Weapon Ability 6: TBD | 5 sn yer tutucu | Weapon Passive 6: TBD |
-| WPN-STAFF | Mage Asa (Weapons/Models/firire_asa.fbx, `WeaponKind.Staff`) | Şimdilik Starwand ile aynı: normal saldırı Starwand ışını, E mana dolumu (Weapon Ability 7 TBD) | 10 sn (Starwand E) | Weapon Passive 7: TBD · yan etki (+/−) TBD |
+| WPN-STAFF | Mage Asa (Weapons/Models/firire_asa.fbx, `WeaponKind.Staff`) | Kızıl ateş topu 0,16 sn yüklenir, 32 m/sn hızla gider, 29 temel hasar ve 2,4 m çevrede diğer düşmanlara %40 hasar verir. E mana dolumu | 10 sn (Starwand E) | Weapon Passive 7: TBD · yan etki (+/−) TBD |
 | WPN-BOOK | Mage Stargrimoire (Weapons/Models/stargrimore.fbx — weaponbundle'da kitap mesh'i yok, `WeaponKind.Grimoire`) | Normal saldırı: nişan noktasına gökten yıldız düşer (menzil 30, 0,6 sn düşüş, 3 m yarıçap, 45 × strength alan hasarı, 1,5 sn aralık; değerler Player prefab'ında). Kitap saldırıda açılır, son saldırıdan `bookOpenSeconds` (3 sn, Inspector) sonra kapanır. Her saldırı süreyi yeniler. Kapalıyken aylar görünür, açıkken her saldırıda kitap hafifçe yükselir. E şimdilik Starwand mana dolumu (Weapon Ability 8 TBD) | 10 sn (Starwand E) | Weapon Passive 8: TBD · yan etki (+/−) TBD |
-| WPN-WAND | Mage Starwand / Değnek (model 2026-12-12: `weaponbundle/Starwand.prefab`, 1,0 m, tutuş ×1; eski `starwand.fbx` kullanılmıyor) | Weapon Ability 9; mana dolumu/hareket kilidi | 10 sn | Weapon Passive 9: TBD |
+| WPN-WAND | Mage Starwand / Değnek (model 2026-12-12: `weaponbundle/Starwand.prefab`, 1,0 m, tutuş ×1; eski `starwand.fbx` kullanılmıyor) | Normal saldırı 49 m/sn hızla 20 temel hasar verir ve 8 m içindeki ikinci düşmana %60 hasarla seker. E Takımyıldız, üç atış, mana dolumu ve 1 sn hareket kilidi | 10 sn | Weapon Passive 9: TBD |
 
 Ekip kararı (2026-12-12): ekip modellerinin ölçeği değiştirilmez; FBX import scale ve modelin kendi düğüm ölçeği olduğu gibi kullanılır. Model dosyasına ve model düğümüne ölçek verilmez; gereken boyut elde/pickup tutuş objesinde ayarlanır (weaponbundle ile: Doublesword tutuşu ×0,7509 = 1,5 m, Katana tutuşu ×0,6977 = 0,94 m; Starwand, Stargrimoire, Asa birinci şahıs tutuş ölçekleri sırasıyla 0,90 / 0,55 / 0,815). İstisna: düşen yıldız efekti `FallingStar.prefab` içinde starefect 700 ölçekli (eklendiği `e0bbcc4`’ten beri; karar bekliyor).
 
@@ -65,7 +65,7 @@ Yükseltme (her silah, Sv.1 → Sv.5): 350 / 550 / 800 / 1100 altın. Seviye ba�
 
 ## Eklentiler (Şeytanın Gözü havuzu)
 
-Bütün eklentiler tek havuzdadır: dükkânın Şeytanın Gözü sekmesinde şansla düşer (nadirlik yok; makaraları döndürmek dalga başına bir kez ücretlidir: 150 altın, her dalga +%20; kart almak ve slot yenilemek bedava; ayrıntı GAME_DESIGN “Hazırlık, dükkân, Şeytanın Gözü, banka”). Çekiliş sınıf filtresine uyar; sahip olunan tek kopyalık kart (Hava Adımı, Sessiz Yemin) yeniden düşmez. Diğer etkiler maç boyunca birikir. Kayıtlar koddaki sırayla `AugmentCatalog.Cards` ID'leridir: AUG-BASE-01..30 = ID 0–29, AUG-BASE-31 (Hava Adımı) = ID 30, AUG-SIDE = ID 31–63, AUG-AUTO = ID 64–72, AUG-ITEM = ID 73–75. Kodeks ve dükkân kartları kategoriye göre gösterilir (Saldırı / Savunma / Yetenek / Ekonomi; ilk artının ikonundan). Mana ile ilgili statlar (azami mana, mana %, mana yenilenmesi, mana yakma, Kan Büyüsü) mana ikonunu (`Art/UI/mana.png`, `EffectKind.Mana`) kullanır ve Yetenek grubunda sayılır. Sayılar ilk oyun testi içindir. Yetenek hızı pozitifken bekleme süresi kısalır. Yakınlık hedef gövdesinin oyuncuya en yakın noktasına göre hesaplanır.
+Bütün eklentiler tek havuzdadır: dükkânın Şeytanın Gözü sekmesinde şansla düşer (nadirlik yok; her anlaşma 150 + 50 × (dalga − 1) altın, yeterli altınla tekrar alınabilir, üç tekliften biri seçilir ve her teklif bir kez ücretsiz yenilenebilir; ayrıntı GAME_DESIGN “Hazırlık, dükkân, Şeytanın Gözü, banka”). Çekiliş sınıf filtresine uyar; sahip olunan tek kopyalık kart (Hava Adımı, Sessiz Yemin) yeniden düşmez. Diğer etkiler maç boyunca birikir. Kayıtlar koddaki sırayla `AugmentCatalog.Cards` ID'leridir: AUG-BASE-01..30 = ID 0–29, AUG-BASE-31 (Hava Adımı) = ID 30, AUG-SIDE = ID 31–63, AUG-AUTO = ID 64–72, AUG-ITEM = ID 73–75. Kodeks ve dükkân kartları kategoriye göre gösterilir (Saldırı / Savunma / Yetenek / Ekonomi; ilk artının ikonundan). Mana ile ilgili statlar (azami mana, mana %, mana yenilenmesi, mana yakma, Kan Büyüsü) mana ikonunu (`Art/UI/mana.png`, `EffectKind.Mana`) kullanır ve Yetenek grubunda sayılır. Sayılar ilk oyun testi içindir. Yetenek hızı pozitifken bekleme süresi kısalır. Yakınlık hedef gövdesinin oyuncuya en yakın noktasına göre hesaplanır.
 
 İlham alınan eklenti listeleri. [Arena](https://wiki.leagueoflegends.com/en-us/Arena/Augments) · [ARAM Mayhem](https://arammayhem.com/augments/)
 
@@ -138,7 +138,7 @@ Kayıt sırası koddaki kart sırasıdır (`AugmentCatalog.Cards`, ID 31–63; m
 | AUG-SIDE-27 | Sessiz Yemin | Hepsi | +%200 normal saldırı hasarı | Q ve E kullanılamaz (tek kopya) |
 | AUG-SIDE-28 | Dev Kesici | Knight | +%50 yakın dövüş silah boyutu (görsel + vuruş menzili) | −%20 saldırı hızı |
 | AUG-SIDE-29 | Mezar Soyucu | Hepsi | +%50 nadir silah düşme şansı (kendi öldürdüğün normal düşmanlardan, kendi sınıfının silahı) | −%10 altın ve −%10 XP kazancı |
-| AUG-SIDE-30 | Lanetli Hazine | Hepsi | +2000 altın (anlık) | Sonraki dalgada normal düşman sayısı 2 katı [T] |
+| AUG-SIDE-30 | Lanetli Hazine | Hepsi | +2000 altın (anlık) | Sonraki boss olmayan dalgada normal düşman sayısı 2 katı [T] |
 | AUG-SIDE-31 | Tavşan Ayağı | Hepsi | +3 dash hakkı | +%10 ıskalama ("ISKA") |
 | AUG-SIDE-32 | Sis Pelerini | Hepsi | +%30 kaçınma ("KAÇINDI", gelen hasar yok) | +%10 ıskalama |
 | AUG-SIDE-33 | Ruh Değişimi | Hepsi | Bütün bağlı oyunculara +750 altın (anlık) | Dalga sırasında 25–40 sn'de bir rastgele ayakta takım arkadaşıyla yer değiştirme; solo: −%15 altın kazancı |
@@ -175,7 +175,7 @@ Eski Eşyalar sekmesinin itemleri artık ayrı satın alınmaz; Şeytanın Göz�
 
 ## Düşmanlar (2026-12-13; değerler prefab/WaveDirector Inspector'ında, geçici)
 
-Kodeks “Düşmanlar” sekmesi `EnemyCatalog.Enemies` listesini ve ilk göründükleri dalgayı gösterir (ilk dalgaları EnemyTests sahneyle karşılaştırır). Taban hızlar dalga başına ×1,04 artar; tavan oyuncu taban koşusunun %95'i (8,55 m/sn). Normal düşman sayısı 6 × 1,15^(dalga−1) × oyuncu çarpanı.
+Kodeks “Düşmanlar” sekmesi `EnemyCatalog.Enemies` listesini ve ilk göründükleri dalgayı gösterir (ilk dalgaları EnemyTests sahneyle karşılaştırır). Taban hızlar dalga başına ×1,04 artar; tavan oyuncu taban koşusunun %95'i (8,55 m/sn). Normal düşman sayısı 6 × min(6, 1 + 0,15 × (dalga−1)) × oyuncu çarpanı.
 
 | ID | Ad | İlk dalga / sıklık | Can | Hasar | XP | Taban hız | Davranış (özet) |
 |---|---|---|---|---|---|---|---|

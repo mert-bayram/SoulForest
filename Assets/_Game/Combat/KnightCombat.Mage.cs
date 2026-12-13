@@ -7,19 +7,17 @@ namespace Walogamejam.Combat
 {
     public partial class KnightCombat
     {
-        [Header("Starwand prototype")]
+        [Header("Mage projectiles")]
         [SerializeField] Transform wandGrip;
-        [Tooltip("Other Mage weapons: Stargrimoire (star fall) and Asa (Starwand bolt for now). Tip = where the bolt starts.")]
+        [Tooltip("Stargrimoire and fire staff grips.")]
         [SerializeField] Transform grimoireGrip, staffGrip, staffTip;
         [Tooltip("Knight held weapon visuals under the BroadswordMotion grip: starter Doublesword and shop Katana.")]
         [SerializeField] GameObject doubleswordVisual;
         [SerializeField] GameObject katanaVisual;
-        [SerializeField] Material boltMaterial;
         [SerializeField, Min(1)] float boltDamage = 20, boltRange = 45;
         readonly NetworkVariable<CharacterClass> character = new();
-        LineRenderer bolt;
         Camera aimCamera;
-        double flashUntil, castStarted = double.NegativeInfinity;
+        double castStarted = double.NegativeInfinity;
         Quaternion wandRest, staffRest;
 
         // The Mage weapon in hand (Starwand, Stargrimoire or Asa grip).
@@ -34,8 +32,13 @@ namespace Walogamejam.Combat
             WeaponKind.Staff => staffRest,
             _ => wandRest,
         };
-        Vector3 BoltOrigin => weapon.Value == WeaponKind.Staff && staffTip != null ? staffTip.position
-            : MageGrip != null ? MageGrip.TransformPoint(Vector3.up * .95f) : aimCamera.transform.position;
+        const float FireDelay = .16f;
+        double fireAt, salvoAt;
+        int salvoLeft;
+        GameObject chargeFx;
+        Vector3 SpellTip(WeaponKind kind) => kind == WeaponKind.Staff
+            ? staffTip.position
+            : wandGrip.TransformPoint(new Vector3(0, .82f, 0));
         bool refilling;
 
         void UpdateWandPose()
@@ -46,12 +49,14 @@ namespace Walogamejam.Combat
             float angle = refilling
                 ? 28f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t))
                 : -14f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / .24f));
+            if (!refilling && Weapon == WeaponKind.Staff)
+                angle = chargeFx ? 5f * Mathf.Clamp01(t / FireDelay) : 11f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / .24f));
             if (Weapon != WeaponKind.Grimoire)
                 grip.localRotation = Quaternion.Euler(angle, 0, 0) * MageRest;
-            if (bolt != null && bolt.enabled)
+            if (chargeFx)
             {
-                bolt.SetPosition(0, BoltOrigin);
-                if (Now >= flashUntil) bolt.enabled = false;
+                if (IsDown || Weapon != WeaponKind.Staff || t >= FireDelay) Destroy(chargeFx);
+                else chargeFx.transform.position = SpellTip(WeaponKind.Staff);
             }
         }
         public CharacterClass Character => character.Value;
@@ -93,6 +98,7 @@ namespace Walogamejam.Combat
         {
             character.OnValueChanged -= LoadoutChanged;
             soulExpiries.Clear();
+            CancelCasting();
             ReleaseArcher();
             ReleaseWeapon();
             ReleaseAutoAbilities();
@@ -101,6 +107,7 @@ namespace Walogamejam.Combat
 
         void LoadoutChanged(CharacterClass previous, CharacterClass selected)
         {
+            CancelCasting();
             bool holdsDoublesword = Holds(selected, WeaponKind.Broadsword) || Holds(selected, WeaponKind.HeavyBlade);
             bool holdsKatana = Holds(selected, WeaponKind.Katana);
             if (sword != null) sword.gameObject.SetActive(holdsDoublesword || holdsKatana);
@@ -121,7 +128,8 @@ namespace Walogamejam.Combat
             if (bowGrip != null)
             {
                 bowGrip.gameObject.SetActive(selected == CharacterClass.Archer && HasWeapon);
-                bowGrip.localScale = Vector3.one * (Weapon == WeaponKind.Longbow ? 1.3f : Weapon == WeaponKind.Swiftbow ? .83f : 1f);
+                activeBow = bowGrip.gameObject.activeSelf ? BowVisual.Select(bowGrip, Weapon) : null;
+                bowShot = double.NegativeInfinity;
             }
         }
 
@@ -143,40 +151,90 @@ namespace Walogamejam.Combat
                 mana.Value = MaxMana;
                 lockEnd.Value = Now + 1;
                 slamReady.Value = Now + Cooldown(10, AugStat.EHaste);
+                if (Weapon == WeaponKind.Wand)
+                {
+                    salvoLeft = 3;
+                    salvoAt = Now + .25;
+                }
                 WandRefillRpc(Now);
                 return;
             }
             if (weapon.Value == WeaponKind.Grimoire) { CastStar(); return; }
 
-            swingReady = Now + AttackInterval;
+            if (Weapon == WeaponKind.Staff)
+            {
+                swingReady = Now + AttackInterval * 1.3f;
+                fireAt = Now + FireDelay;
+                ChargeStaffRpc(Now);
+            }
+            else
+            {
+                swingReady = Now + AttackInterval;
+                LaunchSpell(false);
+            }
+        }
+
+        void CancelCasting()
+        {
+            fireAt = 0;
+            salvoLeft = 0;
+            if (chargeFx) Destroy(chargeFx);
+        }
+
+        // Host only. Resolve aim on release so a moving player can track the target during wind-up.
+        void TickSpells()
+        {
+            if (fireAt == 0 && salvoLeft == 0) return;
+            if (IsDown || !IsMage) { CancelCasting(); return; }
+            if (fireAt > 0 && Now >= fireAt)
+            {
+                fireAt = 0;
+                if (Weapon == WeaponKind.Staff) LaunchSpell(false);
+            }
+            while (salvoLeft > 0 && Now >= salvoAt)
+            {
+                salvoLeft--;
+                salvoAt += .26;
+                if (Weapon == WeaponKind.Wand) LaunchSpell(true);
+            }
+        }
+
+        void LaunchSpell(bool salvo)
+        {
+            bool fire = Weapon == WeaponKind.Staff;
             var origin = aimCamera.transform.position;
             var direction = aimCamera.transform.forward;
             float range = boltRange * AugScale(AugStat.Range);
-            var end = origin + direction * range;
-            float damage = boltDamage * strengthMultiplier * WeaponAttackFactor * (Empowered ? 1.5f : 1f);
-            // Nearest first; Diken Ucu lets the bolt pass through extra targets (scenery always stops it).
-            var hits = Physics.RaycastAll(origin, direction, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-            int pierce = Mathf.Max(0, wallet.Bonus(AugStat.Pierce));
-            var struck = new System.Collections.Generic.HashSet<Component>();
-            bool connected = false;
-            foreach (var hit in hits)
+            if (salvo)
             {
-                if (hit.transform.IsChildOf(transform)) continue;
-                var target = hit.collider.GetComponentInParent<IKnightDamageTarget>();
-                var ally = hit.collider.GetComponentInParent<KnightCombat>();
-                end = hit.point;
-                if (target == null) break;
-                if (!struck.Add((Component)target)) continue;
-                if (ally == null || CanHitAlly(ally))
-                {
-                    DealHit(target, damage, hit.distance);
-                    connected = true;
-                }
-                if (pierce-- <= 0) break;
+                LiveEnemiesNear(origin, Mathf.Min(25, range));
+                scratchEnemies.Sort((a,b) => (a.transform.position-origin).sqrMagnitude.CompareTo((b.transform.position-origin).sqrMagnitude));
+                if (scratchEnemies.Count > 0)
+                    direction = (scratchEnemies[(2-salvoLeft) % scratchEnemies.Count].transform.position - origin).normalized;
+                else direction = Quaternion.AngleAxis((1-salvoLeft)*10, Vector3.up) * direction;
             }
-            if (connected) ConfirmHitRpc();
-            ShowBoltRpc(end, Now);
+            var shot = new Arrow
+            {
+                Id = nextArrowId++, Spell = Weapon, Position = origin, Origin = origin,
+                Direction = direction, Remaining = range,
+                Speed = (fire ? 32f : 49f) * wallet.Factor(AugStat.ProjectileSpeed),
+                Pierce = Mathf.Max(0, wallet.Bonus(AugStat.Pierce)),
+                Bounces = fire || salvo ? 0 : 1,
+                Damage = boltDamage * (fire ? 1.45f : 1f) * (Empowered ? 1.5f : 1f)
+                    * (salvo ? abilityMultiplier * WeaponAbilityFactor : strengthMultiplier * WeaponAttackFactor)
+            };
+            flying.Add(shot);
+            LaunchSpellRpc(shot.Id, shot.Spell, origin, direction, shot.Speed, range, Now, salvo);
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        void ChargeStaffRpc(double started)
+        {
+            castStarted = started;
+            refilling = false;
+            if (chargeFx) Destroy(chargeFx);
+            if (staffGrip && Now < started + FireDelay)
+                chargeFx = MageVfx.Gather(SpellTip(WeaponKind.Staff), FireDelay);
         }
 
         [Rpc(SendTo.ClientsAndHost)]
@@ -184,30 +242,26 @@ namespace Walogamejam.Combat
         {
             castStarted = started;
             refilling = true;
+            if (Weapon == WeaponKind.Wand && wandGrip) MageVfx.Constellation(wandGrip);
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        void ShowBoltRpc(Vector3 end, double started)
+        void LaunchSpellRpc(int id, WeaponKind kind, Vector3 origin, Vector3 direction, float speed, float range, double started, bool salvo)
         {
-            Walogamejam.Audio.AudioManager.Play(Weapon == WeaponKind.Staff ? Walogamejam.Audio.SoundId.StaffBolt : Walogamejam.Audio.SoundId.StarwandBolt,
-                transform.position + Vector3.up * 1.2f);
-            if (MageGrip == null) return;
-            castStarted = started;
-            refilling = false;
-            if (bolt == null)
+            bool fire = kind == WeaponKind.Staff;
+            if (fire && chargeFx) { Destroy(chargeFx); chargeFx = null; }
+            if (!salvo) { castStarted = started; refilling = false; }
+            Walogamejam.Audio.AudioManager.Play(fire ? Walogamejam.Audio.SoundId.StaffBolt : Walogamejam.Audio.SoundId.StarwandBolt, origin);
+            float travelled = Mathf.Min(range, speed * Mathf.Max(0, (float)(Now - started)));
+            var tip = Weapon == kind && MageGrip ? SpellTip(kind) : origin;
+            var offset = Vector3.ClampMagnitude(tip-origin, 1.8f) * (1 - Mathf.Clamp01(travelled/4));
+            var position = origin + direction * travelled;
+            arrowViews[id] = new ArrowView
             {
-                var effect = new GameObject("Wand bolt");
-                effect.transform.SetParent(transform, false); // not under a grip: any Mage weapon may fire it
-                bolt = effect.AddComponent<LineRenderer>();
-                bolt.sharedMaterial = boltMaterial;
-                bolt.startWidth = .038f;
-                bolt.endWidth = .012f;
-                bolt.positionCount = 2;
-            }
-            bolt.SetPosition(0, BoltOrigin);
-            bolt.SetPosition(1, end);
-            bolt.enabled = true;
-            flashUntil = Now + .10;
+                Spell = kind, Position = position, Direction = direction, TipOffset = offset,
+                Body = MageVfx.Projectile(position + offset, direction, fire),
+                Speed = speed, Remaining = range - travelled
+            };
         }
     }
 }

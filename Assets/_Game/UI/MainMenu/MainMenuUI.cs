@@ -19,9 +19,10 @@ namespace Walogamejam.UI
         SettingsPage settings;
         CodexPage codex;
         string progressReturn = "play";
+        string settingsReturn = "home";
         bool rebindLastFrame;
         const string SoloPickKey = "menu.soloPick";
-        static readonly string[] Pages = { "home", "play", "multi", "create", "find", "lobby", "keys", "progress", "codex" };
+        static readonly string[] Pages = { "home", "menu", "play", "multi", "create", "find", "lobby", "keys", "progress", "codex" };
         public VisualElement Root { get; private set; }
         GameSession Session => GameSession.Instance;
         T Get<T>(string name) where T : VisualElement => Root.Q<T>(name);
@@ -46,7 +47,8 @@ namespace Walogamejam.UI
             var nick = Get<TextField>("nickname");
             nick.SetValueWithoutNotify(PlayerProfile.Nickname);
             nick.RegisterValueChangedCallback(e => PlayerProfile.Nickname = e.newValue);
-            Btn("play-page").clicked += () => { if (HasName()) Show("play"); };
+            Btn("play-page").clicked += () => { if (HasName()) Show("menu"); };
+            Btn("game-modes").clicked += () => Show("play");
             Btn("multi-page").clicked += () => Show("multi");
             Btn("solo-pick").clicked += () => { PlayerPrefs.SetInt(SoloPickKey, (SoloPick + 1) % GameSession.Picks.Length); ShowSoloPick(); };
             Btn("create-page").clicked += () => { if (HasName()) { Show("create"); RefreshRegions(); } };
@@ -57,11 +59,18 @@ namespace Walogamejam.UI
             });
             Btn("find-page").clicked += () => { if (HasName()) { Show("find"); RefreshRooms(); } };
             Btn("back").clicked += GoBack;
+            Btn("menu-back").clicked += GoBack;
             Btn("progress-page").clicked += () => ShowProgress("play");
             Btn("lobby-progress").clicked += () => ShowProgress("lobby");
             keys = new KeyBindingsPage(Get<VisualElement>("bindings"), Status);
             settings = new SettingsPage(Get<VisualElement>("settings"));
-            Btn("keys-page").clicked += () => { Show("keys"); settings.Build(); keys.Build(); };
+            Btn("keys-page").clicked += () =>
+            {
+                settingsReturn = page;
+                Show("keys");
+                settings.Build();
+                keys.Build();
+            };
             codex = new CodexPage(root);
             Btn("codex-page").clicked += () => { Show("codex"); codex.Build(); };
             UISounds.Attach(root);
@@ -94,12 +103,21 @@ namespace Walogamejam.UI
             page = next;
             foreach (var name in Pages)
                 Get<VisualElement>(name).style.display = name == page ? DisplayStyle.Flex : DisplayStyle.None;
-            Btn("back").style.display = Parent(page) != null ? DisplayStyle.Flex : DisplayStyle.None;
-            Root.Q<ScrollView>(className: "main-menu__panel").EnableInClassList("main-menu__panel--wide", page == "codex");
-            Get<Label>("title").text = page switch
+            bool landing = page == "home" || page == "menu";
+            Btn("back").style.display = !landing && Parent(page) != null ? DisplayStyle.Flex : DisplayStyle.None;
+            Btn("keys-page").style.display = landing ? DisplayStyle.Flex : DisplayStyle.None;
+            Get<VisualElement>("menu-column").EnableInClassList("main-menu__column--landing", landing);
+            Get<Label>("wordmark").style.display = landing ? DisplayStyle.Flex : DisplayStyle.None;
+            var scroll = Get<ScrollView>("menu-panel");
+            scroll.EnableInClassList("main-menu__panel--landing", landing);
+            scroll.EnableInClassList("main-menu__panel--wide", page == "codex");
+            scroll.scrollOffset = Vector2.zero;
+            var title = Get<Label>("title");
+            title.style.display = landing ? DisplayStyle.None : DisplayStyle.Flex;
+            title.text = page switch
             {
                 "play" => "Oyna", "multi" => "Çok oyunculu", "create" => "Maç oluştur", "find" => "Maça gir", "keys" => "Ayarlar",
-                "codex" => "Kodeks", "progress" => "Kalıcı gelişim", "lobby" => "Lobi", _ => "Walogamejam",
+                "codex" => "Kodeks", "progress" => "Kalıcı gelişim", "lobby" => "Lobi", _ => "",
             };
             if (page == "play") ShowSoloPick();
             rosterKey = null;
@@ -107,10 +125,12 @@ namespace Walogamejam.UI
             MenuSkin.Apply(Root);
         }
 
-        // Back button and ESC: Oyna → ana ekran, Çok oyunculu → Oyna, Maç oluştur / Maça gir → Çok oyunculu. The lobby has none.
+        // The back buttons and Escape share the same return path.
         string Parent(string p) => p switch
         {
-            "play" or "keys" or "codex" => "home",
+            "menu" => "home",
+            "play" or "codex" => "menu",
+            "keys" => settingsReturn,
             "multi" => "play",
             "create" or "find" => "multi",
             "progress" => progressReturn,

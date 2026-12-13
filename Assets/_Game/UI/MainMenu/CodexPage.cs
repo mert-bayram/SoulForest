@@ -51,7 +51,6 @@ namespace Walogamejam.UI
                 case 2: BuildAugments(); break;
                 default: BuildEnemies(); break;
             }
-            MenuSkin.Apply(tabs); // the selected tab gets the gold plate
             var scroll = content.GetFirstAncestorOfType<ScrollView>();
             if (scroll != null) scroll.scrollOffset = Vector2.zero;
         }
@@ -91,7 +90,7 @@ namespace Walogamejam.UI
 
         void BuildAugments()
         {
-            Note($"Eklentiler dükkânın Şeytanın Gözü sekmesinde bedava düşer: her biri bir artı ({ShopSkin.EffectRich("yeşil", false)}) ve bir eksi ({ShopSkin.EffectRich("kırmızı", true)}) çiftidir. [T] işaretli etkiler bütün takımın dalgasını etkiler.");
+            Note($"Şeytanın Gözü için altın öde, üç tekliften birini seç. Her teklifi bir kez ücretsiz yenileyebilirsin. Her anlaşma bir artı ({ShopSkin.EffectRich("yeşil", false)}) ve bir eksi ({ShopSkin.EffectRich("kırmızı", true)}) çiftidir. [T] işaretli etkiler bütün takımın dalgasını etkiler.");
             foreach (var group in ShopSkin.Groups)
             {
                 int count = 0;

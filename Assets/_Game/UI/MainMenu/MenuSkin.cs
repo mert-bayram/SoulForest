@@ -3,78 +3,69 @@ using UnityEngine.UIElements;
 
 namespace Walogamejam.UI
 {
-    /// <summary>
-    /// Main menu look from the team's drawings (ShopArt): the panel is the graveyard.png tombstone, every button a stone slab
-    /// (namestone1.png, namestone2.png on hover) and the primary / selected button the gold plate (goldname.png).
-    /// The PNGs have wide transparent margins, so each is cropped to its alpha bounds (ShopSkin UVs) and 9-sliced.
-    /// Buttons made later by code (lobby, Kalıcı gelişim, Ayarlar, Kodeks) are skinned by a short repeating pass.
-    /// </summary>
     internal static class MenuSkin
     {
-        const string StoneClass = "stone-button";
-        static Sprite panel, stone, stoneHover, gold;
-        static Button hovered;
+        static Sprite panel, stone, stoneHover, nameplate, slicedStone, slicedHover;
         static readonly Color Idle = new(.93f, .93f, .93f, 1f);
-        static readonly TextShadow Shadow = new() { offset = new Vector2(1.5f, 1.5f), blurRadius = 2f, color = new Color(0f, 0f, 0f, .95f) };
-
-        static bool Load()
-        {
-            if (stone != null) return true;
-            var art = ShopArt.Get;
-            if (art == null || art.stoneButton == null) return false;
-            // Borders as a share of the cropped drawing: tombstone frame and arched top; slab and plate outlines.
-            panel = ShopSkin.SlicedSprite(art.menuPanel, ShopSkin.MenuPanelUV, .12f, .12f, .17f, .14f);
-            stone = ShopSkin.SlicedSprite(art.stoneButton, ShopSkin.StoneUV, .08f, .08f, .25f, .3f);
-            stoneHover = ShopSkin.SlicedSprite(art.stoneButtonHover, ShopSkin.StoneHoverUV, .08f, .08f, .25f, .3f) ?? stone;
-            gold = ShopSkin.SlicedSprite(art.goldButton, ShopSkin.GoldNameUV, .1f, .1f, .25f, .3f) ?? stone;
-            return true;
-        }
 
         public static void Init(VisualElement root)
         {
-            if (!Load()) return;
-            var scroll = root.Q<ScrollView>(className: "main-menu__panel");
-            if (scroll != null && panel != null)
+            var art = ShopArt.Get;
+            if (art == null) return;
+
+            panel ??= ShopSkin.SlicedSprite(art.menuPanel, ShopSkin.MenuPanelUV, .12f, .12f, .17f, .14f);
+            stone ??= ShopSkin.Cropped(art.stoneButton, ShopSkin.StoneUV);
+            stoneHover ??= ShopSkin.Cropped(art.stoneButtonHover, ShopSkin.StoneHoverUV);
+            nameplate ??= ShopSkin.Cropped(art.goldButton, ShopSkin.GoldNameUV);
+            slicedStone ??= ShopSkin.SlicedSprite(art.stoneButton, ShopSkin.StoneUV, .08f, .08f, .25f, .3f);
+            slicedHover ??= ShopSkin.SlicedSprite(art.stoneButtonHover, ShopSkin.StoneHoverUV, .08f, .08f, .25f, .3f);
+
+            var scroll = root.Q<ScrollView>("menu-panel");
+            if (panel != null)
             {
                 scroll.style.backgroundImage = new StyleBackground(panel);
                 scroll.AddToClassList("main-menu__panel--stone");
             }
+
+            if (nameplate != null)
+            {
+                var nickname = root.Q<TextField>("nickname");
+                nickname.style.backgroundImage = new StyleBackground(nameplate);
+                nickname.AddToClassList("main-menu__nameplate--art");
+            }
+
             Apply(root);
             root.schedule.Execute(() => Apply(root)).Every(200);
         }
 
-        /// <summary>Skins every button under scope (idempotent; call after building buttons to avoid a frame of the old look).</summary>
         public static void Apply(VisualElement scope)
         {
-            if (scope == null || !Load()) return;
+            if (stone == null) return;
             scope.Query<Button>().ForEach(Skin);
         }
 
-        static void Skin(Button b)
+        static void Skin(Button button)
         {
-            if (!b.ClassListContains(StoneClass))
+            if (button.name == "keys-page") return;
+            bool landing = button.ClassListContains("menu-slab");
+            string skinClass = landing ? "menu-slab--art" : "stone-button";
+            if (button.ClassListContains(skinClass)) return;
+            var normal = new StyleBackground(landing ? stone : slicedStone);
+            var hoverArt = landing ? stoneHover : slicedHover;
+            var hover = hoverArt != null ? new StyleBackground(hoverArt) : normal;
+            button.AddToClassList(skinClass);
+            button.style.backgroundImage = normal;
+            button.RegisterCallback<PointerEnterEvent>(_ =>
             {
-                b.AddToClassList(StoneClass);
-                b.style.backgroundColor = Color.clear;
-                b.style.borderTopWidth = b.style.borderBottomWidth = b.style.borderLeftWidth = b.style.borderRightWidth = 0;
-                b.style.color = Color.white;
-                b.style.textShadow = Shadow;
-                b.style.unityFontStyleAndWeight = FontStyle.Bold;
-                b.style.unityTextAlign = TextAnchor.MiddleCenter;
-                b.RegisterCallback<PointerEnterEvent>(_ => { hovered = b; Refresh(b); });
-                b.RegisterCallback<PointerLeaveEvent>(_ => { if (hovered == b) hovered = null; Refresh(b); });
-            }
-            Refresh(b);
-        }
-
-        static void Refresh(Button b)
-        {
-            bool primary = b.ClassListContains("primary") || b.ClassListContains("codex-tab--selected");
-            bool hover = hovered == b && b.enabledInHierarchy;
-            var sprite = primary ? gold : hover ? stoneHover : stone;
-            if (b.style.backgroundImage.value.sprite != sprite) b.style.backgroundImage = new StyleBackground(sprite);
-            var tint = hover || primary ? Color.white : Idle;
-            if (b.style.unityBackgroundImageTintColor.value != tint) b.style.unityBackgroundImageTintColor = tint;
+                button.style.backgroundImage = hover;
+                button.style.unityBackgroundImageTintColor = Color.white;
+            });
+            button.RegisterCallback<PointerLeaveEvent>(_ =>
+            {
+                button.style.backgroundImage = normal;
+                button.style.unityBackgroundImageTintColor = Idle;
+            });
+            button.style.unityBackgroundImageTintColor = Idle;
         }
     }
 }

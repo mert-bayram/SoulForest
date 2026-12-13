@@ -131,13 +131,11 @@ namespace Walogamejam.UI
                 if (Button(new Rect(x+90,y+28,186,31), action, !equipped && !combat.IsDown && (owned || wallet.Spendable >= price)))
                 {
                     AfterPass(() => combat.ShopWeaponRpc(kind));
-                    if (!owned) Bought();
                 }
                 int up = combat.UpgradePrice(kind);
                 if (owned && Button(new Rect(x+90,y+62,186,30), up < 0 ? "Azami seviye" : $"Geliştir · {up}", up >= 0 && wallet.Spendable >= up))
                 {
                     AfterPass(() => combat.UpgradeWeaponRpc(kind));
-                    Bought();
                 }
                 ShopSkin.Fill(new Rect(x,y+99,276,1),Ink);
             }
@@ -145,7 +143,6 @@ namespace Walogamejam.UI
             if (placer && placer.Prefab && Button(new Rect(x,506,276,39), $"Taret satın al · {placer.Price}", !placer.Busy && wallet.Spendable >= placer.Price))
             {
                 AfterPass(placer.BuyRpc);
-                Bought();
             }
             if (wallet.Spendable > wallet.Gold)
                 ShopSkin.Label(new Rect(x,549,280,36), "Eksik altın ortak bankadan alınır.", small);
@@ -279,7 +276,6 @@ namespace Walogamejam.UI
         // ---------- Shared ----------
 
         // Shop purchase sound on this peer (the button is only enabled when affordable).
-        static void Bought() => AudioManager.Play2D(SoundId.ShopBuy);
 
     }
 }

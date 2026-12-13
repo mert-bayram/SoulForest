@@ -99,6 +99,21 @@ namespace Walogamejam.Tests
         }
 
         [Test]
+        public void BossDefersCountPenaltyAndEliteSharesBudget()
+        {
+            R.Set(WD, "nextWaveCountPct", 100);
+            R.Call(WD, "StartWave", 5);
+            Assert.AreEqual(0, R.Get<int>(WD, "toSpawn"));
+            Assert.AreEqual(900, R.Get<int>(WD, "bossGoldPerPlayer"));
+            Calm();
+            R.Call(WD, "StartWave", 6);
+            Assert.AreEqual(21, R.Get<int>(WD, "toSpawn"));
+            Assert.AreEqual(0, R.Get<int>(WD, "nextWaveCountPct"));
+            int total = 21 + R.Get<int>(WD, "eliteToSpawn");
+            Assert.AreEqual(1000, total * R.Get<int>(WD, "goldPerNormal") + R.Get<int>(WD, "extraGoldDrops"));
+        }
+
+        [Test]
         public void WaveCountAndSpeedGrowWithCap()
         {
             Assert.AreEqual(EnemyCatalog.FlyingEyeFromWave, R.Get<int>(WD, "flyingEyeFromWave"), "Kodeks Uçan Göz dalgası sahneyle aynı değil.");
@@ -107,17 +122,17 @@ namespace Walogamejam.Tests
             Assert.AreEqual(4, EnemyCatalog.EliteFromWave, "Süvari Hayalet 4. dalgadan itibaren gelmeli.");
             Assert.IsNotNull(R.Get<FlyingEye>(WD, "flyingEyePrefab"), "WaveDirector'da Uçan Göz prefab'ı yok.");
 
-            // Count: base x 1.15^(wave-1) (one player); speed: x 1.04^(wave-1), capped at 95% of the player's run speed.
+            // Count: linear, capped at 6x base (one player); speed: x 1.04^(wave-1), capped at 95% of the player's run speed.
             int baseCount = R.Get<int>(WD, "baseEnemies");
             float growth = R.Get<float>(WD, "countGrowthPerWave");
             Assert.AreEqual(.15f, growth, 1e-4f);
             Assert.AreEqual(.04f, R.Get<float>(WD, "speedGrowthPerWave"), 1e-4f);
             int last = 0;
-            foreach (int wave in new[] { 1, 2, 3, 4, 6, 9 })
+            foreach (int wave in new[] { 1, 2, 3, 4, 6, 9, 39 })
             {
                 R.Call(WD, "StartWave", wave);
                 int count = R.Get<int>(WD, "toSpawn");
-                Assert.AreEqual(Mathf.RoundToInt(baseCount * Mathf.Pow(1 + growth, wave - 1)), count, $"{wave}. dalga düşman sayısı");
+                Assert.AreEqual(Mathf.RoundToInt(baseCount * Mathf.Min(6f, 1 + growth * (wave - 1))), count, $"{wave}. dalga düşman sayısı");
                 Assert.GreaterOrEqual(count, last, "Düşman sayısı azaldı.");
                 last = count;
                 Assert.AreEqual(Mathf.Pow(1.04f, wave - 1), R.Get<float>(WD, "waveSpeedMul"), 1e-3f, $"{wave}. dalga hız çarpanı");

@@ -196,7 +196,7 @@ namespace Walogamejam.Combat
                 pendingImpact = false;
                 if (health.Value > 0) ApplyHit(pendingSlam);
             }
-            if (IsServer) TickStars();
+            if (IsServer) { TickStars(); TickSpells(); }
             if (IsServer) TickKatana();
             if (IsServer) TickSpinServer();
             if (IsServer) TickAutoAbilities();

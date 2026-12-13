@@ -1,15 +1,30 @@
 .main-menu {
     flex-grow: 1;
-    align-items: flex-start;
-    justify-content: center;
+    flex-direction: row;
+    align-items: center;
     padding-left: 6%;
     padding-right: 4%;
     background-color: rgba(8, 12, 16, 0.08);
 }
+.main-menu__column {
+    max-width: 100%;
+    height: 92%;
+    justify-content: center;
+}
+.main-menu__column--landing {
+    max-width: 78%;
+}
+.main-menu__frame {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 1;
+    max-height: 100%;
+}
 .main-menu__panel {
     width: 550px;
     max-width: 100%;
-    max-height: 92%;
+    max-height: 100%;
+    flex-shrink: 1;
     padding: 28px 32px 20px 32px;
     background-color: rgba(11, 16, 21, 0.84);
     border-left-width: 2px;
@@ -66,8 +81,6 @@
     color: rgb(236, 227, 206);
     margin-bottom: 12px;
 }
-.main-menu__field { flex-direction: column; align-items: stretch; }
-.main-menu__field > Label { margin-bottom: 5px; }
 /* Text boxes (name, room code): dark semi-transparent stone with a thin gold edge, not a flat black box. */
 .main-menu .unity-base-text-field__input {
     background-color: rgba(46, 43, 40, 0.62);
@@ -80,7 +93,6 @@
 }
 .main-menu .unity-base-text-field__input:hover { background-color: rgba(58, 54, 49, 0.7); }
 .main-menu .unity-base-text-field__input:focus { border-color: rgb(240, 205, 140); background-color: rgba(58, 54, 49, 0.74); }
-.name-field { margin-bottom: 16px; }
 
 /* Oyna: character for single player. Maça gir: code row, open match list. */
 .pick-row { margin-bottom: 4px; }
@@ -100,8 +112,7 @@
 .main-menu__status { color: rgb(252, 203, 145); white-space: normal; }
 .key-button { min-width: 140px; }
 
-/* Team drawings (MenuSkin.cs): tombstone panel (graveyard.png, 9-sliced) and stone / gold plate buttons.
-   Images and text colours are set from code; here only the room inside the tombstone frame (slices at their PNG size). */
+/* The frame uses slices so it can grow with the inner screens. The action art is drawn at its own aspect ratio. */
 .main-menu__panel--stone {
     width: 640px; /* the frame takes ~130px: the inside stays as wide as the old 550px panel */
     background-color: rgba(0, 0, 0, 0);
@@ -115,9 +126,131 @@
     -unity-background-scale-mode: stretch-to-fill;
     min-height: 46px;
     font-size: 18px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    text-shadow: 2px 2px 3px rgb(0, 0, 0);
 }
 .main-menu .stone-button.primary { min-height: 54px; font-size: 20px; }
-.main-menu .stone-button:disabled { opacity: 0.5; }
+.main-menu .stone-button,
+.main-menu .stone-button:hover,
+.main-menu .stone-button:focus,
+.main-menu .stone-button:active,
+.main-menu #back.stone-button {
+    color: white;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+.main-menu__panel--landing {
+    width: 520px;
+    height: 676px;
+    padding: 158px 48px 64px 72px;
+}
+.main-menu__wordmark {
+    flex-shrink: 0;
+    margin: 12px 120px 0 0;
+    color: rgb(249, 227, 180);
+    font-size: 58px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    text-shadow: 2px 3px 5px rgb(0, 0, 0);
+}
+.main-menu__panel--landing .main-menu__status {
+    -unity-text-align: middle-center;
+}
+.main-menu__actions {
+    align-items: center;
+}
+.main-menu .menu-slab {
+    width: 252px;
+    max-width: 100%;
+    height: 106px;
+    flex-shrink: 0;
+    margin: 0 0 14px 0;
+    /* The drawn inset sits above and left of the sprite's center. */
+    padding: 0 14px 14px 0;
+    font-size: 34px;
+    color: rgb(255, 245, 221);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    text-shadow: 2px 2px 4px rgb(0, 0, 0);
+}
+.main-menu .menu-slab--art {
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+}
+.main-menu .menu-slab--art:hover,
+.main-menu .menu-slab--art:focus,
+.main-menu .menu-slab--art:active {
+    background-color: rgba(0, 0, 0, 0);
+}
+.main-menu .menu-slab--art:hover,
+.main-menu .menu-slab--art:focus {
+    color: rgb(255, 225, 158);
+}
+.main-menu .menu-slab--art:hover {
+    border-color: rgba(0, 0, 0, 0);
+}
+.main-menu .main-menu__nameplate {
+    width: 280px;
+    max-width: 100%;
+    height: 132px;
+    flex-shrink: 0;
+    margin: 0 0 14px 0;
+}
+.main-menu__nameplate--art {
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+.main-menu .main-menu__nameplate > .unity-base-text-field__input {
+    margin: 0;
+    padding: 0 32px;
+    font-size: 23px;
+    -unity-text-align: middle-center;
+}
+.main-menu .main-menu__nameplate--art > .unity-base-text-field__input {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+    color: rgb(29, 20, 10);
+    --unity-cursor-color: rgb(29, 20, 10);
+    --unity-selection-color: rgba(255, 241, 164, 0.6);
+}
+.main-menu .main-menu__nameplate--art > .unity-base-text-field__input:focus {
+    border-color: rgba(238, 201, 125, 0.85);
+}
+.main-menu .main-menu__nameplate--art .unity-text-element--placeholder {
+    color: rgb(51, 34, 15);
+}
+.main-menu .main-menu__settings-button {
+    width: 108px;
+    height: 108px;
+    align-self: flex-end;
+    flex-shrink: 0;
+    margin: 0 0 6px 12px;
+    padding: 0;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(249, 227, 180, 0.77);
+    border-radius: 54px;
+    background-image: url("../../Art/UI/setting.png");
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+.main-menu .main-menu__settings-button:hover,
+.main-menu .main-menu__settings-button:focus,
+.main-menu .main-menu__settings-button:active {
+    background-color: rgb(249, 227, 180);
+}
+.main-menu .main-menu__settings-button:hover,
+.main-menu .main-menu__settings-button:focus {
+    -unity-background-image-tint-color: rgb(255, 232, 182);
+}
+.main-menu .main-menu__settings-button:hover {
+    border-color: rgba(0, 0, 0, 0);
+}
 
 /* Kodeks (CodexPage.cs): wider panel, wood tab bar, paper cards (sprites set from code). */
 .main-menu__panel--wide { width: 1080px; }
@@ -141,6 +274,11 @@
     color: rgb(27, 29, 25);
     border-color: rgb(237, 195, 131);
 }
+.main-menu .codex-tab--selected.stone-button {
+    color: rgb(255, 226, 163);
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(229, 192, 131);
+}
 .codex-note { font-size: 16px; color: rgb(214, 205, 184); margin-bottom: 6px; }
 .codex-section {
     -unity-font-style: bold;
@@ -160,7 +298,7 @@
     margin: 0 1% 10px 0;
     padding: 18px 18px 14px 20px;
     -unity-background-scale-mode: stretch-to-fill;
-    -unity-slice-scale: 0.45;
+    -unity-slice-scale: 0.45px;
 }
 .codex-card__head { flex-direction: row; align-items: center; margin-bottom: 6px; }
 .codex-card__body {

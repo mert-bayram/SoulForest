@@ -54,9 +54,9 @@ namespace Walogamejam.Combat
             WeaponKind.Longbow => "Ok hasarı +%35, atış aralığı +%20.",
             WeaponKind.Swiftbow => "Atış aralığı −%35, ok hasarı −%20.",
             WeaponKind.Shortbow => "Ok atar; sağ tık nişan alır (yakınlaştırır).",
-            WeaponKind.Wand => "Nişan yönüne yıldız ışını atar.",
+            WeaponKind.Wand => "Dönen yıldız, 8 m içindeki ikinci düşmana sekerek %60 hasar verir.",
             WeaponKind.Grimoire => "Nişan noktasına gökten yıldız düşürür (3 m alan hasarı). Kitap saldırıda açılır.",
-            WeaponKind.Staff => "Şimdilik Starwand ile aynı: yıldız ışını.",
+            WeaponKind.Staff => "Kırmızı taşta yüklenen ateş topu, çarptığı noktanın 2,4 m çevresine %40 hasar verir.",
             _ => "",
         };
 
@@ -65,7 +65,8 @@ namespace Walogamejam.Combat
             WeaponKind.Broadsword or WeaponKind.HeavyBlade => "Kasırga: 1,5 sn dönerek 2,5 m çevreye 360° alan hasarı; dönerken yürüyebilirsin. Bekleme 5 sn.",
             WeaponKind.Katana => "Basılı tut ve şarj et, bırakınca ani darbe + yere yayılan geniş kesik dalgası (7,5 m). Bekleme 5 sn.",
             WeaponKind.Shortbow or WeaponKind.Longbow or WeaponKind.Swiftbow => "Hızlı atış: 4 sn oklar mermi gibi hızlı uçar, menzil yarıya iner. Bekleme 4 sn.",
-            WeaponKind.Wand or WeaponKind.Grimoire or WeaponKind.Staff => "Mana dolumu: mana anında dolar, 1 sn hareket edemezsin. Bekleme 10 sn.",
+            WeaponKind.Wand => "Takımyıldız: Mana dolar, 1 sn sabit kalıp yakındaki düşmanlara üç yıldız fırlatırsın. Bekleme 10 sn.",
+            WeaponKind.Grimoire or WeaponKind.Staff => "Mana dolumu: mana anında dolar, 1 sn hareket edemezsin. Bekleme 10 sn.",
             _ => "",
         };
 
@@ -125,7 +126,12 @@ namespace Walogamejam.Combat
         {
             if (broadswordVisual != null) broadswordVisual.SetActive(current is WeaponKind.Broadsword or WeaponKind.HeavyBlade);
             if (katanaVisual != null) katanaVisual.SetActive(current == WeaponKind.Katana);
-            if (shortbowVisual != null) shortbowVisual.SetActive(current is WeaponKind.Shortbow or WeaponKind.Longbow or WeaponKind.Swiftbow);
+            if (shortbowVisual != null)
+            {
+                bool bow = current is WeaponKind.Shortbow or WeaponKind.Longbow or WeaponKind.Swiftbow;
+                shortbowVisual.SetActive(bow);
+                if (bow) BowVisual.Select(shortbowVisual.transform, current, true);
+            }
             if (wandVisual != null) wandVisual.SetActive(current == WeaponKind.Wand);
             if (grimoireVisual != null) grimoireVisual.SetActive(current == WeaponKind.Grimoire);
             if (staffVisual != null) staffVisual.SetActive(current == WeaponKind.Staff);

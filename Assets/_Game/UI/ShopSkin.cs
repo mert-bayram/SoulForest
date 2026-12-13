@@ -367,16 +367,17 @@ namespace Walogamejam.UI
 
         // ---------- UI Toolkit (main menu Kodeks): the same drawings as sprites cropped to their content ----------
 
-        static readonly Dictionary<(Texture2D, Rect), Sprite> sprites = new();
+        static readonly Dictionary<(Texture2D, Rect, Vector4), Sprite> sprites = new();
 
-        static Sprite Cropped(Texture2D tex, Rect uv, Vector4 border = default)
+        internal static Sprite Cropped(Texture2D tex, Rect uv, Vector4 border = default)
         {
             if (tex == null) return null;
-            if (sprites.TryGetValue((tex, uv), out var sprite) && sprite != null) return sprite;
+            var key = (tex, uv, border);
+            if (sprites.TryGetValue(key, out var sprite) && sprite != null) return sprite;
             var px = new Rect(uv.x * tex.width, uv.y * tex.height, uv.width * tex.width, uv.height * tex.height);
             sprite = Sprite.Create(tex, px, new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect, border);
             sprite.hideFlags = HideFlags.DontSave;
-            sprites[(tex, uv)] = sprite;
+            sprites[key] = sprite;
             return sprite;
         }
 

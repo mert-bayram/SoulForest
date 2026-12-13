@@ -23,7 +23,7 @@ namespace Walogamejam.Enemies
         [Header("Wave table (balance TBD)")]
         [Tooltip("Normal enemies in wave 1 (one player); grows by countGrowthPerWave every wave.")]
         [SerializeField, Min(1)] int baseEnemies = 6;
-        [Tooltip("Normal enemy count x (1 + this)^(wave - 1). 0.15 = +15% per wave.")]
+        [Tooltip("Linear growth as a fraction of the opening wave, capped at six times the opening count.")]
         [SerializeField, Min(0)] float countGrowthPerWave = .15f;
         [SerializeField, Min(1)] int groupSize = 3;
         [SerializeField, Min(.1f)] float groupInterval = 3f;
@@ -100,6 +100,7 @@ namespace Walogamejam.Enemies
 
         public override void OnNetworkSpawn()
         {
+            BossDefeatedUntil = -1f;
             Instance = this;
             if (IsServer) MatchResults.BeginMatch();
             spawnPoints = FindObjectsByType<EnemySpawnPoint>(FindObjectsInactive.Exclude);
@@ -213,7 +214,7 @@ namespace Walogamejam.Enemies
             bool isBoss = number % bossEvery == 0;
             wavePlayers = players;
             float countScale = 1 + normalCountPerExtraPlayer * (players - 1);
-            float normals = baseEnemies * Mathf.Pow(1 + countGrowthPerWave, number - 1) * countScale;
+            float normals = baseEnemies * Mathf.Min(6f, 1f + countGrowthPerWave * (number - 1)) * countScale;
             int augmentElites = ApplyTeamAugments(number, ref normals);
             if (isBoss) { normals = 0; augmentElites = 0; } // boss waves: only the boss
 
@@ -237,8 +238,9 @@ namespace Walogamejam.Enemies
             int budget = 500 + 100 * (number - 1);
             bossGoldPerPlayer = isBoss ? (toSpawn == 0 ? budget : budget / 2) : 0;
             int normalBudget = budget - bossGoldPerPlayer;
-            goldPerNormal = normalBudget / Mathf.Max(1, toSpawn);
-            extraGoldDrops = normalBudget % Mathf.Max(1, toSpawn);
+            int recipients = Mathf.Max(1, toSpawn + eliteToSpawn);
+            goldPerNormal = normalBudget / recipients;
+            extraGoldDrops = normalBudget % recipients;
             remaining.Value = toSpawn + eliteToSpawn + (isBoss ? 1 : 0);
             nextGroup = Now;
         }
@@ -290,7 +292,7 @@ namespace Walogamejam.Enemies
             {
                 nextGroup = Now + groupInterval;
                 if (eliteToSpawn > 0 && live.Count < maxAlive && SpawnEnemy(elitePrefab, false)) eliteToSpawn--;
-                int count = Mathf.Min(groupSize, toSpawn, maxAlive - live.Count);
+                int count = Mathf.Min(groupSize + wavePlayers - 1, toSpawn, maxAlive - live.Count);
                 for (int i = 0; i < count; i++)
                     if (SpawnOne(false)) toSpawn--;
             }

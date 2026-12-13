@@ -194,7 +194,7 @@ namespace Walogamejam.Economy
                 case AugStat.LevelNow: return value > 0 ? $"+{abs} level (anlık)" : $"{abs} level kaybı (en az 1)";
                 case AugStat.TeamGold: return $"Takıma +{abs}'er altın";
                 case AugStat.NextWaveHealth: return $"Sonraki dalga düşman canı +%{abs}";
-                case AugStat.NextWaveCount: return value == 100 ? "Sonraki dalga düşman sayısı 2 katı" : $"Sonraki dalga düşman sayısı +%{abs}";
+                case AugStat.NextWaveCount: return value == 100 ? "Sonraki normal dalga düşman sayısı 2 katı" : $"Sonraki normal dalga düşman sayısı +%{abs}";
                 case AugStat.Lightning: return "Yıldırımlar düşer (kopya: daha sık)";
                 case AugStat.LightningSelf: return $"%{abs} ihtimalle sana düşer (öldürmez)";
                 case AugStat.Fireballs: return $"+{abs} dönen ateş topu";

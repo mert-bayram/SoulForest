@@ -85,7 +85,7 @@ namespace Walogamejam.Combat
         public string UpgradeEffect(WeaponKind kind)
         {
             string text = $"+%{Mathf.RoundToInt(upgradeAttackPerLevel * 100)} saldırı hasarı";
-            if (kind is WeaponKind.Broadsword or WeaponKind.HeavyBlade or WeaponKind.Katana) text += $", +%{Mathf.RoundToInt(upgradeAbilityPerLevel * 100)} E hasarı";
+            if (kind is WeaponKind.Broadsword or WeaponKind.HeavyBlade or WeaponKind.Katana or WeaponKind.Wand) text += $", +%{Mathf.RoundToInt(upgradeAbilityPerLevel * 100)} E hasarı";
             if (kind == WeaponKind.Katana) text += $", dalga +{katanaRangePerLevel:0.#} m";
             return text;
         }

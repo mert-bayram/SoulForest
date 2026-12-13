@@ -39,7 +39,9 @@ namespace Walogamejam.Enemies
             float count = 1f + .01f * (TeamBonus(AugStat.EnemyCount) + nextWaveCountPct);
             waveHealthMul *= Mathf.Max(.1f, health);
             normals *= Mathf.Max(0f, count);
-            nextWaveHealthPct = nextWaveCountPct = 0;
+            nextWaveHealthPct = 0;
+            // Boss-only waves have no ordinary enemies. Carry the penalty to the next regular wave.
+            if (number % bossEvery != 0) nextWaveCountPct = 0;
             nextSwap.Clear();
             foreach (var client in NetworkManager.ConnectedClientsList)
             {
