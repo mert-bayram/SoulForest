@@ -1,9 +1,9 @@
 using UnityEngine;
-using Walogamejam.Combat;
-using Walogamejam.Network;
-using Walogamejam.Player;
+using SoulForest.Combat;
+using SoulForest.Network;
+using SoulForest.Player;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     public class KnightHud : MonoBehaviour
     {
@@ -45,7 +45,7 @@ namespace Walogamejam.UI
         {
             if (!knight.IsSpawned || !knight.IsOwner) return;
             float hp = knight.HealthFraction;
-            if (previousHealth > hp && Walogamejam.Enemies.WaveDirector.Instance?.Phase == Walogamejam.Enemies.WavePhase.Active)
+            if (previousHealth > hp && SoulForest.Enemies.WaveDirector.Instance?.Phase == SoulForest.Enemies.WavePhase.Active)
                 hurtUntil = Time.unscaledTime + .38f;
             previousHealth = hp;
 
@@ -180,6 +180,24 @@ namespace Walogamejam.UI
                 RoundedBox(new Rect(mid - thick * .5f, aimY + gap, thick, len), hitCol, thick * .5f);
             }
 
+            if (knight.DrawingBow)
+            {
+                float pull = knight.BowPull;
+                float width = 15f * s, gap = 3f * s, height = 4f * s;
+                var color = pull >= 1f ? Srgb(1f, .83f, .33f) : Srgb(.53f, .90f, 1f);
+                for (int i = 0; i < 3; i++)
+                {
+                    float x = mid - 1.5f * width - gap + i * (width + gap);
+                    float fill = i == 0 ? 1f : Mathf.Clamp01(2f * pull - (i - 1));
+                    var pip = new Rect(x, aimY + 19f * s, width, height);
+                    RoundedBox(new Rect(x - s, pip.y - s, width + 2*s, height + 2*s), SlotBg, 2*s);
+                    RoundedBox(pip, Srgb(.31f, .38f, .46f, .85f), s);
+                    if (fill <= 0f) continue;
+                    pip.width *= fill;
+                    RoundedBox(pip, fill >= 1f ? color : Srgb(.35f, .66f, .83f), s);
+                }
+            }
+
             if (knight.KatanaCharging)
             {
                 float charge = knight.KatanaCharge;
@@ -238,8 +256,8 @@ namespace Walogamejam.UI
             DrawGlassCard(dock, PanelBg, PanelBorder, 10f * s, s);
 
             // Level badge.
-            var progress = Walogamejam.Economy.PlayerProgression.Local;
-            var wallet = Walogamejam.Economy.PlayerWallet.Local;
+            var progress = SoulForest.Economy.PlayerProgression.Local;
+            var wallet = SoulForest.Economy.PlayerWallet.Local;
             float pad = 10f * s;
             float badgeSize = dockH - pad * 2f;
             var badge = new Rect(dockX + pad, dockY + pad, badgeSize, badgeSize);
@@ -303,7 +321,14 @@ namespace Walogamejam.UI
             float size = 70f * s;
             var orb = new Rect(26f * s, h - size - 20f * s, size, size);
 
-            // Subtle blue aura + deep obsidian sphere.
+            // The warning stays visible even when there is no liquid left.
+            float flash = knight.ManaFlash;
+            if (flash > 0f)
+            {
+                float glow = 10f * s;
+                RoundedBox(new Rect(orb.x - glow, orb.y - glow, size + 2 * glow, size + 2 * glow),
+                    Srgb(1f, .04f, .03f, .32f * flash), size * .5f + glow);
+            }
             RoundedBox(new Rect(orb.x - 3f * s, orb.y - 3f * s, orb.width + 6f * s, orb.height + 6f * s), Srgb(0.08f, 0.42f, 0.92f, 0.22f), (size + 6f * s) * .5f);
             RoundedBox(orb, SlotBg, size * 0.5f);
 
@@ -321,10 +346,14 @@ namespace Walogamejam.UI
                 GUI.EndGroup();
             }
 
+            if (flash > 0f)
+                Paint(orb, Srgb(1f, .035f, .02f, .82f * flash), disc);
+
             // Glass specular arc + crisp circular rim.
             Paint(new Rect(orb.x + orb.width * .20f, orb.y + orb.height * .12f, orb.width * .60f, orb.height * .28f),
                 Srgb(1f, 1f, 1f, 0.16f), disc);
-            RoundedBorder(orb, Srgb(0.48f, 0.76f, 1f, 0.68f), size * 0.5f, Mathf.Max(1.5f, 1.8f * s));
+            RoundedBorder(orb, Color.Lerp(Srgb(.48f, .76f, 1f, .68f), Srgb(1f, .26f, .18f), flash),
+                size * .5f, Mathf.Max(1.5f, 1.8f * s));
 
             var art = ShopArt.Get;
             if (art && art.manaIcon)

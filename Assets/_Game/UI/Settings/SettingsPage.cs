@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     /// <summary>
     /// "Ayarlar" controls built into a container (main menu settings page and the in-game settings panel):

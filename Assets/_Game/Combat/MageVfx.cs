@@ -1,7 +1,7 @@
 using UnityEngine;
-using Walogamejam.Enemies;
+using SoulForest.Enemies;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Local, cosmetic only. Hit detection and ricochets run on the host.
     internal sealed class MageVfx : MonoBehaviour
@@ -34,7 +34,7 @@ namespace Walogamejam.Combat
             return star;
         }
 
-        internal static Transform Projectile(Vector3 at, Vector3 direction, bool fire)
+        internal static Transform Projectile(Vector3 at, Vector3 direction, bool fire, float size)
         {
             var body = new GameObject(fire ? "Crimson fireball" : "Ricochet star").transform;
             body.SetPositionAndRotation(at, Quaternion.LookRotation(direction));
@@ -57,6 +57,13 @@ namespace Walogamejam.Combat
                 tail.endWidth = 0;
                 tail.time = .13f;
             }
+            body.localScale = Vector3.one * size;
+            foreach (var ps in body.GetComponentsInChildren<ParticleSystem>())
+            {
+                var main = ps.main;
+                main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            }
+            if (body.TryGetComponent<TrailRenderer>(out var trail)) trail.widthMultiplier *= size;
             return body;
         }
 

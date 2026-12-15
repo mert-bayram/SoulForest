@@ -1,8 +1,8 @@
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Network;
+using SoulForest.Network;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     // Host-authoritative "ready" skip during preparation and the vote-kick. Clients only send requests.
     public sealed partial class WaveDirector

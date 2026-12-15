@@ -1,9 +1,9 @@
 using Unity.Netcode;
-using Walogamejam.Economy;
+using SoulForest.Economy;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Walogamejam.Player
+namespace SoulForest.Player
 {
     /// <summary>
     /// First-person movement: automatic run, jump, grounded horizontal dash, and Krunker-style crouch-slide bunny hopping.
@@ -42,7 +42,7 @@ namespace Walogamejam.Player
         readonly NetworkVariable<bool> isDashing = new(false,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
-        Walogamejam.Combat.KnightCombat knight;
+        SoulForest.Combat.KnightCombat knight;
         PlayerLook look;
         CharacterController controller;
         InputAction moveAction, jumpAction, dashAction, crouchAction;
@@ -142,7 +142,7 @@ namespace Walogamejam.Player
         /// <summary>Multiplier applied to run speed (e.g. Archer aim slow). Owner-side only.</summary>
         public float SpeedMultiplier { get; set; } = 1f;
 
-        Walogamejam.Environment.ArenaBoundary arenaBoundary;
+        SoulForest.Environment.ArenaBoundary arenaBoundary;
 
         void MovePlayer(Vector3 motion)
         {
@@ -153,14 +153,14 @@ namespace Walogamejam.Player
 
         void Awake()
         {
-            knight = GetComponent<Walogamejam.Combat.KnightCombat>();
+            knight = GetComponent<SoulForest.Combat.KnightCombat>();
             look = GetComponent<PlayerLook>();
             wallet = GetComponent<PlayerWallet>();
             controller = GetComponent<CharacterController>();
             standHeight = controller.height;
             standCenter = controller.center;
             standEyeHeight = look != null && look.CameraRoot != null ? look.CameraRoot.localPosition.y : 1.6f;
-            arenaBoundary = Resources.Load<Walogamejam.Environment.ArenaBoundary>("ForestArenaBoundary");
+            arenaBoundary = Resources.Load<SoulForest.Environment.ArenaBoundary>("ForestArenaBoundary");
         }
 
         public override void OnNetworkSpawn()
@@ -222,7 +222,7 @@ namespace Walogamejam.Player
                 return;
             }
 
-            bool locked = Walogamejam.UI.UIPointer.PanelOpen || MovementLocked || (knight != null && knight.SlamLocked);
+            bool locked = SoulForest.UI.UIPointer.PanelOpen || MovementLocked || (knight != null && knight.SlamLocked);
             if (locked && dashTimeLeft > 0f)
             {
                 dashTimeLeft = 0f;

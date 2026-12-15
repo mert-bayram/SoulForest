@@ -2,7 +2,7 @@ using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-namespace Walogamejam.Network
+namespace SoulForest.Network
 {
     // Owner publishes its local nickname so the host and other peers can label results.
     public sealed class PlayerName : NetworkBehaviour

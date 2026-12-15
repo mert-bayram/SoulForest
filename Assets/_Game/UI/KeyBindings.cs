@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     // Per-computer key overrides for the project-wide Player map (PlayerPrefs only, never synced).
     // Overrides are applied to InputSystem.actions, so every script that reads it picks them up.
@@ -24,7 +24,11 @@ namespace Walogamejam.UI
             var actions = InputSystem.actions;
             if (actions == null) return;
             string json = PlayerPrefs.GetString(PrefsKey, "");
-            bool compatible = !string.IsNullOrEmpty(json) && PlayerPrefs.GetString(SignatureKey, "") == LayoutSignature(actions);
+            string saved = PlayerPrefs.GetString(SignatureKey, "");
+            string current = LayoutSignature(actions);
+            // The former Drop removal and Ready / MoveTurret default swap keep the remaining binding IDs.
+            bool migrate = current == "v1-71bc1ad4" && (saved == "v1-1968f34c" || saved == "v1-12e7939f");
+            bool compatible = !string.IsNullOrEmpty(json) && (saved == current || migrate);
             if (!string.IsNullOrEmpty(json) && !compatible)
             {
                 Debug.Log("Tuş ayarları eski bir tuş düzenine ait; varsayılan tuşlar kullanılıyor.");
@@ -35,7 +39,11 @@ namespace Walogamejam.UI
             {
                 actions.RemoveAllBindingOverrides(); // Editor: no stale overrides from an earlier Play Mode
                 if (!compatible) return;
-                try { actions.LoadBindingOverridesFromJson(json); }
+                try
+                {
+                    actions.LoadBindingOverridesFromJson(json);
+                    if (migrate) Save();
+                }
                 catch (Exception ex)
                 {
                     Debug.LogWarning("Tuş ayarları okunamadı, varsayılanlar kullanılıyor: " + ex.Message);

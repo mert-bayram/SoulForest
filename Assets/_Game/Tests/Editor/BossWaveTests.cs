@@ -4,10 +4,11 @@ using Unity.Netcode;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
-using Walogamejam.Enemies;
-using static Walogamejam.Tests.Arena;
+using SoulForest.Enemies;
+using SoulForest.Combat;
+using static SoulForest.Tests.Arena;
 
-namespace Walogamejam.Tests
+namespace SoulForest.Tests
 {
     // Boss waves (GAME_DESIGN "Wave ve düşmanlar"): every bossEvery-th wave brings only the boss; its death kills every
     // other enemy without loot, collects every orb on the ground at once and starts the preparation phase.
@@ -37,6 +38,41 @@ namespace Walogamejam.Tests
             yield return Open();
             ResetPlayer();
             yield return null;
+        }
+
+        [Test]
+        public void WaveTransitionsRestoreHealthAndGrantDoubleGold()
+        {
+            R.Call(WD, "StartWave", 1);
+            W.GoldMultiplier = 1f;
+            W.XpMultiplier = 1f;
+            int count = R.Get<int>(WD, "toSpawn") + R.Get<int>(WD, "eliteToSpawn");
+            for (int i = 0; i < count; i++)
+                R.Call(WD, "DropEnemyLoot", W.transform.position, 10f, false, W.OwnerClientId);
+            Health.Value = 5;
+            R.Call(WD, "EndWave");
+            Assert.AreEqual(K.MaxHealth, K.Health);
+            Assert.AreEqual(1000, W.Gold);
+            Assert.AreEqual(count * 10, W.Xp);
+            Assert.Greater(Pr.Level, 1);
+            Assert.AreEqual(Pr.Level - 1, Pr.SkillPoints);
+
+            Give(6); // Zihinden Bedene increases maximum health.
+            Health.Value = 1;
+            R.Call(WD, "StartWave", 2);
+            Assert.AreEqual(K.MaxHealth, K.Health);
+            var state = K.GetComponent<PlayerDownState>();
+            Health.Value = 0;
+            state.ServerRevive();
+            Assert.AreEqual(K.MaxHealth * .5f, K.Health, .01f);
+            Health.Value = 0;
+            R.NV<float>(state, "reviveProgress").Value = .5f;
+            R.Call(WD, "EndWave");
+            Assert.AreEqual(K.MaxHealth, K.Health);
+            Assert.AreEqual(0, state.ReviveProgress);
+            Assert.IsFalse(K.IsDown);
+            Assert.IsNull(SoulForest.UI.KeyBindings.PlayerMap.FindAction("Drop"));
+            Assert.IsNotNull(SoulForest.UI.KeyBindings.PlayerMap.FindAction("Interact"));
         }
 
         [UnityTest]
@@ -79,18 +115,20 @@ namespace Walogamejam.Tests
             float xp = W.Xp;
             int bossGold = R.Get<int>(WD, "bossGoldPerPlayer");
 
+            Assert.AreEqual(1800, bossGold);
+            Health.Value = 10;
             boss.ReceiveKnightHit(1e9f, NetworkManager.Singleton.LocalClientId);
             yield return null;
             yield return null;
 
             Assert.AreEqual(WavePhase.Preparation, WD.Phase, "Boss ölünce dalga bitmedi.");
+            Assert.AreEqual(K.MaxHealth, K.Health);
             Assert.AreEqual(0, WD.EnemiesRemaining);
             Assert.AreEqual(0, WD.LiveEnemies.Count, "Kalan düşmanlar ölmedi.");
             foreach (var e in extras) Assert.IsTrue(e == null || !e.IsSpawned, "Ek düşman sahnede kaldı.");
             Assert.AreEqual(0, R.Get<IDictionary>(WD, "orbs").Count, "Yerde ganimet kaldı.");
             Assert.GreaterOrEqual(W.Gold - gold, bossGold + 100 - 1, "Boss ve yerdeki altın toplanmadı.");
             Assert.Greater(W.Xp, xp + 39, "Yerdeki ruhlar toplanmadı.");
-            Assert.Greater(WaveDirector.BossDefeatedUntil, Time.unscaledTime, "Boss yenildi bildirimi çıkmadı.");
 
             // The extra enemies died without loot: nothing drops or arrives afterwards.
             int after = W.Gold;

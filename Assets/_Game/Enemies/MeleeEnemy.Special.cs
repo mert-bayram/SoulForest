@@ -1,9 +1,9 @@
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
-using Walogamejam.Combat;
+using SoulForest.Combat;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     public sealed partial class MeleeEnemy
     {

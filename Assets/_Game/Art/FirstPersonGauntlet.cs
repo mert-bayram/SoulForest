@@ -1,8 +1,8 @@
 using UnityEngine;
-using Walogamejam.Combat;
-using Walogamejam.Player;
+using SoulForest.Combat;
+using SoulForest.Player;
 
-namespace Walogamejam.Art
+namespace SoulForest.Art
 {
     // Owner, first person: the only visible part of the own body. Its fist closes around the held weapon's hand point
     // (PlayerBodyRig.HandPoint); it is not part of the weapon, so a dropped weapon leaves it behind.

@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Walogamejam.Audio
+namespace SoulForest.Audio
 {
     /// <summary>
     /// The one sound catalogue (Assets/_Game/Audio/Resources/SoundLibrary.asset). One slot per SoundId and MusicId;
     /// empty slots are silent. How to add sounds: Context/AUDIO.md.
     /// </summary>
-    [CreateAssetMenu(menuName = "Walogamejam/Sound Library", fileName = "SoundLibrary")]
+    [CreateAssetMenu(menuName = "SoulForest/Sound Library", fileName = "SoundLibrary")]
     public sealed class SoundLibrary : ScriptableObject
     {
         public const string ResourcePath = "SoundLibrary";

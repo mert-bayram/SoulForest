@@ -1,9 +1,9 @@
 using UnityEngine;
-using Walogamejam.Combat;
-using Walogamejam.Enemies;
-using Walogamejam.Player;
+using SoulForest.Combat;
+using SoulForest.Enemies;
+using SoulForest.Player;
 
-namespace Walogamejam.Art
+namespace SoulForest.Art
 {
     // Pose the visual pivots from replicated movement; never move a gameplay collider.
     public sealed class CharacterGait : MonoBehaviour

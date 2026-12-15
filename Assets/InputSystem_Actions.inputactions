@@ -105,15 +105,6 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Drop",
-                    "type": "Button",
-                    "id": "75dc81dd-e79d-4bb1-8f15-2da4864d162f",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "Shop",
                     "type": "Button",
                     "id": "0e459f6d-942e-46e5-bc8a-71f3c0f17025",
@@ -534,17 +525,6 @@
                 },
                 {
                     "name": "",
-                    "id": "54f883b5-af3c-4966-8974-7c23cc3b163b",
-                    "path": "<Keyboard>/g",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "Drop",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "f005fc86-2af9-4de6-b064-f35abbf4a4ea",
                     "path": "<Keyboard>/b",
                     "interactions": "",
@@ -568,7 +548,7 @@
                 {
                     "name": "",
                     "id": "c399d2e5-290a-4f04-968a-a70e1d2aa259",
-                    "path": "<Keyboard>/r",
+                    "path": "<Keyboard>/h",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
@@ -579,7 +559,7 @@
                 {
                     "name": "",
                     "id": "921558d0-58bd-4b01-b85b-7b1b9c6ae006",
-                    "path": "<Keyboard>/h",
+                    "path": "<Keyboard>/r",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",

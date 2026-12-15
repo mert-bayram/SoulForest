@@ -6,7 +6,7 @@ using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
 
-namespace Walogamejam.Network
+namespace SoulForest.Network
 {
     // Relay region: host-side choice (auto = Relay picks the lowest-latency region) and the region in use, for display.
     public partial class GameSession

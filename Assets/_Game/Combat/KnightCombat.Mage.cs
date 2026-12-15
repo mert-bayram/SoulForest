@@ -1,9 +1,9 @@
 using Unity.Netcode;
-using Walogamejam.Economy;
+using SoulForest.Economy;
 using UnityEngine;
-using Walogamejam.Network;
+using SoulForest.Network;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     public partial class KnightCombat
     {
@@ -114,7 +114,8 @@ namespace Walogamejam.Combat
             if (doubleswordVisual != null)
             {
                 doubleswordVisual.SetActive(holdsDoublesword);
-                doubleswordVisual.transform.localScale = bladeScale * (Weapon == WeaponKind.HeavyBlade ? 1.15f : 1f);
+                shownMeleeScale = -1;
+                UpdateMeleeScale();
             }
             if (katanaVisual != null) katanaVisual.SetActive(holdsKatana);
             if (wandGrip != null) wandGrip.gameObject.SetActive(Holds(selected, WeaponKind.Wand));
@@ -129,7 +130,7 @@ namespace Walogamejam.Combat
             {
                 bowGrip.gameObject.SetActive(selected == CharacterClass.Archer && HasWeapon);
                 activeBow = bowGrip.gameObject.activeSelf ? BowVisual.Select(bowGrip, Weapon) : null;
-                bowShot = double.NegativeInfinity;
+                ResetBowDraw();
             }
         }
 
@@ -139,6 +140,17 @@ namespace Walogamejam.Combat
             Pay(shieldCost);
             shieldEnd.Value = Now + 8;
             shieldReady.Value = (startShieldCooldownAfterEffect ? shieldEnd.Value : Now) + Cooldown(12, AugStat.QHaste);
+        }
+
+        // Host only. Blood Magic and ability locks apply to Q/E, never to normal casts.
+        bool TryPayMageAttack()
+        {
+            float cost = Weapons.NormalManaCost(Weapon) * (Empowered ? 1.3f : 1f);
+            // A max mana penalty must not permanently disable every Mage weapon.
+            cost = Mathf.Min(MaxMana, cost);
+            if (!HasManaForAction(cost, allowBloodMagic: false)) return false;
+            mana.Value -= cost;
+            return true;
         }
 
         void CastWand(bool refill)
@@ -160,6 +172,7 @@ namespace Walogamejam.Combat
                 return;
             }
             if (weapon.Value == WeaponKind.Grimoire) { CastStar(); return; }
+            if (!TryPayMageAttack()) return;
 
             if (Weapon == WeaponKind.Staff)
             {
@@ -204,7 +217,7 @@ namespace Walogamejam.Combat
             bool fire = Weapon == WeaponKind.Staff;
             var origin = aimCamera.transform.position;
             var direction = aimCamera.transform.forward;
-            float range = boltRange * AugScale(AugStat.Range);
+            float range = boltRange;
             if (salvo)
             {
                 LiveEnemiesNear(origin, Mathf.Min(25, range));
@@ -216,7 +229,7 @@ namespace Walogamejam.Combat
             var shot = new Arrow
             {
                 Id = nextArrowId++, Spell = Weapon, Position = origin, Origin = origin,
-                Direction = direction, Remaining = range,
+                Direction = direction, Remaining = range, Radius = (fire ? .25f : .18f) * MeleeScale,
                 Speed = (fire ? 32f : 49f) * wallet.Factor(AugStat.ProjectileSpeed),
                 Pierce = Mathf.Max(0, wallet.Bonus(AugStat.Pierce)),
                 Bounces = fire || salvo ? 0 : 1,
@@ -251,7 +264,7 @@ namespace Walogamejam.Combat
             bool fire = kind == WeaponKind.Staff;
             if (fire && chargeFx) { Destroy(chargeFx); chargeFx = null; }
             if (!salvo) { castStarted = started; refilling = false; }
-            Walogamejam.Audio.AudioManager.Play(fire ? Walogamejam.Audio.SoundId.StaffBolt : Walogamejam.Audio.SoundId.StarwandBolt, origin);
+            SoulForest.Audio.AudioManager.Play(fire ? SoulForest.Audio.SoundId.StaffBolt : SoulForest.Audio.SoundId.StarwandBolt, origin);
             float travelled = Mathf.Min(range, speed * Mathf.Max(0, (float)(Now - started)));
             var tip = Weapon == kind && MageGrip ? SpellTip(kind) : origin;
             var offset = Vector3.ClampMagnitude(tip-origin, 1.8f) * (1 - Mathf.Clamp01(travelled/4));
@@ -259,7 +272,7 @@ namespace Walogamejam.Combat
             arrowViews[id] = new ArrowView
             {
                 Spell = kind, Position = position, Direction = direction, TipOffset = offset,
-                Body = MageVfx.Projectile(position + offset, direction, fire),
+                Body = MageVfx.Projectile(position + offset, direction, fire, MeleeScale),
                 Speed = speed, Remaining = range - travelled
             };
         }

@@ -1,19 +1,19 @@
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Audio;
-using Walogamejam.Economy;
-using Walogamejam.Network;
+using SoulForest.Audio;
+using SoulForest.Economy;
+using SoulForest.Network;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Yan Etki augments that need synced state or effects on every peer (CONTENT_CATALOG "Yan Etki eklentileri").
     // Stat math lives where it is used (DealHit, TakeDamage, Pay, movement); augment copies are only readable on the
     // host and the owner, so whatever other peers must see is pushed here by the host.
     public partial class KnightCombat
     {
-        // Dev Kesici: melee weapon size (visual on every peer + swing/spin reach on the host).
+        // Shared melee and projectile size. The existing synced value is visible to every peer.
         readonly NetworkVariable<float> meleeScale = new(1f);
-        Vector3 doubleswordBaseScale, katanaBaseScale;
+        Vector3 katanaBaseScale;
         bool meleeScaleCached;
         float shownMeleeScale = -1;
 
@@ -31,13 +31,12 @@ namespace Walogamejam.Combat
             if (!meleeScaleCached)
             {
                 meleeScaleCached = true;
-                if (doubleswordVisual != null) doubleswordBaseScale = doubleswordVisual.transform.localScale;
                 if (katanaVisual != null) katanaBaseScale = katanaVisual.transform.localScale;
             }
             float scale = MeleeScale;
             if (Mathf.Approximately(scale, shownMeleeScale)) return;
             shownMeleeScale = scale;
-            if (doubleswordVisual != null) doubleswordVisual.transform.localScale = doubleswordBaseScale * scale;
+            if (doubleswordVisual != null) doubleswordVisual.transform.localScale = bladeScale * scale * (Weapon == WeaponKind.HeavyBlade ? 1.15f : 1f);
             if (katanaVisual != null) katanaVisual.transform.localScale = katanaBaseScale * scale;
         }
 

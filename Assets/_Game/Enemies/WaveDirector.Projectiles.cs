@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Combat;
+using SoulForest.Combat;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     // Enemy projectiles: simulated on the host (no NetworkObject), every peer moves a local visual copy.
     // Slow and visible on purpose; a dashing or downed player is not hit (KnightCombat dash immunity).
@@ -60,7 +60,7 @@ namespace Walogamejam.Enemies
                 if (knight == null || knight.IsDown) continue;
                 var feet = knight.transform.position;
                 if (SegmentDistance(from, to, feet + Vector3.up * .3f, feet + Vector3.up * 1.5f) > .4f + projectileRadius) continue;
-                var movement = knight.GetComponent<Walogamejam.Player.PlayerMovement>();
+                var movement = knight.GetComponent<SoulForest.Player.PlayerMovement>();
                 if (movement != null && movement.IsDashing) continue; // dashed through it
                 knight.TakeDamage(damage);
                 return true;
@@ -80,7 +80,7 @@ namespace Walogamejam.Enemies
         static bool HitScenery(Vector3 from, Vector3 direction, float step)
         {
             foreach (var hit in Physics.RaycastAll(from, direction, step, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                if (hit.collider.GetComponentInParent<EnemyBase>() == null && hit.collider.GetComponentInParent<KnightCombat>() == null && hit.collider.GetComponentInParent<Walogamejam.Turrets.Turret>() == null)
+                if (hit.collider.GetComponentInParent<EnemyBase>() == null && hit.collider.GetComponentInParent<KnightCombat>() == null && hit.collider.GetComponentInParent<SoulForest.Turrets.Turret>() == null)
                     return true;
             return false;
         }

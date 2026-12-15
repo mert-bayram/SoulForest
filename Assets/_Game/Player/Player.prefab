@@ -45,7 +45,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e9b60ceaf53baf04aa6dfc8bfd1171be, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.BroadswordMotion
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Combat.BroadswordMotion
 --- !u!1 &477400753226841994
 GameObject:
   m_ObjectHideFlags: 0
@@ -240,7 +240,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dedf95bbef18a43dfb88d558e2a43282, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Art.FirstPersonGauntlet
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Art.FirstPersonGauntlet
 --- !u!1 &1087735313370256228
 GameObject:
   m_ObjectHideFlags: 0
@@ -601,7 +601,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 79de9c105ec91554b98b8bb4a3837901, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerMovement
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Player.PlayerMovement
   ShowTopMostFoldoutHeaderGroup: 1
   runSpeed: 9
   jumpHeight: 1.2
@@ -634,7 +634,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1fe618ff8f953864b8b003966e3fef2b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerLook
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Player.PlayerLook
   ShowTopMostFoldoutHeaderGroup: 1
   cameraRoot: {fileID: 5874256513656177729}
   playerCamera: {fileID: 5519564522235027307}
@@ -700,7 +700,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e5435639b8b1e9d49b07b0a2a78d7cd9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerAnimationState
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Player.PlayerAnimationState
   ShowTopMostFoldoutHeaderGroup: 1
   speedSmoothing: 12
 --- !u!114 &7081002
@@ -783,8 +783,6 @@ MonoBehaviour:
   thirdPersonHeight: 1
   weaponPickupPrefab: {fileID: 4604229744843113587, guid: 5689e0a7e8d165b41b0d875981f8c515, type: 3}
   pickupRange: 3
-  dropThrowSpeed: 3
-  dropLiftSpeed: 1.5
   secondWeaponPrice: 400
   thirdWeaponPrice: 600
   weaponUpgradePrices: 5e01000026020000200300004c040000i
@@ -815,7 +813,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b4e115ce4337baf48af3a706e7e67d17, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.PlayerDownState
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Combat.PlayerDownState
   ShowTopMostFoldoutHeaderGroup: 1
   reviveSeconds: 4
   reviveRadius: 2.5
@@ -834,7 +832,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 55601afad9fa9f64e9261708f3681cf1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Network.PlayerName
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Network.PlayerName
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!114 &5297091477196639607
 MonoBehaviour:
@@ -847,7 +845,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 931138a7b3cde4e4b82f17f68591ee66, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Economy.PlayerWallet
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Economy.PlayerWallet
   ShowTopMostFoldoutHeaderGroup: 1
   gambleBasePrice: 150
   gamblePriceStep: 50
@@ -862,7 +860,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a7b7f096b6841542bd86f72cb2456a4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Economy.PlayerProgression
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Economy.PlayerProgression
   ShowTopMostFoldoutHeaderGroup: 1
   firstLevelXp: 50
   extraXpPerLevel: 25
@@ -884,7 +882,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1ec0e3ef84d01c743852b3803ab656a5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Turrets.TurretPlacer
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Turrets.TurretPlacer
   ShowTopMostFoldoutHeaderGroup: 1
   turretPrefab: {fileID: 4887693288025667558, guid: e682f0a0b3bde5f49a6a01d7ae9a7684, type: 3}
   previewValid: {fileID: 2100000, guid: e551d2e952cd3904083f298c64a72f6b, type: 2}
@@ -903,7 +901,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5db736080e6a59b489bbf6978b9a5581, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerBodyRig
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Player.PlayerBodyRig
   holdOffset: {x: -0.04, y: -0.3, z: 0.44}
   armHand: {x: 0.022, y: -0.3, z: 0.06}
   headPitchLimit: 45
@@ -918,7 +916,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4c1c4df04ac09e141b46f078b2796d97, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Audio.PlayerAudio
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Audio.PlayerAudio
 --- !u!1 &5072572349573635708
 GameObject:
   m_ObjectHideFlags: 0
@@ -1961,7 +1959,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c3bfaaabc7c7034a9ed135c8dcd7194, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.BowVisual
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Combat.BowVisual
   kind: 9
   hold: {fileID: -4518529286348657249, guid: 857d6b748edb155409a27b2fb540bfd5, type: 3}
   release: {fileID: 6541340528067441, guid: 857d6b748edb155409a27b2fb540bfd5, type: 3}
@@ -2124,7 +2122,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c3bfaaabc7c7034a9ed135c8dcd7194, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.BowVisual
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Combat.BowVisual
   kind: 2
   hold: {fileID: -9004856482856339943, guid: d0b5b501a7cb65141b7c491b67871ae5, type: 3}
   release: {fileID: -7062365048924482397, guid: d0b5b501a7cb65141b7c491b67871ae5, type: 3}
@@ -2230,7 +2228,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c3bfaaabc7c7034a9ed135c8dcd7194, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.BowVisual
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Combat.BowVisual
   kind: 8
   hold: {fileID: -3901305817066288064, guid: 6cbcfe45487e2f94286c42af5947952d, type: 3}
   release: {fileID: -1113940520781587873, guid: 6cbcfe45487e2f94286c42af5947952d, type: 3}

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Walogamejam.Turrets;
+using SoulForest.Turrets;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     // Turrets on the arena (Turret.All, every peer). The host clears them when a new match starts.
     public sealed partial class WaveDirector

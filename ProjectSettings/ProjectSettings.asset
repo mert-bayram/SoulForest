@@ -13,7 +13,7 @@ PlayerSettings:
   useOnDemandResources: 0
   accelerometerFrequency: 60
   companyName: DefaultCompany
-  productName: Walogamejam
+  productName: SoulForest
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
@@ -150,7 +150,8 @@ PlayerSettings:
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
   bundleVersion: 0.1.0
-  preloadedAssets: []
+  preloadedAssets:
+  - {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   metroInputSource: 0
   wsaTransparentSwapchain: 0
   xboxOneDisableKinectGpuReservation: 1
@@ -819,14 +820,14 @@ PlayerSettings:
   editorAssembliesCompatibilityLevel: 1
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
-  metroPackageName: GameJam2026
+  metroPackageName: SoulForest
   metroPackageVersion: 
   metroCertificatePath: 
   metroCertificatePassword: 
   metroCertificateSubject: 
   metroCertificateIssuer: 
   metroCertificateNotAfter: 0000000000000000
-  metroApplicationDescription: GameJam2026
+  metroApplicationDescription: SoulForest
   wsaImages: {}
   metroTileShortName: 
   metroTileShowName: 0
@@ -900,7 +901,7 @@ PlayerSettings:
   cloudProjectId: 08efa35f-3ee7-4a59-91ce-45c420d5fe1d
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: GameJam2026
+  projectName: SoulForest
   organizationId: mertmustafacanbayram
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0

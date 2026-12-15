@@ -1,9 +1,9 @@
 #if UNITY_EDITOR || DEBUG
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Walogamejam.Economy;
+using SoulForest.Economy;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     // Test panel for augments. Turned off (2026-12-12): it is no longer created, so F9 does nothing in any match, in the
     // Editor or in a build. To use it again locally, put back [RuntimeInitializeOnLoadMethod(AfterSceneLoad)] on Create.
@@ -45,7 +45,7 @@ namespace Walogamejam.UI
             if (GUILayout.Button("+10000 altın")) wallet.DebugAddGoldRpc(10000);
             GUILayout.EndHorizontal();
             scroll = GUILayout.BeginScrollView(scroll);
-            for (int id = 0; id < AugmentCatalog.Cards.Length; id++)
+            foreach (int id in AugmentCatalog.ActiveIds)
             {
                 var card = AugmentCatalog.Cards[id];
                 GUILayout.BeginHorizontal();

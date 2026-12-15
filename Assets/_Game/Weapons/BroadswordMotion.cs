@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Slam = Doublesword's overhead area slam; KatanaSlash = Katana's right-cocked diagonal snap slash.
     public enum SwordStrike : byte { LeftCut, RightCut, Thrust, Slam, KatanaSlash }

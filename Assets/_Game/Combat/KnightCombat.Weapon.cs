@@ -1,24 +1,21 @@
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Walogamejam.Network;
+using SoulForest.Network;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Carried weapon (GAME_DESIGN "Silahlar ve özel drop'lar"). One weapon in hand; only the own class's weapon can be held.
-    // Picking one up adds it to the owned weapons (KnightCombat.WeaponShop.cs) and equips it; G drops the held one (no longer owned).
-    // No weapon: no normal attack, no E, no Archer aim; Q (character ability) still works.
-    // The weapon's E cooldown is slamReady (absolute server time): it moves into the pickup on drop and back on pick up.
+    // Enemy loot is added to the equipped player's inventory. Owned weapons stay there all match.
     public partial class KnightCombat
     {
-        [Header("Weapon pickup (G drop / F pick up)")]
+        [Header("Weapon pickup (F)")]
         [Tooltip("Assets/_Game/Weapons/WeaponPickup.prefab; must be in DefaultNetworkPrefabs.")]
         [SerializeField] GameObject weaponPickupPrefab;
         [SerializeField, Min(.5f)] float pickupRange = 3f;
-        [SerializeField, Min(0)] float dropThrowSpeed = 3f, dropLiftSpeed = 1.5f;
 
         readonly NetworkVariable<WeaponKind> weapon = new();
-        InputAction dropAction, interactAction;
+        InputAction interactAction;
 
         public WeaponKind Weapon => weapon.Value;
         public bool HasWeapon => weapon.Value != WeaponKind.None && Weapons.ClassOf(weapon.Value) == Character;
@@ -37,7 +34,6 @@ namespace Walogamejam.Combat
             weapon.OnValueChanged += WeaponChanged;
             if (!IsOwner) return;
             var map = InputSystem.actions.FindActionMap("Player", true);
-            dropAction = map.FindAction("Drop", true);
             interactAction = map.FindAction("Interact", true);
         }
 
@@ -51,8 +47,7 @@ namespace Walogamejam.Combat
         void UpdateWeaponInput()
         {
             LookedAtPickup = IsDown ? null : FindLookedAtPickup();
-            if (dropAction.WasPressedThisFrame()) DropWeaponRpc();
-            else if (interactAction.WasPressedThisFrame() && LookedAtPickup != null && Weapons.ClassOf(LookedAtPickup.Kind) == Character)
+            if (interactAction.WasPressedThisFrame() && LookedAtPickup != null && Weapons.ClassOf(LookedAtPickup.Kind) == Character)
                 PickUpWeaponRpc(LookedAtPickup.NetworkObject);
         }
 
@@ -85,13 +80,6 @@ namespace Walogamejam.Combat
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        void DropWeaponRpc()
-        {
-            if (IsDown || !HasWeapon || SlamLocked || KatanaCharging || Spinning || pendingImpact) return;
-            ServerDropWeapon();
-        }
-
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void PickUpWeaponRpc(NetworkObjectReference target)
         {
             if (IsDown || SlamLocked || KatanaCharging || Spinning || pendingImpact || !target.TryGet(out var obj) || !obj.TryGetComponent<WeaponPickup>(out var pickup)) return;
@@ -103,23 +91,6 @@ namespace Walogamejam.Combat
             ServerOwn(kind); // the held weapon stays owned (shop: equip it again from its card)
             weapon.Value = kind;
             slamReady.Value = ready;
-        }
-
-        // Host: throw the held weapon out of the hand as a networked pickup that keeps its E cooldown.
-        void ServerDropWeapon()
-        {
-            var kind = weapon.Value;
-            if (kind == WeaponKind.None) return;
-            var forward = aimCamera != null ? aimCamera.transform.forward : transform.forward;
-            var flat = Vector3.ProjectOnPlane(forward, Vector3.up).normalized;
-            if (flat.sqrMagnitude < .01f) flat = transform.forward;
-            var start = transform.position + Vector3.up * 1.3f + flat * .6f;
-            var velocity = flat * dropThrowSpeed + Vector3.up * dropLiftSpeed;
-            WeaponPickup.ServerSpawn(weaponPickupPrefab, kind, slamReady.Value, start,
-                Quaternion.LookRotation(flat) * Quaternion.Euler(0, 90, 0), velocity, Random.onUnitSphere * 3f);
-            weapon.Value = WeaponKind.None;
-            ownedWeapons.Value &= ~Bit(kind); // a dropped weapon is no longer owned (whoever picks it up owns it)
-            if (quickShotEnd.Value > Now) quickShotEnd.Value = Now; // the bow's E effect leaves with the bow
         }
     }
 }

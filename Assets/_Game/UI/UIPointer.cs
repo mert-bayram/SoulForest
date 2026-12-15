@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     /// <summary>
     /// Tells gameplay whether the mouse is over an interactive UI Toolkit panel,

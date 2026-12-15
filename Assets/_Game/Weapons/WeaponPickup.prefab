@@ -748,7 +748,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0acddc807e9370343a9fdfa62ad0a20b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.WeaponPickup
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Combat.WeaponPickup
   ShowTopMostFoldoutHeaderGroup: 1
   broadswordVisual: {fileID: 3935643134220242502}
   shortbowVisual: {fileID: 1105142114284723341}
@@ -996,7 +996,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c3bfaaabc7c7034a9ed135c8dcd7194, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.BowVisual
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Combat.BowVisual
   kind: 2
   hold: {fileID: -9004856482856339943, guid: d0b5b501a7cb65141b7c491b67871ae5, type: 3}
   release: {fileID: -7062365048924482397, guid: d0b5b501a7cb65141b7c491b67871ae5, type: 3}
@@ -1107,7 +1107,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c3bfaaabc7c7034a9ed135c8dcd7194, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.BowVisual
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Combat.BowVisual
   kind: 9
   hold: {fileID: -4518529286348657249, guid: 857d6b748edb155409a27b2fb540bfd5, type: 3}
   release: {fileID: 6541340528067441, guid: 857d6b748edb155409a27b2fb540bfd5, type: 3}
@@ -1366,7 +1366,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c3bfaaabc7c7034a9ed135c8dcd7194, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.BowVisual
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Combat.BowVisual
   kind: 8
   hold: {fileID: -3901305817066288064, guid: 6cbcfe45487e2f94286c42af5947952d, type: 3}
   release: {fileID: -1113940520781587873, guid: 6cbcfe45487e2f94286c42af5947952d, type: 3}

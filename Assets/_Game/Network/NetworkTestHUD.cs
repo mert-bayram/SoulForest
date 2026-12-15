@@ -2,7 +2,7 @@ using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 
-namespace Walogamejam.Network
+namespace SoulForest.Network
 {
     /// <summary>
     /// Temporary local test UI: Host / Client buttons over Unity Transport (127.0.0.1).
@@ -26,7 +26,7 @@ namespace Walogamejam.Network
         void OnGUI()
         {
 
-            Walogamejam.UI.GameFont.Apply();
+            SoulForest.UI.GameFont.Apply();
             var nm = NetworkManager.Singleton;
             if (nm == null || IsDuplicate)
                 return;

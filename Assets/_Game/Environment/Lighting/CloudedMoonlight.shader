@@ -1,4 +1,4 @@
-Shader "Walogamejam/Clouded Moonlight"
+Shader "SoulForest/Clouded Moonlight"
 {
  Properties { _MoonDirection ("Moon direction", Vector) = (0.38,0.43,0.82,0) }
  SubShader {

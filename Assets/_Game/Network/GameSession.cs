@@ -8,7 +8,7 @@ using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Walogamejam.Network
+namespace SoulForest.Network
 {
     /// <summary>
     /// Owns one play session: Host (Relay, shows a join code), Join by code, or offline Single Player.

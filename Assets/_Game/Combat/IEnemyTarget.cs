@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Anything enemies may pick as a target and damage (host): standing players and working turrets.
     // transform.position is the feet / base on the ground.

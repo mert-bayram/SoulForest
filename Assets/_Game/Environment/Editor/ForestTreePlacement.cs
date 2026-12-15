@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Walogamejam.Environment.Editor
+namespace SoulForest.Environment.Editor
 {
     [InitializeOnLoad]
     internal static class ForestTreePlacement

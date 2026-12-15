@@ -2,18 +2,18 @@ using System;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Walogamejam.Combat;
-using Walogamejam.Enemies;
-using Walogamejam.Network;
+using SoulForest.Combat;
+using SoulForest.Enemies;
+using SoulForest.Network;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
-    // Temporary IMGUI: preparation "ready" (Ready, H), Tab player list (right side; left reserved for the stat panel)
+    // Temporary IMGUI: preparation "ready" (Ready, R), Tab player list
     // and the vote-kick prompt (VoteYes / VoteNo, default Y / N). Prompts show the player's current bindings. State lives in WaveDirector; this only reads and sends requests.
     public sealed class PlayerListScreen : MonoBehaviour
     {
-        InputAction shop, stats, ready, voteYes, voteNo;
-        bool open, shopOpen, statsOpen, edgeCursor, wasPreparing;
+        InputAction shop, roster, ready, voteYes, voteNo;
+        bool open, shopOpen, edgeCursor, wasPreparing;
         GUIStyle center, cell, bold;
         PlayerName[] players = Array.Empty<PlayerName>();
         float nextRefresh;
@@ -23,7 +23,7 @@ namespace Walogamejam.UI
         {
             var actions = InputSystem.actions;
             shop = actions.FindAction("Player/Shop", true);
-            stats = actions.FindAction("Player/Stats", true);
+            roster = actions.FindAction("Player/Stats", true);
             ready = actions.FindAction("Player/Ready", true);
             voteYes = actions.FindAction("Player/VoteYes", true);
             voteNo = actions.FindAction("Player/VoteNo", true);
@@ -34,7 +34,7 @@ namespace Walogamejam.UI
         void Update()
         {
             var director = WaveDirector.Instance;
-            if (director == null || !director.IsSpawned || stats == null)
+            if (director == null || !director.IsSpawned || roster == null)
             {
                 shopOpen = false;
                 SetOpen(false);
@@ -54,9 +54,9 @@ namespace Walogamejam.UI
             }
 
             bool preparing = director.Phase == WavePhase.Preparation;
-            if (!preparing || Walogamejam.Turrets.TurretPlacer.LocalBusy)
+            if (!preparing || SoulForest.Turrets.TurretPlacer.LocalBusy)
             {
-                shopOpen = statsOpen = edgeCursor = false;
+                shopOpen = edgeCursor = false;
                 PreparationShop.Close();
             }
             else
@@ -70,12 +70,12 @@ namespace Walogamejam.UI
                 if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                 {
                     edgeCursor = !open;
-                    shopOpen = statsOpen = false;
+                    shopOpen = false;
                 }
                 if (!shopOpen) PreparationShop.Close();
             }
             wasPreparing = preparing;
-            SetOpen(stats.IsPressed() || shopOpen || statsOpen || edgeCursor);
+            SetOpen(roster.IsPressed() || shopOpen || edgeCursor);
             if (open)
             {
                 Cursor.lockState = CursorLockMode.None;
@@ -117,21 +117,21 @@ namespace Walogamejam.UI
             {
                 string key = KeyBindings.Display("Ready");
                 string mine = director.IsReady(me) ? $"Hazırsın ({key}: iptal)" : $"{key}: Hazırım";
-                GUI.Label(new Rect(0, 76, Screen.width, 30), $"Hazır: {director.ReadyCount}/{director.ReadyTotal}  ·  {mine}   ·   {KeyBindings.Display("Shop")}: Dükkân", center);
+                float readyY = 101f * WaveHud.Scale;
+                GUI.Label(new Rect(0, readyY, Screen.width, 30), $"Hazır: {director.ReadyCount}/{director.ReadyTotal}  ·  {mine} ", center);
             }
 
             if (!open && director.Phase == WavePhase.Active && Event.current.type == EventType.Repaint)
                 DrawTeamHealth(me);
             if (director.KickActive) DrawVote(director, me);
-            if (stats.IsPressed())
+            if (roster.IsPressed())
             {
-                StatPanel.Draw();
                 DrawList(director, me);
             }
-            else if (director.Phase == WavePhase.Preparation && !Walogamejam.Turrets.TurretPlacer.LocalBusy)
+            else if (director.Phase == WavePhase.Preparation && !SoulForest.Turrets.TurretPlacer.LocalBusy)
             {
-                PreparationShop.Draw(ref shopOpen, ref statsOpen);
-                if (edgeCursor && !shopOpen && !statsOpen && Event.current.type == EventType.MouseUp && GUIUtility.hotControl == 0)
+                PreparationShop.Draw(ref shopOpen);
+                if (edgeCursor && !shopOpen && Event.current.type == EventType.MouseUp && GUIUtility.hotControl == 0)
                     edgeCursor = false;
             }
         }
@@ -163,8 +163,9 @@ namespace Walogamejam.UI
             string text = $"Oylama: {target} atılsın mı?  ({Mathf.CeilToInt(director.KickRemaining)} sn)  Evet {director.KickYes} · Hayır {director.KickNo}";
             if (director.KickTarget == me) text = $"Seni atmak için oylama sürüyor ({Mathf.CeilToInt(director.KickRemaining)} sn)";
             else if (!director.HasVoted(me)) text += $"\n{KeyBindings.Display("VoteYes")}: Evet   {KeyBindings.Display("VoteNo")}: Hayır";
-            GUI.Box(new Rect(Screen.width / 2f - 300, 112, 600, 64), GUIContent.none);
-            GUI.Label(new Rect(Screen.width / 2f - 300, 118, 600, 60), text, center);
+            float voteY = director.Phase == WavePhase.Preparation ? 101f * WaveHud.Scale + 32f : 112f;
+            GUI.Box(new Rect(Screen.width / 2f - 300, voteY, 600, 64), GUIContent.none);
+            GUI.Label(new Rect(Screen.width / 2f - 300, voteY + 6, 600, 60), text, center);
         }
 
         void DrawList(WaveDirector director, ulong me)

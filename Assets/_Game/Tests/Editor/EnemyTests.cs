@@ -6,13 +6,13 @@ using Unity.Netcode;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
-using Walogamejam.Combat;
-using Walogamejam.Economy;
-using Walogamejam.Enemies;
-using Walogamejam.Turrets;
-using static Walogamejam.Tests.Arena;
+using SoulForest.Combat;
+using SoulForest.Economy;
+using SoulForest.Enemies;
+using SoulForest.Turrets;
+using static SoulForest.Tests.Arena;
 
-namespace Walogamejam.Tests
+namespace SoulForest.Tests
 {
     // Wave scaling (count and speed per wave, speed cap), Uçan Göz and Süvari Hayalet (GAME_DESIGN "Düşmanlar").
     // Play Mode in ForestArena (solo host, Arena helpers), like the augment tests. Editor only.
@@ -104,13 +104,13 @@ namespace Walogamejam.Tests
             R.Set(WD, "nextWaveCountPct", 100);
             R.Call(WD, "StartWave", 5);
             Assert.AreEqual(0, R.Get<int>(WD, "toSpawn"));
-            Assert.AreEqual(900, R.Get<int>(WD, "bossGoldPerPlayer"));
+            Assert.AreEqual(1800, R.Get<int>(WD, "bossGoldPerPlayer"));
             Calm();
             R.Call(WD, "StartWave", 6);
-            Assert.AreEqual(21, R.Get<int>(WD, "toSpawn"));
+            Assert.AreEqual(24, R.Get<int>(WD, "toSpawn")); // 21 base + 3 extra eyes
             Assert.AreEqual(0, R.Get<int>(WD, "nextWaveCountPct"));
-            int total = 21 + R.Get<int>(WD, "eliteToSpawn");
-            Assert.AreEqual(1000, total * R.Get<int>(WD, "goldPerNormal") + R.Get<int>(WD, "extraGoldDrops"));
+            int total = R.Get<int>(WD, "toSpawn") + R.Get<int>(WD, "eliteToSpawn");
+            Assert.AreEqual(2000, total * R.Get<int>(WD, "goldPerNormal") + R.Get<int>(WD, "extraGoldDrops"));
         }
 
         [Test]
@@ -132,13 +132,18 @@ namespace Walogamejam.Tests
             {
                 R.Call(WD, "StartWave", wave);
                 int count = R.Get<int>(WD, "toSpawn");
-                Assert.AreEqual(Mathf.RoundToInt(baseCount * Mathf.Min(6f, 1 + growth * (wave - 1))), count, $"{wave}. dalga düşman sayısı");
+                int original = Mathf.RoundToInt(baseCount * Mathf.Min(6f, 1 + growth * (wave - 1)));
+                int originalEyes = Mathf.Max(1, Mathf.RoundToInt(original * Mathf.Min(.3f, .08f + .03f * (wave - 1))));
+                int ranged = wave < 2 ? 0 : Mathf.RoundToInt(original * .35f);
+                int eyes = R.Get<int>(WD, "eyeToSpawn");
+                Assert.AreEqual(ranged, R.Get<int>(WD, "rangedToSpawn"));
+                Assert.AreEqual(original - ranged - originalEyes, count - ranged - eyes, $"{wave}. dalga Soul Stealer sayısı");
+                Assert.Greater(count, original);
                 Assert.GreaterOrEqual(count, last, "Düşman sayısı azaldı.");
                 last = count;
                 Assert.AreEqual(Mathf.Pow(1.04f, wave - 1), R.Get<float>(WD, "waveSpeedMul"), 1e-3f, $"{wave}. dalga hız çarpanı");
-                int eyes = R.Get<int>(WD, "eyeToSpawn");
-                Assert.GreaterOrEqual(eyes, 1, $"{wave}. dalgada Uçan Göz yok.");
-                Assert.LessOrEqual(eyes, Mathf.CeilToInt(count * .3f), "Uçan Göz payı çok yüksek.");
+                int expectedEyes = Mathf.RoundToInt(original * Mathf.Min(.40f, .30f + .02f * (wave - 1)));
+                Assert.AreEqual(expectedEyes, eyes, $"{wave}. dalga Uçan Göz sayısı");
                 Assert.AreEqual(wave >= 4 ? 1 : 0, R.Get<int>(WD, "eliteToSpawn"), $"{wave}. dalga elite sayısı");
                 Calm();
             }
@@ -162,6 +167,7 @@ namespace Walogamejam.Tests
         public IEnumerator FlyingEyeHoversLocksOnAndRushes()
         {
             var eye = SpawnFar<FlyingEye>("flyingEyePrefab", new Vector3(6, 0, 0));
+            Assert.AreEqual(20f, Hp(eye).Value, "4. dalgada Uçan Göz taban canı");
             yield return Wait(.3f);
             float ground = GroundY(eye.transform.position);
             Assert.Greater(eye.transform.position.y - ground, 2.5f, "Uçan Göz yerden yüksekte değil.");
@@ -203,6 +209,7 @@ namespace Walogamejam.Tests
         public IEnumerator FlyingEyeSpriteFollowsViewer()
         {
             var eye = SpawnFar<FlyingEye>("flyingEyePrefab", new Vector3(6, 0, 0));
+            Assert.AreEqual(20f, Hp(eye).Value, "4. dalgada Uçan Göz taban canı");
             yield return Wait(.3f);
             var front = R.Get<Transform>(eye, "front");
             var side = R.Get<Transform>(eye, "side");
@@ -216,6 +223,55 @@ namespace Walogamejam.Tests
                 Assert.IsTrue(front.gameObject.activeSelf, "Hedefe bakan göz önden görünmüyor.");
             foreach (var r in eye.GetComponentsInChildren<MeshRenderer>(true))
                 Assert.IsNotNull(r.sharedMaterial, $"{r.name} materyali yok.");
+        }
+
+        [UnityTest]
+        public IEnumerator WraithCanChargeAFollowerAndStillBeDodged()
+        {
+            var origin = W.transform.position;
+            var rider = SpawnFar<EliteEnemy>("elitePrefab", Vector3.forward * 2);
+            var tick = new WaitForFixedUpdate();
+            try
+            {
+                // Stay on its tail both on the initial ride and on the return from a missed charge.
+                for (int attempt = 0; attempt < 2; attempt++)
+                {
+                    float gap = attempt == 0 ? 2f : 5f;
+                    double until = Now + 2.5;
+                    while (!rider.Warning && Now < until)
+                    {
+                        var behind = rider.transform.position - rider.transform.forward * gap;
+                        Assert.IsTrue(WD.TryGround(behind, out var ground, 0));
+                        Mv.Teleport(ground);
+                        yield return tick;
+                    }
+                    Assert.IsTrue(rider.Warning, $"Wraith never turned on its follower (attempt {attempt}).");
+                    Vector3 line = rider.LineEnd;
+                    Vector3 dir = (line - rider.transform.position).normalized;
+                    Assert.Greater(Vector3.Dot(dir, Vector3.ProjectOnPlane(W.transform.position - rider.transform.position, Vector3.up).normalized), .98f);
+                    float hp = Health.Value;
+                    if (attempt == 0)
+                    {
+                        Assert.IsTrue(WD.TryGround(W.transform.position + Vector3.right * 4, out var safe, 0));
+                        Mv.Teleport(safe);
+                    }
+                    double warningStart = Now;
+                    while (rider.Warning && Now < warningStart + 2)
+                    {
+                        Assert.AreEqual(line, rider.LineEnd, "The warning followed a dodging player.");
+                        yield return tick;
+                    }
+                    Assert.IsTrue(rider.Charging);
+                    Assert.GreaterOrEqual(Now - warningStart, .7);
+                    Assert.AreEqual(hp, Health.Value);
+                    until = Now + 2;
+                    while (rider.Charging && Now < until) yield return tick;
+                    Assert.IsTrue(rider.Turning);
+                    if (attempt == 0) Assert.AreEqual(hp, Health.Value, "Dodged charge hit.");
+                    else Assert.Less(Health.Value, hp, "Follower on the marked line took no damage.");
+                }
+            }
+            finally { Mv.Teleport(origin); }
         }
 
         [UnityTest]
@@ -247,7 +303,7 @@ namespace Walogamejam.Tests
             Assert.Greater(color.g, .6f, "Çizgi beyaza dönmedi.");
 
             float health = Health.Value;
-            var knock = typeof(Walogamejam.Player.PlayerMovement).GetField("knock", BindingFlags.Instance | BindingFlags.NonPublic);
+            var knock = typeof(SoulForest.Player.PlayerMovement).GetField("knock", BindingFlags.Instance | BindingFlags.NonPublic);
             bool charged = false, knocked = false;
             float closest = 99, chargeFrom = -1, chargeTo = -1;
             var start = rider.transform.position;

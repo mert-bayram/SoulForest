@@ -1,8 +1,8 @@
 using UnityEngine;
 using Unity.Netcode;
-using Walogamejam.Combat;
+using SoulForest.Combat;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     // Host-simulated melee enemy: chases the nearest standing player and hits on a cooldown.
     // The same prefab doubles as the slice boss (bigger, tougher, floating health bar) via Configure().
@@ -74,7 +74,7 @@ namespace Walogamejam.Enemies
             }
             if (!prefab || !idle || !walk || !run || System.Array.Exists(attacks, c => !c)) return;
             bossView = Instantiate(prefab, transform, false);
-            foreach (var a in bossView.GetComponentsInChildren<Animator>(true)) a.enabled = false;
+            SampledAnimation.Prepare(bossView);
             bossView.transform.localPosition = Vector3.down * .5f;
             bossView.transform.localScale = Vector3.one * .25f;
             transform.Find("Forest figure")?.gameObject.SetActive(false);
@@ -124,7 +124,7 @@ namespace Walogamejam.Enemies
             soulView = Instantiate(model, transform, false);
             soulView.transform.localPosition = Vector3.down * .5f;
             soulView.transform.localScale = Vector3.one * .088f;
-            if (soulView.TryGetComponent<Animator>(out var animator)) animator.enabled = false;
+            SampledAnimation.Prepare(soulView);
             transform.Find("Forest figure")?.gameObject.SetActive(false);
             UseModelRenderers(soulView);
             lastPosition = transform.position;

@@ -1,9 +1,9 @@
 using UnityEngine;
 using Unity.Netcode;
-using Walogamejam.Combat;
-using Walogamejam.Player;
+using SoulForest.Combat;
+using SoulForest.Player;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     public sealed class RangedEnemy : EnemyBase
     {
@@ -44,7 +44,7 @@ namespace Walogamejam.Enemies
             model = Instantiate(Resources.Load<GameObject>(path), transform, false);
             model.transform.localPosition = Vector3.down * .79f;
             model.transform.localScale = Vector3.one * .19f;
-            if (model.TryGetComponent<Animator>(out var animator)) animator.enabled = false;
+            SampledAnimation.Prepare(model);
             transform.Find("Visual")?.gameObject.SetActive(false);
             UseModelRenderers(model);
             previous = transform.position;
@@ -147,7 +147,7 @@ namespace Walogamejam.Enemies
             var from = here + Vector3.up * muzzleHeight;
             var to = target.transform.position + Vector3.up * target.AimHeight;
             foreach (var hit in Physics.RaycastAll(from, to - from, Vector3.Distance(from, to), Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                if (hit.collider.GetComponentInParent<EnemyBase>() == null && hit.collider.GetComponentInParent<KnightCombat>() == null && hit.collider.GetComponentInParent<Walogamejam.Turrets.Turret>() == null)
+                if (hit.collider.GetComponentInParent<EnemyBase>() == null && hit.collider.GetComponentInParent<KnightCombat>() == null && hit.collider.GetComponentInParent<SoulForest.Turrets.Turret>() == null)
                     return false;
             return true;
         }

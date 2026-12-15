@@ -88,7 +88,7 @@
                 </ui:ScrollView>
                 <ui:Button name="keys-page" tooltip="Ayarlar" class="main-menu__settings-button" />
             </ui:VisualElement>
-            <ui:Label name="wordmark" text="Soul Forest" class="main-menu__wordmark" />
+            <ui:Label name="wordmark" text="SoulForest" class="main-menu__wordmark" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     // Local-only loot visual, no collider: gold and XP are textured quads facing this peer's camera. Host decides pickups; this only animates.
     public sealed class LootOrb : MonoBehaviour
@@ -84,7 +84,7 @@ namespace Walogamejam.Enemies
                 transform.position = Vector3.MoveTowards(transform.position, goal, speed * Time.deltaTime);
                 if ((transform.position - goal).sqrMagnitude < .09f)
                 {
-                    Walogamejam.Audio.AudioManager.Play(kind == LootKind.Gold ? Walogamejam.Audio.SoundId.GoldPickup : Walogamejam.Audio.SoundId.XpPickup, goal);
+                    SoulForest.Audio.AudioManager.Play(kind == LootKind.Gold ? SoulForest.Audio.SoundId.GoldPickup : SoulForest.Audio.SoundId.XpPickup, goal);
                     Destroy(gameObject);
                 }
                 return;

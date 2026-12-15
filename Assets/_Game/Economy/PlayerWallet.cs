@@ -2,7 +2,7 @@ using System;
 using Unity.Netcode;
 using UnityEngine;
 
-namespace Walogamejam.Economy
+namespace SoulForest.Economy
 {
     // Single source of a player's match gold and XP (CONTRACTS.md, C-ECONOMY).
     // Host writes, everyone reads. Stat panel / shop (weapons, Şeytanın Gözü) / bank read from here and spend through the host methods.
@@ -84,7 +84,7 @@ namespace Walogamejam.Economy
         {
             if (!IsServer) return;
             ResetAugments();
-            GetComponent<Walogamejam.Combat.KnightCombat>()?.ServerResetWeaponShop();
+            GetComponent<SoulForest.Combat.KnightCombat>()?.ServerResetWeaponShop();
             gold.Value = 0;
             xp.Value = 0;
             goldCarry = xpCarry = 0;

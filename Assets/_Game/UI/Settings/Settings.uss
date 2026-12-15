@@ -39,6 +39,40 @@
     background-color: rgb(60, 66, 58);
 }
 
+/* Vertical scrollbars in the main menu and Esc settings. Keep the native pointer and wheel controls. */
+.forest-scrollbar {
+    width: 20px;
+    min-width: 20px;
+    margin-left: 6px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+    border-width: 0;
+}
+.forest-scrollbar .unity-base-slider__tracker {
+    background-image: none;
+    background-color: rgba(21, 17, 14, 0.9);
+    border-color: rgba(163, 127, 73, 0.8);
+    border-width: 1px;
+    border-radius: 6px;
+    width: 10px;
+    left: 8px;
+}
+.forest-scrollbar .unity-base-slider__dragger-border {
+    display: none;
+}
+.forest-scrollbar .unity-base-slider__dragger {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    width: 20px;
+    min-height: 32px;
+    -unity-slice-scale: 0.085px;
+    -unity-background-image-tint-color: rgb(229, 206, 165);
+}
+.forest-scrollbar .unity-base-slider__dragger:hover,
+.forest-scrollbar .unity-base-slider__dragger:active {
+    -unity-background-image-tint-color: white;
+}
+
 /* In-game settings panel (Esc → Ayarlar). */
 .settings-panel {
     position: absolute;

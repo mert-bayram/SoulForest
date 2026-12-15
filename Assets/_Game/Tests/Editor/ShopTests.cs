@@ -4,13 +4,13 @@ using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
-using Walogamejam.Combat;
-using Walogamejam.Economy;
-using Walogamejam.Enemies;
-using Walogamejam.Network;
-using static Walogamejam.Tests.Arena;
+using SoulForest.Combat;
+using SoulForest.Economy;
+using SoulForest.Enemies;
+using SoulForest.Network;
+using static SoulForest.Tests.Arena;
 
-namespace Walogamejam.Tests
+namespace SoulForest.Tests
 {
     // Shop tests (CONTRACTS "Dükkân"): Şeytanın Gözü slots and the weapon shop, through the same host RPCs the shop buttons send.
     // Play Mode in ForestArena (solo host, Arena helpers), like the augment tests. Editor only.
@@ -147,22 +147,19 @@ namespace Walogamejam.Tests
         }
 
         [UnityTest]
-        public IEnumerator GambleDrawsFitClassAndSkipOwnedSingles()
+        public IEnumerator GambleDrawsActiveCardsAndAirJumpsStack()
         {
-            var single = System.Array.FindIndex(AugmentCatalog.Cards, c => c.Single);
-            Give(single);
+            Give(AugmentCatalog.AirJumpId, 3);
+            Assert.AreEqual(3, R.Get<int>(Mv, "AirJumps"));
+            CollectionAssert.Contains((System.Collections.IList)R.Call(W, "Pool", -1), AugmentCatalog.AirJumpId);
             for (int round = 0; round < 40; round++)
             {
                 R.NV<int>(W, "gambleRolledFor").Value = 0;
                 R.NV<int>(W, "gold").Value = 100000;
                 W.RollGambleRpc(WD.Wave);
                 yield return null;
-                foreach (int id in Cards)
-                {
-                    var card = AugmentCatalog.Cards[id];
-                    Assert.IsTrue(card.FitsClass(AugClass.Knight), $"Knight için uygun olmayan kart: {card.Name}");
-                    Assert.AreNotEqual(single, id, "Sahip olunan tek kopyalık kart yeniden düştü.");
-                }
+                CollectionAssert.AllItemsAreUnique(Cards);
+                Assert.IsTrue(Cards.All(AugmentCatalog.IsActive));
             }
         }
 
@@ -179,6 +176,140 @@ namespace Walogamejam.Tests
             }
             foreach (int index in new[] { 3, 4 })
                 Assert.AreEqual(1, typeof(GameSession).GetMethod("NormalizePick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, new object[] { index }));
+        }
+
+        [Test]
+        public void ManaWarningOnlyForRejectedCastsAndKnightIsFree()
+        {
+            var character = R.NV<CharacterClass>(K, "character");
+            var original = character.Value;
+            var weapon = R.NV<WeaponKind>(K, "weapon");
+            var qReady = R.NV<double>(K, "shieldReady");
+            var eReady = R.NV<double>(K, "slamReady");
+            void ResetAbilities()
+            {
+                qReady.Value = eReady.Value = 0;
+                R.NV<double>(K, "shieldEnd").Value = R.NV<double>(K, "quickShotEnd").Value = 0;
+                R.NV<double>(K, "spinEnd").Value = R.NV<double>(K, "chargeStarted").Value = -1;
+                R.NV<double>(K, "lockEnd").Value = 0;
+                R.Set(K, "swingReady", 0d);
+                R.Set(K, "manaFlashUntil", 0f);
+            }
+            try
+            {
+                foreach (var role in new[] { CharacterClass.Archer, CharacterClass.Mage })
+                {
+                    ResetAbilities();
+                    character.Value = role;
+                    weapon.Value = Weapons.StarterOf(role);
+                    Mana.Value = 0;
+                    R.Call(K, "UseShieldRpc");
+                    Assert.AreEqual(0d, qReady.Value);
+                    Assert.Greater(R.Get<float>(K, "ManaFlash"), .9f);
+                    R.Set(K, "manaFlashUntil", 0f);
+                    R.Call(K, "AttackRpc", true);
+                    Assert.AreEqual(0d, eReady.Value);
+                    Assert.Greater(R.Get<float>(K, "ManaFlash"), .9f);
+                    R.Set(K, "manaFlashUntil", 0f);
+                    Mana.Value = R.Get<float>(K, "shieldCost");
+                    R.Call(K, "UseShieldRpc");
+                    Assert.Greater(qReady.Value, Now);
+                    Assert.AreEqual(0f, Mana.Value);
+                    R.Call(K, "UseShieldRpc"); // Cooldown, not a mana rejection.
+                    Assert.AreEqual(0f, R.Get<float>(K, "ManaFlash"));
+                }
+                ResetAbilities();
+                character.Value = CharacterClass.Knight;
+                weapon.Value = WeaponKind.Broadsword;
+                Mana.Value = 0;
+                R.Call(K, "UseShieldRpc");
+                Assert.IsTrue(K.ShieldActive);
+                R.Call(K, "AttackRpc", true);
+                Assert.IsTrue(K.Spinning);
+                Assert.AreEqual(0f, R.Get<float>(K, "ManaFlash"));
+                ResetAbilities();
+                weapon.Value = WeaponKind.Katana;
+                R.Call(K, "ChargeKatanaRpc");
+                Assert.IsTrue(K.KatanaCharging);
+                R.Call(K, "ReleaseKatanaRpc", true);
+                Assert.Greater(eReady.Value, Now);
+                Assert.AreEqual(0f, Mana.Value);
+                Assert.AreEqual(0f, R.Get<float>(K, "ManaFlash"));
+            }
+            finally
+            {
+                ResetAbilities();
+                R.Set(K, "pendingImpact", false);
+                R.Set(K, "pendingSlam", false);
+                character.Value = original;
+                ResetPlayer();
+            }
+        }
+
+        [Test]
+        public void MageBasicsRequireManaAndChargeOnce()
+        {
+            var character = R.NV<CharacterClass>(K, "character");
+            var original = character.Value;
+            var weapon = R.NV<WeaponKind>(K, "weapon");
+            var empoweredUntil = R.NV<double>(K, "shieldEnd");
+            var cam = R.Get<Camera>(K, "aimCamera").transform;
+            var rotation = cam.rotation;
+            var stars = R.Get<IList>(K, "stars");
+            var shots = R.Get<IList>(K, "flying");
+            try
+            {
+                character.Value = CharacterClass.Mage;
+                cam.rotation = Quaternion.LookRotation(Vector3.down, Vector3.forward);
+                Physics.SyncTransforms();
+                empoweredUntil.Value = 0;
+                foreach (var (kind, cost) in new[] { (WeaponKind.Staff, 5f), (WeaponKind.Wand, 4f), (WeaponKind.Grimoire, 12f) })
+                {
+                    weapon.Value = kind;
+                    Mana.Value = cost - 1;
+                    R.Set(K, "swingReady", 0d);
+                    R.Set(K, "manaFlashUntil", 0f);
+                    R.Call(K, "CastWand", false);
+                    Assert.Greater(R.Get<float>(K, "ManaFlash"), .9f);
+                    Assert.AreEqual(cost - 1, Mana.Value);
+                    Assert.AreEqual(0d, R.Get<double>(K, "swingReady"));
+                    Assert.AreEqual(0d, R.Get<double>(K, "fireAt"));
+                    Assert.IsEmpty(shots);
+                    Assert.IsEmpty(stars);
+
+                    Mana.Value = cost;
+                    R.Set(K, "manaFlashUntil", 0f);
+                    R.Call(K, "CastWand", false);
+                    Assert.AreEqual(0f, R.Get<float>(K, "ManaFlash"));
+                    Assert.AreEqual(0f, Mana.Value, kind.ToString());
+                    Assert.Greater(R.Get<double>(K, "swingReady"), Now);
+                    if (kind == WeaponKind.Staff)
+                    {
+                        Mana.Value = 10f;
+                        R.Set(K, "fireAt", Now - .001);
+                        R.Call(K, "TickSpells");
+                        Assert.AreEqual(10f, Mana.Value);
+                    }
+                    Assert.AreEqual(1, kind == WeaponKind.Grimoire ? stars.Count : shots.Count);
+                    shots.Clear();
+                    stars.Clear();
+                }
+                weapon.Value = WeaponKind.Staff;
+                empoweredUntil.Value = Now + 8;
+                Mana.Value = 10;
+                R.Call(K, "CastWand", false);
+                Assert.AreEqual(3.5f, Mana.Value, .001f);
+            }
+            finally
+            {
+                cam.rotation = rotation;
+                stars.Clear();
+                shots.Clear();
+                character.Value = original;
+                empoweredUntil.Value = 0;
+                R.Set(K, "swingReady", 0d);
+                ResetPlayer();
+            }
         }
 
         [Test]
@@ -206,6 +337,7 @@ namespace Walogamejam.Tests
                 R.Call(K, "SimulateArrows", .3f);
                 Assert.AreEqual(29f, 5000-Hp(a).Value, .01f);
                 Assert.AreEqual(11.6f, 5000-Hp(b).Value, .01f);
+                Assert.AreEqual(K.MaxMana - 5, Mana.Value, .001f);
 
                 R.NV<WeaponKind>(K, "weapon").Value = WeaponKind.Wand;
                 Hp(a).Value = Hp(b).Value = 5000;
@@ -215,6 +347,7 @@ namespace Walogamejam.Tests
                 Assert.AreEqual(5000, Hp(b).Value);
                 R.Call(K, "SimulateArrows", .1f);
                 Assert.AreEqual(12f, 5000-Hp(b).Value, .01f);
+                Assert.AreEqual(K.MaxMana - 9, Mana.Value, .001f);
                 Mana.Value = K.MaxMana * .8f;
                 R.Call(K, "CastWand", true);
                 Assert.AreEqual(K.MaxMana, Mana.Value);
@@ -222,6 +355,7 @@ namespace Walogamejam.Tests
                 R.Set(K, "salvoAt", Now - 1);
                 R.Call(K, "TickSpells");
                 Assert.AreEqual(3, shots.Count);
+                Assert.AreEqual(K.MaxMana, Mana.Value);
                 R.Call(K, "TickSpells");
                 Assert.AreEqual(3, shots.Count);
             }
@@ -230,6 +364,86 @@ namespace Walogamejam.Tests
                 character.Value = original;
                 R.NV<double>(K, "lockEnd").Value = 0;
                 R.NV<double>(K, "slamReady").Value = 0;
+                R.Set(K, "swingReady", 0d);
+                ResetPlayer();
+            }
+        }
+
+        [Test]
+        public void BowDrawTiersChangeDamageAndLandingDistance()
+        {
+            var character = R.NV<CharacterClass>(K, "character");
+            var original = character.Value;
+            var cam = R.Get<Camera>(K, "aimCamera").transform;
+            var position = cam.position;
+            var rotation = cam.rotation;
+            var floor = new GameObject("Bow flight test floor");
+            try
+            {
+                character.Value = CharacterClass.Archer;
+                ResetPlayer();
+                Mana.Value = 0;
+                var origin = position + Vector3.up * 80;
+                cam.SetPositionAndRotation(origin, Quaternion.identity);
+                floor.transform.position = origin + new Vector3(0, -2.1f, 32);
+                floor.AddComponent<BoxCollider>().size = new Vector3(10, 1, 68);
+                Physics.SyncTransforms();
+                var shots = R.Get<IList>(K, "flying");
+                var views = R.Get<IDictionary>(K, "arrowViews");
+                var draw = R.NV<Vector2>(K, "bowDraw");
+                R.Call(K, "BeginBowDrawRpc");
+                R.Call(K, "CancelBowDrawRpc");
+                R.Call(K, "ShootArrowRpc", Vector3.forward, 1f);
+                Assert.IsEmpty(shots);
+                foreach (var (charge, damage, distance) in new[] { (0f, 9.9f, 7.5f), (.5f, 22f, 22.5f), (1f, 44f, 45f) })
+                {
+                    R.Set(K, "swingReady", 0d);
+                    R.Call(K, "HandleBowButton", true, true);
+                    Assert.IsTrue(K.DrawingBow);
+                    Assert.IsEmpty(shots);
+                    Assert.Greater(draw.Value.y, 0);
+                    draw.Value = new Vector2((float)Now - charge * draw.Value.y, draw.Value.y);
+                    R.Set(K, "localDrawStart", Now - charge * draw.Value.y);
+                    Assert.AreEqual(charge, K.BowPull, .001f);
+                    R.Call(K, "HandleBowButton", false, false);
+                    Assert.IsFalse(K.DrawingBow);
+                    Assert.AreEqual(1, shots.Count);
+                    Assert.AreEqual(damage, R.Get<float>(shots[0], "Damage"), .01f);
+                    var view = views[R.Get<int>(shots[0], "Id")];
+                    R.Call(K, "SimulateArrows", .1f);
+                    R.Call(K, "MoveArrowViews", .1f);
+                    Assert.AreEqual(R.Get<Vector3>(shots[0], "Position").y, R.Get<Vector3>(view, "Position").y, .001f);
+                    R.Call(K, "SimulateArrows", 2f);
+                    Assert.IsEmpty(shots);
+                    Assert.AreEqual(0f, R.Get<float>(view, "Speed"));
+                    var body = R.Get<Transform>(view, "Body");
+                    float landing = (body.position + body.forward * .25f - origin).z;
+                    Assert.AreEqual(distance, landing, 1.2f);
+                    Debug.Log($"Bow pull {charge:P0}: {damage} damage, landed at {landing:F1} m");
+                }
+                R.Set(K, "swingReady", 0d);
+                R.NV<double>(K, "quickShotEnd").Value = Now + 4;
+                Give(71); // İkiz Tüy
+                R.Call(K, "HandleBowButton", true, false); // one-frame tap
+                Assert.AreEqual(2, shots.Count);
+                foreach (var shot in shots)
+                {
+                    Assert.AreEqual(5f, R.Get<float>(shot, "Remaining"), .001f);
+                    Assert.AreEqual(81f, R.Get<float>(shot, "Speed"), .001f);
+                    Assert.AreEqual(7.92f, R.Get<float>(shot, "Damage"), .001f);
+                    Assert.Greater(R.Get<float>(shot, "Curvature"), 0f);
+                }
+                shots.Clear();
+                R.Call(K, "FireNova", AugmentFx.Get, 1);
+                Assert.Greater(shots.Count, 2);
+                foreach (var shot in shots) Assert.AreEqual(0f, R.Get<float>(shot, "Curvature"));
+            }
+            finally
+            {
+                R.NV<double>(K, "quickShotEnd").Value = 0;
+                Object.DestroyImmediate(floor);
+                cam.SetPositionAndRotation(position, rotation);
+                character.Value = original;
                 R.Set(K, "swingReady", 0d);
                 ResetPlayer();
             }
@@ -253,7 +467,22 @@ namespace Walogamejam.Tests
                     var bow = K.HeldWeapon.GetComponentsInChildren<BowVisual>().Single();
                     Assert.AreEqual(kind, R.Get<WeaponKind>(bow, "kind"));
                     R.Set(K, "swingReady", 0d);
-                    R.Call(K, "ShootArrowRpc", Vector3.forward);
+                    var bone = bow.GetComponentsInChildren<Transform>(true).First(t => t.name == "oe");
+                    bow.Pose(0f);
+                    var resting = bone.localRotation;
+                    bow.Pose(.5f);
+                    var half = bone.localRotation;
+                    bow.Pose(1f);
+                    Assert.Greater(Quaternion.Angle(resting, half), 5f);
+                    Assert.Greater(Quaternion.Angle(half, bone.localRotation), 5f);
+                    bow.Release(.5f, 0f);
+                    Assert.Less(Quaternion.Angle(half, bone.localRotation), 2f);
+                    bow.Release(1f, .13f);
+                    Assert.Less(Quaternion.Angle(resting, bone.localRotation), 2f);
+                    R.Call(K, "HandleBowButton", true, true);
+                    var draw = R.NV<Vector2>(K, "bowDraw").Value;
+                    Assert.AreEqual(kind == WeaponKind.Longbow ? .96f : kind == WeaponKind.Swiftbow ? .52f : .8f, draw.y, .001f);
+                    R.Call(K, "HandleBowButton", false, false);
                     yield return null;
                     Assert.Less(Now - R.Get<double>(K, "bowShot"), 1);
                     Assert.IsTrue(bow.GetComponentInChildren<SkinnedMeshRenderer>().enabled);

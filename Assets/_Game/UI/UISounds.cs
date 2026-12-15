@@ -1,7 +1,7 @@
 using UnityEngine.UIElements;
-using Walogamejam.Audio;
+using SoulForest.Audio;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     /// <summary>UI click sound for every Button / Toggle under a UI Toolkit root (call once per root).</summary>
     public static class UISounds

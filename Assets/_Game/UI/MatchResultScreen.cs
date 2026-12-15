@@ -1,11 +1,11 @@
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Combat;
-using Walogamejam.Economy;
-using Walogamejam.Enemies;
-using Walogamejam.Network;
+using SoulForest.Combat;
+using SoulForest.Economy;
+using SoulForest.Enemies;
+using SoulForest.Network;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     // Temporary end-of-match panel (IMGUI) until the UI art lands. Reads MatchResults.Last.
     public sealed class MatchResultScreen : MonoBehaviour

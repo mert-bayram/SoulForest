@@ -1,4 +1,6 @@
-namespace Walogamejam.Economy
+using System.Linq;
+
+namespace SoulForest.Economy
 {
     // Values are appended only: card effects are summed per stat (PlayerWallet.Bonus).
     public enum AugStat
@@ -18,7 +20,6 @@ namespace Walogamejam.Economy
     }
 
     [System.Flags]
-    // ArrowUser: Archers, and anyone holding Ok Fırtınası (its arrows use the arrow augments).
     public enum AugClass : byte { Any = 0, Knight = 1, Archer = 2, Mage = 4, ArrowUser = 8 }
 
     public readonly struct AugEffect
@@ -72,56 +73,55 @@ namespace Walogamejam.Economy
         static AugEffect Plus(AugStat s, int v) => new(s, v, false);
         static AugEffect Minus(AugStat s, int v) => new(s, v, true);
         static Augment Card(string name, params AugEffect[] e) => new(name, AugClass.Any, false, e);
-        static Augment Card(string name, AugClass c, params AugEffect[] e) => new(name, c, false, e);
+        static readonly Augment Retired = Card(string.Empty);
 
-        // One pool: the Şeytanın Gözü tab draws any card that fits the player's class (PlayerWallet.Gamble.cs). Card IDs are synced:
-        // append new cards at the end. The comments keep the old groups only to find a card (CONTENT_CATALOG IDs).
+        // Network indices are stable. Keep retired slots and use ActiveIds for offers and UI.
         public static readonly Augment[] Cards =
         {
             // AUG-BASE-01..10
             new("Küt Çelik", AugStat.Attack, 12, AugStat.Mana, -8),
-            new("Hafif Kabza", AugStat.Tempo, 12, AugStat.Attack, -5),
-            new("Ufuk Çentiği", AugStat.Range, 15, AugStat.Health, -8),
-            new("Ağır Yumruk", AugStat.Close, 16, AugStat.Tempo, -6),
+            Retired,
+            new("Ufuk Çentiği", AugStat.MeleeSize, 15, AugStat.Health, -8),
+            Retired,
             new("Kan Yudumu", AugStat.Siphon, 2, AugStat.Mana, -10),
             new("Yağmur Ruhu", AugStat.Regen, 1, AugStat.Attack, -5),
             new("Zihinden Bedene", AugStat.Health, 20, AugStat.Mana, -10),
-            new("Son Çare", AugStat.Desperate, 20, AugStat.Range, -8),
+            new("Son Çare", AugStat.Desperate, 20, AugStat.MeleeSize, -8),
             new("Gök Mührü", AugStat.Ward, 8, AugStat.Mana, -8),
-            new("Son Dua", AugStat.EHaste, 15, AugStat.QHaste, -8),
+            Retired,
             // AUG-BASE-11..20
             new("Yankı Halkası", AugStat.Haste, 22, AugStat.Mana, -15),
-            new("Yıldız Nişancısı", AugStat.Distant, 32, AugStat.Close, -12),
-            new("Geniş Kabza", AugStat.Range, 28, AugStat.Tempo, -10),
+            Retired,
+            new("Geniş Kabza", AugStat.MeleeSize, 28, AugStat.Tempo, -10),
             new("Ay Bedeni", AugStat.Health, 45, AugStat.Attack, -12),
             new("Ruh Emici", AugStat.Siphon, 4, AugStat.Ward, -10),
-            new("Taş Darbe", AugStat.Close, 30, AugStat.Range, -12),
-            new("Bereket Kesesi", AugStat.Gold, 30, AugStat.XP, -12),
+            Retired,
+            new("Bereket Kesesi", AugStat.Gold, 50, AugStat.XP, -20),
             new("İlk Büyü", AugStat.QHaste, 35, AugStat.EHaste, -15),
             new("Son Büyü", AugStat.EHaste, 35, AugStat.QHaste, -15),
             new("Taşan Pınar", AugStat.Mana, 50, AugStat.Health, -18),
             // AUG-BASE-21..31
             new("Orman Devi", AugStat.Health, 85, AugStat.Tempo, -18),
-            new("Cam Yürek", AugStat.Damage, 45, AugStat.Ward, -28),
+            new("Camdan Top", AugStat.Damage, 45, AugStat.Ward, -28),
             new("İkiz Vuruş", AugStat.Tempo, 65, AugStat.Attack, -22),
             new("Dev Avcısı", AugStat.Boss, 85, AugStat.Health, -22),
-            new("Göğün Gözü", AugStat.Range, 60, AugStat.Close, -25),
+            new("Göğün Gözü", AugStat.MeleeSize, 60, AugStat.Close, -25),
             new("Kadim Tekrar", AugStat.Haste, 55, AugStat.Attack, -18),
-            new("Yalın Güç", AugStat.Attack, 65, AugStat.Haste, -30),
-            new("Savaş Senfonisi", AugStat.Close, 65, AugStat.Distant, -25),
+            Retired,
+            Retired,
             new("Altın Yarığı", AugStat.Gold, 65, AugStat.Ward, -18),
-            new("Büyük Atış", AugStat.Distant, 70, AugStat.Tempo, -20),
-            new("Hava Adımı", AugClass.Any, true, Plus(AugStat.AirJump, 1), Minus(AugStat.Mana, -8)),
+            Retired,
+            new("Hava Adımı", AugStat.AirJump, 1, AugStat.Mana, -8),
 
             // Yan Etki (ID 31-63, CONTENT_CATALOG AUG-SIDE-01..33).
             Card("Yaşlı Kök", Plus(AugStat.HealthPct, 15), Minus(AugStat.EnemyHealth, 20)),
             Card("Kabuk Zırh", Plus(AugStat.Armor, 20), Plus(AugStat.Health, 20), Minus(AugStat.MoveSpeed, -20)),
             Card("Ayı Pençesi", Plus(AugStat.Attack, 50), Minus(AugStat.ManaPct, -100)),
-            Card("Kurt Çağrısı", Plus(AugStat.Damage, 8), Minus(AugStat.EliteExtra, 1)),
-            Card("Diken Ucu", AugClass.Archer | AugClass.Mage, Plus(AugStat.Pierce, 1), Minus(AugStat.ProjectileSpeed, -20)),
+            Card("Kurt Çağrısı", Plus(AugStat.Damage, 20), Minus(AugStat.EliteExtra, 1)),
+            Card("Diken Ucu", Plus(AugStat.Pierce, 1), Minus(AugStat.ProjectileSpeed, -20)),
             Card("Vampir Sarmaşığı", Plus(AugStat.Lifesteal, 10), Minus(AugStat.Armor, -10)),
             Card("Baykuş Bilgisi", Plus(AugStat.XP, 50), Minus(AugStat.Gold, -20)),
-            Card("Saksağan Yuvası", Plus(AugStat.Gold, 50), Minus(AugStat.XP, -20)),
+            Retired,
             Card("Unutuş Pınarı", Plus(AugStat.GoldNow, 500), Minus(AugStat.LevelNow, -1)),
             Card("Değişken Ay", Plus(AugStat.StatShuffle, 1), Minus(AugStat.StatShuffle, 0)),
             Card("Cadı Pazarlığı", Plus(AugStat.GoldNow, 1000), Minus(AugStat.NextWaveHealth, 100)),
@@ -129,9 +129,9 @@ namespace Walogamejam.Economy
             Card("Kara Barut", Plus(AugStat.TurretBlast, 1), Minus(AugStat.TurretRate, -20)),
             Card("Demirci Borcu", Plus(AugStat.TurretPrice, -50), Minus(AugStat.ItemPrice, 50)),
             Card("Yakıcı Çiy", Plus(AugStat.ManaRegen, 100), Minus(AugStat.ManaBurn, 2)),
-            Card("Kuzgun Mührü", AugClass.Mage, Plus(AugStat.AbilityPower, 50), Minus(AugStat.ManaPct, -50)),
+            Card("Kuzgun Mührü", Plus(AugStat.AbilityPower, 50), Minus(AugStat.ManaPct, -50)),
             Card("Kan Büyüsü", Plus(AugStat.BloodMagic, 1), Plus(AugStat.AbilityPower, 20), Minus(AugStat.BloodRisk, 1)),
-            Card("Sinek Kanadı", Plus(AugStat.Tempo, 100), Minus(AugStat.Attack, -60)),
+            Retired,
             Card("Dev Tokmak", Plus(AugStat.Attack, 100), Minus(AugStat.Tempo, -100)),
             Card("Zehirli Diken", Plus(AugStat.OnHit, 20), Minus(AugStat.HealthPct, -20)),
             Card("Yarasa Kanadı", Plus(AugStat.AirJump, 5), Minus(AugStat.DashCharges, -2)),
@@ -140,9 +140,9 @@ namespace Walogamejam.Economy
             Card("Av Mevsimi", Plus(AugStat.XP, 20), Minus(AugStat.EnemyCount, 20)),
             Card("Kadim Fısıltı", Plus(AugStat.LevelNow, 5), Minus(AugStat.GoldLoseAll, 100)),
             Card("Sabırsız Ruh", Plus(AugStat.Cooldown, -20), Minus(AugStat.Damage, -10)),
-            new("Sessiz Yemin", AugClass.Any, true, Plus(AugStat.Attack, 200), Minus(AugStat.NoAbilities, 1)),
-            Card("Dev Kesici", AugClass.Knight, Plus(AugStat.MeleeSize, 50), Minus(AugStat.Tempo, -20)),
-            Card("Mezar Soyucu", Plus(AugStat.RareDrop, 50), Minus(AugStat.Gold, -10), Minus(AugStat.XP, -10)),
+            Retired,
+            Card("Dev Kesici", Plus(AugStat.MeleeSize, 50), Minus(AugStat.Tempo, -20)),
+            Retired,
             Card("Lanetli Hazine", Plus(AugStat.GoldNow, 2000), Minus(AugStat.NextWaveCount, 100)),
             Card("Tavşan Ayağı", Plus(AugStat.DashCharges, 3), Minus(AugStat.Miss, 10)),
             Card("Sis Pelerini", Plus(AugStat.Evasion, 30), Minus(AugStat.Miss, 10)),
@@ -153,17 +153,32 @@ namespace Walogamejam.Economy
             Card("Ateş Halesi", Plus(AugStat.Fireballs, 2), Minus(AugStat.ManaPct, -15)),
             Card("Ok Fırtınası", Plus(AugStat.ArrowNova, 1), Minus(AugStat.MoveSpeed, -10)),
             Card("Yıldız Lütfu", Plus(AugStat.StarCall, 1), Minus(AugStat.HealthPct, -10)),
-            Card("Barut Ucu", AugClass.ArrowUser, Plus(AugStat.ArrowBlast, 1), Minus(AugStat.ProjectileSpeed, -15)),
-            Card("Sekme Teli", AugClass.ArrowUser, Plus(AugStat.ArrowBounce, 1), Minus(AugStat.ArrowDamage, -15)),
-            Card("Kemik Delgi", AugClass.ArrowUser, Plus(AugStat.Pierce, 1), Minus(AugStat.Tempo, -10)),
-            Card("İkiz Tüy", AugClass.ArrowUser, Plus(AugStat.Multishot, 1), Minus(AugStat.ArrowDamage, -20)),
+            Card("Barut Ucu", Plus(AugStat.ArrowBlast, 1), Minus(AugStat.ProjectileSpeed, -15)),
+            Card("Sekme Teli", Plus(AugStat.ArrowBounce, 1), Minus(AugStat.ArrowDamage, -15)),
+            Card("Kemik Delgi", Plus(AugStat.Pierce, 1), Minus(AugStat.Tempo, -10)),
+            Card("İkiz Tüy", Plus(AugStat.Multishot, 1), Minus(AugStat.ArrowDamage, -20)),
             Card("Rüzgâr Çemberi", Plus(AugStat.Tornado, 1), Minus(AugStat.Tempo, -10)),
 
             // Former shop items (ID 73-75, CONTENT_CATALOG AUG-ITEM-01..03), now in the same pool.
-            Card("Kızıl Diken", Plus(AugStat.Attack, 15), Minus(AugStat.Mana, -5)),
+            Retired,
             Card("Ay Taşı", Plus(AugStat.Mana, 20), Minus(AugStat.Health, -5)),
             Card("Kabuk Tılsımı", Plus(AugStat.Health, 20), Minus(AugStat.Attack, -5)),
         };
+
+        public static bool IsActive(int id) => (uint)id < Cards.Length && Cards[id].Effects.Length > 0;
+
+        public static System.Collections.Generic.IReadOnlyList<int> ActiveIds { get; } =
+            System.Array.AsReadOnly(Enumerable.Range(0, Cards.Length).Where(IsActive).ToArray());
+
+        // Sum haste before converting to duration. The card shows the standalone change.
+        public static float CooldownFactor(int haste) => 1f / System.Math.Max(.1f, 1f + .01f * haste);
+
+        static string CooldownText(string key, int haste)
+        {
+            float delta = (CooldownFactor(haste) - 1f) * 100f;
+            string percent = System.Math.Abs(delta).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+            return (delta < 0 ? "−%" : "+%") + percent + " " + key + " bekleme süresi";
+        }
 
         public static bool IsInstant(AugStat s) => s is AugStat.GoldNow or AugStat.GoldLoseAll or AugStat.LevelNow
             or AugStat.TeamGold or AugStat.NextWaveHealth or AugStat.NextWaveCount;
@@ -177,6 +192,9 @@ namespace Walogamejam.Economy
             int abs = System.Math.Abs(value);
             switch (stat)
             {
+                case AugStat.EHaste: return CooldownText("E", value);
+                case AugStat.QHaste: return CooldownText("Q", value);
+                case AugStat.Haste: return CooldownText("Q ve E", value);
                 case AugStat.AirJump: return value == 1 ? "Havada bir kez daha zıpla" : $"{sign}{abs} hava zıplaması";
                 case AugStat.Pierce: return $"{sign}{abs} mermi delme";
                 case AugStat.OnHit: return $"{sign}{abs} vuruş başı hasar";
@@ -187,7 +205,7 @@ namespace Walogamejam.Economy
                 case AugStat.NoAbilities: return "Q ve E kullanılamaz";
                 case AugStat.TurretBlast: return "Turret mermileri patlar";
                 case AugStat.StatShuffle: return value > 0 ? "Her dalga rastgele stat +2 kademe" : "Başka rastgele stat −1 kademe";
-                case AugStat.Swap: return "Arkadaşınla yer değiş (solo: −%15 altın)";
+                case AugStat.Swap: return "Belirli aralıklarla arkadaşınla yer değiş (solo: −%15 altın)";
                 case AugStat.EliteExtra: return $"Her dalgaya +{abs} elite";
                 case AugStat.GoldNow: return $"{sign}{abs} altın (anlık)";
                 case AugStat.GoldLoseAll: return "Bütün altının kaybolur";
@@ -219,9 +237,6 @@ namespace Walogamejam.Economy
                 AugStat.Regen => "can/sn",
                 AugStat.Desperate => "can %40 altındayken hasar",
                 AugStat.Ward => "hasar direnci",
-                AugStat.EHaste => "E yetenek hızı",
-                AugStat.QHaste => "Q yetenek hızı",
-                AugStat.Haste => "Q ve E yetenek hızı",
                 AugStat.Gold => "altın kazancı",
                 AugStat.XP => "XP kazancı",
                 AugStat.Damage => "verilen hasar",
@@ -239,7 +254,7 @@ namespace Walogamejam.Economy
                 AugStat.Cooldown => "bütün bekleme süreleri",
                 AugStat.DashDistance => "dash mesafesi",
                 AugStat.DashCooldown => "dash bekleme süresi",
-                AugStat.MeleeSize => "yakın dövüş silah boyutu",
+                AugStat.MeleeSize => "yakın silah ve mermi boyutu",
                 AugStat.RareDrop => "nadir silah düşme şansı",
                 AugStat.TurretRate => "turret saldırı hızı",
                 AugStat.TurretPrice => "turret fiyatı",

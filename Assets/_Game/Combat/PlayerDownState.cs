@@ -1,10 +1,10 @@
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Walogamejam.Enemies;
-using Walogamejam.Player;
+using SoulForest.Enemies;
+using SoulForest.Player;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Down / ghost / revive. Body stays on the ground; the owner flies a see-through ghost that everyone sees.
     // Revive: standing players hold Interact (F) near the body; host advances progress, several revivers stack linearly.
@@ -126,7 +126,7 @@ namespace Walogamejam.Combat
         }
 
         // Local, non-networked prop: each peer drops its own physics copy of the held weapon and hides the real one.
-        // Not the weapon pickup system (G drop / F pick up); the weapon stays owned by the player.
+        // Cosmetic only. The player keeps the weapon and nobody can pick up this copy.
         void SetWeaponDropped(bool dropped)
         {
             var heldWeapon = knight.HeldWeapon;
@@ -205,7 +205,7 @@ namespace Walogamejam.Combat
                 ghostCamera = new GameObject("Ghost camera").AddComponent<Camera>();
                 ghostCamera.transform.SetParent(ghost, false);
                 ghostCamera.gameObject.AddComponent<AudioListener>();
-                ghostCamera.fieldOfView = Walogamejam.UI.GameSettings.Fov;
+                ghostCamera.fieldOfView = SoulForest.UI.GameSettings.Fov;
             }
             ghost.gameObject.SetActive(false);
         }
@@ -239,11 +239,11 @@ namespace Walogamejam.Combat
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) LockCursor(false);
             else if (Cursor.lockState != CursorLockMode.Locked && Mouse.current != null
-                     && Mouse.current.leftButton.wasPressedThisFrame && !Walogamejam.UI.UIPointer.IsOverUI) LockCursor(true);
+                     && Mouse.current.leftButton.wasPressedThisFrame && !SoulForest.UI.UIPointer.IsOverUI) LockCursor(true);
             if (Cursor.lockState != CursorLockMode.Locked) return;
 
-            if (ghostCamera != null) ghostCamera.fieldOfView = Walogamejam.UI.GameSettings.Fov;
-            var delta = lookAction.ReadValue<Vector2>() * (ghostSensitivity * Walogamejam.UI.GameSettings.MouseSensitivity);
+            if (ghostCamera != null) ghostCamera.fieldOfView = SoulForest.UI.GameSettings.Fov;
+            var delta = lookAction.ReadValue<Vector2>() * (ghostSensitivity * SoulForest.UI.GameSettings.MouseSensitivity);
             yaw += delta.x;
             pitch = Mathf.Clamp(pitch - delta.y, -89, 89);
             var rotation = Quaternion.Euler(pitch, yaw, 0);
@@ -284,7 +284,15 @@ namespace Walogamejam.Combat
             if (reviveProgress.Value >= 1) ServerRevive();
         }
 
-        // Host only: stand up with reviveHealth of max health (revive or wave-end auto revive).
+        // A wave transition also clears any unfinished rescue.
+        internal void ServerRestoreForWave()
+        {
+            if (!IsServer || !IsSpawned) return;
+            reviveProgress.Value = 0;
+            knight.ServerRefillHealth();
+        }
+
+        // A teammate's mid-wave revive uses the configured fraction.
         public void ServerRevive()
         {
             if (!IsServer || !knight.IsDown) return;
@@ -295,9 +303,9 @@ namespace Walogamejam.Combat
         void OnGUI()
         {
 
-            Walogamejam.UI.GameFont.Apply();
+            SoulForest.UI.GameFont.Apply();
             if (!IsSpawned || !IsOwner || knight == null || Event.current.type != EventType.Repaint ||
-                Walogamejam.UI.UIPointer.PanelOpen || WaveDirector.Instance?.Phase == WavePhase.Defeat) return;
+                SoulForest.UI.UIPointer.PanelOpen || WaveDirector.Instance?.Phase == WavePhase.Defeat) return;
             style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 20, fontStyle = FontStyle.Bold };
             style.normal.textColor = Color.white;
             string text = null;
@@ -314,7 +322,7 @@ namespace Walogamejam.Combat
                         other.knight == null || !other.knight.IsDown) continue;
                     if ((other.transform.position - transform.position).sqrMagnitude > other.reviveRadius * other.reviveRadius) continue;
                     progress = other.ReviveProgress;
-                    text = $"{Walogamejam.UI.KeyBindings.Display("Interact")} basılı tut · Kaldır  %{Mathf.RoundToInt(progress * 100)}";
+                    text = $"{SoulForest.UI.KeyBindings.Display("Interact")} basılı tut · Kaldır  %{Mathf.RoundToInt(progress * 100)}";
                     break;
                 }
             if (text == null) return;

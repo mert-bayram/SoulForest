@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     // Client-only effects. World space and server time keep the warning fixed where the cast began.
     internal sealed class WitchMagic : MonoBehaviour

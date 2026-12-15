@@ -1,44 +1,37 @@
 using UnityEngine;
-using Walogamejam.Audio;
-using Walogamejam.Combat;
-using Walogamejam.Economy;
-using Walogamejam.Enemies;
-using Walogamejam.Turrets;
+using SoulForest.Audio;
+using SoulForest.Combat;
+using SoulForest.Economy;
+using SoulForest.Enemies;
+using SoulForest.Turrets;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     internal static class PreparationShop
     {
-        static readonly Rect BankPanel = new(376, 235, 580, 330);
         static readonly Color Gold = new(1f, .82f, .4f);
         static readonly Color Ink = new(.12f, .068f, .04f, .95f);
         static readonly int[] previous = { -1, -1, -1 };
         static readonly int[] shown = { -1, -1, -1 };
         static readonly float[] changed = new float[3];
         static readonly Texture2D[] icons = new Texture2D[System.Enum.GetValues(typeof(WeaponKind)).Length];
-        static GUIStyle body, small, smallLine, centered, heading, eyePrice;
+        static GUIStyle body, centered, heading, footerAmount, pointNotice, plusStyle;
         static Texture2D ring;
         static System.Action afterPass;
-        static bool bankOpen;
-        static float drawer;
 
         static void AfterPass(System.Action send) => afterPass ??= send;
 
-        public static void Close()
-        {
-            bankOpen = false;
-            System.Array.Fill(shown, -1);
-        }
+        public static void Close() => System.Array.Fill(shown, -1);
 
         static void Styles()
         {
             if (body != null && ring) return;
             body = new GUIStyle(GUI.skin.label) { font = GameFont.Font ?? GUI.skin.font, fontSize = 17, richText = true, alignment = TextAnchor.MiddleLeft, normal = { textColor = Color.white } };
-            small = new GUIStyle(body) { fontSize = 14, wordWrap = true };
-            smallLine = new GUIStyle(small) { wordWrap = false };
             centered = new GUIStyle(body) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            pointNotice = new GUIStyle(centered) { fontSize = 19, padding = new RectOffset(), normal = { textColor = Gold } };
+            plusStyle = new GUIStyle(centered) { fontSize = 26, padding = new RectOffset() };
             heading = new GUIStyle(centered) { fontSize = 24 };
-            eyePrice = new GUIStyle(heading) { fontSize = 22, normal = { textColor = new Color(.72f, .16f, .13f) } };
+            footerAmount = new GUIStyle(heading) { fontSize = 22 };
             ring = new Texture2D(64,64,TextureFormat.RGBA32,false) { hideFlags = HideFlags.HideAndDontSave };
             for (int y = 0; y < 64; y++)
                 for (int x = 0; x < 64; x++)
@@ -49,7 +42,7 @@ namespace Walogamejam.UI
             ring.Apply();
         }
 
-        public static void Draw(ref bool shopOpen, ref bool statsOpen)
+        public static void Draw(ref bool shopOpen)
         {
             var wallet = PlayerWallet.Local;
             if (!wallet) return;
@@ -58,39 +51,40 @@ namespace Walogamejam.UI
             float scale = Mathf.Min(Screen.width / 1440f, Screen.height / 810f);
             float width = Screen.width / scale;
             GUI.matrix = Matrix4x4.TRS(new Vector3(0, (Screen.height - 810 * scale) / 2, 0), Quaternion.identity, Vector3.one * scale);
-            if (Event.current.type == EventType.Repaint)
-                drawer = Mathf.MoveTowards(drawer, statsOpen ? 1 : 0, Time.unscaledDeltaTime * 6);
-            float left = Mathf.Lerp(4, StatPanel.DrawerWidth, Mathf.SmoothStep(0, 1, drawer));
-            var toggle = new Rect(left, 357, 44, 44);
-            GUI.DrawTexture(toggle, ring);
-            ShopSkin.Label(toggle, statsOpen ? "<" : ">", heading);
-            if (GUI.Button(toggle, GUIContent.none, GUIStyle.none)) statsOpen = !statsOpen;
-            if (Button(new Rect(statsOpen ? StatPanel.DrawerWidth + 3 : 0, 420, statsOpen ? 38 : 106, 42),
-                (statsOpen ? "" : "Mağaza · ") + KeyBindings.Display("Shop"), true))
+            var inventory = new Rect(width - 360, 85, 364, 640);
+            var board = new Rect((inventory.x - 788 + 268) / 2, 151, 788, 505);
+            var evt = Event.current;
+            if (shopOpen && evt.type == EventType.MouseDown && evt.button == 0 &&
+                !StatPanel.Bounds.Contains(evt.mousePosition) && !inventory.Contains(evt.mousePosition) &&
+                !(wallet.GambleRolled && board.Contains(evt.mousePosition)))
+            {
+                shopOpen = false;
+                Close();
+                evt.Use();
+            }
+
+            var progression = PlayerProgression.Local;
+            int points = progression ? progression.SkillPoints : 0;
+            var shopButton = shopOpen ? new Rect(18, 640, 202, 34) : new Rect(0, 420, 106, 42);
+            if (shopOpen) StatPanel.Draw();
+            else if (points > 0 && evt.type == EventType.Repaint)
+            {
+                const float size = 40f;
+                var notice = new Rect(shopButton.center.x - size / 2, shopButton.yMax + 5, size, size);
+                GUI.DrawTexture(notice, ring);
+                pointNotice.fontSize = points < 100 ? 19 : points < 1000 ? 15 : 12;
+                ShopSkin.Label(notice, points.ToString(), pointNotice);
+            }
+            if (Button(shopButton, (shopOpen ? "Kapat · " : "Mağaza · ") + KeyBindings.Display("Shop"), true))
             {
                 shopOpen = !shopOpen;
                 Close();
             }
-            if (drawer > 0)
-            {
-                var transform = GUI.matrix;
-                GUI.matrix *= Matrix4x4.Translate(new Vector3(left - StatPanel.DrawerWidth, 0, 0));
-                StatPanel.DrawDrawer();
-                GUI.matrix = transform;
-            }
             if (shopOpen)
             {
-                DrawInventory(wallet, width - 360);
-                if (wallet.GambleRolled)
-                {
-                    bankOpen = false;
-                    DrawDeals(wallet, width);
-                }
-                else
-                {
-                    System.Array.Fill(shown, -1);
-                    if (bankOpen) DrawBank(wallet);
-                }
+                DrawInventory(wallet, inventory);
+                if (wallet.GambleRolled) DrawDeals(wallet, board);
+                else Close();
             }
             GUI.matrix = saved;
             var send = afterPass;
@@ -98,10 +92,37 @@ namespace Walogamejam.UI
             send?.Invoke();
         }
 
-        internal static bool Button(Rect rect, string label, bool enabled)
+        static bool Button(Rect rect, string label, bool enabled)
         {
             ShopSkin.SmallButtonFace(rect, enabled);
             ShopSkin.Label(rect, enabled ? label : $"<color=#B8B5A4>{label}</color>", centered);
+            return Click(rect, enabled);
+        }
+
+        static readonly GUIContent Plus = new("+");
+
+        internal static bool UpgradeButton(Rect rect, bool enabled, float pulse)
+        {
+            ShopSkin.SmallButtonFace(rect, enabled);
+            if (Event.current.type == EventType.Repaint)
+            {
+                var savedMatrix = GUI.matrix;
+                var tint = new Color(.67f, .63f, .56f);
+                if (enabled)
+                {
+                    var light = new Color(Gold.r, Gold.g, Gold.b, .11f * pulse);
+                    GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, light, 0, 6);
+                    tint = Color.Lerp(Color.white, Gold, pulse);
+                    GUIUtility.ScaleAroundPivot(Vector2.one * (1f + .1f * pulse), rect.center);
+                }
+                ShopSkin.ShadowLabel(rect, Plus, plusStyle, tint);
+                GUI.matrix = savedMatrix;
+            }
+            return Click(rect, enabled);
+        }
+
+        static bool Click(Rect rect, bool enabled)
+        {
             var saved = GUI.enabled;
             GUI.enabled = saved && enabled;
             bool clicked = GUI.Button(rect, GUIContent.none, GUIStyle.none);
@@ -109,15 +130,15 @@ namespace Walogamejam.UI
             return clicked;
         }
 
-        static void DrawInventory(PlayerWallet wallet, float x)
+        static void DrawInventory(PlayerWallet wallet, Rect inventory)
         {
             var combat = wallet.GetComponent<KnightCombat>();
-            ShopSkin.Parchment(new Rect(x, 85, 364, 640), Color.white, .22f);
-            x += 56;
+            ShopSkin.Parchment(inventory, Color.white, .22f);
+            float x = inventory.x + 56;
             ShopSkin.Icon(new Rect(x, 122, 37, 37), EffectKind.Gold, false);
             ShopSkin.Label(new Rect(x + 42, 122, 100, 37), wallet.Gold.ToString(), heading);
-            if (Button(new Rect(x + 144, 122, 132, 37), $"Banka · {PlayerWallet.BankGold}", !wallet.GambleRolled))
-                bankOpen = !bankOpen;
+            int spendable = wallet.Spendable;
+            string Price(int cost) => spendable >= cost ? cost.ToString() : $"<color=#FF6059>{cost}</color>";
             for (int i = 0; i < WeaponShop.Slots; i++)
             {
                 var kind = WeaponShop.At(combat.Character, i);
@@ -131,42 +152,54 @@ namespace Walogamejam.UI
                 ShopSkin.Frame(portrait, equipped ? Gold : Ink, 2);
                 ShopSkin.Label(new Rect(x+90,y,190,25), Weapons.Name(kind) + (owned ? $"  ·  Sv.{combat.WeaponLevel(kind)}" : ""), body);
                 int price = combat.WeaponPrice(kind);
-                string action = equipped ? "Kuşanıldı" : owned ? "Kuşan" : $"Satın al · {price}";
-                if (Button(new Rect(x+90,y+28,186,31), action, !equipped && !combat.IsDown && (owned || wallet.Spendable >= price)))
+                string action = equipped ? "Kuşanıldı" : owned ? "Kuşan" : $"Satın al · {Price(price)}";
+                if (Button(new Rect(x+90,y+28,186,31), action, !equipped && !combat.IsDown && (owned || spendable >= price)))
                 {
                     AfterPass(() => combat.ShopWeaponRpc(kind));
                 }
                 int up = combat.UpgradePrice(kind);
-                if (owned && Button(new Rect(x+90,y+62,186,30), up < 0 ? "Azami seviye" : $"Geliştir · {up}", up >= 0 && wallet.Spendable >= up))
+                if (owned && Button(new Rect(x+90,y+62,186,30), up < 0 ? "Azami seviye" : $"Geliştir · {Price(up)}", up >= 0 && spendable >= up))
                 {
                     AfterPass(() => combat.UpgradeWeaponRpc(kind));
                 }
                 ShopSkin.Fill(new Rect(x,y+99,276,1),Ink);
             }
             var placer = TurretPlacer.Local;
-            if (placer && placer.Prefab && Button(new Rect(x,506,276,39), $"Taret satın al · {placer.Price}", !placer.Busy && wallet.Spendable >= placer.Price))
+            if (placer && placer.Prefab && Button(new Rect(x,506,276,39), $"Taret satın al · {Price(placer.Price)}", !placer.Busy && spendable >= placer.Price))
             {
                 AfterPass(placer.BuyRpc);
             }
-            if (wallet.Spendable > wallet.Gold)
-                ShopSkin.Label(new Rect(x, 549, 280, 24), "Eksik altın ortak bankadan alınır.", small);
+            ShopSkin.Fill(new Rect(x, 573, 276, 1), Ink);
+            var eye = new Rect(x - 8, 589, 106, 66);
             int gamblePrice = wallet.GamblePrice;
-            const float eyeSize = 88f;
-            var eye = new Rect(x + (276f - eyeSize) / 2f, 574, eyeSize, eyeSize);
-            var priceLabel = new Rect(eye.x, eye.yMax + 4, eye.width, 28);
-            ShopSkin.Label(priceLabel, gamblePrice.ToString(), eyePrice);
-            if (ShopSkin.EyeButton(eye, !wallet.GambleRolled && wallet.Spendable >= gamblePrice))
+            ShopSkin.Label(new Rect(eye.x, 656, eye.width, 30), Price(gamblePrice), footerAmount);
+            if (ShopSkin.EyeButton(eye, !wallet.GambleRolled && spendable >= gamblePrice))
             {
                 int wave = WaveDirector.Instance.Wave;
-                bankOpen = false;
                 AfterPass(() => wallet.RollGambleRpc(wave));
             }
+
+            ShopSkin.Fill(new Rect(x + 101, 586, 1, 99), Ink);
+            DrawBank(wallet, x + 109);
         }
 
-        static void DrawDeals(PlayerWallet wallet, float width)
+        static void DrawBank(PlayerWallet wallet, float x)
         {
-            float x = (width - 360 - 788 + 268) / 2;
-            ShopSkin.Panel(new Rect(x, 151, 788, 505));
+            int balance = PlayerWallet.BankGold;
+            ShopSkin.Icon(new Rect(x, 588, 64, 66), EffectKind.Bank, false);
+            ShopSkin.Label(new Rect(x - 6, 656, 76, 30), balance.ToString(), footerAmount);
+            int deposit = Mathf.Min(100, wallet.Gold);
+            int withdraw = Mathf.Min(100, balance);
+            if (Button(new Rect(x + 68, 591, 99, 38), $"Yatır {deposit}", PlayerWallet.BankOpen && deposit > 0))
+                AfterPass(() => wallet.DepositRpc(deposit));
+            if (Button(new Rect(x + 68, 637, 99, 38), $"Çek {withdraw}", PlayerWallet.BankOpen && withdraw > 0))
+                AfterPass(() => wallet.WithdrawRpc(withdraw));
+        }
+
+        static void DrawDeals(PlayerWallet wallet, Rect board)
+        {
+            float x = board.x;
+            ShopSkin.Panel(board);
             ShopSkin.Label(new Rect(x,187,788,40), "Bir anlaşma seç", heading);
             int wave = WaveDirector.Instance.Wave;
             int version = wallet.GambleVersion;
@@ -174,7 +207,7 @@ namespace Walogamejam.UI
             {
                 int slot = i;
                 int id = wallet.GambleCard(slot);
-                if (id < 0 || id >= AugmentCatalog.Cards.Length) continue;
+                if (!AugmentCatalog.IsActive(id)) continue;
                 if (shown[i] != id)
                 {
                     previous[i] = shown[i];
@@ -192,91 +225,48 @@ namespace Walogamejam.UI
                 GUI.DrawTextureWithTexCoords(card, sheet, ShopSkin.PaperUV(sheet));
                 var deal = AugmentCatalog.Cards[falling ? previous[i] : id];
                 ShopSkin.Label(new Rect(card.x+20,card.y+28,196,45),deal.Name,centered);
-                ShopSkin.EffectColumn(new Rect(card.x+21,card.y+76,194,164),ShopSkin.AugmentEffects(deal),15);
+                var details = new Rect(card.x + 34, card.y + 83, 178, 184);
+                GUI.DrawTexture(new Rect(details.x - 7, details.y - 5, details.width + 14, details.height + 8),
+                    Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, ShopSkin.TextBacking, 0f, 6f);
+                ShopSkin.EffectColumn(details, deal, 16);
                 bool ready = !falling && t >= 1;
-                if (ready && Button(new Rect(card.x+25,card.yMax-53,186,34),"Kabul et",true))
+                if (ready && card.Contains(Event.current.mousePosition))
+                    GUI.DrawTexture(card, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,
+                        Gold, Vector4.one * 3f, Vector4.one * 10f);
+                if (ready && GUI.Button(card, GUIContent.none, GUIStyle.none))
                 {
                     AfterPass(() => wallet.TakeGambleRpc(slot,wave,version));
                     AudioManager.Play2D(SoundId.SlotTake);
                 }
                 GUI.color = oldColor;
                 bool used = wallet.GambleRerolled(slot);
-                if (RerollButton(new Rect(card.x+10,542,216,40),used ? "Hak kullanıldı" : "Ücretsiz yenile", ready && !used))
+                const float diameter = 62f;
+                if (RerollButton(new Rect(card.center.x - diameter / 2, 533, diameter, diameter), ready && !used))
                 {
                     AfterPass(() => wallet.RerollGambleRpc(slot,wave,version));
                     AudioManager.Play2D(SoundId.SlotReroll);
                 }
             }
-            ShopSkin.Label(new Rect(x,586,788,30),"Süre dolarsa bir anlaşma otomatik seçilir.", centered);
         }
 
-        // reroll.png icon and text on a dark plate.
-        static bool RerollButton(Rect r, string text, bool enabled)
+        static bool RerollButton(Rect r, bool enabled)
         {
-            ShopSkin.SmallButtonFace(r, enabled);
             var icon = ShopArt.Get != null ? ShopArt.Get.reroll : null;
-            float tw = smallLine.CalcSize(new GUIContent(text)).x, iw = icon != null ? 30 : 0;
-            float x = r.center.x - (iw + tw) / 2;
-            if (icon != null && Event.current.type == EventType.Repaint)
+            bool over = (Event.current.mousePosition - r.center).sqrMagnitude <= r.width * r.width * .25f;
+            if (Event.current.type == EventType.Repaint)
             {
                 var old = GUI.color;
-                GUI.color = enabled ? Color.white : new Color(1, 1, 1, .4f);
-                GUI.DrawTexture(new Rect(x, r.y + 5, 26, r.height - 10), icon, ScaleMode.ScaleToFit);
+                GUI.color = enabled ? old : old * new Color(.6f, .6f, .6f, .65f);
+                var face = enabled && over ? new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4) : r;
+                GUI.DrawTexture(face, icon != null ? icon : ring, ScaleMode.ScaleToFit);
+                if (icon == null) ShopSkin.Label(face, "↻", heading);
                 GUI.color = old;
             }
-            ShopSkin.Label(new Rect(x + iw, r.y, tw + 4, r.height), enabled ? text : $"<color=#9A9184>{text}</color>", smallLine);
             var saved = GUI.enabled;
             GUI.enabled = saved && enabled;
             bool clicked = GUI.Button(r, GUIContent.none, GUIStyle.none);
             GUI.enabled = saved;
-            return clicked;
+            return clicked && over;
         }
-
-        // ---------- Banka: panel over the board (deposit / withdraw, PlayerWallet.Bank) ----------
-
-        static readonly int[] Steps = { 50, 100, 500 };
-
-        static void DrawBank(PlayerWallet wallet)
-        {
-            var r = BankPanel;
-            ShopSkin.Fill(new Rect(r.x - 8, r.y - 6, r.width + 16, r.height + 12), new Color(0, 0, 0, .35f));
-            const float scale = .2f;
-            ShopSkin.Parchment(r, Color.white, scale);
-            var b = ShopSkin.ParchmentBorders(scale);
-            var inner = new Rect(r.x + b.x, r.y + b.z, r.width - b.x - b.y, r.height - b.z - b.w);
-            ShopSkin.Fill(inner, ShopSkin.TextBacking);
-            float x = inner.x + 14, y = inner.y + 10, w = inner.width - 28;
-            ShopSkin.Icon(new Rect(x, y, 36, 36), EffectKind.Bank, false);
-            ShopSkin.Label(new Rect(x + 44, y, w - 44, 36), $"<b>Bankadaki toplam altın: {PlayerWallet.BankGold}</b>", body);
-            y += 42;
-            ShopSkin.Label(new Rect(x, y, w, 24), $"Kendi altının: {wallet.Gold}", body);
-            y += 26;
-            ShopSkin.Label(new Rect(x, y, w, 40), "Ortak banka: herkes yatırabilir ve çekebilir, yalnız dalga arasında. Eksik kalan alımlarda fark önce bankadan çekilir.", small);
-            y += 50;
-            bool open = PlayerWallet.BankOpen;
-            if (BankRow(new Rect(x, y, w, 38), "Yatır", open, wallet.Gold, wallet.DepositRpc)) return;
-            if (BankRow(new Rect(x, y + 46, w, 38), "Çek", open, PlayerWallet.BankGold, wallet.WithdrawRpc)) return;
-            if (!open) ShopSkin.Label(new Rect(x, y + 90, w, 24), "Dalga sürerken banka kapalı.", small);
-            GUI.Button(r, GUIContent.none, GUIStyle.none); // the rest of the panel swallows its clicks
-        }
-
-        static bool BankRow(Rect r, string verb, bool open, int available, System.Action<int> move)
-        {
-            ShopSkin.Label(new Rect(r.x, r.y, 60, r.height), verb, body);
-            float bw = (r.width - 66 - 3 * 6) / 4, x = r.x + 66;
-            bool pressed = false;
-            foreach (int step in Steps)
-            {
-                if (Button(new Rect(x, r.y, bw, r.height), $"+{step}", open && available >= step)) { int amount = step; AfterPass(() => move(amount)); pressed = true; }
-                x += bw + 6;
-            }
-            if (Button(new Rect(x, r.y, bw, r.height), $"Tümü ({available})", open && available > 0)) { AfterPass(() => move(PlayerWallet.BankAll)); pressed = true; }
-            return pressed;
-        }
-
-        // ---------- Shared ----------
-
-        // Shop purchase sound on this peer (the button is only enabled when affordable).
-
     }
 }

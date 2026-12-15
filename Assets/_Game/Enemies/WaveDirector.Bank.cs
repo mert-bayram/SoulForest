@@ -1,7 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     // Shared team bank (GAME_DESIGN "Hazırlık, shop, eklenti, banka"). Host writes, everyone reads.
     // Lives on the arena's WaveDirector so there is exactly one per match; reset when wave 1 starts.

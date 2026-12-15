@@ -3,14 +3,14 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
-using Walogamejam.Combat;
-using Walogamejam.Economy;
-using Walogamejam.Enemies;
-using Walogamejam.Turrets;
+using SoulForest.Combat;
+using SoulForest.Economy;
+using SoulForest.Enemies;
+using SoulForest.Turrets;
 using Object = UnityEngine.Object;
-using static Walogamejam.Tests.Arena;
+using static SoulForest.Tests.Arena;
 
-namespace Walogamejam.Tests
+namespace SoulForest.Tests
 {
     // One probe per AugStat: reads the value the game itself uses (stat, price, interval, damage dealt, enemies queued...).
     // Dir: +1 when a positive card value makes the reading go up, -1 when it goes down.
@@ -342,7 +342,7 @@ namespace Walogamejam.Tests
             [nameof(AugStat.TurretRate)] = Probe.Timed(done => TurretShot(false, done), -1, "turret atış aralığı"),
             [nameof(AugStat.TurretPrice)] = Probe.Of(() => W.GetComponent<TurretPlacer>().Price),
             [nameof(AugStat.TurretBlast)] = Probe.Timed(done => TurretShot(true, done), 1, "ilk atışta vurulan düşman"),
-            [nameof(AugStat.ItemPrice)] = Probe.Of(() => K.WeaponPrice(Walogamejam.Combat.WeaponKind.Katana) + K.UpgradePrice(Walogamejam.Combat.WeaponKind.Broadsword)),
+            [nameof(AugStat.ItemPrice)] = Probe.Of(() => K.WeaponPrice(SoulForest.Combat.WeaponKind.Katana) + K.UpgradePrice(SoulForest.Combat.WeaponKind.Broadsword)),
             [nameof(AugStat.StatShuffle)] = Probe.Of(() => Shuffle(true), 1, "dalga başında kazanılan kademe"),
             ["StatShuffleDown"] = Probe.Of(() => Shuffle(false), 1, "dalga başında kademe kaybeden stat"),
             [nameof(AugStat.Swap)] = Probe.Of(GoldFromAward, -1, "solo: 100 altın ödülden kalan"),

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
-using Walogamejam.Combat;
+using SoulForest.Combat;
 
-namespace Walogamejam.Player
+namespace SoulForest.Player
 {
     /// <summary>
     /// Owns how the player body is posed and shown on every peer. Runs after every other LateUpdate

@@ -488,7 +488,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f133d40b7770db40997ddf60d1c3c45, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Turrets.Turret
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Turrets.Turret
   ShowTopMostFoldoutHeaderGroup: 1
   price: 300
   spacing: 1.8

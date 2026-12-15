@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     /// <summary>
     /// Team drawings and the game font used by the IMGUI shop, the HUD and the main menu (Assets/_Game/Art/UI, Assets/_Game/Fonts). Loaded from Resources so the textures ship in a build
@@ -24,7 +24,7 @@ namespace Walogamejam.UI
         public Texture2D healthIcon, regenIcon, bankIcon;
         [Tooltip("Gold frame for the HUD mana orb (Art/UI/mana.png).")]
         public Texture2D manaIcon;
-        [Tooltip("Blue water drop for mana stats. Leave empty until the drawing is ready.")]
+        [Tooltip("Blue water drop for mana stats and effects (Art/UI/mana_icon.png).")]
         public Texture2D manaDrop;
 
         [Header("Shop (B)")]

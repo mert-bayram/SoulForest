@@ -275,7 +275,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0aa85f46984d13f488c3b49b0cef4b30, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerSpawnPoint
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Player.PlayerSpawnPoint
 --- !u!1 &941497931
 GameObject:
   m_ObjectHideFlags: 0
@@ -306,7 +306,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2b13306e3b1d04f4eaaba8ec0d137e2f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Network.NetworkTestHUD
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Network.NetworkTestHUD
   address: 127.0.0.1
   port: 7777
 --- !u!114 &941497933
@@ -440,7 +440,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0aa85f46984d13f488c3b49b0cef4b30, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerSpawnPoint
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Player.PlayerSpawnPoint
 --- !u!1 &1577114702
 GameObject:
   m_ObjectHideFlags: 0
@@ -646,7 +646,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0aa85f46984d13f488c3b49b0cef4b30, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerSpawnPoint
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Player.PlayerSpawnPoint
 --- !u!1 &2122294135
 GameObject:
   m_ObjectHideFlags: 0
@@ -690,7 +690,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0aa85f46984d13f488c3b49b0cef4b30, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerSpawnPoint
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Player.PlayerSpawnPoint
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

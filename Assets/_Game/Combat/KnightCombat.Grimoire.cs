@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Economy;
+using SoulForest.Economy;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Stargrimoire normal attack (Mage): a star falls from the sky onto the aimed point and deals area damage.
     // Host authoritative: the host picks the point, waits for the fall and applies the hit; every peer plays the
@@ -61,18 +61,18 @@ namespace Walogamejam.Combat
             grimoireGrip.SetLocalPositionAndRotation(pos, Quaternion.Euler(-6 * pulse, 0, 3 * pulse) * rot);
         }
 
-        struct PendingStar { public double At; public Vector3 Point; public float Damage; }
+        struct PendingStar { public double At; public Vector3 Point; public float Damage, Radius; }
         readonly List<PendingStar> stars = new();
 
         void CastStar()
         {
-            swingReady = Now + starInterval * (AttackInterval / .45f);
             var origin = aimCamera.transform.position;
             var direction = aimCamera.transform.forward;
-            float range = starRange * AugScale(AugStat.Range);
-            if (!AimPoint(origin, direction, range, out var point)) return;
+            float range = starRange;
+            if (!AimPoint(origin, direction, range, out var point) || !TryPayMageAttack()) return;
+            swingReady = Now + starInterval * (AttackInterval / .45f);
             float damage = starDamage * strengthMultiplier * WeaponAttackFactor * (Empowered ? 1.5f : 1f);
-            stars.Add(new PendingStar { At = Now + starFallSeconds, Point = point, Damage = damage });
+            stars.Add(new PendingStar { At = Now + starFallSeconds, Point = point, Damage = damage, Radius = starRadius * MeleeScale });
             // Comes in over the target, away from the caster, so the fall is in view.
             var away = point - transform.position;
             away.y = 0;
@@ -111,17 +111,17 @@ namespace Walogamejam.Combat
                 if (Now < stars[i].At) continue;
                 var star = stars[i];
                 stars.RemoveAt(i);
-                ExplodeStar(star.Point, star.Damage);
+                ExplodeStar(star.Point, star.Damage, star.Radius);
             }
         }
 
-        void ExplodeStar(Vector3 point, float damage)
+        void ExplodeStar(Vector3 point, float damage, float radius)
         {
             var center = point + Vector3.up * .3f;
             var struck = new HashSet<Component>();
             bool connected = false;
             float distance = Vector3.Distance(transform.position, point); // Close / Distant augments
-            foreach (var hit in Physics.OverlapSphere(point, starRadius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            foreach (var hit in Physics.OverlapSphere(point, radius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
                 var target = hit.GetComponentInParent<IKnightDamageTarget>();
                 var receiver = target as Component;
@@ -141,15 +141,21 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.ClientsAndHost)]
         void StarFallRpc(Vector3 from, Vector3 point, double started, float fallSeconds)
         {
-            Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.GrimoireStarFall, point);
+            SoulForest.Audio.AudioManager.Play(SoulForest.Audio.SoundId.GrimoireStarFall, point);
             castStarted = started;
             refilling = false;
             // On the opening cast, finish turning the cover before the short attack pulse.
             bookStrike = started + (1f - bookOpen) * bookDuration / bookTurnSpeed;
             bookOpenUntil = started + bookOpenSeconds;
+            ShowFallingStar(from, point, started, fallSeconds);
+        }
+
+        void ShowFallingStar(Vector3 from, Vector3 point, double started, float fallSeconds)
+        {
             if (starPrefab == null) return;
             var star = Instantiate(starPrefab);
-            star.Launch(from, point, started, fallSeconds, starRadius);
+            star.transform.localScale *= MeleeScale;
+            star.Launch(from, point, started, fallSeconds, starRadius * MeleeScale);
         }
     }
 }

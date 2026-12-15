@@ -1,9 +1,9 @@
 using UnityEngine;
-using Walogamejam.Combat;
-using Walogamejam.Economy;
-using Walogamejam.Network;
+using SoulForest.Combat;
+using SoulForest.Economy;
+using SoulForest.Network;
 
-namespace Walogamejam.Audio
+namespace SoulForest.Audio
 {
     /// <summary>
     /// Player sounds read from replicated state on every peer (Player.prefab): hurt, down, revive, Q and E use

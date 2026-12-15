@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Audio;
-using Walogamejam.Economy;
-using Walogamejam.Enemies;
+using SoulForest.Audio;
+using SoulForest.Economy;
+using SoulForest.Enemies;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Altın-tier auto abilities (CONTENT_CATALOG "Altın otomatik yetenek ve ok eklentileri"): Gök Öfkesi lightning, Ateş Halesi fireballs,
     // Ok Fırtınası 360° arrows, Yıldız Lütfu falling star, Rüzgâr Çemberi tornado. Host authoritative: the host picks
@@ -220,7 +220,7 @@ namespace Walogamejam.Combat
             if (WaveDirector.Instance != null && WaveDirector.Instance.TryGround(point, out var ground, 0)) point = ground;
             // Half ability power, half strength.
             float damage = starDamage * (.5f * abilityMultiplier + .5f * strengthMultiplier);
-            stars.Add(new PendingStar { At = Now + starFallSeconds, Point = point, Damage = damage });
+            stars.Add(new PendingStar { At = Now + starFallSeconds, Point = point, Damage = damage, Radius = starRadius * MeleeScale });
             var away = point - transform.position;
             away.y = 0;
             away = away.sqrMagnitude > .01f ? away.normalized : transform.forward;
@@ -232,8 +232,7 @@ namespace Walogamejam.Combat
         void StarCallRpc(Vector3 from, Vector3 point, double started, float fallSeconds)
         {
             AudioManager.Play(SoundId.StarCall, point);
-            if (starPrefab == null) return;
-            Instantiate(starPrefab).Launch(from, point, started, fallSeconds, starRadius);
+            ShowFallingStar(from, point, started, fallSeconds);
         }
 
         // ---------- Rüzgâr Çemberi ----------

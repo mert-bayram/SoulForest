@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Economy;
-using Walogamejam.Network;
+using SoulForest.Economy;
+using SoulForest.Network;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Knight Katana (WeaponKind.Katana), sold in the shop's Silahlar tab (KnightCombat.WeaponShop.cs: price, Sv.1→5 upgrades).
     // E ability: hold E to lay the blade right and charge (or quick-tap), release for a sudden lower-left diagonal
@@ -46,8 +46,8 @@ namespace Walogamejam.Combat
         bool UsesKatana => Character == CharacterClass.Knight && HasWeapon && weapon.Value == WeaponKind.Katana;
         public bool HoldingKatana => IsSpawned && UsesKatana;
         int KatanaSteps => Mathf.Max(0, WeaponLevel(WeaponKind.Katana) - 1);
-        public float KatanaWaveRange => (waveRange + KatanaSteps * katanaRangePerLevel) * AugScale(AugStat.Range);
-        public float KatanaWaveHalfWidth => waveHalfWidth + KatanaSteps * katanaWidthPerLevel;
+        public float KatanaWaveRange => waveRange + KatanaSteps * katanaRangePerLevel;
+        public float KatanaWaveHalfWidth => (waveHalfWidth + KatanaSteps * katanaWidthPerLevel) * MeleeScale;
 
         public bool KatanaCharging => IsSpawned && chargeStarted.Value >= 0;
         public float KatanaCharge => KatanaCharging ? Mathf.Clamp01((float)(Now - chargeStarted.Value) / katanaFullCharge) : 0;
@@ -93,7 +93,7 @@ namespace Walogamejam.Combat
         void ChargeKatanaRpc()
         {
             if (!UsesKatana || KatanaCharging || health.Value <= 0 || SlamLocked || pendingImpact || Now < swingReady) return;
-            if (Now < slamReady.Value || !CanPay(slamCost)) return;
+            if (Now < slamReady.Value || AbilitiesBlocked) return;
             chargeStarted.Value = Now;
         }
 
@@ -110,8 +110,7 @@ namespace Walogamejam.Combat
             float held = Mathf.Max(0f, (float)(Now - chargeStarted.Value));
             float charge = KatanaCharge;
             chargeStarted.Value = -1;
-            if (!UsesKatana || health.Value <= 0 || !CanPay(slamCost)) return;
-            Pay(slamCost);
+            if (!UsesKatana || health.Value <= 0 || AbilitiesBlocked) return;
             slamReady.Value = Now + Cooldown(5, AugStat.EHaste);
             // Continue smoothly from however far back the blade was already cocked during the charge.
             float raisedAlready = Mathf.Min(held, BroadswordMotion.KatanaWindup);

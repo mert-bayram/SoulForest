@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Rendering;
-using Walogamejam.Economy;
-using Walogamejam.Network;
+using SoulForest.Economy;
+using SoulForest.Network;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Doublesword E (Knight starter weapon, WeaponKind.Broadsword): whirlwind spin attack.
     // - Host authoritative: spins for spinDuration seconds, dealing 360° AoE ticks every spinTickInterval around the
@@ -47,8 +47,7 @@ namespace Walogamejam.Combat
         void ServerStartSpin()
         {
             if (Spinning || SlamLocked || KatanaCharging || pendingImpact || IsDown) return;
-            if (Now < slamReady.Value || !CanPay(slamCost)) return;
-            Pay(slamCost);
+            if (Now < slamReady.Value || AbilitiesBlocked) return;
             slamReady.Value = Now + Cooldown(5, AugStat.EHaste);
             spinEnd.Value = Now + spinDuration;
             nextSpinTick = Now + .06;
@@ -68,7 +67,7 @@ namespace Walogamejam.Combat
         void ApplySpinTick()
         {
             Vector3 origin = transform.position + Vector3.up * 1.0f;
-            float radius = spinRadius * AugScale(AugStat.Range) * MeleeScale;
+            float radius = spinRadius * MeleeScale;
             float damage = spinTickDamage * abilityMultiplier * WeaponAbilityFactor * (ShieldActive ? .8f : 1f);
             var struck = new HashSet<Component>();
             bool connected = false;
@@ -210,7 +209,7 @@ namespace Walogamejam.Combat
             }
             if (spinRing == null) return;
             spinRing.gameObject.SetActive(true);
-            float scale = spinRadius * AugScale(AugStat.Range) * MeleeScale;
+            float scale = spinRadius * MeleeScale;
             spinRing.localScale = new Vector3(scale, 1f, scale);
             spinRing.localRotation = Quaternion.Euler(0f, angle * 1.25f, 0f);
         }

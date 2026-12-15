@@ -1,7 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Local visual of one katana slash wave (no NetworkObject; each peer spawns it from KnightCombat.SlashWaveRpc).
     // A 3D beveled glowing crescent that skims over terrain from the server start time and fades out at its range.

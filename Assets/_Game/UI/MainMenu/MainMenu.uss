@@ -323,7 +323,4 @@
     text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95);
     margin-bottom: 2px;
 }
-/* Same tones as ShopSkin.PlusHex / MinusHex (the rich text sets them too). */
-.codex-plus { color: rgb(124, 255, 124); }
-.codex-minus { color: rgb(255, 124, 124); }
 .codex-muted { color: rgb(236, 222, 190); font-size: 14px; }

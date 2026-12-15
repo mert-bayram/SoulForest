@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     // Place on empty objects around the arena edge. If none exist, WaveDirector spawns on the ArenaBoundary ring.
     public sealed class EnemySpawnPoint : MonoBehaviour

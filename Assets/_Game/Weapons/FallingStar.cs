@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Local visual of one Stargrimoire star (no NetworkObject; each peer spawns it from KnightCombat.StarFallRpc).
     // Falls on a slant from the sky, leaves a particle trail, then plays the impact burst sized to the damage radius.
@@ -57,7 +57,7 @@ namespace Walogamejam.Combat
 
         void Impact()
         {
-            Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.GrimoireStarImpact, to);
+            SoulForest.Audio.AudioManager.Play(SoulForest.Audio.SoundId.GrimoireStarImpact, to);
             if (impactPrefab != null)
             {
                 var burst = Instantiate(impactPrefab, to + Vector3.up * .1f, Quaternion.identity);

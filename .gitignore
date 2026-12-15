@@ -153,3 +153,7 @@ InitTestScene*.unity*
 
 # Team-downloaded raw sound packs (only the picked clips are copied to Assets/_Game/Audio/Clips)
 /SesPaketleri/
+
+# Unity scene recovery snapshots
+/Assets/_Recovery/
+/Assets/_Recovery.meta

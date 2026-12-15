@@ -1,15 +1,15 @@
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Economy;
-using Walogamejam.Network;
+using SoulForest.Economy;
+using SoulForest.Network;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     /// <summary>
     /// Weapons in the preparation shop ("Silahlar" tab): what each class can buy, the weapons a player owns, their
     /// levels (Sv.1→5) and the host RPCs to buy, equip and upgrade. Host writes, everyone reads.
-    /// Owned weapons: the class starter and the lobby pick from the start; a bought or picked-up weapon is added, a
-    /// dropped one (G) leaves. Only one weapon is held at a time; an owned one is equipped from its shop card.
+    /// Owned weapons: the class starter and the lobby pick from the start; bought or picked-up weapons stay owned.
+    /// Only one weapon is held at a time; an owned one is equipped from its shop card.
     /// </summary>
     public static class WeaponShop
     {

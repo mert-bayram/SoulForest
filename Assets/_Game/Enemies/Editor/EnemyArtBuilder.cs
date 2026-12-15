@@ -4,7 +4,7 @@ using Unity.Netcode.Components;
 using UnityEditor;
 using UnityEngine;
 
-namespace Walogamejam.Enemies.Editor
+namespace SoulForest.Enemies.Editor
 {
     // Builds the look of Uçan Göz and Wraith:
     // - sprite import settings of the hand-drawn eye sprites and the mana icon (Sprite, alpha is transparency, no mipmaps),
@@ -21,7 +21,7 @@ namespace Walogamejam.Enemies.Editor
         const string SpriteSource = MaterialDir + "/XpOrbSprite.mat";   // URP Unlit, transparent, textured
         const string LineSource = MaterialDir + "/AugLightningRing.mat"; // URP Particles Unlit: vertex colours for lines
 
-        [MenuItem("Walogamejam/Build Enemy Art (Uçan Göz, Wraith)")]
+        [MenuItem("SoulForest/Build Enemy Art (Uçan Göz, Wraith)")]
         public static void Build()
         {
             ImportSettings();
@@ -105,7 +105,7 @@ namespace Walogamejam.Enemies.Editor
             if (existing == null)
             {
                 so.FindProperty("speed").floatValue = 6.5f;
-                so.FindProperty("health").floatValue = 34;
+                so.FindProperty("health").floatValue = 20;
                 so.FindProperty("damage").floatValue = 16;
                 so.FindProperty("xpDrop").floatValue = 12;
                 so.FindProperty("bodySize").vector2Value = new Vector2(1.1f, 1.1f);
@@ -165,7 +165,7 @@ namespace Walogamejam.Enemies.Editor
 
         // ---------- Wraith ----------
 
-        [MenuItem("Walogamejam/Refresh Wraith Visual")]
+        [MenuItem("SoulForest/Refresh Wraith Visual")]
         public static void BuildWraith()
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Enemies/Wraith/WraithView.prefab");

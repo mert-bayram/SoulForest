@@ -2,17 +2,17 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Walogamejam.Economy;
-using Walogamejam.Network;
-using Walogamejam.Player;
+using SoulForest.Economy;
+using SoulForest.Network;
+using SoulForest.Player;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Archer (CHAR-ARCHER-01) with the Shortbow (WPN-SHORTBOW). Arrows are host-simulated projectiles:
-    // the host steps them with raycasts and applies hits; every peer moves a local, non-networked arrow visual.
+    // the host sweeps their hit spheres and applies hits; every peer moves a local, non-networked arrow visual.
     public partial class KnightCombat
     {
-        [Header("Shortbow prototype")]
+        [Header("Archer bows")]
         [SerializeField] Transform bowGrip;
         [Tooltip("Local visual only (no collider, no NetworkObject). Forward (+Z) is the flight direction.")]
         [SerializeField] GameObject arrowPrefab;
@@ -29,8 +29,8 @@ namespace Walogamejam.Combat
         [SerializeField] bool quickShotCooldownAfterEffect;
 
         readonly NetworkVariable<double> quickShotEnd = new();
-        struct Arrow { public WeaponKind Spell; public int Id, Pierce, Bounces; public Vector3 Origin, Position, Direction; public float Speed, Remaining, Damage; public HashSet<Component> Struck; }
-        class ArrowView { public WeaponKind Spell; public Vector3 TipOffset; public Transform Body; public Vector3 Position, Direction; public float Speed, Remaining; public double StuckUntil = double.MaxValue; }
+        struct Arrow { public WeaponKind Spell; public int Id, Pierce, Bounces; public Vector3 Origin, Position, Direction; public float Speed, Remaining, Damage, Radius, Curvature, Travel; public HashSet<Component> Struck; }
+        class ArrowView { public WeaponKind Spell; public Vector3 TipOffset; public Transform Body; public Vector3 Position, Direction; public float Speed, Remaining, Curvature, Travel; public double StuckUntil = double.MaxValue; }
         readonly List<Arrow> flying = new();
         readonly Dictionary<int, ArrowView> arrowViews = new();
         readonly List<int> finishedViews = new();
@@ -40,7 +40,74 @@ namespace Walogamejam.Combat
         double bowShot = double.NegativeInfinity;
         Vector3 bowRest;
         BowVisual activeBow;
-        float bowCycle = .5f;
+        // Server start and duration are replicated only on draw start/end. Owner predicts the pose.
+        readonly NetworkVariable<Vector2> bowDraw = new();
+        double localDrawStart;
+        float localDrawSeconds, releasePull;
+        float DrawSeconds => ArrowInterval * 1.6f;
+        public bool DrawingBow => IsSpawned && IsArcher && HasWeapon && !IsDown &&
+            (IsOwner ? localDrawSeconds > 0f : bowDraw.Value.y > 0f);
+        public float BowPull
+        {
+            get
+            {
+                if (DrawingBow)
+                    return IsOwner ? Mathf.Clamp01((float)(Now - localDrawStart) / localDrawSeconds)
+                        : Mathf.Clamp01((float)(Now - bowDraw.Value.x) / bowDraw.Value.y);
+                return IsSpawned ? releasePull * (1f - Mathf.Clamp01((float)(Now - bowShot) / .13f)) : 0f;
+            }
+        }
+
+        void ResetBowDraw()
+        {
+            localDrawSeconds = releasePull = 0;
+            bowShot = double.NegativeInfinity;
+            if (IsServer && IsSpawned) bowDraw.Value = default;
+        }
+
+        bool CanDraw => IsArcher && HasWeapon && !IsDown && !SlamLocked && aimCamera != null;
+        bool OwnerCanDraw => CanDraw && Cursor.lockState == CursorLockMode.Locked &&
+            !SoulForest.UI.UIPointer.PanelOpen && !SoulForest.Turrets.TurretPlacer.LocalBusy;
+
+        void UpdateBowInput()
+        {
+            if (OwnerCanDraw) HandleBowButton(attack.WasPressedThisFrame(), attack.IsPressed());
+        }
+
+        void HandleBowButton(bool pressed, bool held)
+        {
+            if (localDrawSeconds <= 0f && pressed)
+            {
+                localDrawStart = Now;
+                localDrawSeconds = DrawSeconds;
+                BeginBowDrawRpc();
+            }
+            // A tap can start and finish within one frame.
+            if (localDrawSeconds > 0f && !held)
+            {
+                float pull = BowPull;
+                localDrawSeconds = 0f;
+                // Start the owner's return animation now, without waiting for the round trip.
+                if (!IsServer) ShowBowRelease(Now, pull);
+                ShootArrowRpc(aimCamera.transform.forward, pull);
+            }
+        }
+
+        void ShowBowRelease(double started, float pull)
+        {
+            bowShot = started;
+            releasePull = Mathf.Max(.16f, pull);
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void BeginBowDrawRpc()
+        {
+            if (CanDraw && bowDraw.Value.y <= 0f)
+                bowDraw.Value = new Vector2((float)Now, DrawSeconds);
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void CancelBowDrawRpc() => bowDraw.Value = default;
 
         public bool ArcherHasted => IsArcher && IsSpawned && Now < shieldEnd.Value;
         public bool ArcherSlowed => IsArcher && IsSpawned && shieldEnd.Value > 0 && !ArcherHasted && Now < shieldEnd.Value + hasteSlowSeconds;
@@ -85,12 +152,23 @@ namespace Walogamejam.Combat
                 }
                 return;
             }
-            if (activeBow) activeBow.Pose((float)(Now - bowShot) / bowCycle);
+            if (IsServer && bowDraw.Value.y > 0f && !CanDraw) bowDraw.Value = default;
+            if (IsOwner && localDrawSeconds > 0f && !OwnerCanDraw)
+            {
+                localDrawSeconds = 0;
+                CancelBowDrawRpc();
+            }
+            if (activeBow)
+            {
+                float elapsed = (float)(Now - bowShot);
+                if (!DrawingBow && elapsed < .13f) activeBow.Release(releasePull, elapsed);
+                else activeBow.Pose(BowPull);
+            }
             if (bowGrip != null)
                 bowGrip.localPosition = bowRest - Vector3.forward * (.06f * Mathf.Sin(Mathf.PI * Mathf.Clamp01((float)(Now - bowShot) / .18f)));
             if (!IsOwner) return;
 
-            Aiming = !IsDown && HasWeapon && aimAction.IsPressed() && Cursor.lockState == CursorLockMode.Locked && !Walogamejam.UI.UIPointer.PanelOpen;
+            Aiming = !IsDown && HasWeapon && aimAction.IsPressed() && Cursor.lockState == CursorLockMode.Locked && !SoulForest.UI.UIPointer.PanelOpen;
             float speed = ArcherHasted ? 1.5f : ArcherSlowed ? .5f : 1f;
             movement.SpeedMultiplier = speed * (Aiming ? aimMoveMultiplier : 1f);
             movement.DashRechargeOverride = ArcherHasted ? hasteDashRecharge : 0f;
@@ -102,7 +180,7 @@ namespace Walogamejam.Combat
         void UpdateFov()
         {
             if (aimCamera == null) return;
-            float fov = Walogamejam.UI.GameSettings.Fov;
+            float fov = SoulForest.UI.GameSettings.Fov;
             aimCamera.fieldOfView = Mathf.Lerp(aimCamera.fieldOfView, Aiming ? fov / aimZoom : fov, 1 - Mathf.Exp(-14 * Time.deltaTime));
         }
 
@@ -126,36 +204,50 @@ namespace Walogamejam.Combat
             slamReady.Value = (quickShotCooldownAfterEffect ? quickShotEnd.Value : Now) + Cooldown(quickShotCooldown, AugStat.EHaste);
         }
 
-        // Owner sends its aim; the host checks it against the synced camera and the fire rate.
+        // The owner reports the charge shown on the HUD. Limit it by server elapsed time,
+        // allowing two ticks of jitter so releasing on the full pip doesn't lose a tier.
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        void ShootArrowRpc(Vector3 direction)
+        void ShootArrowRpc(Vector3 direction, float pull)
         {
-            if (!IsArcher || !HasWeapon || health.Value <= 0 || SlamLocked || Now < swingReady || aimCamera == null) return;
+            var draw = bowDraw.Value;
+            bowDraw.Value = default;
+            if (!CanDraw || draw.y <= 0f || Now < swingReady || !float.IsFinite(pull)) return;
+            float elapsed = (float)(Now - draw.x) + .06f;
+            pull = Mathf.Clamp01(Mathf.Min(pull, elapsed / draw.y));
             var reference = aimCamera.transform.forward;
             direction = direction.sqrMagnitude > .01f ? direction.normalized : reference;
-            if (Vector3.Dot(direction, reference) < .8f) direction = reference;
-            swingReady = Now + ArrowInterval;
+            if (!(Vector3.Dot(direction, reference) >= .8f)) direction = reference;
+            swingReady = Now + Mathf.Max(.13f, ArrowInterval * .4f);
+
             bool quick = QuickShotActive;
-            float speed = arrowSpeed * (quick ? quickShotSpeedMultiplier : 1f);
-            float range = arrowRange * AugScale(AugStat.Range) * (quick ? .5f : 1f);
+            bool full = pull >= 1f, medium = pull >= .5f;
+            float speed = arrowSpeed * (full ? 1.35f : medium ? .8f : .36f) * (quick ? quickShotSpeedMultiplier : 1f);
+            float range = arrowRange * (full ? 1f : medium ? .5f : 1f / 6f) * (quick ? .5f : 1f);
+            float damage = arrowDamage * (full ? 2f : medium ? 1f : .45f) * strengthMultiplier * WeaponAttackFactor;
             var origin = aimCamera.transform.position;
-            ServerSpawnArrow(origin, direction, speed, range, arrowDamage * strengthMultiplier * WeaponAttackFactor, false);
+            SpawnArrow(origin, direction, speed, range, damage, false, pull);
             // İkiz Tüy: extra arrows fanned left/right around the aim.
             int extra = Mathf.Max(0, wallet.Bonus(AugStat.Multishot));
             float spread = AugmentFx.Get != null ? AugmentFx.Get.multishotSpread : 5f;
             for (int k = 1; k <= extra; k++)
             {
                 float angle = spread * ((k + 1) / 2) * (k % 2 == 1 ? 1 : -1);
-                ServerSpawnArrow(origin, Quaternion.AngleAxis(angle, Vector3.up) * direction, speed, range, arrowDamage * strengthMultiplier * WeaponAttackFactor, true);
+                SpawnArrow(origin, Quaternion.AngleAxis(angle, Vector3.up) * direction, speed, range, damage, true, pull);
             }
         }
 
-        // Host: one host-simulated arrow with this player's arrow augments (Shortbow shots and Ok Fırtınası).
+        // Automatic volleys use the same projectile effects without bending their trajectory.
         void ServerSpawnArrow(Vector3 origin, Vector3 direction, float speed, float range, float damage, bool quiet)
+            => SpawnArrow(origin, direction, speed, range, damage, quiet, -1f);
+
+        // A negative pull denotes automatic volleys.
+        void SpawnArrow(Vector3 origin, Vector3 direction, float speed, float range, float damage, bool quiet, float pull)
         {
             var arrow = new Arrow
             {
                 Id = nextArrowId++,
+                Radius = .05f * MeleeScale,
+                Curvature = ArrowCurvature(range, pull),
                 Origin = origin,
                 Position = origin,
                 Direction = direction.normalized,
@@ -166,7 +258,25 @@ namespace Walogamejam.Combat
                 Damage = damage * wallet.Factor(AugStat.ArrowDamage),
             };
             flying.Add(arrow);
-            LaunchArrowRpc(arrow.Id, arrow.Origin, arrow.Direction, arrow.Speed, arrow.Remaining, Now, quiet, ArrowInterval);
+            LaunchArrowRpc(arrow.Id, arrow.Origin, arrow.Direction, arrow.Speed, arrow.Remaining, Now, quiet, pull);
+        }
+
+        // Drop about one camera height by 75% of maximum travel. Use distance rather
+        // than time so projectile speed modifiers don't change a tier's effective range.
+        static float ArrowCurvature(float range, float pull)
+        {
+            float distance = Mathf.Max(.1f, range * .75f);
+            return pull < 0 ? 0f : 1.6f / (distance * distance);
+        }
+
+        static Vector3 FlightDelta(Vector3 direction, float curvature, float travelled, float step)
+            => step * (direction - Vector3.up * (curvature * (2f * travelled + step)));
+
+        static void OrientArrow(ArrowView view)
+        {
+            if (view.Curvature <= 0f) return;
+            var tangent = view.Direction - Vector3.up * (2f * view.Curvature * view.Travel);
+            if (tangent.sqrMagnitude > .0001f) view.Body.rotation = Quaternion.LookRotation(tangent);
         }
 
         void SimulateArrows(float dt)
@@ -175,73 +285,89 @@ namespace Walogamejam.Combat
             for (int i = flying.Count - 1; i >= 0; i--)
             {
                 var arrow = flying[i];
-                float step = Mathf.Min(arrow.Speed * dt, arrow.Remaining);
-                var hits = Physics.RaycastAll(arrow.Position, arrow.Direction, step, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-                bool stopped = false, redirected = false;
-                foreach (var hit in hits)
+                float advance = Mathf.Min(arrow.Speed * dt, arrow.Remaining);
+                if (advance <= 0f) continue;
+                // Subdivide fast, curved shots so a short E shot still follows the arc at low FPS.
+                int parts = Mathf.Max(1, Mathf.CeilToInt(advance * Mathf.Sqrt(arrow.Curvature / .04f)));
+                float step = advance / parts;
+                bool stopped = false;
+                for (int part = 0; part < parts; part++)
                 {
-                    if (hit.transform.IsChildOf(transform)) continue;
-                    var ally = hit.collider.GetComponentInParent<KnightCombat>();
-                    if (ally != null && !CanHitAlly(ally)) continue; // passes through team mates without friendly fire
-                    var target = hit.collider.GetComponentInParent<IKnightDamageTarget>();
-                    if (target != null && arrow.Struck != null && arrow.Struck.Contains((Component)target)) continue;
-                    if (target != null && health.Value > 0)
-                    {
-                        DealHit(target, arrow.Damage, Vector3.Distance(arrow.Origin, hit.point));
-                        ConfirmHitRpc();
-                    }
-                    // Barut Ucu: small explosion where the arrow lands (target or ground).
-                    if (arrow.Spell == WeaponKind.None && wallet.Bonus(AugStat.ArrowBlast) > 0 && fx != null) ArrowBlast(hit.point, arrow.Damage * fx.arrowBlastShare, target as Component, fx);
-                    if (target != null)
-                    {
-                        (arrow.Struck ??= new HashSet<Component>()).Add((Component)target);
-                        // Diken Ucu / Kemik Delgi: the arrow flies on through a target while it has pierces left.
-                        if (arrow.Pierce > 0)
-                        {
-                            arrow.Pierce--;
-                            continue;
-                        }
-                        // Sekme Teli: turn toward the nearest other enemy.
-                        float reach = arrow.Spell == WeaponKind.Wand ? 8f : fx != null ? fx.arrowBounceRange : 0;
-                        if (arrow.Bounces > 0 && reach > 0 && BounceTarget(hit.point, arrow.Struck, reach, out var next))
-                        {
-                            arrow.Bounces--;
-                            arrow.Direction = (next - hit.point).normalized;
-                            arrow.Position = hit.point;
-                            arrow.Remaining = Mathf.Max(arrow.Remaining, reach + 2);
-                            if (arrow.Spell == WeaponKind.Wand) arrow.Damage *= .6f;
-                            RedirectArrowRpc(arrow.Id, hit.point, arrow.Direction);
-                            redirected = true;
-                            break;
-                        }
-                    }
-                    if (arrow.Spell == WeaponKind.Staff && health.Value > 0)
-                    {
-                        LiveEnemiesNear(hit.point, 2.4f);
-                        foreach (var enemy in scratchEnemies)
-                            if (enemy && enemy.IsSpawned && arrow.Struck?.Contains(enemy) != true)
-                                DealHit(enemy, arrow.Damage * .4f, Vector3.Distance(arrow.Origin, hit.point));
-                    }
-                    StopArrowRpc(arrow.Id, hit.point, target != null);
-                    stopped = true;
-                    break;
-                }
-                if (!redirected)
-                {
-                    arrow.Position += arrow.Direction * step;
+                    var delta = FlightDelta(arrow.Direction, arrow.Curvature, arrow.Travel, step);
+                    if (TraceArrow(ref arrow, delta, fx, out stopped)) break;
+                    arrow.Position += delta;
+                    arrow.Travel += step;
                     arrow.Remaining -= step;
                 }
-                if (stopped || arrow.Remaining <= 0) flying.RemoveAt(i);
+                if (stopped || arrow.Remaining <= .0001f) flying.RemoveAt(i);
                 else flying[i] = arrow;
             }
+        }
+
+        // True when this step ended with a stop or a redirect.
+        bool TraceArrow(ref Arrow arrow, Vector3 delta, AugmentFx fx, out bool stopped)
+        {
+            stopped = false;
+            var hits = Physics.SphereCastAll(arrow.Position, arrow.Radius, delta.normalized, delta.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var hit in hits)
+            {
+                if (hit.transform.IsChildOf(transform)) continue;
+                var ally = hit.collider.GetComponentInParent<KnightCombat>();
+                if (ally != null && !CanHitAlly(ally)) continue; // passes through team mates without friendly fire
+                var target = hit.collider.GetComponentInParent<IKnightDamageTarget>();
+                if (target != null && arrow.Struck != null && arrow.Struck.Contains((Component)target)) continue;
+                // Initial overlaps report a zero contact point, including on a ricochet.
+                var contact = hit.distance > 0f ? hit.point : arrow.Position;
+                if (target != null && health.Value > 0)
+                {
+                    DealHit(target, arrow.Damage, Vector3.Distance(arrow.Origin, contact));
+                    ConfirmHitRpc();
+                }
+                // Barut Ucu: small explosion where the arrow lands (target or ground).
+                if (arrow.Spell == WeaponKind.None && wallet.Bonus(AugStat.ArrowBlast) > 0 && fx != null) ArrowBlast(contact, arrow.Damage * fx.arrowBlastShare, target as Component, fx);
+                if (target != null)
+                {
+                    (arrow.Struck ??= new HashSet<Component>()).Add((Component)target);
+                    // Diken Ucu / Kemik Delgi: the arrow flies on through a target while it has pierces left.
+                    if (arrow.Pierce > 0)
+                    {
+                        arrow.Pierce--;
+                        continue;
+                    }
+                    // Sekme Teli: turn toward the nearest other enemy.
+                    float reach = arrow.Spell == WeaponKind.Wand ? 8f : fx != null ? fx.arrowBounceRange : 0;
+                    if (arrow.Bounces > 0 && reach > 0 && BounceTarget(contact, arrow.Struck, reach, out var next))
+                    {
+                        arrow.Bounces--;
+                        arrow.Direction = (next - contact).normalized;
+                        arrow.Position = contact;
+                        arrow.Remaining = Mathf.Max(arrow.Remaining, reach + 2);
+                        if (arrow.Spell == WeaponKind.Wand) arrow.Damage *= .6f;
+                        RedirectArrowRpc(arrow.Id, contact, arrow.Direction);
+                        arrow.Curvature = 0f; // homing bounce travels directly to the next target
+                        return true;
+                    }
+                }
+                if (arrow.Spell == WeaponKind.Staff && health.Value > 0)
+                {
+                    LiveEnemiesNear(contact, 2.4f);
+                    foreach (var enemy in scratchEnemies)
+                        if (enemy && enemy.IsSpawned && arrow.Struck?.Contains(enemy) != true)
+                            DealHit(enemy, arrow.Damage * .4f, Vector3.Distance(arrow.Origin, contact));
+                }
+                StopArrowRpc(arrow.Id, contact, target != null);
+                stopped = true;
+                return true;
+            }
+            return false;
         }
 
         // Host: nearest live enemy (chest height) not yet struck by this arrow, in reach.
         bool BounceTarget(Vector3 from, HashSet<Component> struck, float range, out Vector3 point)
         {
             point = default;
-            var director = Walogamejam.Enemies.WaveDirector.Instance;
+            var director = SoulForest.Enemies.WaveDirector.Instance;
             if (director == null) return false;
             float best = range * range;
             foreach (var enemy in director.LiveEnemies)
@@ -259,9 +385,9 @@ namespace Walogamejam.Combat
         // Host: Barut Ucu explosion (enemies only, the arrow's own target already took the full hit).
         void ArrowBlast(Vector3 at, float damage, Component skip, AugmentFx fx)
         {
-            var director = Walogamejam.Enemies.WaveDirector.Instance;
+            var director = SoulForest.Enemies.WaveDirector.Instance;
             if (director == null) return;
-            var hit = new List<Walogamejam.Enemies.EnemyBase>();
+            var hit = new List<SoulForest.Enemies.EnemyBase>();
             foreach (var enemy in director.LiveEnemies)
                 if (enemy != null && enemy.IsSpawned && enemy != skip && (enemy.transform.position - at).sqrMagnitude <= fx.arrowBlastRadius * fx.arrowBlastRadius)
                     hit.Add(enemy);
@@ -272,7 +398,7 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.ClientsAndHost)]
         void ArrowBlastRpc(Vector3 at)
         {
-            Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.ArrowBlast, at);
+            SoulForest.Audio.AudioManager.Play(SoulForest.Audio.SoundId.ArrowBlast, at);
             var fx = AugmentFx.Get;
             if (fx != null && fx.arrowBlast != null) Instantiate(fx.arrowBlast, at, Quaternion.identity);
         }
@@ -282,36 +408,41 @@ namespace Walogamejam.Combat
         {
             if (!arrowViews.TryGetValue(id, out var view) || view.Body == null) return;
             if (view.Spell == WeaponKind.Wand) MageVfx.Burst(from, false);
-            else Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.ArrowBounce, from);
+            else SoulForest.Audio.AudioManager.Play(SoulForest.Audio.SoundId.ArrowBounce, from);
             view.TipOffset = Vector3.zero;
             view.Position = from;
             view.Direction = direction;
+            view.Curvature = 0f;
             view.Remaining = Mathf.Max(view.Remaining, (view.Spell == WeaponKind.Wand || AugmentFx.Get == null ? 8f : AugmentFx.Get.arrowBounceRange) + 2);
             view.Body.SetPositionAndRotation(from, Quaternion.LookRotation(direction));
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        void LaunchArrowRpc(int id, Vector3 origin, Vector3 direction, float speed, float range, double started, bool quiet, float interval)
+        void LaunchArrowRpc(int id, Vector3 origin, Vector3 direction, float speed, float range, double started, bool quiet, float pull)
         {
             // quiet: extra arrows of one shot / Ok Fırtınası (one sound, no bow recoil, no camera origin snap).
             if (!quiet)
             {
-                Walogamejam.Audio.AudioManager.Play(Walogamejam.Audio.SoundId.ShortbowShot, origin);
-                bowShot = started;
-                bowCycle = interval;
+                SoulForest.Audio.AudioManager.Play(SoulForest.Audio.SoundId.ShortbowShot, origin);
+                if (!IsOwner || IsServer) ShowBowRelease(started, pull);
             }
             if (arrowPrefab == null) return;
             // The shooter sees the arrow leave its own camera (the host's copy of it lags a little on clients).
             if (!quiet && IsOwner && aimCamera != null) origin = aimCamera.transform.position;
             float travelled = Mathf.Min(range, speed * Mathf.Max(0, (float)(Now - started)));
+            float curve = ArrowCurvature(range, pull);
             var view = new ArrowView
             {
                 Body = Instantiate(arrowPrefab, origin, Quaternion.LookRotation(direction)).transform,
-                Position = origin + direction * travelled,
+                Position = origin + FlightDelta(direction, curve, 0f, travelled),
+                Curvature = curve,
+                Travel = travelled,
                 Direction = direction,
                 Speed = speed,
                 Remaining = range - travelled,
             };
+            view.Body.localScale *= MeleeScale;
+            OrientArrow(view);
             view.Body.position = view.Position;
             view.Body.name = "Arrow (" + OwnerClientId + ")";
             arrowViews[id] = view;
@@ -328,7 +459,7 @@ namespace Walogamejam.Combat
                 arrowViews.Remove(id);
                 return;
             }
-            view.Body.position = point - view.Direction * .25f; // stuck in the obstacle for a moment
+            view.Body.position = point - view.Body.forward * .25f; // stuck in the obstacle for a moment
             view.Speed = 0;
             view.StuckUntil = Now + 2;
         }
@@ -343,7 +474,9 @@ namespace Walogamejam.Combat
                 if (view.Body == null || Now >= view.StuckUntil) { finishedViews.Add(pair.Key); continue; }
                 if (view.Speed <= 0) continue;
                 float step = Mathf.Min(view.Speed * dt, view.Remaining);
-                view.Position += view.Direction * step;
+                view.Position += FlightDelta(view.Direction, view.Curvature, view.Travel, step);
+                view.Travel += step;
+                OrientArrow(view);
                 view.Remaining -= step;
                 view.TipOffset = Vector3.MoveTowards(view.TipOffset, Vector3.zero, dt * 12f);
                 view.Body.position = view.Position + view.TipOffset;

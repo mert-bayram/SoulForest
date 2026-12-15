@@ -215,7 +215,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a07cb340bdd11b54e9b68a6a4efc2866, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Network.GameSession
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Network.GameSession
   gameSceneName: ForestArena
   menuSceneName: MainMenu
   playerPrefab: {fileID: 5736510836544359275, guid: d2cbdf321b443314f9de45ee6985abfb, type: 3}
@@ -4761,7 +4761,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 92cefec7ec499c2479ede762cdbbe780, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.UI.MainMenuUI
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.UI.MainMenuUI
 --- !u!1931382934 &612132581
 PanelRenderer:
   m_ObjectHideFlags: 0
@@ -11165,7 +11165,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f51e88808e8c184394afadc81f72269, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.UI.SessionOverlayUI
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.UI.SessionOverlayUI
 --- !u!1931382934 &1400496422
 PanelRenderer:
   m_ObjectHideFlags: 0

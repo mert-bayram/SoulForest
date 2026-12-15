@@ -1,7 +1,7 @@
 using UnityEngine;
-using Walogamejam.Combat;
+using SoulForest.Combat;
 
-namespace Walogamejam.Player
+namespace SoulForest.Player
 {
     // Bone order follows MaviSkin: hips, chest, head, then arm/elbow/hand and leg/knee/foot per side.
     internal sealed class MaviMotion
@@ -69,7 +69,7 @@ namespace Walogamejam.Player
                     if (combat.IsMage) reach = new Vector3(-.03f,-.19f+.12f*strike,.45f+.15f*strike);
                     reach = Quaternion.Euler(pitch,0,0) * reach;
                 }
-                else if (bow) reach = Quaternion.Euler(pitch,0,0)*new Vector3(.32f,-.09f,.23f+.28f*strike);
+                else if (bow) reach = Quaternion.Euler(pitch,0,0)*new Vector3(.32f,-.09f,.53f-.30f*combat.BowPull);
                 else if (combat.ShieldActive) reach = new Vector3(.16f,-.06f,.39f);
                 Bend(arm, reach, new Vector3(sign*.55f,-1,-.65f));
             }

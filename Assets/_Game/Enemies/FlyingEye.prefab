@@ -143,10 +143,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 72ba711c57e6b0f4fa10ae71fbc3e8de, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Enemies.FlyingEye
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Enemies.FlyingEye
   ShowTopMostFoldoutHeaderGroup: 1
   speed: 6.5
-  health: 34
+  health: 20
   damage: 16
   xpDrop: 12
   bodySize: {x: 1.1, y: 1.1}

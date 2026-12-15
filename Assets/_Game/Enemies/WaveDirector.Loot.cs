@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Economy;
+using SoulForest.Economy;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     public enum LootKind : byte { Gold, Xp }
 
@@ -190,13 +190,13 @@ namespace Walogamejam.Enemies
         void ClearLootRpc() => ClearLootViews();
 
         /// <summary>Host: plays a sound at a point on every peer (for events whose own object is being despawned).</summary>
-        public void BroadcastSound(Walogamejam.Audio.SoundId id, Vector3 at)
+        public void BroadcastSound(SoulForest.Audio.SoundId id, Vector3 at)
         {
             if (IsServer && IsSpawned) SoundRpc(id, at);
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        void SoundRpc(Walogamejam.Audio.SoundId id, Vector3 at) => Walogamejam.Audio.AudioManager.Play(id, at);
+        void SoundRpc(SoulForest.Audio.SoundId id, Vector3 at) => SoulForest.Audio.AudioManager.Play(id, at);
 
         void ClearLootViews()
         {

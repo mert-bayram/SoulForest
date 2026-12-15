@@ -1,4 +1,4 @@
-namespace Walogamejam.Audio
+namespace SoulForest.Audio
 {
     /// <summary>
     /// Every sound event the game can play. SoundLibrary keeps one slot per value; new values may only be appended

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     /// <summary>
     /// Player options (Ayarlar): volumes, mouse sensitivity, FOV, window mode/resolution, quality level, VSync.

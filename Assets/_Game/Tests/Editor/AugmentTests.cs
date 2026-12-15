@@ -7,22 +7,22 @@ using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
-using Walogamejam.Economy;
-using Walogamejam.Network;
-using static Walogamejam.Tests.Arena;
+using SoulForest.Economy;
+using SoulForest.Network;
+using static SoulForest.Tests.Arena;
 
-namespace Walogamejam.Tests
+namespace SoulForest.Tests
 {
     // Augment tests (CONTRACTS "Eklenti testleri"). Editor only (Editor folder: never in a build). They enter Play Mode once in
     // ForestArena (solo host), then for every card: the plus and minus readings move as the card says, a short wave runs
-    // without errors; 3 stacked copies run without errors; 500 draws per class stay in the class filter.
+    // without errors; 3 stacked copies run without errors; all classes share one draw pool.
     // Unity Test Framework fails a test on any unexpected error log or exception. Report: Temp/AugmentTestReport.tsv.
     public sealed class AugmentTests
     {
         static readonly string ReportPath = Path.Combine(Application.dataPath, "..", "Temp", "AugmentTestReport.tsv");
         string sceneBefore;
 
-        static IEnumerable<int> CardIds => Enumerable.Range(0, AugmentCatalog.Cards.Length);
+        static IEnumerable<int> CardIds => AugmentCatalog.ActiveIds;
 
         [OneTimeSetUp]
         public void StartReport()
@@ -98,7 +98,7 @@ namespace Walogamejam.Tests
         }
 
         [UnityTest]
-        public IEnumerator DrawsFitClass([Values(CharacterClass.Knight, CharacterClass.Archer, CharacterClass.Mage)] CharacterClass character)
+        public IEnumerator DrawsUseSharedPool([Values(CharacterClass.Knight, CharacterClass.Archer, CharacterClass.Mage)] CharacterClass character)
         {
             var nv = R.NV<CharacterClass>(K, "character");
             var original = nv.Value;
@@ -106,38 +106,43 @@ namespace Walogamejam.Tests
             {
                 nv.Value = character;
                 yield return null;
-                var allowed = character switch
-                {
-                    CharacterClass.Archer => AugClass.Archer | AugClass.ArrowUser,
-                    CharacterClass.Mage => AugClass.Mage,
-                    _ => AugClass.Knight,
-                };
-                var seen = new HashSet<int>();
-                for (int i = 0; i < 500; i++)
-                {
-                    int id = (int)R.Call(W, "RandomUnused", -1);
-                    Assert.That(id, Is.InRange(0, AugmentCatalog.Cards.Length - 1), $"{character}: çekiliş boş döndü");
-                    var card = AugmentCatalog.Cards[id];
-                    Assert.IsTrue(card.Classes == AugClass.Any || (card.Classes & allowed) != 0, $"{character} için uygun olmayan kart: {card.Name} ({card.Classes})");
-                    seen.Add(id);
-                }
-                bool arrowCard = seen.Any(id => (AugmentCatalog.Cards[id].Classes & AugClass.ArrowUser) != 0);
-                Assert.AreEqual(character == CharacterClass.Archer, arrowCard, $"{character}: ok kartı görünürlüğü");
-                File.AppendAllText(ReportPath, $"-\tÇekiliş {character}\t-\t500 çekiliş\t-\t{seen.Count} farklı kart\tOK\t\n");
+                var pool = (List<int>)R.Call(W, "Pool", -1);
+                CollectionAssert.AreEquivalent(AugmentCatalog.ActiveIds, pool, character.ToString());
+                Assert.AreEqual(63, pool.Count);
             }
             finally { nv.Value = original; }
         }
 
-        // Knight with Ok Fırtınası gets the arrow cards too.
-        [UnityTest]
-        public IEnumerator ArrowCardsWithNova()
+        [Test]
+        public void SizeChangesReachAndProjectilesWithoutExtendingFlight()
         {
-            Give(Array.FindIndex(AugmentCatalog.Cards, c => c.Effects.Any(e => e.Stat == AugStat.ArrowNova)));
-            yield return null;
-            bool arrowCard = false;
-            for (int i = 0; i < 500; i++)
-                arrowCard |= (AugmentCatalog.Cards[(int)R.Call(W, "RandomUnused", -1)].Classes & AugClass.ArrowUser) != 0;
-            Assert.IsTrue(arrowCard, "Ok Fırtınası olan Knight ok kartı çekemedi.");
+            float range = K.KatanaWaveRange;
+            float halfWidth = K.KatanaWaveHalfWidth;
+            Give(2);  // Ufuk Çentiği
+            Give(58); // Dev Kesici
+            Assert.AreEqual(1.65f, R.Get<float>(K, "MeleeScale"), .001f);
+            Assert.AreEqual(range, K.KatanaWaveRange);
+            Assert.AreEqual(halfWidth * 1.65f, K.KatanaWaveHalfWidth, .001f);
+            var start = W.transform.position + Vector3.up * 30;
+            R.Call(K, "ServerSpawnArrow", start, Vector3.forward, 30f, 5f, 10f, true);
+            var shots = R.Get<IList>(K, "flying");
+            var shot = shots[shots.Count - 1];
+            Assert.AreEqual(.05f * 1.65f, R.Get<float>(shot, "Radius"), .001f);
+            Assert.AreEqual(5f, R.Get<float>(shot, "Remaining"));
+            var view = R.Get<IDictionary>(K, "arrowViews")[R.Get<int>(shot, "Id")];
+            var original = ((GameObject)R.Get(K, "arrowPrefab")).transform.localScale;
+            Assert.AreEqual(original.x * 1.65f, R.Get<Transform>(view, "Body").localScale.x, .001f);
+            // A small obstacle just outside the normal arrow's path must stop this one.
+            var obstacle = new GameObject("Arrow test");
+            try
+            {
+                obstacle.transform.position = start + Vector3.forward * 2f + Vector3.right * .08f;
+                obstacle.AddComponent<SphereCollider>().radius = .01f;
+                Physics.SyncTransforms();
+                R.Call(K, "SimulateArrows", .1f);
+                Assert.IsEmpty(shots);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(obstacle); }
         }
 
         static Probe Probe(AugEffect e) => AugmentProbes.All[AugmentProbes.KeyOf(e)];
@@ -147,20 +152,59 @@ namespace Walogamejam.Tests
     public sealed class AugmentCatalogTests
     {
         [Test]
+        public void ReviewedCardsKeepTheirIdsAndCooldownMath()
+        {
+            int[] removed = { 2, 4, 10, 12, 16, 27, 28, 30, 39, 49, 58, 60, 74 };
+            CollectionAssert.AreEqual(Enumerable.Range(0, 76).Where(i => !removed.Contains(i + 1)), AugmentCatalog.ActiveIds);
+            foreach (int id in AugmentCatalog.ActiveIds)
+            {
+                var c = AugmentCatalog.Cards[id];
+                Assert.AreEqual(AugClass.Any, c.Classes, c.Name);
+                Assert.IsFalse(c.Single, c.Name);
+                Assert.IsFalse(c.Effects.Any(e => e.Stat == AugStat.Range), c.Name);
+            }
+            Assert.AreEqual("Camdan Top", AugmentCatalog.Cards[21].Name);
+            Assert.AreEqual(20, AugmentCatalog.Cards[34].Effects[0].Value);
+            CollectionAssert.AreEqual(new[] { 50, -20 }, AugmentCatalog.Cards[16].Effects.Select(e => e.Value));
+            Assert.AreEqual("−%26 E bekleme süresi", AugmentCatalog.Cards[18].Effects[0].Text);
+            Assert.AreEqual("+%18 Q bekleme süresi", AugmentCatalog.Cards[18].Effects[1].Text);
+            Assert.AreEqual(10f / 1.57f, 10f * AugmentCatalog.CooldownFactor(35 + 22), .0001f);
+        }
+
+        [Test]
         public void NamesAreUnique()
         {
-            var dupes = AugmentCatalog.Cards.GroupBy(c => c.Name.Trim().ToLowerInvariant()).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+            var dupes = AugmentCatalog.ActiveIds.Select(i => AugmentCatalog.Cards[i]).GroupBy(c => c.Name.Trim().ToLowerInvariant()).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
             Assert.IsEmpty(dupes, "Aynı isimli kartlar: " + string.Join(", ", dupes));
+        }
+
+        [Test]
+        public void AugmentColorsSeparateStatsFromBenefitsAndCosts()
+        {
+            var skin = typeof(AugmentCatalog).Assembly.GetType("SoulForest.UI.ShopSkin");
+            var rich = skin.GetMethod("EffectRich");
+            string Format(AugStat stat, int value, bool negative) =>
+                (string)rich.Invoke(null, new object[] { new AugEffect(stat, value, negative) });
+
+            var armor = Format(AugStat.Armor, 18, false);
+            StringAssert.Contains("<color=#7CFF7C>%18</color>", armor);
+            StringAssert.Contains("<color=#FFD24A>zırh</color> artışı", armor);
+            var health = Format(AugStat.HealthPct, -18, true);
+            StringAssert.Contains("<color=#FF7C7C>−%18</color>", health);
+            StringAssert.Contains("<color=#81E995>azami can</color> düşüşü", health);
+            StringAssert.Contains("<color=#74BEFF>azami mana</color>", Format(AugStat.Mana, -8, true));
+            StringAssert.Contains("<color=#7CFF7C>−%20</color>", Format(AugStat.Cooldown, -20, false));
+            StringAssert.Contains("<color=#FF7C7C>%20</color>", Format(AugStat.EnemyHealth, 20, true));
         }
 
         [Test]
         public void EveryEffectHasIconAndText()
         {
-            var skin = typeof(AugmentCatalog).Assembly.GetType("Walogamejam.UI.ShopSkin");
+            var skin = typeof(AugmentCatalog).Assembly.GetType("SoulForest.UI.ShopSkin");
             var kindOf = skin.GetMethod("KindOf", new[] { typeof(AugStat) });
-            var art = Walogamejam.UI.ShopArt.Get;
+            var art = SoulForest.UI.ShopArt.Get;
             Assert.IsNotNull(art, "ShopArt asset yüklenmedi.");
-            foreach (var card in AugmentCatalog.Cards)
+            foreach (var card in AugmentCatalog.ActiveIds.Select(i => AugmentCatalog.Cards[i]))
             {
                 Assert.IsNotEmpty(card.Effects, card.Name);
                 foreach (var e in card.Effects)

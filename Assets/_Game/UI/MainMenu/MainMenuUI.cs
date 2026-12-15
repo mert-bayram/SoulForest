@@ -3,10 +3,10 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
-using Walogamejam.Economy;
-using Walogamejam.Network;
+using SoulForest.Economy;
+using SoulForest.Network;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     [RequireComponent(typeof(PanelRenderer))]
     public class MainMenuUI : MonoBehaviour

@@ -1,13 +1,11 @@
 using UnityEngine;
-using Walogamejam.Economy;
-using Walogamejam.Enemies;
+using SoulForest.Enemies;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
-    // Modern top wave pill and level-up banner matching KnightHud's deep obsidian & gold aesthetic.
     public sealed class WaveHud : MonoBehaviour
     {
-        GUIStyle style, banner;
+        GUIStyle style, timer;
         int styledPx;
 
         static Color Srgb(float r, float g, float b, float a = 1f)
@@ -16,13 +14,15 @@ namespace Walogamejam.UI
             return QualitySettings.activeColorSpace == ColorSpace.Linear ? c.linear : c;
         }
 
+        internal static float Scale => Mathf.Clamp(Mathf.Min(Screen.width / 1280f, Screen.height / 720f), .7f, 2.2f);
+
         void EnsureStyles(float s)
         {
             int px = Mathf.Max(11, Mathf.RoundToInt(16f * s));
             if (style != null && styledPx == px) return;
             styledPx = px;
             style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = px, fontStyle = FontStyle.Bold };
-            banner = new GUIStyle(style) { fontSize = Mathf.Max(22, Mathf.RoundToInt(38f * s)) };
+            timer = new GUIStyle(style) { padding = new RectOffset() };
         }
 
         void OnGUI()
@@ -32,15 +32,14 @@ namespace Walogamejam.UI
             if (Event.current.type != EventType.Repaint) return;
             var director = WaveDirector.Instance;
             if (director == null || !director.IsSpawned || director.Wave == 0) return;
-            float w = Screen.width, h = Screen.height;
-            float s = Mathf.Clamp(Mathf.Min(w / 1280f, h / 720f), 0.7f, 2.2f);
+            float w = Screen.width, s = Scale;
             EnsureStyles(s);
 
             string text = director.Phase switch
             {
                 WavePhase.Active => $"DALGA {director.Wave}{(director.IsBossWave ? "  ·  BOSS" : "")}",
                 WavePhase.Defeat => $"YENİLGİ  ·  Herkes yerde  ·  Ulaşılan dalga: {director.Wave}",
-                _ => $"DALGA {director.Wave} TAMAMLANDI  ·  Sonraki dalga: {Mathf.CeilToInt(director.PrepRemaining)} sn",
+                _ => $"DALGA {director.Wave}",
             };
             Color borderCol = director.Phase == WavePhase.Defeat ? Srgb(0.92f, 0.24f, 0.28f, 0.75f)
                 : director.IsBossWave ? Srgb(0.82f, 0.42f, 0.96f, 0.75f)
@@ -64,18 +63,22 @@ namespace Walogamejam.UI
                 ScaleMode.StretchToFill, true, 0f, borderCol, Vector4.one * bw, Vector4.one * r);
 
             DrawShadow(rect, text, style, textCol);
-
-            if (Time.unscaledTime < PlayerProgression.LevelUpUntil)
-            {
-                var banRect = new Rect(0, h * .24f, w, 64f * s);
-                DrawShadow(banRect, "SEVİYE ATLADIN", banner, Srgb(1f, 0.85f, 0.34f));
-            }
-            if (Time.unscaledTime < WaveDirector.BossDefeatedUntil)
-            {
-                var bossRect = new Rect(0, h * .33f, w, 64f * s);
-                DrawShadow(bossRect, "BOSS YENİLDİ", banner, Srgb(0.86f, 0.56f, 1f));
-            }
+            if (director.Phase == WavePhase.Preparation) DrawTimer(rect, director.PrepRemaining, s);
             GUI.color = saved;
+        }
+
+        void DrawTimer(Rect title, float remaining, float scale)
+        {
+            int seconds = Mathf.CeilToInt(remaining);
+            if (seconds <= 0) return;
+
+            bool final = seconds <= 5;
+            float pulse = 1f - Mathf.Clamp01((seconds - remaining) * 3f);
+            timer.fontSize = Mathf.RoundToInt((final ? 38f + 7f * pulse : 22f) * scale);
+            var color = seconds <= 2 ? Srgb(1f, .41f, .29f)
+                : final ? Srgb(1f, .82f, .36f) : Color.white;
+            var area = new Rect(title.x, title.yMax, title.width, 52f * scale);
+            DrawShadow(area, final ? seconds.ToString() : $"{seconds} sn", timer, color);
         }
 
         static void DrawShadow(Rect r, string text, GUIStyle st, Color col)

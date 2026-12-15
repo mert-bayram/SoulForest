@@ -2,12 +2,12 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
-using Walogamejam.Combat;
-using Walogamejam.Economy;
-using Walogamejam.Enemies;
-using Walogamejam.Network;
+using SoulForest.Combat;
+using SoulForest.Economy;
+using SoulForest.Enemies;
+using SoulForest.Network;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     /// <summary>
     /// Main menu "Kodeks": the game's encyclopedia. Nothing is written here by hand: every tab is built from the code catalogs
@@ -59,7 +59,7 @@ namespace Walogamejam.UI
 
         void BuildClasses()
         {
-            Note($"Tuşlar: [{Key("Attack")}] normal saldırı · [{Key("AltAttack")}] nişan/ikincil · [{Key("CharacterAbility")}] sınıf yeteneği · [{Key("WeaponAbility")}] silah yeteneği · [{Key("Dash")}] dash. Q ve E mana harcar, normal saldırı ücretsizdir.");
+            Note($"Tuşlar: [{Key("Attack")}] normal saldırı · [{Key("AltAttack")}] nişan/ikincil · [{Key("CharacterAbility")}] sınıf yeteneği · [{Key("WeaponAbility")}] silah yeteneği · [{Key("Dash")}] dash. Yalnızca Mage saldırıları ile Mage ve Archer yetenekleri mana harcar.");
             var grid = Grid();
             foreach (CharacterClass c in Enum.GetValues(typeof(CharacterClass)))
             {
@@ -83,28 +83,34 @@ namespace Walogamejam.UI
                 if (w == WeaponKind.None) continue;
                 var card = Card(grid, Weapons.Name(w), EffectKind.Attack, GoldPaper);
                 Line(card, $"{Weapons.ClassName(Weapons.ClassOf(w))} · {Weapons.Source(w)}", null);
-                Line(card, $"[{Key("Attack")}]  " + Text(Weapons.Attack(w)), null);
+                int cost = Weapons.NormalManaCost(w);
+                string mana = cost > 0 ? $" ({cost} mana)" : "";
+                Line(card, $"[{Key("Attack")}]  " + Text(Weapons.Attack(w)) + mana, null);
                 Line(card, $"[{Key("WeaponAbility")}]  " + Text(Weapons.Ability(w)), null);
             }
         }
 
         void BuildAugments()
         {
-            Note($"Şeytanın Gözü için altın öde, üç tekliften birini seç. Her teklifi bir kez ücretsiz yenileyebilirsin. Her anlaşma bir artı ({ShopSkin.EffectRich("yeşil", false)}) ve bir eksi ({ShopSkin.EffectRich("kırmızı", true)}) çiftidir. [T] işaretli etkiler bütün takımın dalgasını etkiler.");
+            Note("Şeytanın Gözü için altın öde, üç tekliften birini seç. Her teklifi bir kez ücretsiz yenileyebilirsin. Yeşil sayılar avantajları, kırmızı sayılar dezavantajları gösterir. [T] işaretli etkiler bütün takımı etkiler.");
             foreach (var group in ShopSkin.Groups)
             {
                 int count = 0;
-                foreach (var c in AugmentCatalog.Cards) if (ShopSkin.GroupOf(c) == group) count++;
+                foreach (int id in AugmentCatalog.ActiveIds) if (ShopSkin.GroupOf(AugmentCatalog.Cards[id]) == group) count++;
                 if (count == 0) continue;
                 Section($"{group}   ·   {count} kart", SectionColor);
                 var grid = Grid();
-                foreach (var c in AugmentCatalog.Cards)
+                foreach (int id in AugmentCatalog.ActiveIds)
                 {
+                    var c = AugmentCatalog.Cards[id];
                     if (ShopSkin.GroupOf(c) != group) continue;
                     var card = Card(grid, c.Name, ShopSkin.CategoryOf(c), GoldPaper);
-                    foreach (var e in c.Effects) Effect(card, ShopSkin.EffectText(e), e.Negative);
-                    string notes = ClassNote(c.Classes) + (c.Single ? (c.Classes != AugClass.Any ? " · " : "") + "Tek kopya" : "");
-                    if (notes.Length > 0) Line(card, notes, "codex-muted");
+                    foreach (var line in ShopSkin.AugmentEffects(c))
+                    {
+                        var label = new Label(line.text);
+                        label.AddToClassList("codex-line");
+                        card.Add(label);
+                    }
                 }
             }
         }
@@ -129,18 +135,6 @@ namespace Walogamejam.UI
         static readonly Color SectionColor = new(1f, .83f, .30f);
 
         static string Text(string s) => string.IsNullOrEmpty(s) ? "Açıklama henüz yok." : s;
-
-        static string ClassNote(AugClass classes)
-        {
-            if (classes == AugClass.Any) return "";
-            string s = "";
-            void Add(string name) => s += (s.Length > 0 ? ", " : "") + name;
-            if ((classes & AugClass.Knight) != 0) Add("Knight");
-            if ((classes & AugClass.Archer) != 0) Add("Archer");
-            if ((classes & AugClass.Mage) != 0) Add("Mage");
-            if ((classes & AugClass.ArrowUser) != 0) Add("Ok Fırtınası sahibi");
-            return "Yalnız: " + s;
-        }
 
         // Current key of a Player action (Ayarlar overrides included), e.g. "Q" or "Sol Tık".
         static string Key(string action)
@@ -207,15 +201,6 @@ namespace Walogamejam.UI
             var label = new Label(cls == null ? ShopSkin.DescriptionRich(text) : ShopSkin.HighlightRich(text));
             label.AddToClassList("codex-line");
             if (cls != null) label.AddToClassList(cls);
-            card.Add(label);
-        }
-
-        // Benefit (green) or cost (red) line, from the shared ShopSkin colours.
-        static void Effect(VisualElement card, string text, bool negative)
-        {
-            var label = new Label(ShopSkin.EffectRich(text, negative));
-            label.AddToClassList("codex-line");
-            label.AddToClassList(negative ? "codex-minus" : "codex-plus");
             card.Add(label);
         }
     }

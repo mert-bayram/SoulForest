@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.UIElements;
-using Walogamejam.Network;
+using SoulForest.Network;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     /// <summary>
     /// In-session overlay: shows the room code (selectable + copy button) and a leave button.
@@ -68,6 +68,7 @@ namespace Walogamejam.UI
             leaveButton.clicked += Leave;
 
             settingsPanel = root.Q("settings-panel");
+            MenuSkin.StyleScrollbar(settingsPanel as ScrollView);
             settingsStatus = root.Q<Label>("settings-status");
             UIPointer.Track(settingsPanel);
             settings = new SettingsPage(root.Q("settings"));

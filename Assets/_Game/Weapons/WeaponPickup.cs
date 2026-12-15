@@ -1,8 +1,8 @@
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Network;
+using SoulForest.Network;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // None = empty hands. Values are synced; append new weapons at the end.
     public enum WeaponKind : byte { None, Broadsword, Shortbow, Wand, Grimoire, Staff, Katana, HeavyBlade, Longbow, Swiftbow }
@@ -44,6 +44,14 @@ namespace Walogamejam.Combat
             _ => "Knight",
         };
 
+        internal static int NormalManaCost(WeaponKind kind) => kind switch
+        {
+            WeaponKind.Wand => 4,
+            WeaponKind.Staff => 5,
+            WeaponKind.Grimoire => 12,
+            _ => 0
+        };
+
         // Kodeks (main menu) texts. The Kodeks lists every WeaponKind / CharacterClass value, so a new weapon or class shows up
         // there by itself; give it its texts here (an empty text shows as "Açıklama henüz yok").
         public static string Attack(WeaponKind kind) => kind switch
@@ -51,9 +59,9 @@ namespace Walogamejam.Combat
             WeaponKind.Broadsword => "Önündeki düşmanlara yakın vuruş (en az 2,5 m menzil).",
             WeaponKind.Katana => "Hızlı yakın vuruş.",
             WeaponKind.HeavyBlade => "Vuruş hasarı +%40, saldırı aralığı +%25.",
-            WeaponKind.Longbow => "Ok hasarı +%35, atış aralığı +%20.",
-            WeaponKind.Swiftbow => "Atış aralığı −%35, ok hasarı −%20.",
-            WeaponKind.Shortbow => "Ok atar; sağ tık nişan alır (yakınlaştırır).",
+            WeaponKind.Longbow => "Basılı tutup bırak. Ok hasarı +%35, germe süresi +%20.",
+            WeaponKind.Swiftbow => "Basılı tutup bırak. Germe süresi −%35, ok hasarı −%20.",
+            WeaponKind.Shortbow => "Sol tıkla ger, bırakınca ateş et. Üç kademede hasar ve menzil artar. Sağ tıkla nişan al.",
             WeaponKind.Wand => "Dönen yıldız, 8 m içindeki ikinci düşmana sekerek %60 hasar verir.",
             WeaponKind.Grimoire => "Nişan noktasına gökten yıldız düşürür (3 m alan hasarı). Kitap saldırıda açılır.",
             WeaponKind.Staff => "Kırmızı taşta yüklenen ateş topu, çarptığı noktanın 2,4 m çevresine %40 hasar verir.",

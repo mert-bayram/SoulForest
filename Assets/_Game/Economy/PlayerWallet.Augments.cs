@@ -1,8 +1,8 @@
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Enemies;
+using SoulForest.Enemies;
 
-namespace Walogamejam.Economy
+namespace SoulForest.Economy
 {
     public sealed partial class PlayerWallet
     {
@@ -52,6 +52,7 @@ namespace Walogamejam.Economy
         // Host: one more (or one less) copy of a card; instant effects run once when a copy is added.
         void ChangeCopies(int id, int change)
         {
+            if (!AugmentCatalog.IsActive(id)) return;
             if (augments.Count == 0) ResetAugments();
             augments[id] += change;
             effectsDirty = true;
@@ -95,7 +96,7 @@ namespace Walogamejam.Economy
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void DebugGrantAugmentRpc(int id, int change)
         {
-            if (id < 0 || id >= AugmentCatalog.Cards.Length || change == 0) return;
+            if (!AugmentCatalog.IsActive(id) || change == 0) return;
             if (change < 0 && Copies(id) == 0) return;
             ChangeCopies(id, change > 0 ? 1 : -1);
         }

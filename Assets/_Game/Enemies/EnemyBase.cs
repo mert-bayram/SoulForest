@@ -1,9 +1,9 @@
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
-using Walogamejam.Combat;
+using SoulForest.Combat;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     // Shared host-authoritative enemy core: health, hit flash, attack warning tint, loot, MatchResults damage,
     // separation, wave multipliers (with the wave speed cap) and the per-type sound slots. Every enemy type
@@ -285,20 +285,20 @@ namespace Walogamejam.Enemies
         protected enum SoundKind { Hit, Death, Warning, Move, Attack }
 
         // Sound slot by enemy type (SoundId comments); the boss (any type in boss mode) has its own.
-        Walogamejam.Audio.SoundId SoundFor(SoundKind kind)
+        SoulForest.Audio.SoundId SoundFor(SoundKind kind)
         {
             if (this is FlyingEye && !IsBoss)
             {
                 int i = kind switch { SoundKind.Move => 0, SoundKind.Warning => 1, SoundKind.Attack => 2, SoundKind.Hit => 3, _ => 4 };
-                return Walogamejam.Audio.SoundId.FlyingEyeMove + i;
+                return SoulForest.Audio.SoundId.FlyingEyeMove + i;
             }
             int type = IsBoss ? 3 : this is EliteEnemy ? 2 : this is RangedEnemy ? 1 : 0;
             if (kind == SoundKind.Move || kind == SoundKind.Attack)
-                return Walogamejam.Audio.SoundId.MeleeMove + type * 2 + (kind == SoundKind.Attack ? 1 : 0);
-            return (Walogamejam.Audio.SoundId)((int)Walogamejam.Audio.SoundId.MeleeHit + type * 3 + (int)kind);
+                return SoulForest.Audio.SoundId.MeleeMove + type * 2 + (kind == SoundKind.Attack ? 1 : 0);
+            return (SoulForest.Audio.SoundId)((int)SoulForest.Audio.SoundId.MeleeHit + type * 3 + (int)kind);
         }
 
-        protected void PlaySound(SoundKind kind) => Walogamejam.Audio.AudioManager.Play(SoundFor(kind), transform.position + Vector3.up);
+        protected void PlaySound(SoundKind kind) => SoulForest.Audio.AudioManager.Play(SoundFor(kind), transform.position + Vector3.up);
 
         // Host, once, right before loot and despawn (e.g. elite weapon drop).
         protected virtual void OnKilled(ulong attacker) { }

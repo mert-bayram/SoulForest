@@ -1,8 +1,8 @@
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Enemies;
+using SoulForest.Enemies;
 
-namespace Walogamejam.Economy
+namespace SoulForest.Economy
 {
     // Team bank moves (only between waves, through the shop). Purchases are made with personal gold; when that
     // is short, the missing part is withdrawn from the bank first (ServerSpendWithBank).
@@ -60,7 +60,7 @@ namespace Walogamejam.Economy
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
         void PurchaseConfirmedRpc()
         {
-            Walogamejam.Audio.AudioManager.Play2D(Walogamejam.Audio.SoundId.ShopBuy);
+            SoulForest.Audio.AudioManager.Play2D(SoulForest.Audio.SoundId.ShopBuy);
         }
     }
 }

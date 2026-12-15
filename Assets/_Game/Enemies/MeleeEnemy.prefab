@@ -200,7 +200,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f027e5bea25bf96459e71c575ddffbe1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Enemies.MeleeEnemy
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Enemies.MeleeEnemy
   ShowTopMostFoldoutHeaderGroup: 1
   speed: 7.8
   health: 50
@@ -546,7 +546,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4a4552da0c89848b59f49e8bf1b421eb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Art.CharacterGait
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Art.CharacterGait
 --- !u!1 &4707964396747177643
 GameObject:
   m_ObjectHideFlags: 0

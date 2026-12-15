@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     public struct PlayerMatchResult : INetworkSerializable
     {

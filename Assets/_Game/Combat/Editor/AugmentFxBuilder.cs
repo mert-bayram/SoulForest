@@ -2,7 +2,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-namespace Walogamejam.Combat.Editor
+namespace SoulForest.Combat.Editor
 {
     // Builds the Altın-tier augment effects: Particle System prefabs (Weapons/Effects/Augments), additive particle
     // materials (Materials/Runtime, cloned from StarParticle.mat so the URP particle shader ships in builds) and the
@@ -14,7 +14,7 @@ namespace Walogamejam.Combat.Editor
         const string AssetPath = "Assets/_Game/Combat/Resources/AugmentFx.asset";
         const string SourceMaterial = "Assets/_Game/Materials/Runtime/StarParticle.mat";
 
-        [MenuItem("Walogamejam/Build Augment FX")]
+        [MenuItem("SoulForest/Build Augment FX")]
         public static void Build()
         {
             Directory.CreateDirectory(PrefabDir);

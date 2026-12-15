@@ -1,11 +1,9 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Combat;
-using Walogamejam.Enemies;
-using Walogamejam.Network;
+using SoulForest.Enemies;
 
-namespace Walogamejam.Economy
+namespace SoulForest.Economy
 {
     // One paid deal presents three distinct offers. Each can be rerolled once before choosing one.
     public sealed partial class PlayerWallet
@@ -102,26 +100,13 @@ namespace Walogamejam.Economy
         bool ValidGamble(int slot, int wave, int version) =>
             GambleOpen(wave) && GambleRolled && gambleVersion.Value == version && slot >= 0 && slot < GambleSlots && !GambleTaken(slot);
 
-        AugClass MyClass()
-        {
-            var knight = GetComponent<KnightCombat>();
-            var c = knight != null ? knight.Character : CharacterClass.Knight;
-            var mine = c switch { CharacterClass.Archer => AugClass.Archer | AugClass.ArrowUser, CharacterClass.Mage => AugClass.Mage, _ => AugClass.Knight };
-            if (Bonus(AugStat.ArrowNova) > 0) mine |= AugClass.ArrowUser; // Ok Fırtınası arrows use the arrow augments
-            return mine;
-        }
-
-        // Every card that fits the class, minus the cards already in a slot, the one being replaced and owned single cards.
+        // All classes share the same pool. Owned cards can appear again.
         List<int> Pool(int replacing)
         {
             var pool = new List<int>();
-            var mine = MyClass();
-            for (int id = 0; id < AugmentCatalog.Cards.Length; id++)
+            foreach (int id in AugmentCatalog.ActiveIds)
             {
-                var card = AugmentCatalog.Cards[id];
                 if (id == replacing || gamble.Contains(id)) continue;
-                if (card.Single && Copies(id) > 0) continue;
-                if (!card.FitsClass(mine)) continue;
                 pool.Add(id);
             }
             return pool;

@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Walogamejam.Combat;
-using Walogamejam.Economy;
-using Walogamejam.Environment;
-using Walogamejam.Network;
+using SoulForest.Combat;
+using SoulForest.Economy;
+using SoulForest.Environment;
+using SoulForest.Network;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     public enum WavePhase : byte { WaitingForPlayers, Active, Preparation, Defeat }
 
@@ -36,10 +36,10 @@ namespace Walogamejam.Enemies
         [Header("Uçan Göz (balance TBD)")]
         [Tooltip("First wave with flying eyes (at least one from then on).")]
         [SerializeField, Min(1)] int flyingEyeFromWave = 1;
-        [Tooltip("Share of the normal enemies that are flying eyes in their first wave; grows by flyingEyeSharePerWave up to flyingEyeMaxShare.")]
-        [SerializeField, Range(0, 1)] float flyingEyeShare = .08f;
-        [SerializeField, Range(0, 1)] float flyingEyeSharePerWave = .03f;
-        [SerializeField, Range(0, 1)] float flyingEyeMaxShare = .3f;
+        [Tooltip("Eye target relative to the original normal count. Extra eyes increase the wave total.")]
+        [SerializeField, Range(0, 1)] float flyingEyeShare = .30f;
+        [SerializeField, Range(0, 1)] float flyingEyeSharePerWave = .02f;
+        [SerializeField, Range(0, 1)] float flyingEyeMaxShare = .40f;
         [Header("Elites: Süvari Hayalet (balance TBD)")]
         [Tooltip("First wave with elites.")]
         [SerializeField, Min(1)] int eliteFromWave = 4;
@@ -101,7 +101,6 @@ namespace Walogamejam.Enemies
 
         public override void OnNetworkSpawn()
         {
-            BossDefeatedUntil = -1f;
             Instance = this;
             if (IsServer) MatchResults.BeginMatch();
             spawnPoints = FindObjectsByType<EnemySpawnPoint>(FindObjectsInactive.Exclude);
@@ -249,6 +248,7 @@ namespace Walogamejam.Enemies
             int augmentElites = ApplyTeamAugments(number, ref normals);
             if (isBoss) { normals = 0; augmentElites = 0; } // boss waves: only the boss
 
+            RestorePlayersForWave(); // after the final deal and stat shuffle, including the boss shortcut
             readyIds.Clear(); // ready resets every wave
             wave.Value = number;
             phase.Value = WavePhase.Active;
@@ -264,9 +264,13 @@ namespace Walogamejam.Enemies
             if (number >= flyingEyeFromWave && flyingEyePrefab != null && toSpawn > 0)
             {
                 float share = Mathf.Min(flyingEyeMaxShare, flyingEyeShare + flyingEyeSharePerWave * (number - flyingEyeFromWave));
-                eyeToSpawn = Mathf.Clamp(Mathf.RoundToInt(toSpawn * share), 1, toSpawn - rangedToSpawn); // a few in the first waves
+                // Preserve the original ground roster. Only the old eye quota came out of the normal pool.
+                float originalShare = Mathf.Min(.30f, .08f + .03f * (number - flyingEyeFromWave));
+                int originalEyes = Mathf.Clamp(Mathf.RoundToInt(toSpawn * originalShare), 1, toSpawn - rangedToSpawn);
+                eyeToSpawn = Mathf.Max(originalEyes, Mathf.RoundToInt(toSpawn * share));
+                toSpawn += eyeToSpawn - originalEyes;
             }
-            int budget = 500 + 100 * (number - 1);
+            int budget = 1000 + 200 * (number - 1);
             bossGoldPerPlayer = isBoss ? (toSpawn == 0 ? budget : budget / 2) : 0;
             int normalBudget = budget - bossGoldPerPlayer;
             int recipients = Mathf.Max(1, toSpawn + eliteToSpawn);
@@ -280,7 +284,7 @@ namespace Walogamejam.Enemies
         float PlayerRunSpeed()
         {
             foreach (var client in NetworkManager.ConnectedClientsList)
-                if (client.PlayerObject != null && client.PlayerObject.TryGetComponent<Walogamejam.Player.PlayerMovement>(out var move))
+                if (client.PlayerObject != null && client.PlayerObject.TryGetComponent<SoulForest.Player.PlayerMovement>(out var move))
                     return move.DefaultRunSpeed;
             return fallbackPlayerRunSpeed;
         }
@@ -334,8 +338,7 @@ namespace Walogamejam.Enemies
             if (remaining.Value == 0) EndWave();
         }
 
-        // Host: the boss died (its loot already dropped). Every enemy still in the arena dies without loot, the boss
-        // banner shows on every peer and the wave ends at once (EndWave collects every orb on the ground right away).
+        // The boss dropped its loot. Clear remaining enemies without loot and end the wave immediately.
         void BossDefeated()
         {
             toSpawn = rangedToSpawn = eliteToSpawn = eyeToSpawn = 0;
@@ -343,26 +346,24 @@ namespace Walogamejam.Enemies
                 if (enemy != null && enemy.IsSpawned) enemy.NetworkObject.Despawn();
             live.Clear();
             boss = null;
-            ServerClearProjectiles();
             remaining.Value = 0;
-            BossDefeatedRpc();
             EndWave();
         }
 
-        /// <summary>Every peer: until when the "Boss yenildi" banner shows (unscaled time).</summary>
-        public static float BossDefeatedUntil { get; private set; } = -1;
-
-        [Rpc(SendTo.ClientsAndHost)]
-        void BossDefeatedRpc() => BossDefeatedUntil = Time.unscaledTime + 3f;
+        void RestorePlayersForWave()
+        {
+            foreach (var client in NetworkManager.ConnectedClientsList)
+                if (client.PlayerObject != null && client.PlayerObject.TryGetComponent<PlayerDownState>(out var state))
+                    state.ServerRestoreForWave();
+        }
 
         void EndWave()
         {
             phase.Value = WavePhase.Preparation;
+            ServerClearProjectiles();
             ServerCollectAllLoot(); // leftovers are auto-collected and split at wave end
             PlayerProgression.ServerAwardAll(); // one skill point per level gained this wave
-            foreach (var client in NetworkManager.ConnectedClientsList)
-                if (client.PlayerObject != null && client.PlayerObject.TryGetComponent<PlayerDownState>(out var downed))
-                    downed.ServerRevive();
+            RestorePlayersForWave();
             int seconds = GameSession.Instance != null ? GameSession.Instance.WaveInterval : fallbackPrepSeconds;
             phaseEnd.Value = Now + seconds;
         }

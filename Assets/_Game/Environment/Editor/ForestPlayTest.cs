@@ -4,14 +4,14 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using Walogamejam.Player;
+using SoulForest.Player;
 
-namespace Walogamejam.Environment.Editor
+namespace SoulForest.Environment.Editor
 {
     internal static class ForestPlayTest
     {
-        const string TestMenu = "Tools/Walogamejam/Play From Current Scene";
-        const string TestKey = "Walogamejam.PlayFromCurrentScene";
+        const string TestMenu = "Tools/SoulForest/Play From Current Scene";
+        const string TestKey = "SoulForest.PlayFromCurrentScene";
 
         [InitializeOnLoadMethod]
         static void InitializePlayScene() => EditorApplication.delayCall += ApplyPlayScene;

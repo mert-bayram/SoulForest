@@ -1,14 +1,14 @@
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Walogamejam.Combat;
-using Walogamejam.Economy;
-using Walogamejam.Enemies;
+using SoulForest.Combat;
+using SoulForest.Economy;
+using SoulForest.Enemies;
 
-namespace Walogamejam.Turrets
+namespace SoulForest.Turrets
 {
     // On the player prefab. Buying a turret (shop, Items page) opens a local placement preview: left click (Attack)
-    // places it on flat open ground, Esc or the wave start cancels and refunds. Between waves R (MoveTurret) picks up
+    // places it on flat open ground, Esc or the wave start cancels and refunds. Between waves H (MoveTurret) picks up
     // the turret under the crosshair for a move; Esc / wave start puts it back. The host validates every step.
     public sealed class TurretPlacer : NetworkBehaviour
     {
@@ -72,7 +72,7 @@ namespace Walogamejam.Turrets
             ShowPreview(busy);
             if (!busy)
             {
-                if (Preparation && !Down && Cursor.lockState == CursorLockMode.Locked && !Walogamejam.UI.UIPointer.PanelOpen
+                if (Preparation && !Down && Cursor.lockState == CursorLockMode.Locked && !SoulForest.UI.UIPointer.PanelOpen
                     && moveTurret.WasPressedThisFrame())
                 {
                     var turret = LookedAtTurret();
@@ -87,7 +87,7 @@ namespace Walogamejam.Turrets
                 CancelRpc();
                 return;
             }
-            if (Cursor.lockState != CursorLockMode.Locked || Walogamejam.UI.UIPointer.PanelOpen) return;
+            if (Cursor.lockState != CursorLockMode.Locked || SoulForest.UI.UIPointer.PanelOpen) return;
             UpdatePreviewPose();
             if (previewOk && attack.WasPressedThisFrame()) ConfirmRpc(previewPoint, transform.eulerAngles.y);
         }
@@ -261,19 +261,19 @@ namespace Walogamejam.Turrets
         void OnGUI()
         {
 
-            Walogamejam.UI.GameFont.Apply();
-            if (!IsOwner || !IsSpawned || Walogamejam.UI.UIPointer.PanelOpen) return;
+            SoulForest.UI.GameFont.Apply();
+            if (!IsOwner || !IsSpawned || SoulForest.UI.UIPointer.PanelOpen) return;
             string text = null;
             if (Busy)
-                text = $"{Walogamejam.UI.KeyBindings.Display("Attack")} · {(moving.Value != 0 ? "Buraya taşı" : "Taret yerleştir")}    Esc · İptal"
+                text = $"{SoulForest.UI.KeyBindings.Display("Attack")} · {(moving.Value != 0 ? "Buraya taşı" : "Taret yerleştir")}    Esc · İptal"
                        + (previewOk ? "" : "\n(Düz ve boş zemine bak)");
             else if (!Down)
             {
                 var broken = NearbyBroken();
                 if (broken != null)
-                    text = $"{Walogamejam.UI.KeyBindings.Display("Interact")} basılı tut · Tamir  %{Mathf.RoundToInt(broken.RepairProgress * 100)}";
+                    text = $"{SoulForest.UI.KeyBindings.Display("Interact")} basılı tut · Tamir  %{Mathf.RoundToInt(broken.RepairProgress * 100)}";
                 else if (Preparation && LookedAtTurret() != null)
-                    text = $"{Walogamejam.UI.KeyBindings.Display("MoveTurret")} · Tareti taşı";
+                    text = $"{SoulForest.UI.KeyBindings.Display("MoveTurret")} · Tareti taşı";
             }
             if (text == null) return;
             prompt ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, fontSize = 18, fontStyle = FontStyle.Bold };

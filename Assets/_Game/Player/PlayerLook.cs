@@ -2,7 +2,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Walogamejam.Player
+namespace SoulForest.Player
 {
     /// <summary>
     /// Mouse look. Yaw rotates the player root (replicated by NetworkTransform),
@@ -102,13 +102,13 @@ namespace Walogamejam.Player
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
                 SetCursorLocked(false);
             else if (Cursor.lockState != CursorLockMode.Locked && mouse != null && mouse.leftButton.wasPressedThisFrame
-                     && !Walogamejam.UI.UIPointer.IsOverUI)
+                     && !SoulForest.UI.UIPointer.IsOverUI)
                 SetCursorLocked(true);
 
             if (Cursor.lockState != CursorLockMode.Locked)
                 return;
 
-            Vector2 delta = lookAction.ReadValue<Vector2>() * (sensitivity * SensitivityMultiplier * Walogamejam.UI.GameSettings.MouseSensitivity);
+            Vector2 delta = lookAction.ReadValue<Vector2>() * (sensitivity * SensitivityMultiplier * SoulForest.UI.GameSettings.MouseSensitivity);
             transform.Rotate(0f, delta.x, 0f, Space.Self);
             localPitch = Mathf.Clamp(localPitch - delta.y, minPitch, maxPitch);
             cameraRoot.localRotation = Quaternion.Euler(localPitch, 0f, 0f);

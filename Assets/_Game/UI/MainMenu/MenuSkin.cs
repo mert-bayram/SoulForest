@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     internal static class MenuSkin
     {
@@ -21,6 +21,7 @@ namespace Walogamejam.UI
             slicedHover ??= ShopSkin.SlicedSprite(art.stoneButtonHover, ShopSkin.StoneHoverUV, .08f, .08f, .25f, .3f);
 
             var scroll = root.Q<ScrollView>("menu-panel");
+            StyleScrollbar(scroll);
             if (panel != null)
             {
                 scroll.style.backgroundImage = new StyleBackground(panel);
@@ -36,6 +37,20 @@ namespace Walogamejam.UI
 
             Apply(root);
             root.schedule.Execute(() => Apply(root)).Every(200);
+        }
+
+        internal static void StyleScrollbar(ScrollView scroll)
+        {
+            var art = ShopArt.Get;
+            if (scroll == null || !art || !art.goldButton) return;
+            var bar = scroll.verticalScroller;
+            var handle = bar.slider.Q("unity-dragger");
+            if (handle == null) return;
+            bar.AddToClassList("forest-scrollbar");
+            bar.lowButton.style.display = DisplayStyle.None;
+            bar.highButton.style.display = DisplayStyle.None;
+            handle.style.backgroundImage = new StyleBackground(
+                ShopSkin.SlicedSprite(art.goldButton, ShopSkin.GoldNameUV, .16f, .16f, .24f, .24f));
         }
 
         public static void Apply(VisualElement scope)

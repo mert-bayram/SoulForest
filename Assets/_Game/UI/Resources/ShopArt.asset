@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d27d72892e31b744bb848cf87bf125a3, type: 3}
   m_Name: ShopArt
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.UI.ShopArt
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.UI.ShopArt
   wood: {fileID: 2800000, guid: 0cb3bd2d940e6cc4aa71d25fd26d841b, type: 3}
   bronzePaper: {fileID: 2800000, guid: 6c1bc48ea493dfb4aaf7e1002b641a30, type: 3}
   silverPaper: {fileID: 2800000, guid: 36691bcad61e6444db7a5ef3cd5a5a0d, type: 3}
@@ -26,6 +26,7 @@ MonoBehaviour:
   regenIcon: {fileID: 2800000, guid: 98c97e16cdc41004a8be7403b7ee96f9, type: 3}
   bankIcon: {fileID: 2800000, guid: ae64af3e5bd626349b7a09d17f42136a, type: 3}
   manaIcon: {fileID: 2800000, guid: 897eea66b339058449710c568e978836, type: 3}
+  manaDrop: {fileID: 2800000, guid: 819b7e7a424f42a886c5cbe3cf989cda, type: 3}
   shopParchment: {fileID: 2800000, guid: 909395e3f362be14a9666c4bc6b0aa10, type: 3}
   actionButton: {fileID: 2800000, guid: 3b0aef487b54e474ca8ed8a9b70db2c9, type: 3}
   menuPanel: {fileID: 2800000, guid: eed552b6dbcf56c4489a9dc583c49587, type: 3}

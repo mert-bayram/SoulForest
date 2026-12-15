@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using Unity.Netcode;
-using Walogamejam.Economy;
+using SoulForest.Economy;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Walogamejam.Player;
+using SoulForest.Player;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Enemy health components implement this on their collider or one of its parents.
     public interface IKnightDamageTarget
@@ -88,7 +88,7 @@ namespace Walogamejam.Combat
             return b >= 0 ? 1f + .01f * b : 1f / (1f - .01f * b);
         }
         // Q/E cooldowns: ability haste, then "bütün bekleme süreleri" (Sabırsız Ruh).
-        float Cooldown(float seconds, AugStat stat) => seconds / Mathf.Max(.1f, 1f + .01f * (wallet.Bonus(AugStat.Haste) + wallet.Bonus(stat)))
+        float Cooldown(float seconds, AugStat stat) => seconds * AugmentCatalog.CooldownFactor(wallet.Bonus(AugStat.Haste) + wallet.Bonus(stat))
                                                        * wallet.Factor(AugStat.Cooldown);
         float AttackInterval => Mathf.Max(.18f, (Weapon == WeaponKind.HeavyBlade ? .5625f : .45f) / Rate(AugStat.Tempo));
 
@@ -110,22 +110,36 @@ namespace Walogamejam.Combat
             }
             int bonus = wallet.Bonus(AugStat.Damage) + wallet.Bonus(distance < 1.5f ? AugStat.Close : AugStat.Distant);
             if (HealthFraction < .4f) bonus += wallet.Bonus(AugStat.Desperate);
-            if (target is Walogamejam.Enemies.EnemyBase enemy && enemy.IsBoss) bonus += wallet.Bonus(AugStat.Boss);
+            if (target is SoulForest.Enemies.EnemyBase enemy && enemy.IsBoss) bonus += wallet.Bonus(AugStat.Boss);
             float dealt = damage * Mathf.Max(.1f, 1f + bonus * .01f) + Mathf.Max(0, wallet.Bonus(AugStat.OnHit));
             target.ReceiveKnightHit(dealt, OwnerClientId);
-            if (target is Walogamejam.Enemies.EnemyBase && !IsDown)
+            if (target is SoulForest.Enemies.EnemyBase && !IsDown)
                 health.Value = Mathf.Min(MaxHealth, health.Value + wallet.Bonus(AugStat.Siphon) + dealt * .01f * Mathf.Max(0, wallet.Bonus(AugStat.Lifesteal)));
         }
 
-        // Host: Q/E allowed at all (Sessiz Yemin blocks both).
+        // Host: Q/E availability.
         bool AbilitiesBlocked => wallet != null && wallet.Bonus(AugStat.NoAbilities) > 0;
 
-        // Host: enough mana, or (Kan Büyüsü) enough health above 1 to pay the rest.
+        float manaFlashUntil;
+        const float ManaFlashDuration = .5f;
+        internal float ManaFlash => Mathf.SmoothStep(0f, 1f, (manaFlashUntil - Time.unscaledTime) / ManaFlashDuration);
+
+        [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
+        void ManaDeniedRpc() => manaFlashUntil = Time.unscaledTime + ManaFlashDuration;
+
+        // Called on the host only after the action passes cooldown and state checks.
+        bool HasManaForAction(float cost, bool allowBloodMagic)
+        {
+            if (mana.Value >= cost) return true;
+            if (allowBloodMagic && wallet.Bonus(AugStat.BloodMagic) > 0 && health.Value > 1f) return true;
+            ManaDeniedRpc();
+            return false;
+        }
+
         bool CanPay(float cost)
         {
             if (AbilitiesBlocked) return false;
-            if (mana.Value >= cost) return true;
-            return wallet.Bonus(AugStat.BloodMagic) > 0 && health.Value > 1f;
+            return HasManaForAction(cost, allowBloodMagic: true);
         }
 
         // Host: pays from mana; with Kan Büyüsü the missing part comes from health (stops at 1, never downs).
@@ -139,7 +153,7 @@ namespace Walogamejam.Combat
         }
 
         double Now => NetworkManager.ServerTime.Time;
-        public bool ShieldActive => Character == Walogamejam.Network.CharacterClass.Knight && IsSpawned && Now < shieldEnd.Value;
+        public bool ShieldActive => Character == SoulForest.Network.CharacterClass.Knight && IsSpawned && Now < shieldEnd.Value;
         public bool SlamLocked => IsSpawned && Now < lockEnd.Value;
         internal float BodyStrike
         {
@@ -198,7 +212,7 @@ namespace Walogamejam.Combat
             UpdateMeleeScale();
             if (IsMage) { UpdateWandPose(); UpdateGrimoireBook(); }
             UpdateArcher();
-            if (Character == Walogamejam.Network.CharacterClass.Knight && sword != null && !Spinning)
+            if (Character == SoulForest.Network.CharacterClass.Knight && sword != null && !Spinning)
             {
                 if (KatanaCharging) sword.SampleCharge((float)(Now - chargeStarted.Value), KatanaCharge);
                 else sword.Sample(visualStrike, (float)(Now - attackStarted));
@@ -220,7 +234,7 @@ namespace Walogamejam.Combat
                 mana.Value = Mathf.Min(MaxMana, mana.Value + manaPerSecond * wallet.Factor(AugStat.ManaRegen, 0f) * dt);
                 // Yakıcı Çiy: full mana burns a little health (not while down, never below 1).
                 int burn = wallet.Bonus(AugStat.ManaBurn);
-                if (burn > 0 && wasFull && health.Value > 1)
+                if (burn > 0 && wasFull && health.Value > 1 && !PlayerProgression.SpendingOpen)
                     health.Value = Mathf.Max(1f, health.Value - burn * manaBurnScale * dt);
                 // Regen stops while down (GAME_DESIGN, Down/revive).
                 if (healthRegen > 0 && health.Value > 0 && health.Value < MaxHealth)
@@ -233,13 +247,13 @@ namespace Walogamejam.Combat
                 return;
             }
             UpdateWeaponInput();
-            if (Walogamejam.Turrets.TurretPlacer.LocalBusy) { CancelLocalKatanaCharge(); return; } // left click confirms turret placement
+            if (SoulForest.Turrets.TurretPlacer.LocalBusy) { CancelLocalKatanaCharge(); return; } // left click confirms turret placement
             if (shield.WasPressedThisFrame()) UseShieldRpc();
             if (!HasWeapon) { CancelLocalKatanaCharge(); return; } // no normal attack and no weapon E without a weapon
             if (IsArcher)
             {
                 if (slam.WasPressedThisFrame()) AttackRpc(true);
-                else if (attack.WasPressedThisFrame()) ShootArrowRpc(aimCamera.transform.forward);
+                UpdateBowInput();
                 return;
             }
             if (IsMage)
@@ -269,8 +283,7 @@ namespace Walogamejam.Combat
             if (AbilitiesBlocked) return;
             if (IsMage) { EmpowerMage(); return; }
             if (IsArcher) { ArcherHaste(); return; }
-            if (health.Value <= 0 || ShieldActive || Now < shieldReady.Value || !CanPay(shieldCost)) return;
-            Pay(shieldCost);
+            if (health.Value <= 0 || ShieldActive || Now < shieldReady.Value) return;
             shieldEnd.Value = Now + 8;
             shieldReady.Value = (startShieldCooldownAfterEffect ? shieldEnd.Value : Now) + Cooldown(12, AugStat.QHaste);
         }
@@ -306,7 +319,7 @@ namespace Walogamejam.Combat
         [Rpc(SendTo.ClientsAndHost)]
         void PlayAttackRpc(SwordStrike strike, double started)
         {
-            Walogamejam.Audio.AudioManager.Play(UsesKatana ? Walogamejam.Audio.SoundId.KatanaAttack : Walogamejam.Audio.SoundId.DoubleswordAttack,
+            SoulForest.Audio.AudioManager.Play(UsesKatana ? SoulForest.Audio.SoundId.KatanaAttack : SoulForest.Audio.SoundId.DoubleswordAttack,
                 transform.position + Vector3.up * 1.2f);
             visualStrike = strike;
             attackStarted = started;
@@ -317,8 +330,8 @@ namespace Walogamejam.Combat
             Vector3 origin = transform.position + Vector3.up * 0.95f;
             Vector3 forward = aimCamera.transform.forward;
             Vector3 center = heavy ? origin + transform.forward * 1.5f : origin;
-            float reach = (UsesKatana ? swingReach : Mathf.Max(swingReach, 2.5f)) * AugScale(AugStat.Range) * MeleeScale;
-            var hits = Physics.OverlapSphere(center, heavy ? slamRadius : reach,
+            float reach = (UsesKatana ? swingReach : Mathf.Max(swingReach, 2.5f)) * MeleeScale;
+            var hits = Physics.OverlapSphere(center, heavy ? slamRadius * MeleeScale : reach,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             var struck = new HashSet<Component>();
             bool katanaHeavy = heavy && UsesKatana;
@@ -347,8 +360,8 @@ namespace Walogamejam.Combat
         }
 
         bool CanHitAlly(KnightCombat ally) => ally != null && ally != this && ally.health.Value > 0 &&
-            !ally.movement.IsDashing && Walogamejam.Network.GameSession.Instance != null &&
-            Walogamejam.Network.GameSession.Instance.FriendlyFire;
+            !ally.movement.IsDashing && SoulForest.Network.GameSession.Instance != null &&
+            SoulForest.Network.GameSession.Instance.FriendlyFire;
 
         bool Obstructed(Vector3 origin, Vector3 point, Component receiver)
         {
@@ -370,11 +383,16 @@ namespace Walogamejam.Combat
         public void ReceiveKnightHit(float damage, ulong attacker)
         {
             if (attacker == OwnerClientId || IsDown) return;
-            var session = Walogamejam.Network.GameSession.Instance;
+            var session = SoulForest.Network.GameSession.Instance;
             if (session == null || !session.FriendlyFire) return;
             float before = health.Value;
             TakeDamage(damage);
             MatchResults.AddFriendlyDamage(attacker, before - health.Value);
+        }
+
+        internal void ServerRefillHealth()
+        {
+            if (IsServer && IsSpawned) health.Value = MaxHealth;
         }
 
         // Host only: stand back up with the given fraction of max health.

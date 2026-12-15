@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     /// <summary>
     /// MedievalSharp (Google Fonts, OFL; Assets/_Game/Fonts/MedievalSharp) for every IMGUI text: HUD, shop, Şeytanın Gözü, Tab list,

@@ -204,7 +204,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0aa85f46984d13f488c3b49b0cef4b30, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerSpawnPoint
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Player.PlayerSpawnPoint
 --- !u!4 &9361734
 Transform:
   m_ObjectHideFlags: 0
@@ -2076,7 +2076,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 095d9767c80c5be48b28253f615ab986, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Enemies.WaveDirector
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Enemies.WaveDirector
   ShowTopMostFoldoutHeaderGroup: 1
   orbsPerDrop: 2
   bossOrbsPerDrop: 10
@@ -2104,9 +2104,9 @@ MonoBehaviour:
   rangedFromWave: 2
   rangedShare: 0.35
   flyingEyeFromWave: 1
-  flyingEyeShare: 0.08
-  flyingEyeSharePerWave: 0.03
-  flyingEyeMaxShare: 0.3
+  flyingEyeShare: 0.3
+  flyingEyeSharePerWave: 0.02
+  flyingEyeMaxShare: 0.4
   eliteFromWave: 4
   elitesPerWave: 1
   elitesPerExtraPlayer: 0.5
@@ -2172,7 +2172,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9a158f6ff913e5a489a6e0c924f74fcf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.UI.WaveHud
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.UI.WaveHud
 --- !u!114 &108640428
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2184,7 +2184,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c6ae4419c25187349967685a780eaf20, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.UI.MatchResultScreen
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.UI.MatchResultScreen
 --- !u!114 &108640429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2196,7 +2196,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5255542e0fe91334e95716a13ee2fde4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.UI.PlayerListScreen
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.UI.PlayerListScreen
 --- !u!1001 &117238846
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10450,7 +10450,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0aa85f46984d13f488c3b49b0cef4b30, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerSpawnPoint
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Player.PlayerSpawnPoint
 --- !u!4 &692954669
 Transform:
   m_ObjectHideFlags: 0
@@ -17725,7 +17725,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0aa85f46984d13f488c3b49b0cef4b30, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerSpawnPoint
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Player.PlayerSpawnPoint
 --- !u!4 &1268424288
 Transform:
   m_ObjectHideFlags: 0
@@ -30798,7 +30798,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0aa85f46984d13f488c3b49b0cef4b30, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Player.PlayerSpawnPoint
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Player.PlayerSpawnPoint
 --- !u!4 &2059589937
 Transform:
   m_ObjectHideFlags: 0

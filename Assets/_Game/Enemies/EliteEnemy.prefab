@@ -142,7 +142,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fa512d979a5041b439daf3da22eb367e, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Enemies.EliteEnemy
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Enemies.EliteEnemy
   ShowTopMostFoldoutHeaderGroup: 1
   speed: 7.4
   health: 220

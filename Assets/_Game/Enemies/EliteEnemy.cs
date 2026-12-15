@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Combat;
-using Walogamejam.Player;
+using SoulForest.Combat;
+using SoulForest.Player;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     // Elite: Wraith (GAME_DESIGN "Düşmanlar"). A cloaked specter floating about 0.5 m up, moving like a horse:
     // no sharp turns (heading turns along a circle of turnRadius), smooth speed changes, leaning into turns. When it faces
@@ -73,7 +73,9 @@ namespace Walogamejam.Enemies
         // Host
         float heading, speedNow;
         Vector3 chargeDir;
-        bool blocked;
+        bool blocked, turningStrike;
+        float followedFor;
+        const float FollowSeconds = .9f;
         readonly HashSet<IEnemyTarget> struck = new();
 
         // Every peer (look only)
@@ -93,6 +95,8 @@ namespace Walogamejam.Enemies
         {
             base.OnNetworkSpawn();
             heading = lastYaw = transform.eulerAngles.y;
+            followedFor = 0;
+            turningStrike = false;
             if (chargeLine != null) chargeLine.enabled = false;
         }
 
@@ -111,7 +115,23 @@ namespace Walogamejam.Enemies
             // A player inside the turning circle can never be faced (it would circle forever): ride on straight to open
             // the distance, then come back around in a wide loop. Point at distance d, off-angle a: reachable when d >= 2R·sin(a).
             float reachable = 2 * turnRadius * Mathf.Sin(Mathf.Min(off, 90) * Mathf.Deg2Rad);
-            float steerYaw = target != null && off > lockAngle && distance < reachable ? heading : targetYaw;
+            bool insideTurn = target != null && off > lockAngle && distance < reachable;
+            float steerYaw = insideTurn ? heading : targetYaw;
+
+            // A close follower can match the straight escape indefinitely, even after a charge.
+            // Commit to its current position, then pivot during the normal, dodgeable warning.
+            bool followed = (phase.Value == Phase.Ride || phase.Value == Phase.Turn)
+                && insideTurn && distance <= lockRange && distance > .01f;
+            followedFor = followed ? followedFor + dt : 0;
+            if (followedFor >= FollowSeconds)
+            {
+                var direction = Vector3.ProjectOnPlane(target.transform.position - here, Vector3.up).normalized;
+                if (!Blocked(here, direction, Mathf.Min(distance, lookAhead)))
+                {
+                    BeginChargeWarning(here, direction, true);
+                    return;
+                }
+            }
 
             switch (phase.Value)
             {
@@ -119,19 +139,21 @@ namespace Walogamejam.Enemies
                     Ride(here, push, steerYaw, target != null ? moveSpeed : 0, acceleration, dt);
                     if (target != null && distance <= lockRange && distance >= minLockDistance && off <= lockAngle && !blocked)
                     {
-                        var dir = target.transform.position - here;
-                        dir.y = 0;
-                        chargeDir = dir.normalized;
-                        lineEnd.Value = here + chargeDir * chargeDistance;
-                        strikeAt.Value = Now + warnSeconds; // tint + warning sound on every peer
-                        phase.Value = Phase.Warn;
+                        var dir = Vector3.ProjectOnPlane(target.transform.position - here, Vector3.up);
+                        BeginChargeWarning(here, dir.normalized, false);
                     }
                     return;
                 case Phase.Warn:
-                    Ride(here, push, Mathf.Atan2(chargeDir.x, chargeDir.z) * Mathf.Rad2Deg, moveSpeed * warnSpeedShare, acceleration, dt);
+                    float aim = Mathf.Atan2(chargeDir.x, chargeDir.z) * Mathf.Rad2Deg;
+                    if (turningStrike)
+                    {
+                        heading = Mathf.MoveTowardsAngle(heading, aim, 180f * dt / warnSeconds);
+                        transform.rotation = Quaternion.Euler(0, heading, 0);
+                    }
+                    else Ride(here, push, aim, moveSpeed * warnSpeedShare, acceleration, dt);
                     if (Now < strikeAt.Value) return;
                     strikeAt.Value = 0; // attack sound on every peer
-                    heading = Mathf.Atan2(chargeDir.x, chargeDir.z) * Mathf.Rad2Deg;
+                    heading = aim;
                     speedNow = chargeSpeed;
                     struck.Clear();
                     phase.Value = Phase.Charge;
@@ -145,6 +167,17 @@ namespace Walogamejam.Enemies
                     if (target != null && off <= lockAngle && speedNow <= moveSpeed * 1.05f) phase.Value = Phase.Ride;
                     return;
             }
+        }
+
+        void BeginChargeWarning(Vector3 here, Vector3 direction, bool pivot)
+        {
+            followedFor = 0;
+            turningStrike = pivot;
+            if (pivot) speedNow = 0;
+            chargeDir = direction;
+            lineEnd.Value = here + direction * chargeDistance;
+            strikeAt.Value = Now + warnSeconds;
+            phase.Value = Phase.Warn;
         }
 
         // Steers the heading toward yaw at the turning circle's rate, eases the speed toward wantSpeed and moves forward.
@@ -273,7 +306,7 @@ namespace Walogamejam.Enemies
         // Host: a random class's starter weapon pops out of the body.
         protected override void OnKilled(ulong attacker)
         {
-            var picks = Walogamejam.Network.GameSession.Picks;
+            var picks = SoulForest.Network.GameSession.Picks;
             var kind = picks[Random.Range(0, picks.Length)].Weapon;
             var toss = Quaternion.Euler(0, Random.Range(0f, 360f), 0) * Vector3.forward;
             WeaponPickup.ServerSpawn(weaponPickupPrefab, kind, 0, transform.position + Vector3.up * .5f,

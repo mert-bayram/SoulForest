@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Combat;
+using SoulForest.Combat;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     // Uçan Göz (GAME_DESIGN "Düşmanlar"): flies about 3.5 m up and circles its target with a slight bob. Every few seconds
     // it locks on (shake, red glow, a thin red line to the aim point and a red circle on the ground), then rushes very

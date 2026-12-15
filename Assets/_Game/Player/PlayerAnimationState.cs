@@ -1,7 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
 
-namespace Walogamejam.Player
+namespace SoulForest.Player
 {
     /// <summary>
     /// Read-only motion data for a future Animator (no Animator is set up here).

@@ -1,9 +1,9 @@
 using System;
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Combat;
+using SoulForest.Combat;
 
-namespace Walogamejam.Economy
+namespace SoulForest.Economy
 {
     public enum PrestigeUpgrade { GoldGain, XpGain, StartHealth }
 
@@ -13,7 +13,7 @@ namespace Walogamejam.Economy
     public static class PersistentProgress
     {
         public const int MaxRank = 5;
-        const string SaveKey = "walogamejam.prestige.v1";
+        const string SaveKey = "SoulForest.prestige.v1";
 
         // Provisional formula (GAME_DESIGN: weights TBD).
         public const float XpPerDamage = .1f, XpPerStandingSecond = .5f;

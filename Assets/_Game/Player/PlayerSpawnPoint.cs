@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Walogamejam.Player
+namespace SoulForest.Player
 {
     /// <summary>Marks a player spawn position in the scene. Players pick one by client id.</summary>
     public class PlayerSpawnPoint : MonoBehaviour

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Walogamejam.Combat
+namespace SoulForest.Combat
 {
     // Local floating combat words ("ISKA", "KAÇINDI") and a short owner banner. IMGUI, created on first use, not networked.
     public sealed class CombatText : MonoBehaviour
@@ -39,7 +39,7 @@ namespace Walogamejam.Combat
         void OnGUI()
         {
 
-            Walogamejam.UI.GameFont.Apply();
+            SoulForest.UI.GameFont.Apply();
             if (Event.current.type != EventType.Repaint) return;
             style ??= new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             bannerStyle ??= new GUIStyle(style) { fontSize = 24 };

@@ -1,12 +1,12 @@
 using UnityEngine;
 
-namespace Walogamejam.Network
+namespace SoulForest.Network
 {
     /// <summary>Local player profile. Nickname is stored in PlayerPrefs so it is filled on the next launch.</summary>
     public static class PlayerProfile
     {
         public const int MaxNicknameLength = 16;
-        const string NicknameKey = "Walogamejam.Nickname";
+        const string NicknameKey = "SoulForest.Nickname";
 
         public static string Nickname
         {

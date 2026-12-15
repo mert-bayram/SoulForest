@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     // Main menu "Tuş ayarları" page: one row per keyboard/mouse binding of the Player map, click to rebind
     // (Esc cancels). Look stays on mouse movement. Saved locally through KeyBindings.
@@ -14,7 +14,7 @@ namespace Walogamejam.UI
             ["Move"] = "Hareket", ["Look"] = "Bakış", ["Jump"] = "Zıpla / hayalet yukarı",
             ["Dash"] = "Atılma / hayalet aşağı", ["Crouch"] = "Çömel / kayma (bunny)", ["Attack"] = "Saldırı", ["AltAttack"] = "İkincil saldırı",
             ["CharacterAbility"] = "Karakter yeteneği", ["WeaponAbility"] = "Silah yeteneği",
-            ["Interact"] = "Etkileşim / kaldır", ["Drop"] = "Bırak", ["Shop"] = "Mağaza", ["Stats"] = "Oyuncu listesi",
+            ["Interact"] = "Etkileşim / kaldır", ["Shop"] = "Mağaza", ["Stats"] = "Oyuncu listesi",
             ["MoveTurret"] = "Taret taşı", ["Ready"] = "Hazırım", ["VoteYes"] = "Oylama: evet", ["VoteNo"] = "Oylama: hayır",
         };
         static readonly Dictionary<string, string> Parts = new()

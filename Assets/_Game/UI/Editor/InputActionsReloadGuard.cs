@@ -1,6 +1,6 @@
 using UnityEditor;
 
-namespace Walogamejam.UI.EditorTools
+namespace SoulForest.UI.EditorTools
 {
     // The project has Enter Play Mode Options with domain reload disabled. When the project-wide .inputactions file
     // is reimported (git pull/merge, editing the asset) the Input System keeps the key monitors of the old action

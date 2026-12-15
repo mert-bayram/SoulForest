@@ -269,7 +269,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 323870ff2292b644698268204cc54100, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Enemies.RangedEnemy
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Enemies.RangedEnemy
   ShowTopMostFoldoutHeaderGroup: 1
   speed: 7.2
   health: 30
@@ -791,7 +791,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4a4552da0c89848b59f49e8bf1b421eb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Art.CharacterGait
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Art.CharacterGait
 --- !u!1 &9169874145894484181
 GameObject:
   m_ObjectHideFlags: 0

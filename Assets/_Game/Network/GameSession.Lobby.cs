@@ -7,7 +7,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Walogamejam.Network
+namespace SoulForest.Network
 {
     // Character class (lobby picks below map to a class and a starting weapon).
     public enum CharacterClass : byte { Knight, Mage, Archer }
@@ -29,13 +29,13 @@ namespace Walogamejam.Network
         {
             public readonly string Key, Label;
             public readonly CharacterClass Class;
-            public readonly Walogamejam.Combat.WeaponKind Weapon;
-            public CharacterPick(string key, CharacterClass cls, Walogamejam.Combat.WeaponKind weapon, string label)
+            public readonly SoulForest.Combat.WeaponKind Weapon;
+            public CharacterPick(string key, CharacterClass cls, SoulForest.Combat.WeaponKind weapon, string label)
             { Key = key; Class = cls; Weapon = weapon; Label = label; }
         }
 
         static CharacterPick Pick(string key, CharacterClass cls) =>
-            new(key, cls, Walogamejam.Combat.Weapons.StarterOf(cls), Walogamejam.Combat.Weapons.ClassName(cls));
+            new(key, cls, SoulForest.Combat.Weapons.StarterOf(cls), SoulForest.Combat.Weapons.ClassName(cls));
 
         public static readonly CharacterPick[] Picks =
         {
@@ -71,7 +71,7 @@ namespace Walogamejam.Network
             return 0;
         }
         public CharacterClass SpawnClass(ulong clientId) => Picks[SpawnPick(clientId)].Class;
-        public Walogamejam.Combat.WeaponKind SpawnWeapon(ulong clientId) => Picks[SpawnPick(clientId)].Weapon;
+        public SoulForest.Combat.WeaponKind SpawnWeapon(ulong clientId) => Picks[SpawnPick(clientId)].Weapon;
         public bool SpawnAsMage(ulong clientId) => SpawnClass(clientId) == CharacterClass.Mage;
 
         public Task SelectMageAsync(bool mage) => SelectCharacterAsync(mage ? CharacterClass.Mage : CharacterClass.Knight);

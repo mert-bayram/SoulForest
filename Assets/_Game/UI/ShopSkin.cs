@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
-using Walogamejam.Economy;
+using SoulForest.Economy;
 
-namespace Walogamejam.UI
+namespace SoulForest.UI
 {
     /// <summary>What an effect touches, for its small icon in the shop.</summary>
     internal enum EffectKind { None, Attack, Defense, Ability, Gold, Xp, Health, Regen, Bank, Mana }
@@ -29,8 +29,9 @@ namespace Walogamejam.UI
         static readonly Rect RegenUV = new(.254f, .225f, .514f, .488f);    // regen.png
         static readonly Rect BankUV = new(.227f, .215f, .555f, .586f);     // gold_pot.png
         internal static readonly Rect ManaUV = new(.221f, .195f, .521f, .515f);     // mana.png
+        static readonly Rect ManaDropUV = new(.262f, .166f, .46f, .658f); // mana_icon.png
         static readonly Rect ParchmentUV = new(.065f, .172f, .856f, .604f); // shopUI.png
-        static readonly Rect EyeUV = new(.24f, .19f, .68f, .68f); // Square crop around the eyes in button.png.
+        static readonly Rect EyeUV = new(.925f, .275f, -.83f, .52f); // Mirror the eyes toward the arena from the right-hand shop.
         internal static readonly Rect MenuPanelUV = new(.136f, .048f, .692f, .900f);  // graveyard.png
         internal static readonly Rect StoneUV = new(.266f, .353f, .439f, .184f);      // namestone1.png
         internal static readonly Rect StoneHoverUV = new(.255f, .182f, .465f, .177f); // namestone2.png
@@ -53,19 +54,87 @@ namespace Walogamejam.UI
         static readonly Regex Tokens = new(@"(<[^>]+>)|(\[[^\]\n]{1,24}\])|([+\-−×]?%?\d+(?:[.,]\d+)?(?:\s?(?:sn|m)\b|°|%)?)", RegexOptions.Compiled);
         static readonly Regex ColorTags = new(@"</?color[^>]*>", RegexOptions.Compiled);
 
-        static string Highlight(string text, bool whiteNumbers) => Tokens.Replace(text ?? "", m => m.Groups[1].Success ? m.Value
+        static string Highlight(string text) => Tokens.Replace(text ?? "", m => m.Groups[1].Success ? m.Value
             : m.Groups[2].Success ? $"<b><color={KeyHex}>{m.Value}</color></b>"
-            : whiteNumbers ? $"<b><color={ValueHex}>{m.Value}</color></b>" : $"<b>{m.Value}</b>");
+            : $"<b><color={ValueHex}>{m.Value}</color></b>");
 
-        /// <summary>A benefit (green) or a cost (red) line: numbers bold in the same colour, key labels gold.</summary>
-        public static string EffectRich(string text, bool negative) =>
-            $"<color={(negative ? MinusHex : PlusHex)}>{Highlight(text, false)}</color>";
+        const string HealthHex = "#81E995", ManaHex = "#74BEFF", PowerHex = "#D5A1FF",
+            AttackHex = "#FFB17D", SpeedHex = "#72E6E1";
+
+        // The sign describes the stat change, while Negative describes its cost to the player.
+        static readonly Regex Amount = new(@"[+−-]?%?\d+(?:[.,]\d+)?°?", RegexOptions.Compiled);
+        static readonly Regex SpecialTerms = new(
+            @"\b(?:(?<health>can/sn|canı|candan|Candan|can|düşman canı)|(?<mana>Mana)|(?<gold>altının|altın)|" +
+            @"(?<speed>hava zıplaması|zıpla|dash hakkı|Saldırı aralığı|hız)|" +
+            @"(?<power>Q ve E|Q/E|level|stat|Yıldırımlar|dönen ateş topu|yıldız|kasırga)|" +
+            @"elite|düşman sayısı|Turret mermileri|ok yağmuru|Oklar|Ok|ok|mermi delme)\b",
+            RegexOptions.Compiled);
+
+        static string StatColor(AugStat stat) => stat switch
+        {
+            AugStat.Health or AugStat.HealthPct or AugStat.Regen or AugStat.Siphon or AugStat.Lifesteal
+                or AugStat.EnemyHealth => HealthHex,
+            AugStat.Mana or AugStat.ManaPct or AugStat.ManaRegen => ManaHex,
+            AugStat.Armor or AugStat.Ward or AugStat.Gold or AugStat.TurretPrice or AugStat.ItemPrice
+                or AugStat.RareDrop => KeyHex,
+            AugStat.Tempo or AugStat.ProjectileSpeed or AugStat.MoveSpeed or AugStat.DashDistance
+                or AugStat.Evasion or AugStat.TurretRate => SpeedHex,
+            AugStat.AbilityPower or AugStat.Haste or AugStat.QHaste or AugStat.EHaste or AugStat.Cooldown
+                or AugStat.DashCooldown or AugStat.XP => PowerHex,
+            _ => AttackHex
+        };
+
+        static string Tint(string term, string hex) => $"<color={hex}>{term}</color>";
+
+        static string SpecialTerm(Match match) => Tint(match.Value,
+            match.Groups["health"].Success ? HealthHex :
+            match.Groups["mana"].Success ? ManaHex :
+            match.Groups["gold"].Success ? KeyHex :
+            match.Groups["speed"].Success ? SpeedHex :
+            match.Groups["power"].Success ? PowerHex : AttackHex);
+
+        public static string EffectRich(AugEffect effect)
+        {
+            string text = effect.Text;
+            string numberColor = effect.Negative ? MinusHex : PlusHex;
+            string Number(string value) => $"<b>{Tint(value, numberColor)}</b>";
+
+            // Standard stat lines start with a signed percentage or a flat bonus.
+            if (text.StartsWith("+%") || text.StartsWith("−%") ||
+                effect.Stat is AugStat.Health or AugStat.Mana or AugStat.Regen or AugStat.Siphon or AugStat.OnHit)
+            {
+                int split = text.IndexOf(' ');
+                string name = text.Substring(split + 1);
+                int condition = name.IndexOf(" (", System.StringComparison.Ordinal);
+                string suffix = condition < 0 ? "" : name.Substring(condition);
+                if (condition >= 0) name = name.Substring(0, condition);
+                if (effect.Stat == AugStat.Desperate)
+                {
+                    int start = name.LastIndexOf(' ');
+                    suffix = " (" + SpecialTerms.Replace(name.Substring(0, start), SpecialTerm) + ")";
+                    name = name.Substring(start + 1);
+                }
+                if (effect.Stat == AugStat.Siphon)
+                {
+                    name = "can";
+                    suffix = " (isabet başına)";
+                }
+                string direction = text[0] == '+' ? "artışı" : "düşüşü";
+                text = $"{Number(text.Substring(0, split).TrimStart('+'))} {Tint(name, StatColor(effect.Stat))} {direction}{suffix}";
+            }
+            else
+            {
+                text = Amount.Replace(text, m => Number(m.Value));
+                text = SpecialTerms.Replace(text, SpecialTerm);
+            }
+            return text + (effect.Team ? "  [T]" : "") + (effect.Instant && !text.Contains("anlık") ? "  (anlık)" : "");
+        }
 
         /// <summary>Key labels and numbers highlighted, the rest keeps the label's own colour (notes, muted lines).</summary>
-        public static string HighlightRich(string text) => Highlight(text, true);
+        public static string HighlightRich(string text) => Highlight(text);
 
         /// <summary>Plain description: light text, key labels gold and bold, numbers white and bold.</summary>
-        public static string DescriptionRich(string text) => $"<color={BodyHex}>{Highlight(text, true)}</color>";
+        public static string DescriptionRich(string text) => $"<color={BodyHex}>{Highlight(text)}</color>";
 
         // ---------- IMGUI ----------
 
@@ -182,26 +251,59 @@ namespace Walogamejam.UI
         }
 
         static GUIStyle effectWrap;
-        const float EffectIcon = 18, EffectIconGap = 5, EffectSpacing = 4;
+        const float EffectIcon = 18, EffectIconGap = 5, EffectSpacing = 3;
 
-        /// <summary>
-        /// Effects one under the other inside `area`, each with its category icon (costs tinted red), benefits green and
-        /// costs red, wrapped to the width. Returns the height used. Shop Şeytanın Gözü cards; the Kodeks uses the same colours.
-        /// </summary>
-        public static float EffectColumn(Rect area, List<(EffectKind kind, bool negative, string text)> parts, int fontSize = 13)
+        // The catalog is immutable. Format each card once for both the shop and the Kodeks.
+        static readonly Dictionary<AugEffect[], List<(EffectKind kind, string text)>> lines = new();
+
+        public static IReadOnlyList<(EffectKind kind, string text)> AugmentEffects(Augment card)
         {
-            effectWrap ??= new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true, normal = { textColor = Color.white }, padding = new RectOffset(0, 0, 0, 0) };
-            effectWrap.fontSize = fontSize;
-            float y = area.y, textW = area.width - EffectIcon - EffectIconGap;
-            foreach (var part in parts)
+            if (lines.TryGetValue(card.Effects, out var cached)) return cached;
+            var result = new List<(EffectKind, string)>();
+            void Section(bool negative, string title)
             {
-                var content = new GUIContent(EffectRich(part.text, part.negative));
-                float h = Mathf.Max(EffectIcon, effectWrap.CalcHeight(content, textW));
-                Icon(new Rect(area.x, y + 1, EffectIcon, EffectIcon), part.kind, part.negative);
-                ShadowLabel(new Rect(area.x + EffectIcon + EffectIconGap, y, textW, h), content, effectWrap, Color.white);
-                y += h + EffectSpacing;
+                bool first = true;
+                foreach (var e in card.Effects)
+                {
+                    if (e.Negative != negative) continue;
+                    if (first) result.Add((EffectKind.None, title));
+                    first = false;
+                    result.Add((KindOf(e.Stat), EffectRich(e)));
+                }
             }
-            return y - area.y;
+            Section(false, "<b>Etki:</b>");
+            Section(true, "<b>Yan etki:</b>");
+            lines.Add(card.Effects, result);
+            return result;
+        }
+
+        public static float EffectColumn(Rect area, Augment card, int fontSize = 15)
+        {
+            if (Event.current.type != EventType.Repaint) return 0;
+            effectWrap ??= new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true, padding = new RectOffset() };
+            var parts = AugmentEffects(card);
+            float Layout(bool draw)
+            {
+                float y = area.y;
+                foreach (var part in parts)
+                {
+                    bool header = part.kind == EffectKind.None;
+                    if (header && y > area.y) y += 5;
+                    float indent = header ? 0 : EffectIcon + EffectIconGap;
+                    var content = new GUIContent(part.text);
+                    float h = Mathf.Max(EffectIcon, effectWrap.CalcHeight(content, area.width - indent));
+                    if (draw)
+                    {
+                        if (!header) Icon(new Rect(area.x, y, EffectIcon, EffectIcon), part.kind, false);
+                        ShadowLabel(new Rect(area.x + indent, y, area.width - indent, h), content, effectWrap, Color.white);
+                    }
+                    y += h + EffectSpacing;
+                }
+                return y - area.y - EffectSpacing;
+            }
+            effectWrap.fontSize = fontSize;
+            while (effectWrap.fontSize > 12 && Layout(false) > area.height) effectWrap.fontSize--;
+            return Layout(true);
         }
 
         public static void Icon(Rect rect, EffectKind kind, bool negative)
@@ -218,7 +320,7 @@ namespace Walogamejam.UI
                 EffectKind.Health => (art.healthIcon, HealthUV),
                 EffectKind.Regen => (art.regenIcon, RegenUV),
                 EffectKind.Bank => (art.bankIcon, BankUV),
-                EffectKind.Mana => (art.manaDrop, new Rect(0, 0, 1, 1)),
+                EffectKind.Mana => (art.manaDrop, ManaDropUV),
                 _ => (null, default(Rect)),
             };
             if (tex == null) return;
@@ -251,17 +353,6 @@ namespace Walogamejam.UI
             AugStat.XP or AugStat.LevelNow => EffectKind.Xp,
             _ => EffectKind.Ability, // abilities (lightning, fireballs, star, tornado), cooldowns, movement, dash, jumps, stat shuffle
         };
-
-        public static List<(EffectKind, bool, string)> AugmentEffects(Augment card)
-        {
-            var list = new List<(EffectKind, bool, string)>();
-            foreach (var e in card.Effects) list.Add((KindOf(e.Stat), e.Negative, EffectText(e)));
-            return list;
-        }
-
-        /// <summary>Effect text as every screen shows it: [T] for whole-team effects, (anlık) for one-time effects.</summary>
-        public static string EffectText(AugEffect e) =>
-            e.Text + (e.Team ? "  [T]" : "") + (e.Instant && !e.Text.Contains("anlık") ? "  (anlık)" : "");
 
         /// <summary>Category of a card for grouping (Kodeks) — Saldırı, Savunma, Yetenek or Ekonomi — from its first benefit.</summary>
         public static string GroupOf(Augment card) => CategoryOf(card) switch
@@ -405,7 +496,7 @@ namespace Walogamejam.UI
                 EffectKind.Health => Cropped(art.healthIcon, HealthUV),
                 EffectKind.Regen => Cropped(art.regenIcon, RegenUV),
                 EffectKind.Bank => Cropped(art.bankIcon, BankUV),
-                EffectKind.Mana => Cropped(art.manaDrop, new Rect(0, 0, 1, 1)),
+                EffectKind.Mana => Cropped(art.manaDrop, ManaDropUV),
                 _ => null,
             };
         }

@@ -47,7 +47,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a81c364bf0b727846bb4cc390b69c67d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.FallingStar
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Combat.FallingStar
   model: {fileID: 2139326260425069967}
   trail: {fileID: 3149893437743236511}
   impactPrefab: {fileID: 4962612160525029184, guid: 84ad2043e8c4d904d9df1914f3882f80, type: 3}

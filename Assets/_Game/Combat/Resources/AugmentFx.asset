@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6265045a588e17747b3ba74607773d1b, type: 3}
   m_Name: AugmentFx
-  m_EditorClassIdentifier: Assembly-CSharp::Walogamejam.Combat.AugmentFx
+  m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Combat.AugmentFx
   lightningBolt: {fileID: 7680145706494682583, guid: 5da9d6513d9db3b49b65116f9c88bbec, type: 3}
   lightningImpact: {fileID: 7010195044286844909, guid: 2d8eb4b77f2a73541bded47966dea7a7, type: 3}
   fireball: {fileID: 6627968786608809884, guid: 7f71d2b11f9efb049855688461c48c45, type: 3}

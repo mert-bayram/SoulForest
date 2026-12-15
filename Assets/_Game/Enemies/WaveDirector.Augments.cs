@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
-using Walogamejam.Combat;
-using Walogamejam.Economy;
+using SoulForest.Combat;
+using SoulForest.Economy;
 
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     // Team-wide augment effects ([T], CONTENT_CATALOG "Yan Etki eklentileri"). Host only. Every player's copies are summed,
     // so several players (or copies) stack. Wave start applies enemy health/count/elites; next-wave cards are one-shot.

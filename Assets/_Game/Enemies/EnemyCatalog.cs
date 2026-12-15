@@ -1,4 +1,4 @@
-namespace Walogamejam.Enemies
+namespace SoulForest.Enemies
 {
     /// <summary>One enemy type as the Kodeks shows it. FirstWave: the wave it first appears in (from WaveDirector's wave table).
     /// Tier: 0 normal, 1 elite, 2 boss (the Kodeks card paper: bronze, silver, gold).</summary>
@@ -25,9 +25,9 @@ namespace Walogamejam.Enemies
         {
             new("Soul Stealer", 1, "Boss dalgaları dışında",
                 "Sağ veya sol eliyle saldırır. Her isabet görüşün kenarlarını 5 saniye karartır. Her vuruşun etkisi ayrı sona erer."),
-            new("Uçan Göz", FlyingEyeFromWave, "İlk dalgalarda 1–2, sonra normal düşmanların en çok %30'u",
+            new("Uçan Göz", FlyingEyeFromWave, "İlk dalgada 2, sonraki normal dalgalarda giderek daha kalabalık (tek oyuncu)",
                 "3–4 m yüksekte hedefinin çevresinde süzülür. Titreyip kızarınca gözden kırmızı bir çizgi ve yerde kırmızı bir daire çıkar: oraya çok hızlı dalar, biraz ileri gidip yavaşlar. 2–3 dalıştan sonra dinlenir. Yalnız dalışta kılıç menziline iner."),
-            new("Witch", RangedFromWave, "Normal grupların yaklaşık üçte biri",
+            new("Witch", RangedFromWave, "2. dalgadan itibaren normal dalgalarda",
                 "Uzaktan mor ateş topları fırlatır. Yaklaştığında mor halka bir saniyede yere düşer. İçinde kalırsan hasar alır ve yavaşlarsın."),
             new("Wraith", EliteFromWave, "Elite: boss dalgaları dışında her dalgada 1 (oyuncu sayısıyla artar; Kurt Çağrısı ile 1. dalgadan)",
                 "Yerden yarım metre yukarıda at gibi geniş yaylarla döner. Oyuncuya kilitlenince önünde kırmızı bir çizgi yanıp söner, kalınlaşıp beyaza döner; sonra çizgi boyunca hücum eder, yolundaki herkese vurup iter. Iskalasa da durmaz, geniş bir U dönüşüyle geri gelir. Ölünce rastgele bir sınıfın başlangıç silahını düşürür.", 1),

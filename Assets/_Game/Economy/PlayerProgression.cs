@@ -1,10 +1,10 @@
 using System;
 using Unity.Netcode;
 using UnityEngine;
-using Walogamejam.Combat;
-using Walogamejam.Enemies;
+using SoulForest.Combat;
+using SoulForest.Enemies;
 
-namespace Walogamejam.Economy
+namespace SoulForest.Economy
 {
     public enum PlayerStat : byte { MaxHealth, HealthRegen, Armor, Mana, Strength, AbilityPower }
 
@@ -34,8 +34,6 @@ namespace Walogamejam.Economy
         [SerializeField, Min(0)] float abilityPowerPerPoint = .1f;
 
         public static PlayerProgression Local { get; private set; }
-        // Owner side: Time.unscaledTime until which the "LEVEL UP" banner shows.
-        public static float LevelUpUntil { get; private set; }
 
         readonly NetworkVariable<int> awardedLevel = new(1);
         readonly NetworkVariable<int> skillPoints = new();
@@ -43,7 +41,6 @@ namespace Walogamejam.Economy
 
         PlayerWallet wallet;
         KnightCombat knight;
-        int shownLevel = 1;
         // Host: permanent bonus ranks reported by the owner.
         int prestigeGold, prestigeXp, prestigeHealth;
 
@@ -68,9 +65,7 @@ namespace Walogamejam.Economy
             }
             if (IsOwner)
             {
-                LevelUpUntil = -1f;
                 Local = this;
-                shownLevel = Level;
                 ReportPrestigeRpc(PersistentProgress.Rank(PrestigeUpgrade.GoldGain),
                     PersistentProgress.Rank(PrestigeUpgrade.XpGain), PersistentProgress.Rank(PrestigeUpgrade.StartHealth));
             }
@@ -79,14 +74,6 @@ namespace Walogamejam.Economy
         public override void OnNetworkDespawn()
         {
             if (Local == this) Local = null;
-        }
-
-        void Update()
-        {
-            if (!IsSpawned || !IsOwner) return;
-            int level = Level;
-            if (level > shownLevel) LevelUpUntil = Time.unscaledTime + 2.5f;
-            shownLevel = level;
         }
 
         // XP needed from `level` to the next one.

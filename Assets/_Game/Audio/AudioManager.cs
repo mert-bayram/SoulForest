@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using Walogamejam.Enemies;
-using Walogamejam.UI;
+using SoulForest.Enemies;
+using SoulForest.UI;
 
-namespace Walogamejam.Audio
+namespace SoulForest.Audio
 {
     /// <summary>
     /// Plays SoundLibrary sounds and music on this peer only (local, never networked). Created automatically at
@@ -26,7 +26,7 @@ namespace Walogamejam.Audio
 
         AudioSource musicA, musicB;
         MusicId currentMusic = MusicId.None;
-        float currentMusicVolume, fadeOutFrom;
+        float currentMusicVolume, fadeOutFrom, fadeProgress;
         SoundLibrary.Music currentTrack;
         AudioClip[] playlist = System.Array.Empty<AudioClip>();
         int playlistIndex;
@@ -178,7 +178,6 @@ namespace Walogamejam.Audio
                 currentTrack = library != null && wanted != MusicId.None ? library.Get(wanted) : null;
                 playlist = currentTrack != null ? currentTrack.GetClips() : System.Array.Empty<AudioClip>();
                 playlistIndex = 0;
-                currentMusicVolume = currentTrack != null ? currentTrack.volume : 0f;
                 StartTrack(playlist.Length > 0 ? playlist[0] : null, playlist.Length == 1);
                 currentMusic = wanted;
             }
@@ -194,14 +193,11 @@ namespace Walogamejam.Audio
                 else if (Application.isFocused && !AudioListener.pause && lastMusicTime >= switchAt - 1f)
                     NextTrack();
             }
-            float step = fade > 0f ? Time.unscaledDeltaTime / fade : 1f;
-            float target = currentMusicVolume * GameSettings.MusicVolume;
-            musicA.volume = Mathf.MoveTowards(musicA.volume, target, step * Mathf.Max(target, .01f));
-            if (musicB.isPlaying)
-            {
-                musicB.volume = Mathf.MoveTowards(musicB.volume, 0f, step * Mathf.Max(fadeOutFrom, .01f));
-                if (musicB.volume <= 0f) musicB.Stop();
-            }
+            // Fade tracks independently of the slider so both respond immediately, even at zero.
+            fadeProgress = fade > 0f ? Mathf.Min(1f, fadeProgress + Time.unscaledDeltaTime / fade) : 1f;
+            musicA.volume = currentMusicVolume * fadeProgress * GameSettings.MusicVolume;
+            musicB.volume = fadeOutFrom * (1f - fadeProgress) * GameSettings.MusicVolume;
+            if (fadeProgress >= 1f && musicB.isPlaying) musicB.Stop();
         }
 
         void NextTrack()
@@ -214,7 +210,9 @@ namespace Walogamejam.Audio
         void StartTrack(AudioClip clip, bool loop)
         {
             (musicA, musicB) = (musicB, musicA);
-            fadeOutFrom = musicB.volume;
+            fadeOutFrom = currentMusicVolume * fadeProgress;
+            currentMusicVolume = currentTrack != null ? currentTrack.volume : 0f;
+            fadeProgress = 0f;
             musicA.Stop();
             musicA.clip = clip;
             musicA.loop = loop;

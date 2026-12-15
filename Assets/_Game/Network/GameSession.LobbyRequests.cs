@@ -5,7 +5,7 @@ using Unity.Services.Core;
 using Unity.Services.Multiplayer;
 using UnityEngine;
 
-namespace Walogamejam.Network
+namespace SoulForest.Network
 {
     // Every Lobby (session) request this game makes goes through LobbyRequestAsync: one request at a time, at least
     // LobbyMinGapSeconds apart, retried with exponential backoff when the service answers "rate limited" (429).

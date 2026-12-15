@@ -6,14 +6,14 @@ using NUnit.Framework;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.TestTools;
-using Walogamejam.Combat;
-using Walogamejam.Economy;
-using Walogamejam.Enemies;
-using Walogamejam.Player;
-using Walogamejam.Turrets;
+using SoulForest.Combat;
+using SoulForest.Economy;
+using SoulForest.Enemies;
+using SoulForest.Player;
+using SoulForest.Turrets;
 using Object = UnityEngine.Object;
 
-namespace Walogamejam.Tests
+namespace SoulForest.Tests
 {
     // Reflection helpers: the game code lives in Assembly-CSharp; these editor-only tests reach its private host methods.
     internal static class R

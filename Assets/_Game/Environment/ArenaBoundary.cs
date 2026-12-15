@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Walogamejam.Environment
+namespace SoulForest.Environment
 {
     public sealed class ArenaBoundary : ScriptableObject
     {

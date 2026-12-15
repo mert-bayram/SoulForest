@@ -3,7 +3,7 @@ using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Multiplayer;
 
-namespace Walogamejam.Network
+namespace SoulForest.Network
 {
     /// <summary>Turns service / session exceptions into short messages for the player.</summary>
     public static class SessionErrorMessages

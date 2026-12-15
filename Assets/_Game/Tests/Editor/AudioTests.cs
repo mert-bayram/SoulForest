@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using Walogamejam.Audio;
+using SoulForest.Audio;
 
-namespace Walogamejam.Tests
+namespace SoulForest.Tests
 {
     // Every SoundId slot has a clip, menu/match music has tracks, and the clips use the import settings in Context/AUDIO.md. Edit Mode, no scene.
     public sealed class AudioTests
