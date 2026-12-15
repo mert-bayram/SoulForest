@@ -1,53 +1,51 @@
 # SoulForest
 
-**Windows · 1–4 oyuncu · Birinci şahıs · Dalga tabanlı hayatta kalma**
+**First-person survival for 1–4 players on Windows**
 
-Dolunayın aydınlattığı bir orman açıklığında, ağaçların arasından gelen yaratıklara karşı tek başına ya da arkadaşlarınla diren. Her beşinci dalgada ormanın boss’u gelir. Takımda ayakta kalan son oyuncu da düştüğünde maç biter.
+Survive waves of creatures in a moonlit forest clearing. Play solo or share the fight with up to three friends. Every fifth wave brings a boss. A run ends when the last player falls.
 
-SoulForest, **Yan Etki** temasıyla bir oyun maratonunda geliştirildi. Dalgalar arasında Şeytanın Gözü’ne altın vererek üç anlaşmadan birini seçebilirsin. Her anlaşma bir güç ve onunla birlikte bir bedel getirir. Hangi bedeli göze alacağını takımının o anki durumuna göre seç.
+SoulForest was built for a game jam around the theme **Side Effect**. Between waves, you can spend gold at the Devil's Eye to choose one of three deals. Each grants a benefit at a cost. A faster attack might leave you with less health for the next wave.
 
-## Sınıfını seç
+## Choose a class
 
-| Sınıf | Başlangıç silahı | Oynanış |
+| Class | Starting weapon | Play style |
 | --- | --- | --- |
-| Knight | Greatsword | Düşmanların arasına gir, kalkanla hasarı azalt ve dönerek çevreni temizle. |
-| Mage | Blazing Wand | Alan hasarı veren ateş topları fırlat. Güçlendiğinde büyülerin daha fazla mana harcar. |
-| Archer | Ice Bow | Yakındaki hedeflere hızlı oklar at. Uzak hedefler için yayı tam gererek menzili ve hasarı artır. |
+| Knight | Greatsword | Fight at close range, reduce incoming damage with your shield and sweep through groups of enemies. |
+| Mage | Blazing Wand | Launch explosive fireballs and trade higher mana costs for extra damage. |
+| Archer | Ice Bow | Slow enemies with quick shots or draw the bow fully for greater range and damage. |
 
-## Bir maç nasıl ilerler?
+## Play a run
 
-1. **Ormanı savun.** Takımınla altın ve deneyim topla. Düşen arkadaşlarını yanlarına gidip etkileşim tuşunu basılı tutarak kaldır.
-2. **Dalga arasında hazırlan.** Statlarını artır, silahlarını geliştir, taret kur veya Şeytanın Gözü ile anlaş. Ortak bankadan takım arkadaşlarına altın aktarabilirsin.
-3. **Bir sonraki dalgaya geç.** Herkes hazır olduğunda bekleme süresi erken biter. Her dalgaya tam canla başlarsın.
-4. **Tekrar dene.** Maç sonunda kazandığın kalıcı deneyimi yeni denemeler için geliştirmelere harca.
+Choose a solo match, host a room or join a friend with a room code. Public rooms also appear in the game browser. In online matches, one player hosts the session.
 
-## Oynamaya başla
+1. **Survive the wave.** Collect gold and experience as a team. Hold the interact key near a fallen teammate to revive them.
+2. **Prepare for the next fight.** Spend skill points, upgrade weapons, place turrets or make a deal. Use the shared bank to help teammates afford upgrades.
+3. **Ready up.** The break ends early when everyone is ready. Each player starts the next wave at full health.
+4. **Improve between runs.** Spend permanent experience on upgrades before starting another match.
 
-Ana menüden tek oyunculu bir oyun başlatabilir ya da bir oda oluşturabilirsin. Arkadaşların oda koduyla katılabilir. Herkese açık odalar maç arama ekranında görünür. Çevrim içi maçlarda oyunculardan biri sunucu görevini üstlenir.
+## Default controls
 
-| Varsayılan tuş | Eylem |
+| Input | Action |
 | --- | --- |
-| WASD / Boşluk | Hareket / Zıplama |
-| Sol Ctrl / Sol Shift | Atılma / Çömelme ve kayma |
-| Sol tık | Saldırı. Okçuyla basılı tutup bırakınca ok atılır. |
-| Sağ tık | Okçuyla nişan alma |
-| Q / E | Sınıf yeteneği / Silah yeteneği |
-| F / H | Etkileşim / Taret taşıma |
-| B / R | Mağaza / Hazır ol |
+| WASD / Space | Move / Jump |
+| Left Ctrl / Left Shift | Dash / Crouch or slide |
+| Left mouse button | Attack. Hold and release to draw and fire a bow. |
+| Right mouse button | Aim with a bow |
+| Q / E | Class ability / Weapon ability |
+| F / H | Interact / Move a turret |
+| B / R | Toggle the shop / Toggle ready status |
 
-## Unity ile çalıştırma
+Open the shop between waves and select the gear icon to adjust settings or return to the main menu.
 
-**Unity 6000.6.12f1** ve **Git LFS** gerekir. Proje Universal Render Pipeline, Netcode for GameObjects ve Unity Relay kullanır.
+## Run in Unity
 
-```bash
-git lfs install
-git clone https://github.com/mert-bayram/SoulForest.git
-cd SoulForest
-git lfs pull
-```
+Use **Unity 6000.6.12f1** and **Git LFS**. The project uses the Universal Render Pipeline, Netcode for GameObjects and Unity Relay.
 
-Unity Hub üzerinden `SoulForest` klasörünü aç. Paketler yüklendikten sonra [MainMenu](Assets/_Game/Scenes/MainMenu.unity) sahnesini açıp **Play** düğmesine bas. Arena sahnesi [ForestArena](Assets/_Game/Scenes/ForestArena.unity) içinde bulunur. Çevrim içi testler için Unity Gaming Services bağlantısı ve Relay erişimi gerekir.
+1. Install Git LFS with `git lfs install`.
+2. Clone the repository using the URL from the **Code** menu. Run `git lfs pull` in the project directory.
+3. Open the project in Unity Hub and wait for package resolution and asset import to finish.
+4. Open [MainMenu](Assets/_Game/Scenes/MainMenu.unity) and press **Play**. The game loads [ForestArena](Assets/_Game/Scenes/ForestArena.unity) when a match starts.
 
-## Müzik, ses ve yazı tipi
+## Assets and licenses
 
-Müzikler ekip tarafından bestelendi. Ses efektlerinde [Kenney](https://kenney.nl/assets) ve [rubberduck](https://opengameart.org/content/80-cc0-rpg-sfx) tarafından yayımlanan CC0 paketleri kullanıldı. [MedievalSharp](Assets/_Game/Fonts/MedievalSharp/OFL.txt) yazı tipi SIL Open Font License kapsamındadır.
+The soundtrack was composed for the game. Sound effects include [CC0 audio assets](https://kenney.nl/assets) and the [80 CC0 RPG sound effects pack](https://opengameart.org/content/80-cc0-rpg-sfx). The [MedievalSharp font](Assets/_Game/Fonts/MedievalSharp/OFL.txt) is distributed under the SIL Open Font License.
