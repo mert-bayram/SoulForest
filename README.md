@@ -48,10 +48,6 @@ git lfs pull
 
 Unity Hub üzerinden `SoulForest` klasörünü aç. Paketler yüklendikten sonra [MainMenu](Assets/_Game/Scenes/MainMenu.unity) sahnesini açıp **Play** düğmesine bas. Arena sahnesi [ForestArena](Assets/_Game/Scenes/ForestArena.unity) içinde bulunur. Çevrim içi testler için Unity Gaming Services bağlantısı ve Relay erişimi gerekir.
 
-## Katkıda bulunanlar
-
-[@mert-bayram](https://github.com/mert-bayram) · [@BeraFikret](https://github.com/BeraFikret) · [@HamerOfficial](https://github.com/HamerOfficial) · [@fatmaadanc](https://github.com/fatmaadanc) · Enes Burak Yazan
-
 ## Müzik, ses ve yazı tipi
 
 Müzikler ekip tarafından bestelendi. Ses efektlerinde [Kenney](https://kenney.nl/assets) ve [rubberduck](https://opengameart.org/content/80-cc0-rpg-sfx) tarafından yayımlanan CC0 paketleri kullanıldı. [MedievalSharp](Assets/_Game/Fonts/MedievalSharp/OFL.txt) yazı tipi SIL Open Font License kapsamındadır.
