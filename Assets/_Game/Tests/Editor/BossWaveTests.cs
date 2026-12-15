@@ -75,6 +75,104 @@ namespace SoulForest.Tests
             Assert.IsNotNull(SoulForest.UI.KeyBindings.PlayerMap.FindAction("Interact"));
         }
 
+        MeleeEnemy SpawnBossAt(float distance)
+        {
+            R.Call(WD, "StartWave", 5);
+            R.Set(WD, "bossPending", false);
+            var prefab = R.Get<MeleeEnemy>(WD, "prefab");
+            Assert.IsTrue((bool)R.Call(WD, "SpawnEnemy", prefab, true));
+            var boss = (MeleeEnemy)WD.LiveEnemies[0];
+            PlaceBoss(boss, distance);
+            return boss;
+        }
+
+        static void PlaceBoss(MeleeEnemy boss, float distance)
+        {
+            Assert.IsTrue(WD.TryGround(K.transform.position + Vector3.forward * distance, out var pos, boss.HalfHeight));
+            boss.transform.position = pos;
+        }
+
+        [UnityTest]
+        public IEnumerator BossStopsComboAndClosesDistanceAfterFirstSwing()
+        {
+            // Synthetic hit timestamps must stay above the session clock origin.
+            if (Now < 1.5) yield return Wait(1.5f);
+            var boss = SpawnBossAt(2);
+            Assert.AreEqual(35f, R.Get<float>(boss, "bossDamage"));
+            float windup = R.Get<float>(boss, "bossWindup");
+            Assert.AreEqual(.6f, windup);
+            var eyes = Resources.Load<Material>("Boss/BossSurface1");
+            Assert.IsTrue(eyes.IsKeywordEnabled("_EMISSION"));
+            Assert.IsNotNull(eyes.GetTexture("_EmissionMap"));
+            Assert.AreSame(eyes.GetTexture("_BaseMap"), eyes.GetTexture("_EmissionMap"));
+            var tint = eyes.GetColor("_EmissionColor");
+            Assert.Greater(tint.r, Mathf.Max(1, tint.g, tint.b));
+            void Tick() => R.Call(boss, "Think", boss.transform.position, Vector3.zero);
+            Tick();
+            Assert.IsTrue(boss.PreparingStrike);
+            R.Call(boss, "UpdateStrikeMarker");
+            var marker = R.Get<GameObject>(R.Get(boss, "marker"), "root");
+            Assert.IsTrue(marker.activeSelf);
+            Assert.IsNotNull(marker.GetComponent<MeshRenderer>().sharedMaterial);
+            var start = R.NV<double>(boss, "comboStart");
+            start.Value = Now - windup - .01;
+            Tick();
+            Assert.AreEqual(1, R.Get<int>(boss, "comboHit"));
+            Assert.Less(K.Health, K.MaxHealth);
+            PlaceBoss(boss, 6);
+            var before = boss.transform.position;
+            start.Value = Now - 2 * windup - .01;
+            Tick();
+            R.Call(boss, "UpdateStrikeMarker");
+            Assert.Less(start.Value, 0);
+            Assert.IsFalse(boss.PreparingStrike);
+            Assert.IsFalse(marker.activeSelf);
+            Assert.Less(boss.transform.position.z, before.z);
+        }
+
+        [UnityTest]
+        public IEnumerator BossFollowUpStillHitsWhenPlayerStays()
+        {
+            var boss = SpawnBossAt(2);
+            float timeout = Time.realtimeSinceStartup + 4;
+            while (Time.realtimeSinceStartup < timeout && R.Get<int>(boss, "comboHit") < 1)
+                yield return null;
+            Assert.AreEqual(1, R.Get<int>(boss, "comboHit"));
+            float afterFirst = K.Health;
+            bool warned = false;
+            while (Time.realtimeSinceStartup < timeout && R.Get<int>(boss, "comboHit") < 2)
+            {
+                warned |= boss.PreparingStrike;
+                yield return null;
+            }
+            Assert.IsTrue(warned, "The second strike must be telegraphed.");
+            Assert.AreEqual(2, R.Get<int>(boss, "comboHit"));
+            Assert.Less(K.Health, afterFirst);
+        }
+
+        [Test]
+        public void TeleportUsesMarkedPointEvenAfterDodge()
+        {
+            var boss = SpawnBossAt(15);
+            var pos = boss.transform.position;
+            R.Call(boss, "Think", pos, Vector3.zero);
+            Assert.GreaterOrEqual(R.NV<double>(boss, "specialStart").Value, 0);
+            var aim = R.NV<Vector3>(boss, "teleportPoint");
+            aim.Value += Vector3.right * 4;
+            var destination = aim.Value;
+            var deadline = R.NV<double>(boss, "strikeAt");
+            deadline.Value = Now + .3;
+            R.Call(boss, "Think", pos, Vector3.zero);
+            R.Call(boss, "UpdateStrikeMarker");
+            Assert.AreEqual(destination, aim.Value);
+            Assert.AreEqual(destination, R.Get<GameObject>(R.Get(boss, "marker"), "root").transform.position);
+            deadline.Value = Now - .01;
+            R.Call(boss, "Think", pos, Vector3.zero);
+            Assert.IsFalse(boss.PreparingStrike);
+            Assert.Less(Vector3.Distance(boss.transform.position, destination), 3);
+            Assert.AreEqual(K.MaxHealth, K.Health);
+        }
+
         [UnityTest]
         public IEnumerator BossWaveIsBossOnlyAndBossDeathEndsIt()
         {

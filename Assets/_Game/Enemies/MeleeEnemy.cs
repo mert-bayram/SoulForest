@@ -10,12 +10,12 @@ namespace SoulForest.Enemies
     {
         [Header("Melee (balance TBD)")]
         [SerializeField, Min(.1f)] float stopDistance = 1.1f, attackRange = 1.6f, attackCooldown = 1.2f;
-        [SerializeField, Min(.1f)] float windup = .45f, bossWindup = .85f;
+        [SerializeField, Min(.1f)] float windup = .45f, bossWindup = .6f;
 
         [Header("Boss (balance TBD)")]
         [SerializeField, Min(.1f)] float bossSpeed = 6.8f;
         [SerializeField, Min(1)] float bossHealth = 600;
-        [SerializeField, Min(0)] float bossDamage = 25;
+        [SerializeField, Min(0)] float bossDamage = 35;
         [SerializeField, Min(1)] float bossScale = 2.5f;
         [SerializeField, Min(0)] float bossXpDrop = 200;
         [SerializeField] Color bossColor = new(.45f, .1f, .6f);
@@ -35,6 +35,8 @@ namespace SoulForest.Enemies
         Vector3 lastPosition;
         float movingUntil, visualSpeed;
         int comboHit;
+        float BossReach => attackRange + HalfHeight - .5f;
+        BossStrikeMarker marker;
         protected override Color BaseColor => IsBoss && bossView == null ? bossColor : Color.clear;
         protected override float BossHealth => bossHealth;
         protected override float BossDamage => bossDamage;
@@ -89,6 +91,8 @@ namespace SoulForest.Enemies
             if (soulView) Destroy(soulView);
             if (bossView != null) Destroy(bossView);
             if (sparkRoot != null) Destroy(sparkRoot.gameObject);
+            marker?.Dispose();
+            marker = null;
         }
 
         protected override void LateUpdate()
@@ -96,7 +100,11 @@ namespace SoulForest.Enemies
             base.LateUpdate();
             if (soulView && IsSpawned) AnimateSoul();
             if (barRoot == null) return;
-            if (bossView != null) AnimateBoss();
+            if (bossView != null)
+            {
+                AnimateBoss();
+                UpdateStrikeMarker();
+            }
             barRoot.position = transform.position + Vector3.up * (HalfHeight + .8f);
             var cam = Camera.main;
             if (cam != null) barRoot.rotation = cam.transform.rotation;
@@ -173,27 +181,64 @@ namespace SoulForest.Enemies
             motion.SampleAnimation(bossView, (float)(Now % motion.length));
         }
 
+        bool InSweep(Vector3 here)
+        {
+            if (!IsAlive(strikeTarget)) return false;
+            Vector3 gap = strikeTarget.transform.position - here;
+            if (Mathf.Abs(gap.y + HalfHeight) >= 1.8f) return false;
+            gap.y = 0;
+            return gap.sqrMagnitude <= BossReach * BossReach && Vector3.Dot(transform.forward, gap) >= 0;
+        }
+
+        bool TickCombo(Vector3 here)
+        {
+            double start = comboStart.Value;
+            if (start < 0) return false;
+            if (comboHit >= attacks.Length)
+            {
+                if (Now < start + attacks.Length * 2 * bossWindup) return true;
+                comboStart.Value = -100;
+                strikeTarget = null;
+                return false;
+            }
+
+            double impact = start + (2 * comboHit + 1) * bossWindup;
+            // Finish the contact pose, then pursue instead of committing to an empty follow-up.
+            if (comboHit > 0 && Now >= impact - 1.7f * bossWindup && !InSweep(here))
+            {
+                comboStart.Value = -100;
+                strikeAt.Value = 0;
+                strikeTarget = null;
+                nextAttack = Time.time + bossWindup;
+                return false;
+            }
+            if (Now < impact - bossWindup) return true;
+            strikeAt.Value = impact;
+            if (Now < impact) return true;
+            strikeAt.Value = 0;
+            comboHit++;
+            if (InSweep(here)) strikeTarget.TakeEnemyDamage(hitDamage);
+            return true;
+        }
+
+        void UpdateStrikeMarker()
+        {
+            if (!IsSpawned || strikeAt.Value <= Now || dead)
+            {
+                marker?.Hide();
+                return;
+            }
+            bool teleport = specialStart.Value >= 0;
+            float progress = 1 - Mathf.Clamp01((float)(strikeAt.Value - Now) / WarningSeconds);
+            marker ??= new BossStrikeMarker();
+            marker.Show(WaveDirector.Instance, teleport ? teleportPoint.Value : transform.position - Vector3.up * HalfHeight,
+                transform.forward, teleport ? TeleportRadius : BossReach, teleport, progress);
+        }
+
         protected override void Think(Vector3 here, Vector3 push)
         {
             float reach = HalfHeight - .5f;
-            if (IsBoss && bossView != null && Now < comboStart.Value + 6 * bossWindup)
-            {
-                double impact = comboStart.Value + (2 * comboHit + 1) * bossWindup;
-                if (comboHit >= 3 || Now < impact - bossWindup) return;
-                strikeAt.Value = impact;
-                if (Now < impact) return;
-                strikeAt.Value = 0;
-                comboHit++;
-                if (IsAlive(strikeTarget))
-                {
-                    Vector3 gap = strikeTarget.transform.position - here;
-                    bool inHeight = Mathf.Abs(gap.y + HalfHeight) < 1.8f;
-                    gap.y = 0;
-                    if (inHeight && gap.magnitude <= attackRange + reach && Vector3.Dot(transform.forward, gap) >= 0)
-                        strikeTarget.TakeEnemyDamage(hitDamage);
-                }
-                return;
-            }
+            if (IsBoss && bossView && TickCombo(here)) return;
             if (IsBoss && bossView && TickSpecial(here)) return;
             if (strikeAt.Value > 0)
             {
@@ -229,7 +274,7 @@ namespace SoulForest.Enemies
                 {
                     comboStart.Value = Now;
                     comboHit = 0;
-                    nextAttack = Time.time + 6 * bossWindup + attackCooldown;
+                    nextAttack = Time.time + attacks.Length * 2 * bossWindup + attackCooldown;
                 }
                 strikeAt.Value = Now + WarningSeconds;
                 if (!IsBoss) soulStrike.Value = Random.value < .5f ? -strikeAt.Value : strikeAt.Value;

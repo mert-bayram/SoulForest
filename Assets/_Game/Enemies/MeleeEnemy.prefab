@@ -213,10 +213,10 @@ MonoBehaviour:
   attackRange: 1.6
   attackCooldown: 1.2
   windup: 0.45
-  bossWindup: 0.85
+  bossWindup: 0.6
   bossSpeed: 6.8
   bossHealth: 600
-  bossDamage: 25
+  bossDamage: 35
   bossScale: 2.5
   bossXpDrop: 200
   bossColor: {r: 0.45, g: 0.1, b: 0.6, a: 1}

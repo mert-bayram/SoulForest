@@ -16,7 +16,17 @@ namespace SoulForest.Enemies
         double nextTeleport;
         Transform sparkRoot;
         const int SparkCount = 36;
-        float SpecialContact => chargeClip.length + specialClip.length * .5f;
+        const float SpecialSpeed = 1.25f;
+        const float TeleportRadius = 1.8f;
+        const float DodgeWindow = .6f;
+        readonly NetworkVariable<Vector3> teleportPoint = new();
+        float SpecialContact => (chargeClip.length + specialClip.length * .5f) / SpecialSpeed;
+
+        void TrackLanding()
+        {
+            var feet = teleportTarget.transform.position;
+            teleportPoint.Value = Arena.TryGround(feet, out var floor, 0) ? floor : feet;
+        }
 
         bool TickSpecial(Vector3 here)
         {
@@ -28,11 +38,15 @@ namespace SoulForest.Enemies
                 var player = NearestStanding(out float distance);
                 if (!player || distance < teleportDistance) return false;
                 teleportTarget = player;
+                TrackLanding();
                 transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(player.transform.position - here, Vector3.up));
                 specialStart.Value = Now;
                 strikeAt.Value = Now + SpecialContact;
                 return true;
             }
+
+            // Stop tracking before impact so a player can dodge the marked area.
+            if (strikeAt.Value - Now > DodgeWindow && IsAlive(teleportTarget)) TrackLanding();
 
             // Use the same host tick for the snap and hit. Clearing the deadline consumes the hit.
             if (strikeAt.Value > 0 && Now >= strikeAt.Value)
@@ -41,7 +55,7 @@ namespace SoulForest.Enemies
                 if (IsAlive(teleportTarget)) TeleportStrike(here);
                 teleportTarget = null;
             }
-            if (Now - specialStart.Value >= chargeClip.length + specialClip.length + recoveryClip.length)
+            if ((Now - specialStart.Value) * SpecialSpeed >= chargeClip.length + specialClip.length + recoveryClip.length)
             {
                 specialStart.Value = -1;
                 nextTeleport = Now + teleportCooldown;
@@ -51,7 +65,7 @@ namespace SoulForest.Enemies
 
         void TeleportStrike(Vector3 here)
         {
-            Vector3 feet = teleportTarget.transform.position;
+            Vector3 feet = teleportPoint.Value;
             Vector3 from = Vector3.ProjectOnPlane(here - feet, Vector3.up).normalized;
             if (from == Vector3.zero) from = -transform.forward;
             // Leave room for the player capsule, including near the arena edge.
@@ -62,7 +76,9 @@ namespace SoulForest.Enemies
                 Vector3 facing = Vector3.ProjectOnPlane(feet - spot, Vector3.up);
                 if (facing.magnitude < Radius + .5f || Mathf.Abs(spot.y - HalfHeight - feet.y) > 1.8f) continue;
                 GetComponent<NetworkTransform>().Teleport(spot, Quaternion.LookRotation(facing), transform.localScale);
-                teleportTarget.TakeEnemyDamage(hitDamage);
+                var delta = teleportTarget.transform.position - feet;
+                if (Mathf.Abs(delta.y) < 1.8f && delta.x * delta.x + delta.z * delta.z <= TeleportRadius * TeleportRadius)
+                    teleportTarget.TakeEnemyDamage(hitDamage);
                 return;
             }
         }
@@ -74,7 +90,7 @@ namespace SoulForest.Enemies
                 if (sparkRoot && sparkRoot.gameObject.activeSelf) sparkRoot.gameObject.SetActive(false);
                 return false;
             }
-            float elapsed = Mathf.Max(0, (float)(Now - specialStart.Value));
+            float elapsed = Mathf.Max(0, (float)(Now - specialStart.Value)) * SpecialSpeed;
             if (elapsed < chargeClip.length)
             {
                 chargeClip.SampleAnimation(bossView, elapsed);
