@@ -8,7 +8,7 @@ namespace SoulForest.UI
         static Sprite panel, stone, stoneHover, nameplate, slicedStone, slicedHover;
         static readonly Color Idle = new(.93f, .93f, .93f, 1f);
 
-        public static void Init(VisualElement root)
+        public static void Init(VisualElement root, bool watchForChanges = true)
         {
             var art = ShopArt.Get;
             if (art == null) return;
@@ -36,7 +36,8 @@ namespace SoulForest.UI
             }
 
             Apply(root);
-            root.schedule.Execute(() => Apply(root)).Every(200);
+            if (watchForChanges)
+                root.schedule.Execute(() => Apply(root)).Every(200);
         }
 
         internal static void StyleScrollbar(ScrollView scroll)

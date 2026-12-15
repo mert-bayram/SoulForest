@@ -99,6 +99,8 @@ namespace SoulForest.Tests
             ZeroQueue();
             var live = new List<EnemyBase>(WD.LiveEnemies);
             foreach (var e in live) if (e != null && e.IsSpawned) e.NetworkObject.Despawn();
+            // Tests end a wave without ticking the director, so prune despawned objects here too.
+            R.Get<List<EnemyBase>>(WD, "live").RemoveAll(e => !e || !e.IsSpawned);
             if (WD.Phase == WavePhase.Active) R.Call(WD, "EndWave");
             R.NV<double>(WD, "phaseEnd").Value = Now + 100000;
             R.Get<IList>(K, "flying").Clear();

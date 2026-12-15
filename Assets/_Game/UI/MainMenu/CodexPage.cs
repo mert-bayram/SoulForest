@@ -86,6 +86,7 @@ namespace SoulForest.UI
                 int cost = Weapons.NormalManaCost(w);
                 string mana = cost > 0 ? $" ({cost} mana)" : "";
                 Line(card, $"[{Key("Attack")}]  " + Text(Weapons.Attack(w)) + mana, null);
+                Line(card, "Pasif · " + Weapons.Passive(w), null);
                 Line(card, $"[{Key("WeaponAbility")}]  " + Text(Weapons.Ability(w)), null);
             }
         }

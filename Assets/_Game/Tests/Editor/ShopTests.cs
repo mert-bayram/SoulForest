@@ -42,6 +42,404 @@ namespace SoulForest.Tests
             Assert.AreEqual(WavePhase.Preparation, WD.Phase, "Test hazırlık evresinde başlamalı.");
         }
 
+        [UnityTest]
+        public IEnumerator ShopOwnsGearAndReleasesCursorOnlyWhileOpen()
+        {
+            var screen = Object.FindAnyObjectByType<SoulForest.UI.PlayerListScreen>();
+            var overlay = Object.FindAnyObjectByType<SoulForest.UI.SessionOverlayUI>();
+            Assert.IsNotNull(screen);
+            Assert.IsNotNull(overlay);
+            Assert.IsFalse(SoulForest.UI.UIPointer.PanelOpen);
+            Assert.IsFalse(Cursor.visible);
+            overlay.ToggleSettings();
+            Assert.IsFalse(SoulForest.UI.UIPointer.SettingsOpen);
+            R.Call(screen, "SetShopOpen", true);
+            yield return null;
+            yield return null;
+            var gear = R.Get<UnityEngine.UIElements.Button>(overlay, "gear");
+            Assert.AreEqual(UnityEngine.UIElements.DisplayStyle.Flex, gear.resolvedStyle.display);
+            var icon = gear.resolvedStyle.backgroundImage;
+            Assert.IsTrue(icon.texture != null || icon.sprite != null);
+            var scale = Screen.width / gear.panel.visualTree.worldBound.width;
+            Assert.IsTrue((bool)R.Call(overlay, "GearContains", gear.worldBound.center * scale));
+            Assert.IsFalse((bool)R.Call(overlay, "GearContains", new Vector2(Screen.width / 2, Screen.height / 2)));
+            Assert.IsTrue(Cursor.visible);
+            overlay.ToggleSettings();
+            Assert.IsTrue(SoulForest.UI.UIPointer.SettingsOpen);
+            overlay.CloseSettings();
+            Assert.IsTrue(SoulForest.UI.UIPointer.PanelOpen);
+            R.Call(screen, "SetShopOpen", false);
+            Assert.IsFalse(Cursor.visible);
+            R.Call(screen, "SetShopOpen", true);
+            overlay.ToggleSettings();
+            Fight();
+            yield return null;
+            Assert.IsFalse(SoulForest.UI.UIPointer.PanelOpen);
+            Assert.IsFalse(Cursor.visible);
+            Calm();
+            yield return null;
+            Assert.IsFalse(Cursor.visible);
+            Assert.IsFalse(SoulForest.UI.UIPointer.PanelOpen);
+        }
+
+        [Test]
+        public void WeaponRosterHasIconsAndPassives()
+        {
+            var kinds = System.Enum.GetValues(typeof(WeaponKind)).Cast<WeaponKind>().Where(w => w != WeaponKind.None).ToArray();
+            Assert.AreEqual(9,kinds.Length);
+            foreach (var w in kinds)
+            {
+                Assert.IsNotEmpty(Weapons.Passive(w));
+                Assert.IsNotEmpty(Weapons.Ability(w));
+                Assert.IsNotNull(Resources.Load<Texture2D>("WeaponIcons/" + Weapons.Name(w)), Weapons.Name(w));
+            }
+            Assert.IsNotNull(Resources.Load<Material>("VoidCore"));
+        }
+
+        static void EquipForTest(WeaponKind kind)
+        {
+            R.NV<CharacterClass>(K,"character").Value = Weapons.ClassOf(kind);
+            R.NV<WeaponKind>(K,"weapon").Value = kind;
+            R.NV<double>(K,"shieldEnd").Value = R.NV<double>(K,"slamReady").Value = 0;
+            R.NV<double>(K,"spinEnd").Value = R.NV<double>(K,"chargeStarted").Value = -1;
+            R.NV<double>(K,"lockEnd").Value = 0;
+            R.Set(K,"swingReady",0d);
+            Mana.Value = 100;
+        }
+
+        [Test]
+        public void StatPanelAndDamageIncludeStackedAugments()
+        {
+            int Id(string name) => AugmentCatalog.ActiveIds.Single(i => AugmentCatalog.Cards[i].Name == name);
+            R.NV<int>(Pr, "skillPoints").Value = 4;
+            foreach (var stat in new[] { PlayerStat.Strength, PlayerStat.AbilityPower, PlayerStat.Armor, PlayerStat.HealthRegen })
+                Pr.RequestUpgrade(stat);
+            Give(Id("Küt Çelik"));
+            Give(Id("Kuzgun Mührü"));
+            Assert.AreEqual("%122", Pr.Describe(PlayerStat.Strength));
+            Assert.AreEqual("%160", Pr.Describe(PlayerStat.AbilityPower));
+            Assert.AreEqual("1/sn", Pr.Describe(PlayerStat.HealthRegen));
+            Assert.AreEqual(1.22f, R.Get<float>(K, "strengthMultiplier"), .001f);
+            Assert.AreEqual(1.60f, R.Get<float>(K, "abilityMultiplier"), .001f);
+            Give(Id("Gök Mührü"));
+            Give(Id("Kabuk Zırh"));
+            Assert.AreEqual("46 (%31)", Pr.Describe(PlayerStat.Armor));
+            float before = K.Health;
+            K.TakeDamage(30);
+            Assert.AreEqual(30f * .72f / 1.05f, before - K.Health, .001f);
+            Give(Id("Camdan Top"));
+            Assert.AreEqual("5 (%5)", Pr.Describe(PlayerStat.Armor));
+            Give(Id("Ruh Emici"));
+            before = K.Health;
+            K.TakeDamage(30);
+            Assert.AreEqual(30f * 1.1f / 1.05f, before - K.Health, .001f);
+            Assert.AreEqual("-5 (−%5)", Pr.Describe(PlayerStat.Armor));
+        }
+
+        [Test]
+        public void AllNineWeaponsUseClassPowerOnce()
+        {
+            var original = K.Character;
+            try
+            {
+                Fight();
+                R.Set(K, "strengthMultiplier", 1.3f);
+                R.Set(K, "abilityMultiplier", 1.8f);
+                var shots = R.Get<IList>(K, "flying");
+                foreach (var w in System.Enum.GetValues(typeof(WeaponKind)).Cast<WeaponKind>().Where(w => w != WeaponKind.None))
+                {
+                    EquipForTest(w);
+                    float normal = Weapons.ClassOf(w) == CharacterClass.Mage ? 1.8f : 1.3f;
+                    float skill = Weapons.ClassOf(w) == CharacterClass.Knight ? 1.3f : 1.8f;
+                    Assert.AreEqual(normal, R.Get<float>(K, "NormalPower"), .001f, w.ToString());
+                    Assert.AreEqual(skill, R.Get<float>(K, "SkillPower"), .001f, w.ToString());
+                    if (w == WeaponKind.DeathScythe)
+                    {
+                        R.Call(K, "ThrowScythe", Vector3.forward, false);
+                        Assert.AreEqual(R.Get<float>(K, "swingDamage") * 1.4f * skill, R.Get<float>(shots[0], "Damage"), .001f);
+                    }
+                    if (K.Character == CharacterClass.Archer)
+                    {
+                        float baseHit = 2 * R.Get<float>(K, "arrowDamage") * R.Get<float>(K, "WeaponBaseFactor");
+                        void Shoot(float scale)
+                        {
+                            shots.Clear();
+                            R.Set(K, "swingReady", 0d);
+                            R.NV<Vector2>(K,"bowDraw").Value = new Vector2((float)Now - 2, 1);
+                            R.Call(K, "ShootArrowRpc", R.Get<Camera>(K, "aimCamera").transform.forward, 1f);
+                            Assert.AreEqual(baseHit * scale, R.Get<float>(shots[0], "Damage"), .001f, w.ToString());
+                        }
+                        Shoot(normal);
+                        R.Call(K, "AttackRpc", true);
+                        if (w == WeaponKind.IceBow)
+                            Assert.AreEqual(baseHit * .5f * skill, R.Get<float>(R.Get<IList>(K, "impacts")[0], "Damage"), .001f);
+                        else Shoot(skill);
+                    }
+                    shots.Clear();
+                }
+            }
+            finally { R.NV<CharacterClass>(K,"character").Value = original; ResetPlayer(); }
+        }
+
+        [Test]
+        public void CharacterBuffsUseTheirClassPower()
+        {
+            var original = K.Character;
+            var ready = R.NV<double>(K, "shieldReady");
+            double previous = ready.Value;
+            try
+            {
+                Fight();
+                R.Set(K, "strengthMultiplier", 1.3f);
+                R.Set(K, "abilityMultiplier", 1.5f);
+                foreach (var (weapon, seconds) in new[] { (WeaponKind.Greatsword, 10.4f), (WeaponKind.IceBow, 15f), (WeaponKind.Starwand, 12f) })
+                {
+                    EquipForTest(weapon);
+                    ready.Value = 0;
+                    R.Call(K, "UseShieldRpc");
+                    Assert.AreEqual(seconds, R.NV<double>(K, "shieldEnd").Value - Now, .001f, weapon.ToString());
+                }
+            }
+            finally
+            {
+                ready.Value = previous;
+                R.NV<double>(K, "shieldEnd").Value = 0;
+                R.NV<CharacterClass>(K, "character").Value = original;
+                ResetPlayer();
+            }
+        }
+
+        [Test]
+        public void FlightSlowsOnlyUpwardAndLandsOnce()
+        {
+            var original = K.Character;
+            var start = Mv.transform.position;
+            try
+            {
+                Fight();
+                EquipForTest(WeaponKind.MagicBook);
+                R.Call(K, "AttackRpc", true);
+                Assert.IsTrue(K.BookFlying);
+                Assert.IsTrue(WD.TryGround(start, out var ground, 0f));
+                Mv.Teleport(ground + Vector3.up * 5);
+                void Move(float dy) => R.Call(Mv, "MovePlayer", Vector3.up * dy);
+                float Height() => Mv.transform.position.y - ground.y;
+                Move(1);
+                Assert.AreEqual(5.75f, Height(), .01f);
+                Move(-1);
+                Assert.AreEqual(4.75f, Height(), .01f);
+                for (int i = 0; i < 90; i++) Move(.5f);
+                Assert.That(Height(), Is.InRange(9.95f, 10.0001f));
+                Move(-1);
+                Assert.That(Height(), Is.InRange(8.95f, 9.0001f));
+                R.Call(K, "CancelPower");
+                Move(-11);
+                Assert.IsTrue(Mv.IsGrounded);
+                var dust = GameObject.Find("Landing dust");
+                Assert.IsNotNull(dust);
+                Assert.Greater(dust.GetComponentInChildren<ParticleSystem>().particleCount, 0);
+                Move(-.05f);
+                Assert.AreEqual(1, Object.FindObjectsByType<ParticleSystem>()
+                    .Count(ps => ps.transform.parent && ps.transform.parent.name == "Landing dust"));
+            }
+            finally { Mv.Teleport(start); R.NV<CharacterClass>(K, "character").Value = original; ResetPlayer(); }
+        }
+
+        [Test]
+        public void ScytheKeepsItsFbxDimensionsAndCutsEdgeFirst()
+        {
+            var original = K.Character;
+            try
+            {
+                EquipForTest(WeaponKind.DeathScythe);
+                var sword = R.Get<BroadswordMotion>(K, "sword");
+                var blade = R.Get<MeshRenderer>(K, "scytheBlade").transform;
+                var model = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Weapons/Death Scythe.fbx");
+                Assert.Less(Vector3.Distance(model.transform.localScale, blade.lossyScale), .002f);
+                var camera = R.Get<Camera>(K, "aimCamera").transform;
+                foreach (var cut in new[] { SwordStrike.LeftCut, SwordStrike.RightCut })
+                {
+                    for (int frame = 0; frame <= 54; frame++)
+                    {
+                        sword.SampleScythe(cut, frame * .01f);
+                        var hand = camera.InverseTransformPoint(sword.transform.position);
+                        Assert.Less(Mathf.Abs(hand.x), .4f);
+                        Assert.That(hand.z, Is.InRange(.23f, .86f));
+                        Assert.Less(Vector3.Distance(sword.transform.position, blade.TransformPoint(new Vector3(.0018f, 0, .0128f))), .002f);
+                    }
+                    Vector3 previous = default;
+                    for (int step = -4; step <= 4; step++)
+                    {
+                        sword.SampleScythe(cut, BroadswordMotion.ScytheImpact + step * .01f);
+                        var point = blade.TransformPoint(new Vector3(0, 0, .0182f));
+                        if (step == 0)
+                            Assert.Less(Vector3.Angle(camera.forward, point - camera.position), 1f);
+                        if (step > -4)
+                        {
+                            var travel = (point - previous).normalized;
+                            var cuttingSide = blade.TransformDirection(new Vector3(-.3f, 0, -.954f));
+                            Assert.Greater(Vector3.Dot(travel, cuttingSide), .8f, cut.ToString());
+                            Assert.Greater(Vector3.Dot(travel, camera.right) * (cut == SwordStrike.RightCut ? 1 : -1), .7f);
+                        }
+                        previous = point;
+                    }
+                }
+            }
+            finally { R.NV<CharacterClass>(K, "character").Value = original; ResetPlayer(); }
+        }
+
+        [Test]
+        public void AbilityIconsCoverAllClassesAndWeapons()
+        {
+            var atlas = Resources.Load<Texture2D>("AbilityCrests");
+            Assert.IsNotNull(atlas);
+            Assert.AreEqual(atlas.width, atlas.height);
+            var hud = K.GetComponent<SoulForest.UI.KnightHud>();
+            var keys = new System.Collections.Generic.HashSet<int>();
+            foreach (var role in new[] { CharacterClass.Knight, CharacterClass.Mage, CharacterClass.Archer })
+                keys.Add((int)R.Call(hud, "CharacterCrest", role));
+            foreach (var w in System.Enum.GetValues(typeof(WeaponKind)).Cast<WeaponKind>().Where(w => w != WeaponKind.None))
+                keys.Add((int)R.Call(hud, "WeaponCrest", w));
+            CollectionAssert.AreEquivalent(Enumerable.Range(0, 12), keys);
+        }
+
+        [Test]
+        public void MeleeEffectsAndFirstPersonSpin()
+        {
+            var original = K.Character;
+            try
+            {
+                Fight();
+                var cam = R.Get<Camera>(K,"aimCamera").transform;
+                var origin = K.transform.position + Vector3.up * .95f;
+                Enemy(0).transform.position = origin + cam.forward * 1.6f;
+                Enemy(1).transform.position = origin + cam.forward * 1.8f;
+                Physics.SyncTransforms();
+                EquipForTest(WeaponKind.Katana);
+                Assert.AreEqual(10f, (float)R.Call(K,"Cooldown",12f,AugStat.QHaste), .001f);
+                EquipForTest(WeaponKind.Greatsword);
+                Assert.AreEqual(12f, (float)R.Call(K,"Cooldown",12f,AugStat.QHaste), .001f);
+                R.Call(K,"ApplyHit",false);
+                Assert.AreEqual(.2,R.Get<double>(Enemy(0),"rootedUntil")-Now,.001);
+                var before = cam.localPosition;
+                R.Call(K,"AttackRpc",true);
+                R.Call(K,"LateUpdateSpin");
+                Assert.IsTrue(K.Spinning);
+                Assert.IsFalse(K.ThirdPersonActive);
+                Assert.AreEqual(before,cam.localPosition);
+                EquipForTest(WeaponKind.DeathScythe);
+                Health.Value = 50;
+                R.Call(K,"AttackRpc",true);
+                Assert.AreEqual(5,K.PowerLeft,.001f);
+                R.Call(K,"UpdateScytheGlow");
+                var blade = R.Get<MeshRenderer>(K,"scytheBlade");
+                Assert.IsTrue(blade.gameObject.activeInHierarchy && blade.HasPropertyBlock());
+                R.Call(K,"AttackRpc",false);
+                R.Set(K,"pendingImpact",false);
+                R.Call(K,"ApplyHit",false);
+                Assert.AreEqual(52,Health.Value);
+                Assert.AreEqual(1,R.Get<IList>(K,"flying").Count);
+                R.Call(K,"SimulateArrows",.18f);
+                Assert.AreEqual(52,Health.Value);
+            }
+            finally { R.NV<double>(K,"spinEnd").Value=-1; R.NV<CharacterClass>(K,"character").Value=original; ResetPlayer(); }
+        }
+
+        [Test]
+        public void BowPayloadsAndOneShotCharge()
+        {
+            var original = K.Character;
+            var shots = R.Get<IList>(K,"flying");
+            try
+            {
+                Fight();
+                var cam = R.Get<Camera>(K,"aimCamera").transform;
+                Enemy(0).transform.position=cam.position+cam.forward*4;
+                Physics.SyncTransforms();
+                foreach(var w in new[] { WeaponKind.IceBow, WeaponKind.InfernalBow, WeaponKind.VoidBow })
+                {
+                    EquipForTest(w);
+                    R.Call(K,"AttackRpc",true);
+                    if (w == WeaponKind.IceBow) Assert.AreEqual(3,R.Get<IList>(K,"impacts").Count);
+                    if (w == WeaponKind.InfernalBow) Assert.AreEqual(5,K.PowerLeft,.001f);
+                    if (w == WeaponKind.VoidBow)
+                    {
+                        R.Call(K,"BeginBowDrawRpc"); R.Call(K,"CancelBowDrawRpc");
+                        Assert.IsTrue(K.VoidReady);
+                    }
+                    R.Call(K,"BeginBowDrawRpc");
+                    R.NV<Vector2>(K,"bowDraw").Value = new Vector2((float)Now-2,1);
+                    R.Call(K,"ShootArrowRpc",cam.forward,1f);
+                    Assert.IsFalse(K.VoidReady);
+                    Assert.AreEqual(1,shots.Count);
+                    R.Call(K,"SimulateArrows",.15f);
+                    if (w == WeaponKind.IceBow) Assert.Greater(R.Get<double>(Enemy(0),"chilledUntil"),Now);
+                    if (w == WeaponKind.InfernalBow) Assert.IsNotEmpty(R.Get<IList>(K,"burns"));
+                    if (w == WeaponKind.VoidBow)
+                    {
+                        var wells = R.Get<IList>(K,"wells");
+                        Assert.IsTrue(R.Get<bool>(wells[0],"Big"));
+                        R.Set(K,"swingReady",0d);
+                        R.Call(K,"BeginBowDrawRpc");
+                        R.NV<Vector2>(K,"bowDraw").Value = new Vector2((float)Now-2,1);
+                        R.Call(K,"ShootArrowRpc",cam.forward,1f);
+                        R.Call(K,"SimulateArrows",.15f);
+                        Assert.IsFalse(R.Get<bool>(wells[1],"Big"));
+                    }
+                    shots.Clear();
+                }
+            }
+            finally { R.NV<CharacterClass>(K,"character").Value=original; ResetPlayer(); }
+        }
+
+        [Test]
+        public void MageFlightCycleBarrageMeteorsAndXp()
+        {
+            var original = K.Character;
+            var cam = R.Get<Camera>(K,"aimCamera").transform;
+            var rotation = cam.rotation;
+            try
+            {
+                Fight();
+                EquipForTest(WeaponKind.MagicBook);
+                R.Call(K,"AttackRpc",true);
+                Assert.AreEqual(10,K.PowerLeft,.001f);
+                Assert.IsTrue(K.BookFlying && !K.SlamLocked);
+                R.Set(K, "strengthMultiplier", 1.2f);
+                R.Set(K, "abilityMultiplier", 1.6f);
+                cam.rotation = Quaternion.LookRotation(Vector3.down,Vector3.forward);
+                var stars = R.Get<IList>(K,"stars");
+                foreach(int count in new[]{1,2,3,1})
+                {
+                    R.Set(K,"swingReady",0d);
+                    R.Call(K,"AttackRpc",false);
+                    Assert.AreEqual(count,stars.Count);
+                    Assert.AreEqual(R.Get<float>(K,"starDamage") * 1.6f, R.Get<float>(stars[0],"Damage"), .001f);
+                    stars.Clear();
+                }
+                EquipForTest(WeaponKind.BlazingWand);
+                Assert.IsFalse(K.BookFlying);
+                R.Call(K,"AttackRpc",true);
+                R.Set(K,"nextMeteor",0d);
+                R.Call(K,"TickWeaponPowers");
+                Assert.IsTrue(K.BarrageActive);
+                Assert.AreEqual(1,R.Get<IList>(K,"flying").Count);
+                Assert.IsNotEmpty(R.Get<IList>(K,"impacts"));
+                float bolt = R.Get<float>(K,"boltDamage") * 1.6f;
+                Assert.AreEqual(bolt * 1.45f, R.Get<float>(R.Get<IList>(K,"flying")[0],"Damage"), .001f);
+                Assert.AreEqual(bolt * 1.65f, R.Get<float>(R.Get<IList>(K,"impacts")[0],"Damage"), .001f);
+                Assert.AreEqual(.45 * 1.3 / 6,R.Get<double>(K,"nextVolley")-Now,.001);
+                EquipForTest(WeaponKind.Starwand);
+                Assert.IsFalse(K.BarrageActive);
+                R.Call(K, "LaunchSpell", true);
+                Assert.AreEqual(bolt, R.Get<float>(R.Get<IList>(K,"flying")[1],"Damage"), .001f);
+                int xp = W.Xp;
+                W.ServerAdd(0,100);
+                Assert.AreEqual(120,W.Xp-xp);
+            }
+            finally { cam.rotation=rotation; R.NV<CharacterClass>(K,"character").Value=original; ResetPlayer(); }
+        }
+
         static int[] Cards => Enumerable.Range(0, PlayerWallet.GambleSlots).Select(W.GambleCard).ToArray();
 
         [UnityTest]
@@ -167,7 +565,7 @@ namespace SoulForest.Tests
         public void ThreeClassesHaveMatchingStarters()
         {
             CollectionAssert.AreEqual(new[] { "Knight", "Mage", "Archer" }, GameSession.Picks.Select(p => p.Label));
-            CollectionAssert.AreEqual(new[] { "Doublesword", "Frieren Asası", "Icebow" },
+            CollectionAssert.AreEqual(new[] { "Greatsword", "Blazing Wand", "Ice Bow" },
                 GameSession.Picks.Select(p => Weapons.Name(p.Weapon)));
             foreach (var pick in GameSession.Picks)
             {
@@ -189,7 +587,7 @@ namespace SoulForest.Tests
             void ResetAbilities()
             {
                 qReady.Value = eReady.Value = 0;
-                R.NV<double>(K, "shieldEnd").Value = R.NV<double>(K, "quickShotEnd").Value = 0;
+                R.NV<double>(K, "shieldEnd").Value = R.NV<double>(K, "powerEnd").Value = 0;
                 R.NV<double>(K, "spinEnd").Value = R.NV<double>(K, "chargeStarted").Value = -1;
                 R.NV<double>(K, "lockEnd").Value = 0;
                 R.Set(K, "swingReady", 0d);
@@ -220,7 +618,7 @@ namespace SoulForest.Tests
                 }
                 ResetAbilities();
                 character.Value = CharacterClass.Knight;
-                weapon.Value = WeaponKind.Broadsword;
+                weapon.Value = WeaponKind.Greatsword;
                 Mana.Value = 0;
                 R.Call(K, "UseShieldRpc");
                 Assert.IsTrue(K.ShieldActive);
@@ -263,7 +661,7 @@ namespace SoulForest.Tests
                 cam.rotation = Quaternion.LookRotation(Vector3.down, Vector3.forward);
                 Physics.SyncTransforms();
                 empoweredUntil.Value = 0;
-                foreach (var (kind, cost) in new[] { (WeaponKind.Staff, 5f), (WeaponKind.Wand, 4f), (WeaponKind.Grimoire, 12f) })
+                foreach (var (kind, cost) in new[] { (WeaponKind.BlazingWand, 5f), (WeaponKind.Starwand, 4f), (WeaponKind.MagicBook, 12f) })
                 {
                     weapon.Value = kind;
                     Mana.Value = cost - 1;
@@ -283,18 +681,18 @@ namespace SoulForest.Tests
                     Assert.AreEqual(0f, R.Get<float>(K, "ManaFlash"));
                     Assert.AreEqual(0f, Mana.Value, kind.ToString());
                     Assert.Greater(R.Get<double>(K, "swingReady"), Now);
-                    if (kind == WeaponKind.Staff)
+                    if (kind == WeaponKind.BlazingWand)
                     {
                         Mana.Value = 10f;
                         R.Set(K, "fireAt", Now - .001);
                         R.Call(K, "TickSpells");
                         Assert.AreEqual(10f, Mana.Value);
                     }
-                    Assert.AreEqual(1, kind == WeaponKind.Grimoire ? stars.Count : shots.Count);
+                    Assert.AreEqual(1, kind == WeaponKind.MagicBook ? stars.Count : shots.Count);
                     shots.Clear();
                     stars.Clear();
                 }
-                weapon.Value = WeaponKind.Staff;
+                weapon.Value = WeaponKind.BlazingWand;
                 empoweredUntil.Value = Now + 8;
                 Mana.Value = 10;
                 R.Call(K, "CastWand", false);
@@ -328,7 +726,7 @@ namespace SoulForest.Tests
                 b.transform.position = a.transform.position + cam.right * 1.6f;
                 Physics.SyncTransforms();
                 var shots = R.Get<IList>(K, "flying");
-                R.NV<WeaponKind>(K, "weapon").Value = WeaponKind.Staff;
+                R.NV<WeaponKind>(K, "weapon").Value = WeaponKind.BlazingWand;
                 R.Call(K, "CastWand", false);
                 Assert.AreEqual(0, shots.Count);
                 R.Set(K, "fireAt", Now - .001);
@@ -339,7 +737,7 @@ namespace SoulForest.Tests
                 Assert.AreEqual(11.6f, 5000-Hp(b).Value, .01f);
                 Assert.AreEqual(K.MaxMana - 5, Mana.Value, .001f);
 
-                R.NV<WeaponKind>(K, "weapon").Value = WeaponKind.Wand;
+                R.NV<WeaponKind>(K, "weapon").Value = WeaponKind.Starwand;
                 Hp(a).Value = Hp(b).Value = 5000;
                 R.Call(K, "CastWand", false);
                 R.Call(K, "SimulateArrows", .2f);
@@ -422,14 +820,14 @@ namespace SoulForest.Tests
                     Debug.Log($"Bow pull {charge:P0}: {damage} damage, landed at {landing:F1} m");
                 }
                 R.Set(K, "swingReady", 0d);
-                R.NV<double>(K, "quickShotEnd").Value = Now + 4;
+                // A normal tap keeps the low draw tier with Multishot.
                 Give(71); // İkiz Tüy
                 R.Call(K, "HandleBowButton", true, false); // one-frame tap
                 Assert.AreEqual(2, shots.Count);
                 foreach (var shot in shots)
                 {
-                    Assert.AreEqual(5f, R.Get<float>(shot, "Remaining"), .001f);
-                    Assert.AreEqual(81f, R.Get<float>(shot, "Speed"), .001f);
+                    Assert.AreEqual(10f, R.Get<float>(shot, "Remaining"), .001f);
+                    Assert.AreEqual(16.2f, R.Get<float>(shot, "Speed"), .001f);
                     Assert.AreEqual(7.92f, R.Get<float>(shot, "Damage"), .001f);
                     Assert.Greater(R.Get<float>(shot, "Curvature"), 0f);
                 }
@@ -440,7 +838,7 @@ namespace SoulForest.Tests
             }
             finally
             {
-                R.NV<double>(K, "quickShotEnd").Value = 0;
+                R.NV<double>(K, "powerEnd").Value = 0;
                 Object.DestroyImmediate(floor);
                 cam.SetPositionAndRotation(position, rotation);
                 character.Value = original;
@@ -459,7 +857,7 @@ namespace SoulForest.Tests
                 character.Value = CharacterClass.Archer;
                 K.ServerResetWeaponShop();
                 R.NV<int>(W, "gold").Value = 5000;
-                foreach (var kind in new[] { WeaponKind.Shortbow, WeaponKind.Longbow, WeaponKind.Swiftbow })
+                foreach (var kind in new[] { WeaponKind.IceBow, WeaponKind.InfernalBow, WeaponKind.VoidBow })
                 {
                     K.ShopWeaponRpc(kind);
                     yield return null;
@@ -481,7 +879,7 @@ namespace SoulForest.Tests
                     Assert.Less(Quaternion.Angle(resting, bone.localRotation), 2f);
                     R.Call(K, "HandleBowButton", true, true);
                     var draw = R.NV<Vector2>(K, "bowDraw").Value;
-                    Assert.AreEqual(kind == WeaponKind.Longbow ? .96f : kind == WeaponKind.Swiftbow ? .52f : .8f, draw.y, .001f);
+                    Assert.AreEqual(kind == WeaponKind.InfernalBow ? .96f : kind == WeaponKind.VoidBow ? .52f : .8f, draw.y, .001f);
                     R.Call(K, "HandleBowButton", false, false);
                     yield return null;
                     Assert.Less(Now - R.Get<double>(K, "bowShot"), 1);
@@ -499,7 +897,7 @@ namespace SoulForest.Tests
         public IEnumerator WeaponShopBuyEquipUpgrade()
         {
             Assert.AreEqual(CharacterClass.Knight, K.Character, "Test Knight ile çalışır.");
-            Assert.IsTrue(K.Owns(WeaponKind.Broadsword), "Başlangıç silahı Mevcut değil.");
+            Assert.IsTrue(K.Owns(WeaponKind.Greatsword), "Başlangıç silahı Mevcut değil.");
             Assert.IsFalse(K.Owns(WeaponKind.Katana));
             int price = K.WeaponPrice(WeaponKind.Katana);
             Assert.AreEqual(400, price, "2. silah varsayılan fiyatı");
@@ -517,28 +915,28 @@ namespace SoulForest.Tests
             Assert.AreEqual(0, W.Gold);
             Assert.AreEqual(1, K.WeaponLevel(WeaponKind.Katana));
 
-            K.ShopWeaponRpc(WeaponKind.Broadsword); // owned: equip for free
+            K.ShopWeaponRpc(WeaponKind.Greatsword); // owned: equip for free
             yield return null;
-            Assert.AreEqual(WeaponKind.Broadsword, K.Weapon, "Sahip olunan silah kuşanılmadı.");
+            Assert.AreEqual(WeaponKind.Greatsword, K.Weapon, "Sahip olunan silah kuşanılmadı.");
             Assert.IsTrue(K.Owns(WeaponKind.Katana), "Kuşanılmayan silah elden çıktı.");
 
-            int up = K.UpgradePrice(WeaponKind.Broadsword);
+            int up = K.UpgradePrice(WeaponKind.Greatsword);
             R.NV<int>(W, "gold").Value = up;
-            K.UpgradeWeaponRpc(WeaponKind.Broadsword);
+            K.UpgradeWeaponRpc(WeaponKind.Greatsword);
             yield return null;
-            Assert.AreEqual(2, K.WeaponLevel(WeaponKind.Broadsword), "Yükseltme olmadı.");
+            Assert.AreEqual(2, K.WeaponLevel(WeaponKind.Greatsword), "Yükseltme olmadı.");
             Assert.AreEqual(0, W.Gold);
             Assert.AreEqual(1, K.WeaponLevel(WeaponKind.Katana), "Seviye başka silaha geçti.");
 
             // Level 5 is the top: no price, no more upgrades.
             R.NV<int>(W, "gold").Value = 100000;
-            for (int i = 0; i < 6; i++) { K.UpgradeWeaponRpc(WeaponKind.Broadsword); yield return null; }
-            Assert.AreEqual(WeaponShop.MaxLevel, K.WeaponLevel(WeaponKind.Broadsword));
-            Assert.AreEqual(-1, K.UpgradePrice(WeaponKind.Broadsword));
-            Assert.AreEqual(WeaponKind.HeavyBlade, WeaponShop.At(CharacterClass.Knight, 2));
-            Assert.AreEqual(WeaponKind.Longbow, WeaponShop.At(CharacterClass.Archer, 1));
-            Assert.AreEqual(WeaponKind.Swiftbow, WeaponShop.At(CharacterClass.Archer, 2));
-            Assert.AreEqual(WeaponKind.Wand, WeaponShop.At(CharacterClass.Mage, 2));
+            for (int i = 0; i < 6; i++) { K.UpgradeWeaponRpc(WeaponKind.Greatsword); yield return null; }
+            Assert.AreEqual(WeaponShop.MaxLevel, K.WeaponLevel(WeaponKind.Greatsword));
+            Assert.AreEqual(-1, K.UpgradePrice(WeaponKind.Greatsword));
+            Assert.AreEqual(WeaponKind.DeathScythe, WeaponShop.At(CharacterClass.Knight, 2));
+            Assert.AreEqual(WeaponKind.InfernalBow, WeaponShop.At(CharacterClass.Archer, 1));
+            Assert.AreEqual(WeaponKind.VoidBow, WeaponShop.At(CharacterClass.Archer, 2));
+            Assert.AreEqual(WeaponKind.Starwand, WeaponShop.At(CharacterClass.Mage, 2));
         }
     }
 }

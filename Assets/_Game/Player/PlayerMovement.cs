@@ -1,4 +1,5 @@
 using Unity.Netcode;
+using SoulForest.Enemies;
 using SoulForest.Economy;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -52,6 +53,8 @@ namespace SoulForest.Player
         Vector3 horizontalVelocity;
         float verticalVelocity;
         bool wasGrounded;
+        const float FlightHeight = 10f;
+        float? flightGround, airbornePeak;
         bool isCrouching, isSliding;
         bool airborneSinceJump;
         float jumpBufferTimer, landingGraceTimer, nextSlideTime;
@@ -129,6 +132,7 @@ namespace SoulForest.Player
             if (!IsOwner) return;
             controller.enabled = false;
             transform.position = position;
+            flightGround = airbornePeak = null;
             controller.enabled = true;
             ResetMomentum();
             knock = Vector3.zero;
@@ -148,7 +152,54 @@ namespace SoulForest.Player
         {
             if (arenaBoundary != null && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "ForestArena")
                 motion = arenaBoundary.LimitMove(controller, motion);
+            var start = transform.position;
+            if (knight != null && knight.BookFlying)
+            {
+                // Sample the terrain at the destination, ignoring enemies and props.
+                var arena = WaveDirector.Instance;
+                if (arena && arena.IsSpawned && arena.TryGround(start + motion, out var ground, 0f))
+                    flightGround = ground.y;
+                flightGround ??= start.y;
+                float height = start.y - flightGround.Value;
+                if (motion.y > 0)
+                {
+                    float fraction = Mathf.Clamp01(height / FlightHeight);
+                    motion.y *= 1f - fraction * fraction;
+                }
+                motion.y = Mathf.Min(motion.y, FlightHeight - height);
+            }
+            else flightGround = null;
+
             controller.Move(motion);
+            var feet = transform.position;
+            if (!controller.isGrounded)
+                airbornePeak = Mathf.Max(airbornePeak ?? start.y, feet.y);
+            else
+            {
+                if (airbornePeak.HasValue && airbornePeak.Value - feet.y >= .6f)
+                    LandingDustRpc(feet);
+                airbornePeak = null;
+            }
+        }
+
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Owner, Delivery = RpcDelivery.Unreliable)]
+        void LandingDustRpc(Vector3 feet)
+        {
+            var puff = new GameObject("Landing dust");
+            puff.transform.position = feet + Vector3.up * .06f;
+            var dust = WitchMagic.Motes(puff.transform, .19f, .38f, 0, .02f, 0,
+                new Color(.44f,.39f,.32f,.45f), new Color(.75f,.72f,.62f,.5f));
+            for (int i = 0; i < 16; i++)
+            {
+                float angle = i * (2f * Mathf.PI / 16);
+                var outward = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+                dust.Emit(new ParticleSystem.EmitParams
+                {
+                    position = puff.transform.position + outward * .25f,
+                    velocity = outward * (1f + .25f * (i % 3)) + Vector3.up * (.25f + .1f * (i % 4))
+                }, 1);
+            }
+            Destroy(puff, .5f);
         }
 
         void Awake()
@@ -168,6 +219,7 @@ namespace SoulForest.Player
             if (!IsOwner)
                 return;
 
+            flightGround = airbornePeak = null;
             witchSlowUntil = 0;
             var actions = InputSystem.actions;
             moveAction = actions.FindAction("Player/Move", true);
@@ -223,6 +275,24 @@ namespace SoulForest.Player
             }
 
             bool locked = SoulForest.UI.UIPointer.PanelOpen || MovementLocked || (knight != null && knight.SlamLocked);
+            if (knight != null && knight.BookFlying)
+            {
+                if (dashTimeLeft > 0) { dashTimeLeft = 0; isDashing.Value = false; }
+                ResetMomentum();
+                verticalVelocity = 0;
+                wasGrounded = false;
+                if (!locked)
+                {
+                    var axes = moveAction.ReadValue<Vector2>();
+                    var basis = look != null && look.CameraRoot ? look.CameraRoot : transform;
+                    var flight = basis.rotation * new Vector3(axes.x, 0, axes.y);
+                    if (jumpAction.IsPressed()) flight += Vector3.up;
+                    if (dashAction.IsPressed()) flight -= Vector3.up;
+                    MovePlayer(Vector3.ClampMagnitude(flight, 1) * (BaseRunSpeed * dt));
+                }
+                UpdateStance(false, dt);
+                return;
+            }
             if (locked && dashTimeLeft > 0f)
             {
                 dashTimeLeft = 0f;

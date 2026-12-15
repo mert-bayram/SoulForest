@@ -10,7 +10,7 @@ namespace SoulForest.UI
         KnightCombat knight;
         PlayerMovement movement;
 
-        Texture2D soulMask;
+        Texture2D soulMask, abilityCrests;
         Texture2D disc, gradH, sheen, edgeFadeTop, edgeFadeBottom, edgeFadeLeft, edgeFadeRight;
         GUIStyle styleBold, styleSmall, styleKey, styleWeapon, styleCooldown, styleBadge;
         int styledScalePx;
@@ -67,6 +67,7 @@ namespace SoulForest.UI
         {
             if (disc == null)
             {
+                abilityCrests = Resources.Load<Texture2D>("AbilityCrests");
                 disc = MakeDisc(128);
                 gradH = MakeGradient(64, 1);
                 sheen = MakeSheen(1, 32);
@@ -82,8 +83,8 @@ namespace SoulForest.UI
 
             styleBold = MakeStyle(Mathf.RoundToInt(14 * s), FontStyle.Bold, TextAnchor.MiddleCenter);
             styleSmall = MakeStyle(Mathf.RoundToInt(10.5f * s), FontStyle.Bold, TextAnchor.MiddleCenter);
-            styleKey = MakeStyle(Mathf.RoundToInt(11 * s), FontStyle.Bold, TextAnchor.MiddleCenter);
-            styleWeapon = MakeStyle(Mathf.RoundToInt(13.5f * s), FontStyle.Bold, TextAnchor.MiddleRight);
+            styleKey = MakeStyle(Mathf.RoundToInt(14 * s), FontStyle.Bold, TextAnchor.MiddleCenter);
+            styleWeapon = MakeStyle(Mathf.RoundToInt(13f * s), FontStyle.Bold, TextAnchor.MiddleCenter);
             styleCooldown = MakeStyle(Mathf.RoundToInt(22 * s), FontStyle.Bold, TextAnchor.MiddleCenter);
             styleBadge = MakeStyle(Mathf.RoundToInt(17 * s), FontStyle.Bold, TextAnchor.MiddleCenter);
         }
@@ -116,7 +117,7 @@ namespace SoulForest.UI
             var savedColor = GUI.color;
             DrawSoulShadow(w, h);
             DrawHurtVignette(w, h, s);
-            DrawCrosshairAndPrompts(w, h, s);
+            if (!UIPointer.PanelOpen) DrawCrosshairAndPrompts(w, h, s);
             DrawVitalsDock(w, h, s);
             DrawManaOrb(w, h, s);
             DrawAbilityDock(w, h, s);
@@ -180,6 +181,17 @@ namespace SoulForest.UI
                 RoundedBox(new Rect(mid - thick * .5f, aimY + gap, thick, len), hitCol, thick * .5f);
             }
 
+            if (knight.VoidReady)
+            {
+                var purple = Srgb(.79f,.46f,1);
+                float radius = (12 + Mathf.Sin(Time.time*5)) * s;
+                for (int i=0; i<6; i++)
+                {
+                    float angle = i * Mathf.PI / 3 + Time.time;
+                    RoundedBox(new Rect(mid + radius * Mathf.Cos(angle) - 1.5f*s,
+                        aimY + radius * Mathf.Sin(angle) - 1.5f*s, 3*s, 3*s), purple, 1.5f*s);
+                }
+            }
             if (knight.DrawingBow)
             {
                 float pull = knight.BowPull;
@@ -306,11 +318,19 @@ namespace SoulForest.UI
             else
             {
                 string archer = knight.ArcherHasted ? "HIZ +%50" : knight.ArcherSlowed ? "YAVAŞ −%50" : null;
-                if (knight.QuickShotActive) archer = archer == null ? "HIZLI OK" : archer + " · HIZLI OK";
                 if (archer != null) { text = archer; accent = knight.ArcherSlowed ? Srgb(0.95f, 0.55f, 0.50f) : Srgb(0.55f, 0.94f, 0.72f); }
             }
+            string power = knight.VoidReady ? "KARA DELİK HAZIR" :
+                knight.ScytheActive ? "HASAT" : knight.InfernalActive ? "ALEV" :
+                knight.BookFlying ? "UÇUŞ" : knight.BarrageActive ? "YAYLIM" : null;
+            if (power != null)
+            {
+                if (!knight.VoidReady) power += $" {Mathf.CeilToInt(knight.PowerLeft)} sn";
+                text = text == null ? power : text + " · " + power;
+                accent = knight.VoidReady || knight.BookFlying ? Srgb(.82f,.62f,1) : Srgb(1,.56f,.38f);
+            }
             if (text == null) return;
-            float pw = 166f * s, ph = 24f * s;
+            float pw = Mathf.Max(166f*s, styleSmall.CalcSize(new GUIContent(text)).x + 22*s), ph = 24f * s;
             var r = new Rect(mid - pw * 0.5f, y, pw, ph);
             DrawGlassCard(r, PanelBg, new Color(accent.r, accent.g, accent.b, 0.65f), ph * 0.5f, s);
             ShadowLabel(r, text, styleSmall, accent);
@@ -364,73 +384,73 @@ namespace SoulForest.UI
             ShadowLabel(new Rect(orb.x, orb.y + orb.height * .59f, orb.width, orb.height * .26f), "MANA", styleSmall, Srgb(0.74f, 0.90f, 1f, 0.90f));
         }
 
+        // Cells in the 4x4 AbilityCrests atlas, counted from the top left.
+        enum Crest { Shield, Empower, Haste, Spin, Slash, Harvest, Rain, Flame, Vortex, Stars, Flight, Barrage, Rim, Key }
+
+        static Crest CharacterCrest(CharacterClass role) => role switch
+        {
+            CharacterClass.Mage => Crest.Empower,
+            CharacterClass.Archer => Crest.Haste,
+            _ => Crest.Shield,
+        };
+
+        static Crest WeaponCrest(WeaponKind weapon) => weapon switch
+        {
+            WeaponKind.Greatsword => Crest.Spin,
+            WeaponKind.Katana => Crest.Slash,
+            WeaponKind.DeathScythe => Crest.Harvest,
+            WeaponKind.IceBow => Crest.Rain,
+            WeaponKind.InfernalBow => Crest.Flame,
+            WeaponKind.VoidBow => Crest.Vortex,
+            WeaponKind.Starwand => Crest.Stars,
+            WeaponKind.MagicBook => Crest.Flight,
+            WeaponKind.BlazingWand => Crest.Barrage,
+            _ => Crest.Rim,
+        };
+
         void DrawAbilityDock(float w, float h, float s)
         {
-            float tileW = 68f * s, tileH = 56f * s, gap = 10f * s, pad = 10f * s;
-            float dockW = tileW * 2f + gap + pad * 2f;
-            float dockH = tileH + 34f * s + pad;
-            var dock = new Rect(w - dockW - 24f * s, h - dockH - 20f * s, dockW, dockH);
-            DrawGlassCard(dock, PanelBg, PanelBorder, 10f * s, s);
-
-            string weaponLabel = !knight.HasWeapon ? Weapons.Name(WeaponKind.None)
-                : $"{Weapons.Name(knight.Weapon)} Sv.{knight.WeaponLevel(knight.Weapon)}";
-            var titleRect = new Rect(dock.x + pad, dock.y + 6f * s, dock.width - pad * 2f, 20f * s);
-            ShadowLabel(titleRect, weaponLabel, styleWeapon, GoldText);
-            Paint(new Rect(dock.x + pad, titleRect.yMax + 2f * s, dock.width - pad * 2f, 1f), Srgb(0.80f, 0.66f, 0.42f, 0.30f), Texture2D.whiteTexture);
-
-            string qName = knight.Character switch
+            float size = 74f * s, gap = 12f * s;
+            float left = w - 24f * s - 2 * size - gap;
+            float y = h - size - 30f * s;
+            if (knight.HasWeapon)
             {
-                CharacterClass.Mage => "GÜÇ",
-                CharacterClass.Archer => "HIZ",
-                _ => "KALKAN",
-            };
-            string eName = !knight.HasWeapon ? "—" : knight.Weapon switch
-            {
-                WeaponKind.Katana => "DALGA",
-                WeaponKind.Broadsword or WeaponKind.HeavyBlade => "DÖNÜŞ",
-                WeaponKind.Shortbow or WeaponKind.Longbow or WeaponKind.Swiftbow => "SERİ",
-                WeaponKind.Wand => "YILDIZ",
-                _ => "MANA",
-            };
-
-            float tileY = dock.yMax - pad - tileH;
-            string qKey = ShortKey(KeyBindings.Display("CharacterAbility"), "Q");
-            string eKey = ShortKey(KeyBindings.Display("WeaponAbility"), "E");
-            DrawAbilityTile(new Rect(dock.x + pad, tileY, tileW, tileH), qKey, qName, knight.ShieldWait, true, s);
-            DrawAbilityTile(new Rect(dock.x + pad + tileW + gap, tileY, tileW, tileH), eKey, eName,
-                knight.HasWeapon ? knight.SlamWait : 0f, knight.HasWeapon, s);
+                string label = $"{Weapons.Name(knight.Weapon)} Sv.{knight.WeaponLevel(knight.Weapon)}";
+                ShadowLabel(new Rect(left, y - 23f * s, 2 * size + gap, 19f * s), label, styleWeapon, GoldText);
+            }
+            DrawAbilityTile(new Rect(left, y, size, size), ShortKey(KeyBindings.Display("CharacterAbility"), "Q"),
+                CharacterCrest(knight.Character), knight.ShieldWait, true, s);
+            DrawAbilityTile(new Rect(left + size + gap, y, size, size), ShortKey(KeyBindings.Display("WeaponAbility"), "E"),
+                WeaponCrest(knight.Weapon), knight.SlamWait, knight.HasWeapon, s);
         }
 
-        void DrawAbilityTile(Rect rect, string key, string sub, float wait, bool available, float s)
+        void DrawCrest(Rect rect, Crest crest, float alpha)
         {
-            bool cooling = wait > 0.05f;
-            Color bg = !available ? Srgb(0.025f, 0.035f, 0.045f, 0.65f)
-                : cooling ? Srgb(0.025f, 0.036f, 0.052f, 0.94f)
-                : Srgb(0.10f, 0.14f, 0.20f, 0.94f);
-            Color border = !available ? Srgb(0.40f, 0.44f, 0.50f, 0.25f)
-                : cooling ? Srgb(0.42f, 0.50f, 0.60f, 0.40f)
-                : Srgb(0.88f, 0.74f, 0.46f, 0.80f);
+            if (!abilityCrests) return;
+            int id = (int)crest;
+            var uv = new Rect((id % 4) * .25f, (3 - id / 4) * .25f, .25f, .25f);
+            var previous = GUI.color;
+            GUI.color = new Color(1, 1, 1, alpha);
+            GUI.DrawTextureWithTexCoords(rect, abilityCrests, uv, true);
+            GUI.color = previous;
+        }
 
-            DrawGlassCard(rect, bg, border, 7f * s, s);
-            if (available && !cooling)
-                Paint(new Rect(rect.x + 2f, rect.y + 2f, rect.width - 4f, rect.height * .42f), Srgb(1f, 1f, 1f, 0.09f), sheen);
+        void DrawAbilityTile(Rect rect, string key, Crest crest, float wait, bool available, float s)
+        {
+            bool cooling = available && wait > .05f;
+            Paint(rect, Srgb(.045f, .055f, .095f, cooling ? .64f : .46f), disc);
+            DrawCrest(rect, Crest.Rim, available && !cooling ? .92f : .44f);
+            float inset = rect.width * .17f;
+            var face = new Rect(rect.x + inset, rect.y + inset - 2*s, rect.width - 2*inset, rect.height - 2*inset);
+            if (available) DrawCrest(face, crest, cooling ? .24f : 1f);
+            if (cooling || !available)
+                ShadowLabel(face, cooling ? Mathf.CeilToInt(wait).ToString() : "—", styleCooldown, Color.white);
 
-            // Keycap pill at top-left.
-            float kw = 20f * s, kh = 16f * s;
-            var keyBox = new Rect(rect.x + 5f * s, rect.y + 5f * s, kw, kh);
-            RoundedBox(keyBox, Srgb(0.02f, 0.03f, 0.05f, 0.92f), 4f * s);
-            ShadowLabel(keyBox, key, styleKey, cooling || !available ? MutedText : GoldText);
-
-            if (cooling)
-            {
-                ShadowLabel(new Rect(rect.x, rect.y + 12f * s, rect.width, rect.height - 12f * s),
-                    Mathf.CeilToInt(wait).ToString(), styleCooldown, Color.white);
-            }
-            else
-            {
-                ShadowLabel(new Rect(rect.x, rect.y + rect.height * .48f, rect.width, rect.height * .42f),
-                    sub, styleSmall, available ? Color.white : MutedText);
-            }
+            float diameter = (key.Length > 1 ? 31f : 24f) * s;
+            var cap = new Rect(rect.center.x - diameter * .5f, rect.yMax - diameter * .64f, diameter, diameter);
+            Paint(cap, Srgb(.045f, .055f, .095f, .78f), disc);
+            DrawCrest(cap, Crest.Key, .86f);
+            ShadowLabel(cap, key, styleKey, Color.white);
         }
 
         static string ShortKey(string raw, string fallback)

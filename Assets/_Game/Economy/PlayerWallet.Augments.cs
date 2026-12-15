@@ -8,8 +8,11 @@ namespace SoulForest.Economy
     {
         NetworkList<int> augments;
         // Summed effect per AugStat, rebuilt from the copies list (host and owner can read it: owner-side movement uses it too).
-        readonly int[] effects = new int[System.Enum.GetValues(typeof(AugStat)).Length];
+        // Slot 10 was retired. Keep later stat IDs stable.
+        readonly int[] effects = new int[(int)AugStat.ArrowDamage + 1];
         bool effectsDirty = true;
+        int armorRate;
+        internal int ArmorRate { get { if (effectsDirty) RebuildEffects(); return armorRate; } }
 
         public int Copies(int id) => id >= 0 && id < augments.Count ? augments[id] : 0;
 
@@ -28,6 +31,7 @@ namespace SoulForest.Economy
         void RebuildEffects()
         {
             effectsDirty = false;
+            armorRate = 0;
             System.Array.Clear(effects, 0, effects.Length);
             if (augments == null) return;
             for (int id = 0; id < augments.Count && id < AugmentCatalog.Cards.Length; id++)
@@ -35,8 +39,12 @@ namespace SoulForest.Economy
                 int n = augments[id];
                 if (n == 0) continue;
                 foreach (var e in AugmentCatalog.Cards[id].Effects)
-                    if (!e.Instant) effects[(int)e.Stat] += n * e.Value;
+                {
+                    if (e.Stat == AugStat.Armor) armorRate += n * e.ArmorRate;
+                    else if (!e.Instant) effects[(int)e.Stat] += n * e.Value;
+                }
             }
+            effects[(int)AugStat.Armor] = Mathf.RoundToInt(AugmentCatalog.ArmorBonus(armorRate));
         }
 
         void AugmentsChanged(NetworkListEvent<int> change) => effectsDirty = true;

@@ -73,9 +73,10 @@ namespace SoulForest.Combat
         InputAction attack, shield, slam;
         BroadswordMotion sword;
         double attackStarted = double.NegativeInfinity;
+        float attackPlayback = 1f;
         double impactAt;
         SwordStrike nextCut, visualStrike;
-        bool pendingImpact, pendingSlam;
+        bool pendingImpact, pendingSlam, pendingScythe;
         double swingReady, nextManaTick;
         double hitMarkerEnd;
         public bool HitConfirmed => IsSpawned && Now < hitMarkerEnd;
@@ -88,9 +89,9 @@ namespace SoulForest.Combat
             return b >= 0 ? 1f + .01f * b : 1f / (1f - .01f * b);
         }
         // Q/E cooldowns: ability haste, then "bütün bekleme süreleri" (Sabırsız Ruh).
-        float Cooldown(float seconds, AugStat stat) => seconds * AugmentCatalog.CooldownFactor(wallet.Bonus(AugStat.Haste) + wallet.Bonus(stat))
+        float Cooldown(float seconds, AugStat stat) => seconds * AugmentCatalog.CooldownFactor(wallet.Bonus(AugStat.Haste) + wallet.Bonus(stat) + (UsesKatana ? 20 : 0))
                                                        * wallet.Factor(AugStat.Cooldown);
-        float AttackInterval => Mathf.Max(.18f, (Weapon == WeaponKind.HeavyBlade ? .5625f : .45f) / Rate(AugStat.Tempo));
+        float AttackInterval => Mathf.Max(.18f, (Weapon == WeaponKind.DeathScythe ? .5625f : .45f) / Rate(AugStat.Tempo));
 
         [Header("Augment effects (Yan Etki, CONTENT_CATALOG)")]
         [Tooltip("Health lost per second per ManaBurn point while mana is full (never below 1 health).")]
@@ -99,14 +100,14 @@ namespace SoulForest.Combat
         [SerializeField, Range(0, 1)] float rareDropBaseChance = .06f;
 
         // Host: every damaging hit of every weapon (swing, spin, katana, arrow, bolt, star, wave) goes through here.
-        void DealHit(IKnightDamageTarget target, float damage, float distance)
+        bool DealHit(IKnightDamageTarget target, float damage, float distance)
         {
             var targetBody = target as Component;
             Vector3 at = targetBody != null ? targetBody.transform.position + Vector3.up * 1.6f : transform.position;
             if (Random.value < .01f * wallet.Bonus(AugStat.Miss))
             {
                 ShowTextRpc("ISKA", at, false);
-                return;
+                return false;
             }
             int bonus = wallet.Bonus(AugStat.Damage) + wallet.Bonus(distance < 1.5f ? AugStat.Close : AugStat.Distant);
             if (HealthFraction < .4f) bonus += wallet.Bonus(AugStat.Desperate);
@@ -115,6 +116,7 @@ namespace SoulForest.Combat
             target.ReceiveKnightHit(dealt, OwnerClientId);
             if (target is SoulForest.Enemies.EnemyBase && !IsDown)
                 health.Value = Mathf.Min(MaxHealth, health.Value + wallet.Bonus(AugStat.Siphon) + dealt * .01f * Mathf.Max(0, wallet.Bonus(AugStat.Lifesteal)));
+            return true;
         }
 
         // Host: Q/E availability.
@@ -160,8 +162,9 @@ namespace SoulForest.Combat
             get
             {
                 if (!IsSpawned) return 0;
-                double start = IsArcher ? bowShot : IsMage ? (Weapon == WeaponKind.Grimoire ? bookStrike : castStarted) : attackStarted;
-                float duration = IsArcher ? .28f : IsMage && refilling ? 1f : .38f;
+                double start = IsArcher ? bowShot : IsMage ? (Weapon == WeaponKind.MagicBook ? bookStrike : castStarted) : attackStarted;
+                float duration = Weapon == WeaponKind.DeathScythe ? 2 * BroadswordMotion.ScytheImpact / attackPlayback
+                    : IsArcher ? .28f : IsMage && refilling ? 1f : .38f;
                 float t = (float)(Now - start)/duration;
                 return t > 0 && t < 1 ? Mathf.Sin(t*Mathf.PI) : 0;
             }
@@ -176,8 +179,11 @@ namespace SoulForest.Combat
         public float ManaFraction => Mathf.Clamp01(mana.Value / MaxMana);
         public float BaseMaxHealth => maxHealth;
         public float BaseMaxMana => maxMana;
-        public float SwingDamage => swingDamage * strengthMultiplier;
-        public float SlamDamage => slamDamage * abilityMultiplier;
+        // Apply one class multiplier when a hit or projectile is created.
+        float NormalPower => IsMage ? abilityMultiplier : strengthMultiplier;
+        float SkillPower => IsArcher || IsMage ? abilityMultiplier : strengthMultiplier;
+        public float SwingDamage => swingDamage * NormalPower;
+        public float SlamDamage => slamDamage * SkillPower;
         public float ShieldWait => (float)System.Math.Max(0, shieldReady.Value - Now);
         public float SlamWait => (float)System.Math.Max(0, slamReady.Value - Now);
 
@@ -214,7 +220,8 @@ namespace SoulForest.Combat
             UpdateArcher();
             if (Character == SoulForest.Network.CharacterClass.Knight && sword != null && !Spinning)
             {
-                if (KatanaCharging) sword.SampleCharge((float)(Now - chargeStarted.Value), KatanaCharge);
+                if (Weapon == WeaponKind.DeathScythe) sword.SampleScythe(visualStrike, (float)(Now - attackStarted) * attackPlayback);
+                else if (KatanaCharging) sword.SampleCharge((float)(Now - chargeStarted.Value), KatanaCharge);
                 else sword.Sample(visualStrike, (float)(Now - attackStarted));
             }
             if (IsServer && pendingImpact && Now >= impactAt)
@@ -222,7 +229,8 @@ namespace SoulForest.Combat
                 pendingImpact = false;
                 if (health.Value > 0) ApplyHit(pendingSlam);
             }
-            if (IsServer) { TickStars(); TickSpells(); }
+            if (IsServer) { TickStars(); TickSpells(); TickWeaponPowers(); }
+            UpdateScytheGlow();
             if (IsServer) TickKatana();
             if (IsServer) TickSpinServer();
             if (IsServer) TickAutoAbilities();
@@ -262,7 +270,7 @@ namespace SoulForest.Combat
                 else if (attack.WasPressedThisFrame()) AttackRpc(false);
                 return;
             }
-            // Knight: Katana uses hold-to-charge E (+ slash wave); starter Doublesword uses third-person whirlwind E spin.
+            // Katana charges on hold. Other weapons activate E immediately.
             if (UsesKatana)
             {
                 UpdateKatanaInput();
@@ -284,7 +292,7 @@ namespace SoulForest.Combat
             if (IsMage) { EmpowerMage(); return; }
             if (IsArcher) { ArcherHaste(); return; }
             if (health.Value <= 0 || ShieldActive || Now < shieldReady.Value) return;
-            shieldEnd.Value = Now + 8;
+            shieldEnd.Value = Now + 8f * SkillPower;
             shieldReady.Value = (startShieldCooldownAfterEffect ? shieldEnd.Value : Now) + Cooldown(12, AugStat.QHaste);
         }
 
@@ -293,36 +301,44 @@ namespace SoulForest.Combat
         {
             if (!HasWeapon) return;
             if (heavy && AbilitiesBlocked) return;
-            if (IsArcher) { if (heavy) QuickShot(); return; }
+            if (IsArcher) { if (heavy) UseBowPower(); return; }
             if (health.Value <= 0 || SlamLocked || KatanaCharging || Spinning || Now < swingReady) return;
             if (IsMage) { CastWand(heavy); return; }
             if (heavy)
             {
                 if (UsesKatana) return; // Katana E goes through ChargeKatanaRpc / ReleaseKatanaRpc
-                ServerStartSpin();      // Doublesword E is the third-person whirlwind spin attack
+                if (Weapon == WeaponKind.DeathScythe) BeginPower(5, 12, 0);
+                else ServerStartSpin();
                 return;
             }
-            swingReady = Now + AttackInterval;
+            float interval = AttackInterval;
+            swingReady = Now + interval;
+            pendingScythe = ScytheActive;
             pendingSlam = heavy;
             pendingImpact = true;
-            impactAt = Now + (heavy ? BroadswordMotion.SlamImpact : BroadswordMotion.SwingImpact);
-            PlayAttackRpc(heavy ? SwordStrike.Slam : nextCut, Now);
+            bool scythe = Weapon == WeaponKind.DeathScythe;
+            float playback = scythe ? Mathf.Max(1f, BroadswordMotion.ScytheEnd / interval) : 1f;
+            float impact = scythe ? BroadswordMotion.ScytheImpact : heavy ? BroadswordMotion.SlamImpact : BroadswordMotion.SwingImpact;
+            impactAt = Now + impact / playback;
+            if (scythe && nextCut == SwordStrike.Thrust) nextCut = SwordStrike.LeftCut;
+            PlayAttackRpc(heavy ? SwordStrike.Slam : nextCut, Now, playback);
             if (!heavy)
                 nextCut = nextCut switch
                 {
                     SwordStrike.LeftCut => SwordStrike.RightCut,
-                    SwordStrike.RightCut => SwordStrike.Thrust,
+                    SwordStrike.RightCut => Weapon == WeaponKind.DeathScythe ? SwordStrike.LeftCut : SwordStrike.Thrust,
                     _ => SwordStrike.LeftCut
                 };
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        void PlayAttackRpc(SwordStrike strike, double started)
+        void PlayAttackRpc(SwordStrike strike, double started, float playback)
         {
-            SoulForest.Audio.AudioManager.Play(UsesKatana ? SoulForest.Audio.SoundId.KatanaAttack : SoulForest.Audio.SoundId.DoubleswordAttack,
+            SoulForest.Audio.AudioManager.Play(UsesKatana ? SoulForest.Audio.SoundId.KatanaAttack : SoulForest.Audio.SoundId.GreatswordAttack,
                 transform.position + Vector3.up * 1.2f);
             visualStrike = strike;
             attackStarted = started;
+            attackPlayback = playback;
         }
 
         void ApplyHit(bool heavy)
@@ -339,7 +355,7 @@ namespace SoulForest.Combat
                 ? (katanaHeavy ? SlamDamage * KatanaStrikeScale : SlamDamage) * WeaponAbilityFactor
                 : SwingDamage * WeaponAttackFactor; // shop upgrades (Sv.1→5) of the held weapon
             float damage = baseDmg * (ShieldActive ? .8f : 1f);
-            bool connected = false;
+            bool connected = false, harvested = false;
             foreach (var hit in hits)
             {
                 var enemy = hit.GetComponentInParent<IKnightDamageTarget>();
@@ -352,10 +368,21 @@ namespace SoulForest.Combat
                 if (Obstructed(origin, point, receiver)) continue;
                 struck.Add(receiver);
                 if (ally != null && !CanHitAlly(ally)) continue;
-                DealHit(enemy, damage, offset.magnitude);
+                if (!DealHit(enemy, damage, offset.magnitude)) continue;
+                if (receiver is SoulForest.Enemies.EnemyBase victim)
+                {
+                    if (Weapon == WeaponKind.Greatsword && victim) victim.RootForStrike();
+                    if (!heavy && Weapon == WeaponKind.DeathScythe && !harvested)
+                    {
+                        health.Value = Mathf.Min(MaxHealth, health.Value + 2);
+                        harvested = true;
+                    }
+                }
                 connected = true;
             }
             if (connected) ConfirmHitRpc();
+            if (!heavy && pendingScythe && Weapon == WeaponKind.DeathScythe) ThrowScythe(forward, !harvested);
+            pendingScythe = false;
             if (katanaHeavy) LaunchSlashWave(struck);
         }
 
@@ -413,7 +440,7 @@ namespace SoulForest.Combat
             if (health.Value > 0) health.Value = Mathf.Clamp(health.Value + Mathf.Max(0, healthGain), 1, MaxHealth);
             mana.Value = Mathf.Clamp(mana.Value + Mathf.Max(0, manaGain), 0, MaxMana);
             healthRegen = Mathf.Max(0, regenPerSecond);
-            armorReduction = Mathf.Clamp(armor, 0, .9f);
+            armorReduction = Mathf.Min(armor, .99f); // penalties can make armor negative
             strengthMultiplier = Mathf.Max(0, strength);
             abilityMultiplier = Mathf.Max(0, abilityPower);
         }
@@ -453,8 +480,7 @@ namespace SoulForest.Combat
                 ShowTextRpc("KAÇINDI", transform.position + Vector3.up * 2.1f, true);
                 return;
             }
-            float resist = .01f * (wallet.Bonus(AugStat.Ward) + wallet.Bonus(AugStat.Armor));
-            float left = health.Value - amount * Mathf.Max(.1f, 1 - resist) * (1 - armorReduction) * (ShieldActive ? 0.2f : 1f);
+            float left = health.Value - amount * (1 - armorReduction) * (ShieldActive ? 0.2f : 1f);
             health.Value = nonLethal ? Mathf.Max(Mathf.Min(1f, health.Value), left) : Mathf.Max(0, left);
         }
     }

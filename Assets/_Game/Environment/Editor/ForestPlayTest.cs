@@ -69,9 +69,21 @@ namespace SoulForest.Environment.Editor
                 manager.NetworkConfig = new NetworkConfig { NetworkTransport = transport, PlayerPrefab = player, EnableSceneManagement = false };
                 transport.SetConnectionData(true, "127.0.0.1", 0, "127.0.0.1");
                 if (!manager.StartHost()) Debug.LogError("ForestArena: yerel oyuncu başlatılamadı.");
+                else CreateShopOverlay();
                 return;
             }
             Debug.LogError("ForestArena: plane.fbx üzerinde doğulabilecek bir Mesh Collider yüzeyi bulunamadı.");
+        }
+        // Direct arena play skips MainMenu, which normally carries this UI into the match.
+        static void CreateShopOverlay()
+        {
+            var overlay = new GameObject("SessionOverlay");
+            overlay.SetActive(false);
+            var panel = overlay.AddComponent<UnityEngine.UIElements.PanelRenderer>();
+            panel.panelSettings = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.PanelSettings>("Assets/_Game/UI/GamePanelSettings.asset");
+            panel.visualTreeAsset = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>("Assets/_Game/UI/SessionOverlay/SessionOverlay.uxml");
+            overlay.AddComponent<SoulForest.UI.SessionOverlayUI>();
+            overlay.SetActive(true);
         }
     }
 }

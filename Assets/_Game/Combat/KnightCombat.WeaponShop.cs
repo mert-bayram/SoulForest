@@ -18,15 +18,15 @@ namespace SoulForest.Combat
         // Shop line-up, one line per weapon, in card order (slot 1, 2, 3). A class with fewer lines shows "Yakında".
         static readonly (CharacterClass Class, WeaponKind Kind)[] Lineup =
         {
-            (CharacterClass.Knight, WeaponKind.Broadsword),
+            (CharacterClass.Knight, WeaponKind.Greatsword),
             (CharacterClass.Knight, WeaponKind.Katana),
-            (CharacterClass.Knight, WeaponKind.HeavyBlade),
-            (CharacterClass.Mage, WeaponKind.Staff),
-            (CharacterClass.Mage, WeaponKind.Grimoire),
-            (CharacterClass.Mage, WeaponKind.Wand),
-            (CharacterClass.Archer, WeaponKind.Shortbow),
-            (CharacterClass.Archer, WeaponKind.Longbow),
-            (CharacterClass.Archer, WeaponKind.Swiftbow),
+            (CharacterClass.Knight, WeaponKind.DeathScythe),
+            (CharacterClass.Mage, WeaponKind.BlazingWand),
+            (CharacterClass.Mage, WeaponKind.MagicBook),
+            (CharacterClass.Mage, WeaponKind.Starwand),
+            (CharacterClass.Archer, WeaponKind.IceBow),
+            (CharacterClass.Archer, WeaponKind.InfernalBow),
+            (CharacterClass.Archer, WeaponKind.VoidBow),
         };
 
         /// <summary>Weapon in a class's shop slot (0..2); None = "Yakında".</summary>
@@ -55,7 +55,7 @@ namespace SoulForest.Combat
         [SerializeField] int[] weaponUpgradePrices = { 350, 550, 800, 1100 };
         [Tooltip("Per level above Sv.1: normal attack damage of the held weapon (+0.2 = +%20).")]
         [SerializeField, Min(0)] float upgradeAttackPerLevel = .2f;
-        [Tooltip("Per level above Sv.1: damage of the held weapon's E (Doublesword spin, Katana wave).")]
+        [Tooltip("Per level above Sv.1: damage of the held weapon's E (Greatsword spin, Katana wave).")]
         [SerializeField, Min(0)] float upgradeAbilityPerLevel = .25f;
         [Tooltip("Katana only, per level above Sv.1: wave range (m) and wave half-width (m).")]
         [SerializeField, Min(0)] float katanaRangePerLevel = .8f, katanaWidthPerLevel = .25f;
@@ -85,19 +85,20 @@ namespace SoulForest.Combat
         public string UpgradeEffect(WeaponKind kind)
         {
             string text = $"+%{Mathf.RoundToInt(upgradeAttackPerLevel * 100)} saldırı hasarı";
-            if (kind is WeaponKind.Broadsword or WeaponKind.HeavyBlade or WeaponKind.Katana or WeaponKind.Wand) text += $", +%{Mathf.RoundToInt(upgradeAbilityPerLevel * 100)} E hasarı";
+            if (kind is WeaponKind.Greatsword or WeaponKind.DeathScythe or WeaponKind.Katana or WeaponKind.Starwand or WeaponKind.IceBow or WeaponKind.InfernalBow or WeaponKind.VoidBow) text += $", +%{Mathf.RoundToInt(upgradeAbilityPerLevel * 100)} E hasarı";
             if (kind == WeaponKind.Katana) text += $", dalga +{katanaRangePerLevel:0.#} m";
             return text;
         }
 
         // Held weapon's upgrade factors (1 at Sv.1).
-        float WeaponAttackFactor => (1f + Mathf.Max(0, HeldLevel - 1) * upgradeAttackPerLevel) * (Weapon switch
+        float WeaponAttackFactor => (1f + Mathf.Max(0, HeldLevel - 1) * upgradeAttackPerLevel) * WeaponBaseFactor;
+        float WeaponBaseFactor => Weapon switch
         {
-            WeaponKind.HeavyBlade => 1.4f,
-            WeaponKind.Longbow => 1.35f,
-            WeaponKind.Swiftbow => .8f,
+            WeaponKind.DeathScythe => 1.4f,
+            WeaponKind.InfernalBow => 1.35f,
+            WeaponKind.VoidBow => .8f,
             _ => 1f
-        });
+        };
         float WeaponAbilityFactor => 1f + Mathf.Max(0, HeldLevel - 1) * upgradeAbilityPerLevel;
 
         // Host: the starter and the lobby pick are owned at Sv.1 (spawn and match reset); a held weapon stays owned.

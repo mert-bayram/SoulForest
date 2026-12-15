@@ -5,7 +5,7 @@ namespace SoulForest.Economy
     // Values are appended only: card effects are summed per stat (PlayerWallet.Bonus).
     public enum AugStat
     {
-        Attack, Tempo, Range, Health, Mana, Close, Distant, Siphon, Regen, Desperate, Ward, EHaste, QHaste, Haste, Gold, XP, Damage, Boss, AirJump,
+        Attack, Tempo, Range, Health, Mana, Close, Distant, Siphon, Regen, Desperate, EHaste = 11, QHaste, Haste, Gold, XP, Damage, Boss, AirJump,
         // Yan Etki augments (CONTENT_CATALOG "Yan Etki eklentileri")
         HealthPct, ManaPct, Armor, MoveSpeed, AbilityPower, Lifesteal, OnHit, Miss, Evasion,
         Pierce, ProjectileSpeed, ManaRegen, ManaBurn, BloodMagic, BloodRisk, NoAbilities, Cooldown,
@@ -28,7 +28,15 @@ namespace SoulForest.Economy
         public readonly int Value;
         public readonly bool Negative; // drawn red; a cost is not always a minus sign (+%20 enemy health)
 
-        public AugEffect(AugStat stat, int value, bool negative) { Stat = stat; Value = value; Negative = negative; }
+        // Keep the original rate for combining copies without rounding each card.
+        public readonly int ArmorRate;
+        public AugEffect(AugStat stat, int value, bool negative, int armorRate = 0)
+        {
+            Stat = stat;
+            Value = value;
+            Negative = negative;
+            ArmorRate = armorRate;
+        }
         public bool Instant => AugmentCatalog.IsInstant(Stat);
         public bool Team => AugmentCatalog.IsTeam(Stat);
         public string Text => AugmentCatalog.Describe(Stat, Value);
@@ -70,6 +78,15 @@ namespace SoulForest.Economy
     {
         public const int AirJumpId = 30; // Appended to preserve existing card IDs.
 
+        // (scale + baseArmor) / (scale + finalArmor) = 1 - rate/100.
+        // The original reductions stacked additively up to 90%, including penalties.
+        public static float ArmorBonus(int rate, float baseArmor = 0, float scale = 100)
+        {
+            rate = System.Math.Min(90, rate);
+            return (scale + baseArmor) * rate / (100f - rate);
+        }
+
+        static AugEffect Armor(int rate) => new(AugStat.Armor, (int)System.Math.Round(ArmorBonus(rate)), rate < 0, rate);
         static AugEffect Plus(AugStat s, int v) => new(s, v, false);
         static AugEffect Minus(AugStat s, int v) => new(s, v, true);
         static Augment Card(string name, params AugEffect[] e) => new(name, AugClass.Any, false, e);
@@ -87,14 +104,14 @@ namespace SoulForest.Economy
             new("Yağmur Ruhu", AugStat.Regen, 1, AugStat.Attack, -5),
             new("Zihinden Bedene", AugStat.Health, 20, AugStat.Mana, -10),
             new("Son Çare", AugStat.Desperate, 20, AugStat.MeleeSize, -8),
-            new("Gök Mührü", AugStat.Ward, 8, AugStat.Mana, -8),
+            Card("Gök Mührü", Armor(8), Minus(AugStat.Mana, -8)),
             Retired,
             // AUG-BASE-11..20
             new("Yankı Halkası", AugStat.Haste, 22, AugStat.Mana, -15),
             Retired,
             new("Geniş Kabza", AugStat.MeleeSize, 28, AugStat.Tempo, -10),
             new("Ay Bedeni", AugStat.Health, 45, AugStat.Attack, -12),
-            new("Ruh Emici", AugStat.Siphon, 4, AugStat.Ward, -10),
+            Card("Ruh Emici", Plus(AugStat.Siphon, 4), Armor(-10)),
             Retired,
             new("Bereket Kesesi", AugStat.Gold, 50, AugStat.XP, -20),
             new("İlk Büyü", AugStat.QHaste, 35, AugStat.EHaste, -15),
@@ -102,24 +119,24 @@ namespace SoulForest.Economy
             new("Taşan Pınar", AugStat.Mana, 50, AugStat.Health, -18),
             // AUG-BASE-21..31
             new("Orman Devi", AugStat.Health, 85, AugStat.Tempo, -18),
-            new("Camdan Top", AugStat.Damage, 45, AugStat.Ward, -28),
+            Card("Camdan Top", Plus(AugStat.Damage, 45), Armor(-28)),
             new("İkiz Vuruş", AugStat.Tempo, 65, AugStat.Attack, -22),
             new("Dev Avcısı", AugStat.Boss, 85, AugStat.Health, -22),
             new("Göğün Gözü", AugStat.MeleeSize, 60, AugStat.Close, -25),
             new("Kadim Tekrar", AugStat.Haste, 55, AugStat.Attack, -18),
             Retired,
             Retired,
-            new("Altın Yarığı", AugStat.Gold, 65, AugStat.Ward, -18),
+            Card("Altın Yarığı", Plus(AugStat.Gold, 65), Armor(-18)),
             Retired,
             new("Hava Adımı", AugStat.AirJump, 1, AugStat.Mana, -8),
 
             // Yan Etki (ID 31-63, CONTENT_CATALOG AUG-SIDE-01..33).
             Card("Yaşlı Kök", Plus(AugStat.HealthPct, 15), Minus(AugStat.EnemyHealth, 20)),
-            Card("Kabuk Zırh", Plus(AugStat.Armor, 20), Plus(AugStat.Health, 20), Minus(AugStat.MoveSpeed, -20)),
+            Card("Kabuk Zırh", Armor(20), Plus(AugStat.Health, 20), Minus(AugStat.MoveSpeed, -20)),
             Card("Ayı Pençesi", Plus(AugStat.Attack, 50), Minus(AugStat.ManaPct, -100)),
             Card("Kurt Çağrısı", Plus(AugStat.Damage, 20), Minus(AugStat.EliteExtra, 1)),
             Card("Diken Ucu", Plus(AugStat.Pierce, 1), Minus(AugStat.ProjectileSpeed, -20)),
-            Card("Vampir Sarmaşığı", Plus(AugStat.Lifesteal, 10), Minus(AugStat.Armor, -10)),
+            Card("Vampir Sarmaşığı", Plus(AugStat.Lifesteal, 10), Armor(-10)),
             Card("Baykuş Bilgisi", Plus(AugStat.XP, 50), Minus(AugStat.Gold, -20)),
             Retired,
             Card("Unutuş Pınarı", Plus(AugStat.GoldNow, 500), Minus(AugStat.LevelNow, -1)),
@@ -188,7 +205,7 @@ namespace SoulForest.Economy
 
         public static string Describe(AugStat stat, int value)
         {
-            string sign = value > 0 ? "+" : "−";
+            string sign = value >= 0 ? "+" : "−";
             int abs = System.Math.Abs(value);
             switch (stat)
             {
@@ -226,7 +243,7 @@ namespace SoulForest.Economy
             }
             string label = stat switch
             {
-                AugStat.Attack => "normal saldırı hasarı",
+                AugStat.Attack => "saldırı gücü",
                 AugStat.Tempo => "normal saldırı hızı",
                 AugStat.Range => "normal saldırı menzili",
                 AugStat.Health => "azami can",
@@ -236,7 +253,6 @@ namespace SoulForest.Economy
                 AugStat.Siphon => "düşmana isabet başına can",
                 AugStat.Regen => "can/sn",
                 AugStat.Desperate => "can %40 altındayken hasar",
-                AugStat.Ward => "hasar direnci",
                 AugStat.Gold => "altın kazancı",
                 AugStat.XP => "XP kazancı",
                 AugStat.Damage => "verilen hasar",
@@ -264,7 +280,7 @@ namespace SoulForest.Economy
                 AugStat.ArrowDamage => "ok hasarı",
                 _ => throw new System.ArgumentOutOfRangeException(nameof(stat))
             };
-            bool flat = stat is AugStat.Health or AugStat.Mana or AugStat.Siphon or AugStat.Regen;
+            bool flat = stat is AugStat.Armor or AugStat.Health or AugStat.Mana or AugStat.Siphon or AugStat.Regen;
             return sign + (flat ? "" : "%") + abs + " " + label;
         }
     }

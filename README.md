@@ -10,9 +10,9 @@ SoulForest, **Yan Etki** temasıyla bir oyun maratonunda geliştirildi. Dalgalar
 
 | Sınıf | Başlangıç silahı | Oynanış |
 | --- | --- | --- |
-| Knight | Doublesword | Düşmanların arasına gir, kalkanla hasarı azalt ve dönerek çevreni temizle. |
-| Mage | Frieren Asası | Alan hasarı veren ateş topları fırlat. Güçlendiğinde büyülerin daha fazla mana harcar. |
-| Archer | Icebow | Yakındaki hedeflere hızlı oklar at. Uzak hedefler için yayı tam gererek menzili ve hasarı artır. |
+| Knight | Greatsword | Düşmanların arasına gir, kalkanla hasarı azalt ve dönerek çevreni temizle. |
+| Mage | Blazing Wand | Alan hasarı veren ateş topları fırlat. Güçlendiğinde büyülerin daha fazla mana harcar. |
+| Archer | Ice Bow | Yakındaki hedeflere hızlı oklar at. Uzak hedefler için yayı tam gererek menzili ve hasarı artır. |
 
 ## Bir maç nasıl ilerler?
 

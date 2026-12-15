@@ -18,19 +18,14 @@ namespace SoulForest.Combat
         [SerializeField] GameObject arrowPrefab;
         [SerializeField, Min(1)] float arrowDamage = 22, arrowSpeed = 45, arrowRange = 60;
         [SerializeField, Min(.1f)] float arrowInterval = .5f;
-        [Header("Shortbow aim (right mouse, owner)")]
+        [Header("Bow aim (right mouse, owner)")]
         [SerializeField, Range(.1f, 1)] float aimMoveMultiplier = .5f, aimLookMultiplier = .5f;
         [SerializeField, Min(1)] float aimZoom = 1.3f;
-        [Header("Archer Q / Shortbow E (CONTENT_CATALOG)")]
+        [Header("Archer Q")]
         [SerializeField, Min(.1f)] float hasteSeconds = 10, hasteSlowSeconds = 5, hasteCooldown = 15, hasteDashRecharge = 2;
-        [SerializeField, Min(.1f)] float quickShotSeconds = 4, quickShotCooldown = 4;
-        [SerializeField, Min(1)] float quickShotSpeedMultiplier = 5;
-        [Tooltip("Open design decision (GAME_DESIGN): off = cooldown starts on use, like the other prototype abilities.")]
-        [SerializeField] bool quickShotCooldownAfterEffect;
-
-        readonly NetworkVariable<double> quickShotEnd = new();
-        struct Arrow { public WeaponKind Spell; public int Id, Pierce, Bounces; public Vector3 Origin, Position, Direction; public float Speed, Remaining, Damage, Radius, Curvature, Travel; public HashSet<Component> Struck; }
-        class ArrowView { public WeaponKind Spell; public Vector3 TipOffset; public Transform Body; public Vector3 Position, Direction; public float Speed, Remaining, Curvature, Travel; public double StuckUntil = double.MaxValue; }
+        enum Payload : byte { None, Frost, Ember, Fireball, Void, Vortex, Scythe }
+        struct Arrow { public Payload Effect; public bool Harvest; public float AbilityScale; public WeaponKind Spell; public int Id, Pierce, Bounces; public Vector3 Origin, Position, Direction; public float Speed, Remaining, Damage, Radius, Curvature, Travel; public HashSet<Component> Struck; }
+        class ArrowView { public Payload Effect; public WeaponKind Spell; public Vector3 TipOffset; public Transform Body; public Vector3 Position, Direction; public float Speed, Remaining, Curvature, Travel; public double StuckUntil = double.MaxValue; }
         readonly List<Arrow> flying = new();
         readonly Dictionary<int, ArrowView> arrowViews = new();
         readonly List<int> finishedViews = new();
@@ -111,10 +106,9 @@ namespace SoulForest.Combat
 
         public bool ArcherHasted => IsArcher && IsSpawned && Now < shieldEnd.Value;
         public bool ArcherSlowed => IsArcher && IsSpawned && shieldEnd.Value > 0 && !ArcherHasted && Now < shieldEnd.Value + hasteSlowSeconds;
-        public bool QuickShotActive => IsArcher && IsSpawned && Now < quickShotEnd.Value;
         // Owner only: right mouse held with the bow.
         public bool Aiming { get; private set; }
-        float ArrowInterval => Mathf.Max(.15f, arrowInterval * (Weapon == WeaponKind.Longbow ? 1.2f : Weapon == WeaponKind.Swiftbow ? .65f : 1f) / Rate(AugStat.Tempo));
+        float ArrowInterval => Mathf.Max(.15f, arrowInterval * (Weapon == WeaponKind.InfernalBow ? 1.2f : Weapon == WeaponKind.VoidBow ? .65f : 1f) / Rate(AugStat.Tempo));
 
         void InitializeArcher()
         {
@@ -190,18 +184,23 @@ namespace SoulForest.Combat
         {
             if (health.Value <= 0 || Now < shieldReady.Value || !CanPay(shieldCost)) return;
             Pay(shieldCost);
-            shieldEnd.Value = Now + hasteSeconds * abilityMultiplier;
+            shieldEnd.Value = Now + hasteSeconds * SkillPower;
             shieldReady.Value = shieldEnd.Value + Cooldown(hasteCooldown, AugStat.QHaste);
         }
 
-        // Host: Weapon Ability 5. Much faster arrows, half range, no damage penalty.
-        // Cooldown start is an open decision (Inspector toggle, default on use). Ability power lengthens the effect.
-        void QuickShot()
+        void UseBowPower()
         {
-            if (health.Value <= 0 || QuickShotActive || Now < slamReady.Value || !CanPay(slamCost)) return;
-            Pay(slamCost);
-            quickShotEnd.Value = Now + quickShotSeconds * abilityMultiplier;
-            slamReady.Value = (quickShotCooldownAfterEffect ? quickShotEnd.Value : Now) + Cooldown(quickShotCooldown, AugStat.EHaste);
+            if (!CanDraw || Now < slamReady.Value || VoidReady) return;
+            switch (Weapon)
+            {
+                case WeaponKind.IceBow:
+                    if (BeginPower(0, 10, slamCost)) StartRain();
+                    break;
+                case WeaponKind.InfernalBow: BeginPower(5, 12, slamCost); break;
+                case WeaponKind.VoidBow:
+                    if (BeginPower(0, 12, slamCost)) voidReady.Value = true;
+                    break;
+            }
         }
 
         // The owner reports the charge shown on the HUD. Limit it by server elapsed time,
@@ -219,13 +218,14 @@ namespace SoulForest.Combat
             if (!(Vector3.Dot(direction, reference) >= .8f)) direction = reference;
             swingReady = Now + Mathf.Max(.13f, ArrowInterval * .4f);
 
-            bool quick = QuickShotActive;
             bool full = pull >= 1f, medium = pull >= .5f;
-            float speed = arrowSpeed * (full ? 1.35f : medium ? .8f : .36f) * (quick ? quickShotSpeedMultiplier : 1f);
-            float range = arrowRange * (full ? 1f : medium ? .5f : 1f / 6f) * (quick ? .5f : 1f);
-            float damage = arrowDamage * (full ? 2f : medium ? 1f : .45f) * strengthMultiplier * WeaponAttackFactor;
+            float speed = arrowSpeed * (full ? 1.35f : medium ? .8f : .36f);
+            float range = arrowRange * (full ? 1f : medium ? .5f : 1f / 6f);
+            float damage = arrowDamage * (full ? 2f : medium ? 1f : .45f);
             var origin = aimCamera.transform.position;
             SpawnArrow(origin, direction, speed, range, damage, false, pull);
+            // Only the primary arrow consumes the charge, never a multishot copy or an augment.
+            if (VoidReady) voidReady.Value = false;
             // İkiz Tüy: extra arrows fanned left/right around the aim.
             int extra = Mathf.Max(0, wallet.Bonus(AugStat.Multishot));
             float spread = AugmentFx.Get != null ? AugmentFx.Get.multishotSpread : 5f;
@@ -243,10 +243,23 @@ namespace SoulForest.Combat
         // A negative pull denotes automatic volleys.
         void SpawnArrow(Vector3 origin, Vector3 direction, float speed, float range, float damage, bool quiet, float pull)
         {
+            var effect = pull < 0f ? Payload.None : Weapon switch
+            {
+                WeaponKind.IceBow => Payload.Frost,
+                WeaponKind.InfernalBow => InfernalActive ? Payload.Fireball : Payload.Ember,
+                WeaponKind.VoidBow => VoidReady ? Payload.Vortex : Payload.Void,
+                _ => Payload.None,
+            };
+            // A transformed shot uses skill power instead of attack power. Nova already supplies scaled damage.
+            if (pull >= 0)
+                damage *= effect is Payload.Fireball or Payload.Vortex
+                    ? SkillPower * WeaponAbilityFactor * WeaponBaseFactor
+                    : NormalPower * WeaponAttackFactor;
             var arrow = new Arrow
             {
                 Id = nextArrowId++,
-                Radius = .05f * MeleeScale,
+                Effect = effect, AbilityScale = SkillPower,
+                Radius = (effect == Payload.Fireball ? .18f : .05f) * MeleeScale,
                 Curvature = ArrowCurvature(range, pull),
                 Origin = origin,
                 Position = origin,
@@ -258,7 +271,7 @@ namespace SoulForest.Combat
                 Damage = damage * wallet.Factor(AugStat.ArrowDamage),
             };
             flying.Add(arrow);
-            LaunchArrowRpc(arrow.Id, arrow.Origin, arrow.Direction, arrow.Speed, arrow.Remaining, Now, quiet, pull);
+            LaunchArrowRpc(arrow.Id, arrow.Origin, arrow.Direction, arrow.Speed, arrow.Remaining, Now, quiet, pull, effect);
         }
 
         // Drop about one camera height by 75% of maximum travel. Use distance rather
@@ -299,6 +312,12 @@ namespace SoulForest.Combat
                     arrow.Travel += step;
                     arrow.Remaining -= step;
                 }
+                if (!stopped && arrow.Remaining <= .0001f && !IsDown &&
+                    arrow.Effect is Payload.Void or Payload.Vortex or Payload.Fireball)
+                {
+                    ApplyPayload(ref arrow, arrow.Position, null);
+                    StopArrowRpc(arrow.Id, arrow.Position, false);
+                }
                 if (stopped || arrow.Remaining <= .0001f) flying.RemoveAt(i);
                 else flying[i] = arrow;
             }
@@ -319,13 +338,12 @@ namespace SoulForest.Combat
                 if (target != null && arrow.Struck != null && arrow.Struck.Contains((Component)target)) continue;
                 // Initial overlaps report a zero contact point, including on a ricochet.
                 var contact = hit.distance > 0f ? hit.point : arrow.Position;
-                if (target != null && health.Value > 0)
-                {
-                    DealHit(target, arrow.Damage, Vector3.Distance(arrow.Origin, contact));
-                    ConfirmHitRpc();
-                }
+                bool landed = target != null && !IsDown && DealHit(target, arrow.Damage, Vector3.Distance(arrow.Origin, contact));
+                if (landed) ConfirmHitRpc();
+                if (!IsDown && (target == null || landed))
+                    ApplyPayload(ref arrow, contact, target as SoulForest.Enemies.EnemyBase);
                 // Barut Ucu: small explosion where the arrow lands (target or ground).
-                if (arrow.Spell == WeaponKind.None && wallet.Bonus(AugStat.ArrowBlast) > 0 && fx != null) ArrowBlast(contact, arrow.Damage * fx.arrowBlastShare, target as Component, fx);
+                if (arrow.Spell == WeaponKind.None && arrow.Effect != Payload.Scythe && wallet.Bonus(AugStat.ArrowBlast) > 0 && fx != null) ArrowBlast(contact, arrow.Damage * fx.arrowBlastShare, target as Component, fx);
                 if (target != null)
                 {
                     (arrow.Struck ??= new HashSet<Component>()).Add((Component)target);
@@ -336,20 +354,20 @@ namespace SoulForest.Combat
                         continue;
                     }
                     // Sekme Teli: turn toward the nearest other enemy.
-                    float reach = arrow.Spell == WeaponKind.Wand ? 8f : fx != null ? fx.arrowBounceRange : 0;
+                    float reach = arrow.Spell == WeaponKind.Starwand ? 8f : fx != null ? fx.arrowBounceRange : 0;
                     if (arrow.Bounces > 0 && reach > 0 && BounceTarget(contact, arrow.Struck, reach, out var next))
                     {
                         arrow.Bounces--;
                         arrow.Direction = (next - contact).normalized;
                         arrow.Position = contact;
                         arrow.Remaining = Mathf.Max(arrow.Remaining, reach + 2);
-                        if (arrow.Spell == WeaponKind.Wand) arrow.Damage *= .6f;
+                        if (arrow.Spell == WeaponKind.Starwand) arrow.Damage *= .6f;
                         RedirectArrowRpc(arrow.Id, contact, arrow.Direction);
                         arrow.Curvature = 0f; // homing bounce travels directly to the next target
                         return true;
                     }
                 }
-                if (arrow.Spell == WeaponKind.Staff && health.Value > 0)
+                if (arrow.Spell == WeaponKind.BlazingWand && health.Value > 0)
                 {
                     LiveEnemiesNear(contact, 2.4f);
                     foreach (var enemy in scratchEnemies)
@@ -407,18 +425,18 @@ namespace SoulForest.Combat
         void RedirectArrowRpc(int id, Vector3 from, Vector3 direction)
         {
             if (!arrowViews.TryGetValue(id, out var view) || view.Body == null) return;
-            if (view.Spell == WeaponKind.Wand) MageVfx.Burst(from, false);
+            if (view.Spell == WeaponKind.Starwand) MageVfx.Burst(from, false);
             else SoulForest.Audio.AudioManager.Play(SoulForest.Audio.SoundId.ArrowBounce, from);
             view.TipOffset = Vector3.zero;
             view.Position = from;
             view.Direction = direction;
             view.Curvature = 0f;
-            view.Remaining = Mathf.Max(view.Remaining, (view.Spell == WeaponKind.Wand || AugmentFx.Get == null ? 8f : AugmentFx.Get.arrowBounceRange) + 2);
+            view.Remaining = Mathf.Max(view.Remaining, (view.Spell == WeaponKind.Starwand || AugmentFx.Get == null ? 8f : AugmentFx.Get.arrowBounceRange) + 2);
             view.Body.SetPositionAndRotation(from, Quaternion.LookRotation(direction));
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        void LaunchArrowRpc(int id, Vector3 origin, Vector3 direction, float speed, float range, double started, bool quiet, float pull)
+        void LaunchArrowRpc(int id, Vector3 origin, Vector3 direction, float speed, float range, double started, bool quiet, float pull, Payload effect)
         {
             // quiet: extra arrows of one shot / Ok Fırtınası (one sound, no bow recoil, no camera origin snap).
             if (!quiet)
@@ -433,7 +451,9 @@ namespace SoulForest.Combat
             float curve = ArrowCurvature(range, pull);
             var view = new ArrowView
             {
-                Body = Instantiate(arrowPrefab, origin, Quaternion.LookRotation(direction)).transform,
+                Effect = effect,
+                Body = effect == Payload.Fireball ? MageVfx.Projectile(origin, direction, true, 1)
+                    : Instantiate(arrowPrefab, origin, Quaternion.LookRotation(direction)).transform,
                 Position = origin + FlightDelta(direction, curve, 0f, travelled),
                 Curvature = curve,
                 Travel = travelled,
@@ -442,6 +462,8 @@ namespace SoulForest.Combat
                 Remaining = range - travelled,
             };
             view.Body.localScale *= MeleeScale;
+            if (effect is Payload.Vortex or Payload.Void)
+                WeaponVfx.VoidTrail(view.Body, effect == Payload.Vortex);
             OrientArrow(view);
             view.Body.position = view.Position;
             view.Body.name = "Arrow (" + OwnerClientId + ")";
@@ -452,8 +474,8 @@ namespace SoulForest.Combat
         void StopArrowRpc(int id, Vector3 point, bool hitTarget)
         {
             if (!arrowViews.TryGetValue(id, out var view)) return;
-            if (view.Spell != WeaponKind.None) MageVfx.Burst(point, view.Spell == WeaponKind.Staff);
-            if (view.Spell != WeaponKind.None || hitTarget || view.Body == null)
+            if (view.Spell != WeaponKind.None) MageVfx.Burst(point, view.Spell == WeaponKind.BlazingWand);
+            if (view.Spell != WeaponKind.None || view.Effect is Payload.Fireball or Payload.Scythe || hitTarget || view.Body == null)
             {
                 if (view.Body != null) Destroy(view.Body.gameObject);
                 arrowViews.Remove(id);

@@ -159,10 +159,55 @@ namespace SoulForest.Enemies
         /// <summary>Flies (Uçan Göz): its height is its own, ground and obstacle placement do not apply.</summary>
         protected virtual bool Flying => false;
 
+        double rootedUntil, chilledUntil;
+        internal void RootForStrike() { if (IsSpawned && IsServer) rootedUntil = Now + .2; }
+
+        internal void Chill()
+        {
+            if (!IsSpawned || !IsServer) return;
+            chilledUntil = Now + 2;
+            ElementRpc(true);
+        }
+
+        internal void Ignite()
+        {
+            if (IsSpawned && IsServer) ElementRpc(false);
+        }
+
+        ParticleSystem ice, embers;
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        void ElementRpc(bool frost)
+        {
+            var fx = frost ? ice : embers;
+            if (!fx)
+            {
+                var color = frost ? new Color(.12f,.58f,1) : new Color(1,.05f,.01f);
+                fx = WitchMagic.Motes(transform,.115f,.45f,18,Mathf.Max(.2f,Radius),.38f,
+                    color, frost ? Color.cyan : new Color(1,.25f,.05f));
+                fx.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = fx.main;
+                main.loop = false;
+                main.duration = 1.65f;
+                main.gravityModifier = frost ? .12f : -.16f;
+                var burst = fx.emission;
+                burst.SetBursts(new[] { new ParticleSystem.Burst(0, (short)8) });
+                if (frost) ice = fx; else embers = fx;
+            }
+            fx.Stop(false,ParticleSystemStopBehavior.StopEmitting);
+            fx.Play();
+        }
+
         void FixedUpdate()
         {
             if (!IsSpawned || !IsServer || Arena == null || dead) return;
-            Think(transform.position, Separation(transform.position));
+            var start = transform.position;
+            Think(start, Separation(start));
+            if (this && !dead && IsSpawned && (transform.position-start).sqrMagnitude < 4f)
+            {
+                // Includes flying and charging movement. Leave boss teleports and attack timers alone.
+                if (Now < rootedUntil) transform.position = start;
+                else if (Now < chilledUntil) transform.position = Vector3.Lerp(start, transform.position, .7f);
+            }
         }
 
         // Host, every physics tick while alive: move and attack. push = separation to add to the move.
@@ -171,7 +216,7 @@ namespace SoulForest.Enemies
         // Host: knock the body by `offset` (e.g. Rüzgâr Çemberi tornado) when the new spot is free ground.
         public void ServerShove(Vector3 offset)
         {
-            if (!IsServer || !IsSpawned || dead || Arena == null) return;
+            if (!IsServer || !IsSpawned || dead || Arena == null || Now < rootedUntil) return;
             if (Flying) { offset.y = 0; transform.position = Arena.ClampToArena(transform.position + offset, Radius); return; }
             if (Arena.TryEnemyPosition(transform.position + offset, this, out var grounded)) transform.position = grounded;
         }

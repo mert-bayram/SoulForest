@@ -36,7 +36,7 @@ namespace SoulForest.Combat
             float scale = MeleeScale;
             if (Mathf.Approximately(scale, shownMeleeScale)) return;
             shownMeleeScale = scale;
-            if (doubleswordVisual != null) doubleswordVisual.transform.localScale = bladeScale * scale * (Weapon == WeaponKind.HeavyBlade ? 1.15f : 1f);
+            if (greatswordVisual != null) greatswordVisual.transform.localScale = bladeScale * scale;
             if (katanaVisual != null) katanaVisual.transform.localScale = katanaBaseScale * scale;
         }
 
@@ -79,9 +79,9 @@ namespace SoulForest.Combat
             if (bonus <= 0 || Random.value >= rareDropBaseChance * bonus * .01f) return;
             var kinds = Character switch
             {
-                CharacterClass.Archer => new[] { WeaponKind.Shortbow },
-                CharacterClass.Mage => new[] { WeaponKind.Wand, WeaponKind.Grimoire, WeaponKind.Staff },
-                _ => new[] { WeaponKind.Broadsword, WeaponKind.Katana },
+                CharacterClass.Archer => new[] { WeaponKind.IceBow },
+                CharacterClass.Mage => new[] { WeaponKind.Starwand, WeaponKind.MagicBook, WeaponKind.BlazingWand },
+                _ => new[] { WeaponKind.Greatsword, WeaponKind.Katana },
             };
             var toss = Quaternion.Euler(0, Random.Range(0f, 360f), 0) * Vector3.forward;
             WeaponPickup.ServerSpawn(weaponPickupPrefab, kinds[Random.Range(0, kinds.Length)], 0, at + Vector3.up * .5f,

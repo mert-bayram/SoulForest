@@ -58,6 +58,7 @@ namespace SoulForest.Combat
         {
             if (!IsServer) return;
             ServerResetWeapons();
+            ClearPowers();
             chargeStarted.Value = -1;
         }
 
@@ -121,7 +122,7 @@ namespace SoulForest.Combat
             pendingSlam = true;
             pendingImpact = true;
             impactAt = Now + downswing;
-            PlayAttackRpc(SwordStrike.KatanaSlash, Now - raisedAlready);
+            PlayAttackRpc(SwordStrike.KatanaSlash, Now - raisedAlready, 1f);
         }
 
         // Host, every frame: cancel or auto-release the charge and move the waves.
@@ -153,7 +154,7 @@ namespace SoulForest.Combat
             float maxRange = KatanaWaveRange;
             float range = MeasureWaveRange(origin, forward, maxRange);
             float halfWidth = KatanaWaveHalfWidth;
-            float damage = waveDamage * abilityMultiplier * WeaponAbilityFactor *
+            float damage = waveDamage * SkillPower * WeaponAbilityFactor *
                            Mathf.Lerp(waveChargeScale.x, waveChargeScale.y, strikeCharge) * (ShieldActive ? .8f : 1f);
             slashWaves.Add(new SlashWave
             {

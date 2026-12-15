@@ -48,6 +48,7 @@ namespace SoulForest.UI
             if (!wallet) return;
             Styles();
             var saved = GUI.matrix;
+            var screenPointer = Event.current.mousePosition;
             float scale = Mathf.Min(Screen.width / 1440f, Screen.height / 810f);
             float width = Screen.width / scale;
             GUI.matrix = Matrix4x4.TRS(new Vector3(0, (Screen.height - 810 * scale) / 2, 0), Quaternion.identity, Vector3.one * scale);
@@ -55,6 +56,7 @@ namespace SoulForest.UI
             var board = new Rect((inventory.x - 788 + 268) / 2, 151, 788, 505);
             var evt = Event.current;
             if (shopOpen && evt.type == EventType.MouseDown && evt.button == 0 &&
+                SessionOverlayUI.Instance?.GearContains(screenPointer) != true &&
                 !StatPanel.Bounds.Contains(evt.mousePosition) && !inventory.Contains(evt.mousePosition) &&
                 !(wallet.GambleRolled && board.Contains(evt.mousePosition)))
             {
@@ -145,7 +147,8 @@ namespace SoulForest.UI
                 if (kind == WeaponKind.None) continue;
                 float y = 175 + i * 108;
                 var portrait = new Rect(x, y, 82, 82);
-                if (!icons[(int)kind]) icons[(int)kind] = Resources.Load<Texture2D>("WeaponIcons/" + kind);
+                if (!icons[(int)kind]) icons[(int)kind] = Resources.Load<Texture2D>("WeaponIcons/" + Weapons.Name(kind));
+                ShopSkin.Fill(portrait, new Color32(23, 17, 13, 255));
                 if (icons[(int)kind]) GUI.DrawTexture(portrait, icons[(int)kind]);
                 bool owned = combat.Owns(kind);
                 bool equipped = combat.Weapon == kind;

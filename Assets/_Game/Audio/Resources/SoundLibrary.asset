@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoulForest.Audio.SoundLibrary
   musicFadeSeconds: 1.5
   sounds:
-  - name: DoubleswordAttack
+  - name: GreatswordAttack
     id: 0
     clips:
     - {fileID: 8300000, guid: 40e980382ddd04447a639b363cadb8c2, type: 3}

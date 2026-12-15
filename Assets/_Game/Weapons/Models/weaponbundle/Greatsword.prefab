@@ -58,7 +58,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 5aa11ce9ea8d3324dac29e313155e665, type: 3}
       propertyPath: m_Name
-      value: Doublesword
+      value: Greatsword
       objectReference: {fileID: 0}
     - target: {fileID: 7036213049465896255, guid: 5aa11ce9ea8d3324dac29e313155e665, type: 3}
       propertyPath: m_IsActive

@@ -5,13 +5,13 @@ using SoulForest.Economy;
 
 namespace SoulForest.Combat
 {
-    // Stargrimoire normal attack (Mage): a star falls from the sky onto the aimed point and deals area damage.
+    // Magic Book normal attack (Mage): a star falls from the sky onto the aimed point and deals area damage.
     // Host authoritative: the host picks the point, waits for the fall and applies the hit; every peer plays the
     // fall and the impact locally (FallingStar prefab, no NetworkObject). Damage uses strength, augments,
     // MatchResults (EnemyBase.ReceiveKnightHit) and the friendly fire rule (CanHitAlly).
     public partial class KnightCombat
     {
-        [Header("Stargrimoire (star fall)")]
+        [Header("Magic Book (star fall)")]
         [Tooltip("Assets/_Game/Weapons/Effects/FallingStar.prefab (local visual: starefect model, trail and impact particles).")]
         [SerializeField] FallingStar starPrefab;
         [SerializeField, Min(1)] float starRange = 30;
@@ -30,7 +30,7 @@ namespace SoulForest.Combat
         [SerializeField, Min(.1f)] float bookTurnSpeed = 2.5f;
 
         static readonly int OpenState = Animator.StringToHash("Open");
-        // Stargrimoire model animator (team clip: closed at 0, open at 1); found under grimoireGrip.
+        // Magic Book model animator (team clip: closed at 0, open at 1); found under grimoireGrip.
         // Driven by code: the clip's normalized time follows bookOpen, so the book opens once and stays open.
         Animator grimoireAnimator;
         double bookOpenUntil;
@@ -64,6 +64,7 @@ namespace SoulForest.Combat
         struct PendingStar { public double At; public Vector3 Point; public float Damage, Radius; }
         readonly List<PendingStar> stars = new();
 
+        int starStep;
         void CastStar()
         {
             var origin = aimCamera.transform.position;
@@ -71,14 +72,24 @@ namespace SoulForest.Combat
             float range = starRange;
             if (!AimPoint(origin, direction, range, out var point) || !TryPayMageAttack()) return;
             swingReady = Now + starInterval * (AttackInterval / .45f);
-            float damage = starDamage * strengthMultiplier * WeaponAttackFactor * (Empowered ? 1.5f : 1f);
-            stars.Add(new PendingStar { At = Now + starFallSeconds, Point = point, Damage = damage, Radius = starRadius * MeleeScale });
+            float damage = starDamage * NormalPower * WeaponAttackFactor * (Empowered ? 1.5f : 1f);
+
             // Comes in over the target, away from the caster, so the fall is in view.
             var away = point - transform.position;
             away.y = 0;
             away = away.sqrMagnitude > .01f ? away.normalized : transform.forward;
-            var from = point + Vector3.up * starDropHeight + away * (starSlant * starDropHeight);
-            StarFallRpc(from, point, Now, starFallSeconds);
+            int count = 1 + starStep;
+            starStep = count % 3;
+            var side = Vector3.Cross(Vector3.up, away);
+            for (int i = 0; i < count; i++)
+            {
+                float offset = (i - (count - 1) * .5f);
+                var landing = point + side * (offset * .85f);
+                float duration = starFallSeconds + i * .12f;
+                stars.Add(new PendingStar { At = Now + duration, Point = landing, Damage = damage, Radius = starRadius * MeleeScale });
+                var from = landing + Vector3.up * starDropHeight + away * (starSlant * starDropHeight) + side * (offset * 4);
+                StarFallRpc(from, landing, Now, duration, i == 0);
+            }
         }
 
         // Crosshair hit within range; otherwise the ground under the end of the range.
@@ -139,8 +150,9 @@ namespace SoulForest.Combat
         // Host sends start, target, server start time and fall duration; every peer moves the star with the same formula.
         // Damage is applied on the host at the same moment (TickStars).
         [Rpc(SendTo.ClientsAndHost)]
-        void StarFallRpc(Vector3 from, Vector3 point, double started, float fallSeconds)
+        void StarFallRpc(Vector3 from, Vector3 point, double started, float fallSeconds, bool first)
         {
+            if (!first) { ShowFallingStar(from, point, started, fallSeconds); return; }
             SoulForest.Audio.AudioManager.Play(SoulForest.Audio.SoundId.GrimoireStarFall, point);
             castStarted = started;
             refilling = false;

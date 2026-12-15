@@ -8,7 +8,7 @@ using SoulForest.Network;
 
 namespace SoulForest.UI
 {
-    [RequireComponent(typeof(PanelRenderer))]
+    [ExecuteAlways, RequireComponent(typeof(PanelRenderer))]
     public class MainMenuUI : MonoBehaviour
     {
         PanelRenderer panel;
@@ -27,21 +27,31 @@ namespace SoulForest.UI
         GameSession Session => GameSession.Instance;
         T Get<T>(string name) where T : VisualElement => Root.Q<T>(name);
         Button Btn(string name) => Get<Button>(name);
-        void Awake() => panel = GetComponent<PanelRenderer>();
         void OnEnable()
         {
-            UnityEngine.Cursor.lockState = CursorLockMode.None;
-            UnityEngine.Cursor.visible = true;
+            panel = GetComponent<PanelRenderer>();
+            if (Application.IsPlaying(gameObject))
+            {
+                UnityEngine.Cursor.lockState = CursorLockMode.None;
+                UnityEngine.Cursor.visible = true;
+            }
             panel.RegisterUIReloadCallback(Build);
         }
         void OnDisable()
         {
-            panel.UnregisterUIReloadCallback(Build);
+            if (panel) panel.UnregisterUIReloadCallback(Build);
             keys?.Cancel();
         }
 
         void Build(PanelRenderer renderer, VisualElement root, int version)
         {
+            // In Edit Mode only draw the landing page. No session, input or profile callbacks.
+            if (!Application.IsPlaying(gameObject))
+            {
+                MenuSkin.Init(root, watchForChanges: false);
+                LayoutPage(root, "home", false);
+                return;
+            }
             if (Root == root) return;
             Root = root;
             var nick = Get<TextField>("nickname");
@@ -101,28 +111,33 @@ namespace SoulForest.UI
                 GameSettings.Flush();
             }
             page = next;
+            LayoutPage(Root, page, Parent(page) != null);
+            if (page == "play") ShowSoloPick();
+            rosterKey = null;
+            Status(null);
+            MenuSkin.Apply(Root);
+        }
+
+        static void LayoutPage(VisualElement root, string page, bool canGoBack)
+        {
             foreach (var name in Pages)
-                Get<VisualElement>(name).style.display = name == page ? DisplayStyle.Flex : DisplayStyle.None;
+                root.Q(name).style.display = name == page ? DisplayStyle.Flex : DisplayStyle.None;
             bool landing = page == "home" || page == "menu";
-            Btn("back").style.display = !landing && Parent(page) != null ? DisplayStyle.Flex : DisplayStyle.None;
-            Btn("keys-page").style.display = landing ? DisplayStyle.Flex : DisplayStyle.None;
-            Get<VisualElement>("menu-column").EnableInClassList("main-menu__column--landing", landing);
-            Get<Label>("wordmark").style.display = landing ? DisplayStyle.Flex : DisplayStyle.None;
-            var scroll = Get<ScrollView>("menu-panel");
+            root.Q("back").style.display = !landing && canGoBack ? DisplayStyle.Flex : DisplayStyle.None;
+            root.Q("keys-page").style.display = landing ? DisplayStyle.Flex : DisplayStyle.None;
+            root.Q("menu-column").EnableInClassList("main-menu__column--landing", landing);
+            root.Q("wordmark").style.display = landing ? DisplayStyle.Flex : DisplayStyle.None;
+            var scroll = root.Q<ScrollView>("menu-panel");
             scroll.EnableInClassList("main-menu__panel--landing", landing);
             scroll.EnableInClassList("main-menu__panel--wide", page == "codex");
             scroll.scrollOffset = Vector2.zero;
-            var title = Get<Label>("title");
+            var title = root.Q<Label>("title");
             title.style.display = landing ? DisplayStyle.None : DisplayStyle.Flex;
             title.text = page switch
             {
                 "play" => "Oyna", "multi" => "Çok oyunculu", "create" => "Maç oluştur", "find" => "Maça gir", "keys" => "Ayarlar",
                 "codex" => "Kodeks", "progress" => "Kalıcı gelişim", "lobby" => "Lobi", _ => "",
             };
-            if (page == "play") ShowSoloPick();
-            rosterKey = null;
-            Status(null);
-            MenuSkin.Apply(Root);
         }
 
         // The back buttons and Escape share the same return path.
@@ -296,7 +311,7 @@ namespace SoulForest.UI
 
         void Update()
         {
-            if (Root == null) return;
+            if (!Application.IsPlaying(gameObject) || Root == null) return;
             // ESC goes back on every sub page (not while a key rebind is waiting: there ESC cancels the rebind).
             bool rebinding = keys != null && keys.Listening;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !rebinding && !rebindLastFrame) GoBack();

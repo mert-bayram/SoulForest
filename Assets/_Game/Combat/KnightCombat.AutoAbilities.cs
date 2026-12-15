@@ -113,7 +113,7 @@ namespace SoulForest.Combat
                 bool connected = false;
                 foreach (var enemy in scratchEnemies)
                 {
-                    DealHit(enemy, fx.lightningDamage * abilityMultiplier, Vector3.Distance(transform.position, strike.Point));
+                    DealHit(enemy, fx.lightningDamage * SkillPower, Vector3.Distance(transform.position, strike.Point));
                     connected = true;
                 }
                 if (connected) ConfirmHitRpc();
@@ -157,7 +157,7 @@ namespace SoulForest.Combat
                     var flat = ball - body;
                     float reach = fx.fireballHitRadius + enemy.Radius;
                     if (new Vector2(flat.x, flat.z).sqrMagnitude > reach * reach || Mathf.Abs(flat.y) > enemy.HalfHeight + 1f) continue;
-                    DealHit(enemy, fx.fireballDamage * abilityMultiplier, fx.fireballOrbitRadius);
+                    DealHit(enemy, fx.fireballDamage * SkillPower, fx.fireballOrbitRadius);
                     fireballHitReady[enemy] = Now + fx.fireballHitInterval;
                     FireballHitRpc(ball);
                     connected = true;
@@ -200,7 +200,7 @@ namespace SoulForest.Combat
             count = Mathf.Min(72, count * (1 + Stacks(AugStat.Multishot))); // İkiz Tüy: one more ring per copy
             var origin = transform.position + Vector3.up * 1.2f;
             var forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
-            float damage = arrowDamage * fx.novaDamageScale * strengthMultiplier;
+            float damage = arrowDamage * fx.novaDamageScale * SkillPower;
             for (int i = 0; i < count; i++)
                 ServerSpawnArrow(origin, Quaternion.AngleAxis(360f * i / count, Vector3.up) * forward, arrowSpeed, arrowRange * .5f, damage, true);
             NovaSoundRpc(origin);
@@ -219,7 +219,7 @@ namespace SoulForest.Combat
             var point = target.transform.position;
             if (WaveDirector.Instance != null && WaveDirector.Instance.TryGround(point, out var ground, 0)) point = ground;
             // Half ability power, half strength.
-            float damage = starDamage * (.5f * abilityMultiplier + .5f * strengthMultiplier);
+            float damage = starDamage * SkillPower;
             stars.Add(new PendingStar { At = Now + starFallSeconds, Point = point, Damage = damage, Radius = starRadius * MeleeScale });
             var away = point - transform.position;
             away.y = 0;
@@ -259,7 +259,7 @@ namespace SoulForest.Combat
                 outward.y = 0;
                 float distance = outward.magnitude;
                 outward = distance > .1f ? outward / distance : Quaternion.Euler(0, Random.Range(0f, 360f), 0) * Vector3.forward;
-                DealHit(enemy, fx.tornadoDamage * abilityMultiplier, distance);
+                DealHit(enemy, fx.tornadoDamage * SkillPower, distance);
                 if (enemy != null && enemy.IsSpawned) enemy.ServerShove(outward.normalized * fx.tornadoPush);
                 connected = true;
             }

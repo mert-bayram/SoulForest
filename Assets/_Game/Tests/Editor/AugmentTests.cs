@@ -93,7 +93,15 @@ namespace SoulForest.Tests
             yield return null;
             Assert.AreEqual(3, W.Copies(id), card.Name);
             foreach (var stat in card.Effects.Where(e => !e.Instant).Select(e => e.Stat).Distinct())
-                Assert.AreEqual(3 * card.Effects.Where(e => e.Stat == stat).Sum(e => e.Value), W.Bonus(stat), $"{card.Name}: {stat} 3 kopya toplamı");
+            {
+                int total = 3 * card.Effects.Where(e => e.Stat == stat).Sum(e => e.Value);
+                if (stat == AugStat.Armor)
+                {
+                    int rate = 3 * card.Effects.Where(e => e.Stat == stat).Sum(e => e.ArmorRate);
+                    total = Mathf.RoundToInt(AugmentCatalog.ArmorBonus(rate));
+                }
+                Assert.AreEqual(total, W.Bonus(stat), $"{card.Name}: {stat} 3 kopya toplamı");
+            }
             yield return SimulateWave(2f);
         }
 
@@ -172,6 +180,28 @@ namespace SoulForest.Tests
         }
 
         [Test]
+        public void ArmorCardsShowRoundedPointsAndPreserveDamage()
+        {
+            foreach (var (name, points, rate) in new[]
+            {
+                ("Gök Mührü", 9, 8), ("Kabuk Zırh", 25, 20), ("Ruh Emici", -9, -10),
+                ("Vampir Sarmaşığı", -9, -10), ("Camdan Top", -22, -28), ("Altın Yarığı", -15, -18)
+            })
+            {
+                var armor = AugmentCatalog.Cards.Single(c => c.Name == name).Effects.Single(e => e.Stat == AugStat.Armor);
+                Assert.AreEqual(points, armor.Value, name);
+                Assert.AreEqual(rate, armor.ArmorRate, name);
+                StringAssert.DoesNotContain("%", armor.Text);
+                foreach (int trained in new[] { 0, 5, 100, 900 })
+                {
+                    float total = trained + AugmentCatalog.ArmorBonus(rate, trained);
+                    Assert.AreEqual((100f - rate) / (100f + trained), 100f / (100f + total), .00001f, name);
+                }
+            }
+            Assert.AreEqual(900, AugmentCatalog.ArmorBonus(120));
+        }
+
+        [Test]
         public void NamesAreUnique()
         {
             var dupes = AugmentCatalog.ActiveIds.Select(i => AugmentCatalog.Cards[i]).GroupBy(c => c.Name.Trim().ToLowerInvariant()).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
@@ -187,7 +217,7 @@ namespace SoulForest.Tests
                 (string)rich.Invoke(null, new object[] { new AugEffect(stat, value, negative) });
 
             var armor = Format(AugStat.Armor, 18, false);
-            StringAssert.Contains("<color=#7CFF7C>%18</color>", armor);
+            StringAssert.Contains("<color=#7CFF7C>18</color>", armor);
             StringAssert.Contains("<color=#FFD24A>zırh</color> artışı", armor);
             var health = Format(AugStat.HealthPct, -18, true);
             StringAssert.Contains("<color=#FF7C7C>−%18</color>", health);

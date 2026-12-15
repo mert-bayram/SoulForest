@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace SoulForest.Combat
 {
-    // Local visual of one Stargrimoire star (no NetworkObject; each peer spawns it from KnightCombat.StarFallRpc).
+    // Local visual of one Magic Book star (no NetworkObject; each peer spawns it from KnightCombat.StarFallRpc).
     // Falls on a slant from the sky, leaves a particle trail, then plays the impact burst sized to the damage radius.
     public sealed class FallingStar : MonoBehaviour
     {

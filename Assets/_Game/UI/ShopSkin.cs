@@ -75,7 +75,7 @@ namespace SoulForest.UI
             AugStat.Health or AugStat.HealthPct or AugStat.Regen or AugStat.Siphon or AugStat.Lifesteal
                 or AugStat.EnemyHealth => HealthHex,
             AugStat.Mana or AugStat.ManaPct or AugStat.ManaRegen => ManaHex,
-            AugStat.Armor or AugStat.Ward or AugStat.Gold or AugStat.TurretPrice or AugStat.ItemPrice
+            AugStat.Armor or AugStat.Gold or AugStat.TurretPrice or AugStat.ItemPrice
                 or AugStat.RareDrop => KeyHex,
             AugStat.Tempo or AugStat.ProjectileSpeed or AugStat.MoveSpeed or AugStat.DashDistance
                 or AugStat.Evasion or AugStat.TurretRate => SpeedHex,
@@ -101,7 +101,7 @@ namespace SoulForest.UI
 
             // Standard stat lines start with a signed percentage or a flat bonus.
             if (text.StartsWith("+%") || text.StartsWith("−%") ||
-                effect.Stat is AugStat.Health or AugStat.Mana or AugStat.Regen or AugStat.Siphon or AugStat.OnHit)
+                effect.Stat is AugStat.Armor or AugStat.Health or AugStat.Mana or AugStat.Regen or AugStat.Siphon or AugStat.OnHit)
             {
                 int split = text.IndexOf(' ');
                 string name = text.Substring(split + 1);
@@ -256,9 +256,10 @@ namespace SoulForest.UI
         // The catalog is immutable. Format each card once for both the shop and the Kodeks.
         static readonly Dictionary<AugEffect[], List<(EffectKind kind, string text)>> lines = new();
 
-        public static IReadOnlyList<(EffectKind kind, string text)> AugmentEffects(Augment card)
+        public static IReadOnlyList<(EffectKind kind, string text)> AugmentEffects(Augment card, PlayerProgression buyer = null)
         {
-            if (lines.TryGetValue(card.Effects, out var cached)) return cached;
+            bool preview = buyer != null && System.Array.Exists(card.Effects, e => e.Stat == AugStat.Armor);
+            if (!preview && lines.TryGetValue(card.Effects, out var cached)) return cached;
             var result = new List<(EffectKind, string)>();
             void Section(bool negative, string title)
             {
@@ -268,12 +269,14 @@ namespace SoulForest.UI
                     if (e.Negative != negative) continue;
                     if (first) result.Add((EffectKind.None, title));
                     first = false;
-                    result.Add((KindOf(e.Stat), EffectRich(e)));
+                    var shown = preview && e.Stat == AugStat.Armor
+                        ? new AugEffect(e.Stat, buyer.ArmorChange(e.ArmorRate), e.Negative) : e;
+                    result.Add((KindOf(e.Stat), EffectRich(shown)));
                 }
             }
             Section(false, "<b>Etki:</b>");
             Section(true, "<b>Yan etki:</b>");
-            lines.Add(card.Effects, result);
+            if (!preview) lines.Add(card.Effects, result);
             return result;
         }
 
@@ -281,7 +284,7 @@ namespace SoulForest.UI
         {
             if (Event.current.type != EventType.Repaint) return 0;
             effectWrap ??= new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true, padding = new RectOffset() };
-            var parts = AugmentEffects(card);
+            var parts = AugmentEffects(card, PlayerProgression.Local);
             float Layout(bool draw)
             {
                 float y = area.y;
@@ -345,7 +348,7 @@ namespace SoulForest.UI
                 or AugStat.ArrowNova or AugStat.ArrowBlast or AugStat.ArrowBounce or AugStat.Multishot or AugStat.ArrowDamage => EffectKind.Attack,
             AugStat.Health or AugStat.HealthPct or AugStat.Siphon or AugStat.Lifesteal => EffectKind.Health,
             AugStat.Regen => EffectKind.Regen,
-            AugStat.Ward or AugStat.Armor or AugStat.Evasion or AugStat.BloodRisk or AugStat.LightningSelf => EffectKind.Defense,
+            AugStat.Armor or AugStat.Evasion or AugStat.BloodRisk or AugStat.LightningSelf => EffectKind.Defense,
             AugStat.Mana or AugStat.ManaPct or AugStat.ManaRegen or AugStat.ManaBurn or AugStat.BloodMagic => EffectKind.Mana,
             AugStat.TeamGold => EffectKind.Bank,
             AugStat.Gold or AugStat.GoldNow or AugStat.GoldLoseAll or AugStat.TurretPrice

@@ -7,34 +7,26 @@ using SoulForest.Network;
 
 namespace SoulForest.Combat
 {
-    // Doublesword E (Knight starter weapon, WeaponKind.Broadsword): whirlwind spin attack.
-    // - Host authoritative: spins for spinDuration seconds, dealing 360° AoE ticks every spinTickInterval around the
-    //   player (the player can keep moving freely while spinning).
-    // - All peers see the Knight's body and horizontally extended Doublesword spin rapidly inside a glowing slash ring.
-    // - Owner smoothly pulls out into third-person view with their full Knight body visible while spinning, then
-    //   smoothly returns to first-person when the spin ends (or immediately yields to PlayerDownState if downed).
+    // The owner keeps the camera and hand in first person. Other clients see the full spin.
     public partial class KnightCombat
     {
-        [Header("Doublesword spin (E)")]
+        [Header("Greatsword spin (E)")]
         [SerializeField, Min(.2f)] float spinDuration = 1.5f;
         [SerializeField, Min(.05f)] float spinTickInterval = .25f;
         [SerializeField, Min(1)] float spinTickDamage = 28f;
         [SerializeField, Min(.5f)] float spinRadius = 2.5f;
         [SerializeField, Min(90)] float spinDegreesPerSecond = 820f;
-        [SerializeField, Min(1)] float thirdPersonDistance = 4.2f;
-        [SerializeField] float thirdPersonHeight = 1.0f;
 
         readonly NetworkVariable<double> spinEnd = new(-1);
         double nextSpinTick;
         Transform visualBody, spinRing;
         Mesh spinRingMesh;
         bool wasSpinning;
-        float thirdPersonBlend;
 
         public bool Spinning => IsSpawned && Now < spinEnd.Value && !IsDown &&
-            Character == CharacterClass.Knight && weapon.Value is WeaponKind.Broadsword or WeaponKind.HeavyBlade;
+            Character == CharacterClass.Knight && weapon.Value == WeaponKind.Greatsword;
         // True while the owner camera is pulled out in third-person (hides the FPS gauntlet).
-        public bool ThirdPersonActive => Spinning || thirdPersonBlend > 0.05f;
+        public bool ThirdPersonActive => false;
 
         void InitializeSpin() => visualBody = transform.Find("Visual");
 
@@ -68,7 +60,7 @@ namespace SoulForest.Combat
         {
             Vector3 origin = transform.position + Vector3.up * 1.0f;
             float radius = spinRadius * MeleeScale;
-            float damage = spinTickDamage * abilityMultiplier * WeaponAbilityFactor * (ShieldActive ? .8f : 1f);
+            float damage = spinTickDamage * SkillPower * WeaponAbilityFactor * (ShieldActive ? .8f : 1f);
             var struck = new HashSet<Component>();
             bool connected = false;
             foreach (var hit in Physics.OverlapSphere(origin, radius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
@@ -81,13 +73,14 @@ namespace SoulForest.Combat
                 if (Obstructed(origin, point, receiver)) continue;
                 struck.Add(receiver);
                 if (ally != null && !CanHitAlly(ally)) continue;
-                DealHit(enemy, damage, Vector3.Distance(origin, point));
+                if (!DealHit(enemy, damage, Vector3.Distance(origin, point))) continue;
+                if (receiver is SoulForest.Enemies.EnemyBase victim && victim) victim.RootForStrike();
                 connected = true;
             }
             if (connected) ConfirmHitRpc();
         }
 
-        // Runs in LateUpdate after PlayerLook and BroadswordMotion so the third-person camera and spinning blade never fight them.
+        // Rotate the body independently from the local aim.
         void LateUpdateSpin()
         {
             if (!IsSpawned) return;
@@ -99,8 +92,15 @@ namespace SoulForest.Combat
                 float angle = elapsed * spinDegreesPerSecond;
                 if (visualBody != null) visualBody.localRotation = Quaternion.Euler(0f, angle, 0f);
 
-                // Extend the Doublesword horizontally out from the spinning torso so its tip sweeps the spin ring.
-                if (sword != null && sword.gameObject.activeInHierarchy)
+                // Extend the Greatsword horizontally out from the spinning torso so its tip sweeps the spin ring.
+                if (IsOwner && sword != null)
+                {
+                    float phase = angle * Mathf.Deg2Rad;
+                    sword.transform.SetLocalPositionAndRotation(
+                        new Vector3(-.26f + .42f * Mathf.Cos(phase), .055f + .06f * Mathf.Sin(phase), .18f),
+                        Quaternion.Euler(22, 0, 78 * Mathf.Sin(phase)) * Quaternion.Euler(0, 58, 0));
+                }
+                else if (sword != null && sword.gameObject.activeInHierarchy)
                 {
                     var spinRot = transform.rotation * Quaternion.Euler(0f, angle, 0f);
                     var outward = spinRot * Vector3.right;
@@ -121,67 +121,6 @@ namespace SoulForest.Combat
                 if (sword != null) sword.Sample(visualStrike, (float)(Now - attackStarted));
             }
 
-            UpdateThirdPersonCamera(spinning);
-        }
-
-        void UpdateThirdPersonCamera(bool spinning)
-        {
-            if (!IsOwner || look == null || look.PlayerCamera == null || look.CameraRoot == null) return;
-            var cam = look.PlayerCamera;
-
-            // PlayerDownState owns Visual and camera visibility when down; reset cleanly and yield.
-            if (IsDown)
-            {
-                if (thirdPersonBlend > 0f)
-                {
-                    thirdPersonBlend = 0f;
-                    cam.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-                }
-                return;
-            }
-
-            float target = spinning ? 1f : 0f;
-            float rate = spinning ? 8.5f : 7.5f;
-            thirdPersonBlend = Mathf.MoveTowards(thirdPersonBlend, target, rate * Time.deltaTime);
-
-            // PlayerBodyRig shows the owner's body while ThirdPersonActive (blend > 0.05).
-
-            if (thirdPersonBlend <= 0.001f)
-            {
-                cam.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-                return;
-            }
-
-            Vector3 pivot = look.CameraRoot.position + Vector3.up * .25f;
-            // Orbit behind the player's horizontal yaw with a slight downward look angle so the whole spin is framed.
-            Vector3 flatForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
-            if (flatForward.sqrMagnitude < .01f) flatForward = Vector3.forward;
-            Vector3 desiredPos = pivot - flatForward * thirdPersonDistance + Vector3.up * thirdPersonHeight;
-            Vector3 safePos = ResolveThirdPersonCollision(pivot, desiredPos);
-
-            float t = Mathf.SmoothStep(0f, 1f, thirdPersonBlend);
-            Vector3 pos = Vector3.Lerp(look.CameraRoot.position, safePos, t);
-            Quaternion thirdRot = Quaternion.LookRotation((pivot + flatForward * 1.8f) - safePos, Vector3.up);
-            Quaternion rot = Quaternion.Slerp(look.CameraRoot.rotation, thirdRot, t);
-            cam.transform.SetPositionAndRotation(pos, rot);
-        }
-
-        // Pulls the third-person camera closer if a tree trunk or terrain slope lies directly behind the player.
-        Vector3 ResolveThirdPersonCollision(Vector3 pivot, Vector3 desired)
-        {
-            Vector3 delta = desired - pivot;
-            float dist = delta.magnitude;
-            if (dist < .05f) return desired;
-            Vector3 dir = delta / dist;
-            float best = dist;
-            foreach (var hit in Physics.SphereCastAll(pivot, .22f, dir, dist, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            {
-                if (hit.collider.transform.IsChildOf(transform)) continue;
-                if (hit.collider.GetComponentInParent<IKnightDamageTarget>() != null) continue;
-                if (hit.collider.GetComponentInParent<NetworkObject>() != null) continue;
-                if (hit.distance < best) best = hit.distance;
-            }
-            return pivot + dir * Mathf.Max(.45f, best - .1f);
         }
 
         void UpdateSpinRing(bool active, float angle)
@@ -193,7 +132,7 @@ namespace SoulForest.Combat
             }
             if (spinRing == null && slashWaveMaterial != null)
             {
-                var ring = new GameObject("Doublesword spin ring");
+                var ring = new GameObject("Greatsword spin ring");
                 spinRing = ring.transform;
                 spinRing.SetParent(transform, false);
                 spinRing.localPosition = Vector3.up * 1.05f;
@@ -234,7 +173,7 @@ namespace SoulForest.Combat
                 tris[k] = v; tris[k + 1] = v + 2; tris[k + 2] = v + 1;
                 tris[k + 3] = v + 1; tris[k + 4] = v + 2; tris[k + 5] = v + 3;
             }
-            var mesh = new Mesh { name = "Doublesword spin ring", vertices = verts, triangles = tris };
+            var mesh = new Mesh { name = "Greatsword spin ring", vertices = verts, triangles = tris };
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return mesh;

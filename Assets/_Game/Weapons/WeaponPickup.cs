@@ -5,35 +5,35 @@ using SoulForest.Network;
 namespace SoulForest.Combat
 {
     // None = empty hands. Values are synced; append new weapons at the end.
-    public enum WeaponKind : byte { None, Broadsword, Shortbow, Wand, Grimoire, Staff, Katana, HeavyBlade, Longbow, Swiftbow }
+    public enum WeaponKind : byte { None = 0, Greatsword = 1, IceBow = 2, Starwand = 3, MagicBook = 4, BlazingWand = 5, Katana = 6, DeathScythe = 7, InfernalBow = 8, VoidBow = 9 }
 
     public static class Weapons
     {
         public static CharacterClass ClassOf(WeaponKind kind) => kind switch
         {
-            WeaponKind.Shortbow or WeaponKind.Longbow or WeaponKind.Swiftbow => CharacterClass.Archer,
-            WeaponKind.Wand or WeaponKind.Grimoire or WeaponKind.Staff => CharacterClass.Mage,
+            WeaponKind.IceBow or WeaponKind.InfernalBow or WeaponKind.VoidBow => CharacterClass.Archer,
+            WeaponKind.Starwand or WeaponKind.MagicBook or WeaponKind.BlazingWand => CharacterClass.Mage,
             _ => CharacterClass.Knight,
         };
 
         public static WeaponKind StarterOf(CharacterClass character) => character switch
         {
-            CharacterClass.Archer => WeaponKind.Shortbow,
-            CharacterClass.Mage => WeaponKind.Staff,
-            _ => WeaponKind.Broadsword,
+            CharacterClass.Archer => WeaponKind.IceBow,
+            CharacterClass.Mage => WeaponKind.BlazingWand,
+            _ => WeaponKind.Greatsword,
         };
 
         public static string Name(WeaponKind kind) => kind switch
         {
-            WeaponKind.Broadsword => "Doublesword", // Knight starter weapon
+            WeaponKind.Greatsword => "Greatsword", // Knight starter weapon
             WeaponKind.Katana => "Katana",
-            WeaponKind.Shortbow => "Icebow",
-            WeaponKind.HeavyBlade => "Ağır Kılıç",
-            WeaponKind.Longbow => "Uzun Yay",
-            WeaponKind.Swiftbow => "Seri Yay",
-            WeaponKind.Wand => "Starwand",
-            WeaponKind.Grimoire => "Stargrimoire",
-            WeaponKind.Staff => "Frieren Asası",
+            WeaponKind.IceBow => "Ice Bow",
+            WeaponKind.DeathScythe => "Death Scythe",
+            WeaponKind.InfernalBow => "Infernal Bow",
+            WeaponKind.VoidBow => "Void Bow",
+            WeaponKind.Starwand => "Starwand",
+            WeaponKind.MagicBook => "Magic Book",
+            WeaponKind.BlazingWand => "Blazing Wand",
             _ => "Silah yok",
         };
 
@@ -46,9 +46,9 @@ namespace SoulForest.Combat
 
         internal static int NormalManaCost(WeaponKind kind) => kind switch
         {
-            WeaponKind.Wand => 4,
-            WeaponKind.Staff => 5,
-            WeaponKind.Grimoire => 12,
+            WeaponKind.Starwand => 4,
+            WeaponKind.BlazingWand => 5,
+            WeaponKind.MagicBook => 12,
             _ => 0
         };
 
@@ -56,25 +56,43 @@ namespace SoulForest.Combat
         // there by itself; give it its texts here (an empty text shows as "Açıklama henüz yok").
         public static string Attack(WeaponKind kind) => kind switch
         {
-            WeaponKind.Broadsword => "Önündeki düşmanlara yakın vuruş (en az 2,5 m menzil).",
+            WeaponKind.Greatsword => "Öne doğru geniş bir kesiş yapar.",
             WeaponKind.Katana => "Hızlı yakın vuruş.",
-            WeaponKind.HeavyBlade => "Vuruş hasarı +%40, saldırı aralığı +%25.",
-            WeaponKind.Longbow => "Basılı tutup bırak. Ok hasarı +%35, germe süresi +%20.",
-            WeaponKind.Swiftbow => "Basılı tutup bırak. Germe süresi −%35, ok hasarı −%20.",
-            WeaponKind.Shortbow => "Sol tıkla ger, bırakınca ateş et. Üç kademede hasar ve menzil artar. Sağ tıkla nişan al.",
-            WeaponKind.Wand => "Dönen yıldız, 8 m içindeki ikinci düşmana sekerek %60 hasar verir.",
-            WeaponKind.Grimoire => "Nişan noktasına gökten yıldız düşürür (3 m alan hasarı). Kitap saldırıda açılır.",
-            WeaponKind.Staff => "Kırmızı taşta yüklenen ateş topu, çarptığı noktanın 2,4 m çevresine %40 hasar verir.",
+            WeaponKind.DeathScythe => "Geniş bir yay çizerek biçer. Vuruş hasarı +%40, saldırı aralığı +%25.",
+            WeaponKind.InfernalBow => "Basılı tutup bırak. Ok hasarı +%35, germe süresi +%20.",
+            WeaponKind.VoidBow => "Basılı tutup bırak. Germe süresi −%35, ok hasarı −%20.",
+            WeaponKind.IceBow => "Gerip bırak. Üç kademede hasar ve menzil artar. Sağ tıkla nişan al.",
+            WeaponKind.Starwand => "Yıldız, 8 m içindeki ikinci düşmana sekerek %60 hasar verir.",
+            WeaponKind.MagicBook => "Nişan aldığın yere yıldız düşürerek alan hasarı verir.",
+            WeaponKind.BlazingWand => "Ateş topu, çarptığı noktanın 2,4 m çevresine %40 hasar verir.",
+            _ => "",
+        };
+
+        public static string Passive(WeaponKind kind) => kind switch
+        {
+            WeaponKind.Katana => "Kuşanıldığında +%20 yetenek hızı.",
+            WeaponKind.Greatsword => "Vurduğun düşmanı 0,2 sn yerinde sabitler.",
+            WeaponKind.DeathScythe => "Düşmana isabet eden her normal saldırı 2 can yeniler.",
+            WeaponKind.IceBow => "Okların düşmanı 2 sn boyunca %30 yavaşlatır.",
+            WeaponKind.InfernalBow => "Her isabet 2 sn boyunca toplam 6 yakma hasarı verir.",
+            WeaponKind.VoidBow => "Ok çarptığı yerde hafifçe çeken küçük bir kara delik açar.",
+            WeaponKind.BlazingWand => "4 sn arayla 25 m içindeki düşmanların bulunduğu yerlere meteor düşürür.",
+            WeaponKind.MagicBook => "Başarılı atışlar sırayla 1, 2 ve 3 yıldız düşürür. Sonra başa döner.",
+            WeaponKind.Starwand => "Kuşanıldığında +%20 XP kazanırsın.",
             _ => "",
         };
 
         public static string Ability(WeaponKind kind) => kind switch
         {
-            WeaponKind.Broadsword or WeaponKind.HeavyBlade => "Kasırga: 1,5 sn dönerek 2,5 m çevreye 360° alan hasarı; dönerken yürüyebilirsin. Bekleme 5 sn.",
-            WeaponKind.Katana => "Basılı tut ve şarj et, bırakınca ani darbe + yere yayılan geniş kesik dalgası (7,5 m). Bekleme 5 sn.",
-            WeaponKind.Shortbow or WeaponKind.Longbow or WeaponKind.Swiftbow => "Hızlı atış: 4 sn oklar mermi gibi hızlı uçar, menzil yarıya iner. Bekleme 4 sn.",
-            WeaponKind.Wand => "Takımyıldız: Mana dolar, 1 sn sabit kalıp yakındaki düşmanlara üç yıldız fırlatırsın. Bekleme 10 sn.",
-            WeaponKind.Grimoire or WeaponKind.Staff => "Mana dolumu: mana anında dolar, 1 sn hareket edemezsin. Bekleme 10 sn.",
+            WeaponKind.Greatsword => "Kasırga ile 1,5 sn dönerek 2,5 m çevreye hasar verirsin. Bekleme 5 sn.",
+            WeaponKind.Katana => "Basılı tut ve şarj et, bırakınca ani darbe ve geniş kesik dalgası vurur. Bekleme 5 sn.",
+            WeaponKind.DeathScythe => "5 sn boyunca normal saldırılar ileriye dönen tırpanlar yollar. Bekleme 12 sn.",
+            WeaponKind.IceBow => "Önündeki daireye üç dalga buz oku yağar. Bekleme 10 sn.",
+            WeaponKind.InfernalBow => "5 sn boyunca okların patlayan ateş toplarına dönüşür. Bekleme 12 sn.",
+            WeaponKind.VoidBow => "Sıradaki okun büyük bir kara delik açar. Bekleme 12 sn.",
+            WeaponKind.Starwand => "Mana dolar, 1 sn sabit kalıp yakındaki düşmanlara üç yıldız fırlatırsın. Bekleme 10 sn.",
+            WeaponKind.MagicBook => "10 sn boyunca yerden 10 m yüksekliğe kadar uçup savaşabilirsin. Zıplama ile yüksel, dash ile alçal. Bekleme 20 sn.",
+            WeaponKind.BlazingWand => "3 sn boyunca +%500 saldırı hızıyla baktığın yöne otomatik ateş eder. Bekleme 15 sn.",
             _ => "",
         };
 
@@ -84,16 +102,16 @@ namespace SoulForest.Combat
 
         public static string ClassRole(CharacterClass character) => character switch
         {
-            CharacterClass.Archer => "Uzak menzilli, hareketli nişancı.",
-            CharacterClass.Mage => "Mana harcayan büyücü; yetenekleri yetenek gücüyle büyür.",
-            _ => "Yakın dövüşçü tank; kalkanla hasarı emer.",
+            CharacterClass.Archer => "Oklar saldırı gücünden, yetenekler yetenek gücünden hasar kazanır.",
+            CharacterClass.Mage => "Normal saldırı ve yetenek hasarı yetenek gücüyle artar.",
+            _ => "Normal saldırı ve yetenek hasarı saldırı gücüyle artar.",
         };
 
         public static string ClassAbility(CharacterClass character) => character switch
         {
-            CharacterClass.Archer => "Rüzgâr koşusu: +%50 hareket hızı, bütün dash hakları dolar, dash 2 sn'de yenilenir (10 sn). Sonra 5 sn yavaşlarsın. Bekleme 15 sn.",
-            CharacterClass.Mage => "Güçlenme: 8 sn verilen bütün hasar +%50, mana bedelleri +%30. Bekleme 12 sn.",
-            _ => "Kalkan: 8 sn alınan hasar −%80, verilen hasar −%20. Bekleme 12 sn.",
+            CharacterClass.Archer => "Rüzgâr koşusu: +%50 hareket hızı, bütün dash hakları dolar, dash 2 sn'de yenilenir (temel süre 10 sn, yetenek gücüyle uzar). Sonra 5 sn yavaşlarsın. Bekleme 15 sn.",
+            CharacterClass.Mage => "Güçlenme: Hasar +%50, mana bedelleri +%30. Temel süre 8 sn, yetenek gücüyle uzar. Bekleme 12 sn.",
+            _ => "Kalkan: Alınan hasar −%80, verilen hasar −%20. Temel süre 8 sn, saldırı gücüyle uzar. Bekleme 12 sn.",
         };
     }
 
@@ -103,9 +121,12 @@ namespace SoulForest.Combat
     [RequireComponent(typeof(NetworkObject))]
     public sealed class WeaponPickup : NetworkBehaviour
     {
-        [Tooltip("One child per WeaponKind (Doublesword, Shortbow, Wand, Grimoire, Staff, Katana); only the matching one is active.")]
-        [SerializeField] GameObject broadswordVisual, shortbowVisual, wandVisual, grimoireVisual, staffVisual, katanaVisual;
+        [Tooltip("Only the matching weapon visual is active.")]
+        [UnityEngine.Serialization.FormerlySerializedAs("broadswordVisual")]
+        [SerializeField] GameObject greatswordVisual;
+        [SerializeField] GameObject shortbowVisual, wandVisual, grimoireVisual, staffVisual, katanaVisual;
 
+        [SerializeField] GameObject scytheVisual;
         readonly NetworkVariable<WeaponKind> kind = new();
         readonly NetworkVariable<double> abilityReady = new();
         bool claimed;
@@ -131,17 +152,18 @@ namespace SoulForest.Combat
 
         void ShowKind(WeaponKind previous, WeaponKind current)
         {
-            if (broadswordVisual != null) broadswordVisual.SetActive(current is WeaponKind.Broadsword or WeaponKind.HeavyBlade);
+            if (greatswordVisual != null) greatswordVisual.SetActive(current == WeaponKind.Greatsword);
+            if (scytheVisual != null) scytheVisual.SetActive(current == WeaponKind.DeathScythe);
             if (katanaVisual != null) katanaVisual.SetActive(current == WeaponKind.Katana);
             if (shortbowVisual != null)
             {
-                bool bow = current is WeaponKind.Shortbow or WeaponKind.Longbow or WeaponKind.Swiftbow;
+                bool bow = current is WeaponKind.IceBow or WeaponKind.InfernalBow or WeaponKind.VoidBow;
                 shortbowVisual.SetActive(bow);
                 if (bow) BowVisual.Select(shortbowVisual.transform, current, true);
             }
-            if (wandVisual != null) wandVisual.SetActive(current == WeaponKind.Wand);
-            if (grimoireVisual != null) grimoireVisual.SetActive(current == WeaponKind.Grimoire);
-            if (staffVisual != null) staffVisual.SetActive(current == WeaponKind.Staff);
+            if (wandVisual != null) wandVisual.SetActive(current == WeaponKind.Starwand);
+            if (grimoireVisual != null) grimoireVisual.SetActive(current == WeaponKind.MagicBook);
+            if (staffVisual != null) staffVisual.SetActive(current == WeaponKind.BlazingWand);
         }
 
         // Host only. prefab: Assets/_Game/Weapons/WeaponPickup.prefab (registered in DefaultNetworkPrefabs).

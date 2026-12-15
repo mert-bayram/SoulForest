@@ -11,7 +11,7 @@ namespace SoulForest.Player
     /// - The body stands upright and only turns around Y; root tilt or look pitch never lean it.
     ///   Only the head and the weapon arm follow the look pitch (other peers).
     /// - Owner in first person: body renderers are shadow-only; the FirstPersonGauntlet and the weapon are the only
-    ///   visible parts. The owner sees the body while down (from the ghost) and during the Doublesword third-person spin.
+    ///   visible parts. The owner sees the body while down (from the ghost) and during the Greatsword third-person spin.
     /// - Other peers: the weapon socket is moved so the held weapon sits in the figure's right hand, and the right arm
     ///   aims along the look pitch. The owner's socket stays under its camera (first-person weapon).
     /// - Down: the body lies flat on its back on the ground under the player; the held weapon is hidden on every peer
@@ -48,7 +48,7 @@ namespace SoulForest.Player
         // Owner only: shadow-only copy of the socket subtree, held by the body figure.
         Transform shadowWeapon;
         readonly List<(Transform real, Transform copy)> shadowNodes = new();
-        // Baked skinned meshes (Stargrimoire): bone scales make the bake's size differ from the drawn one, so each copy
+        // Baked skinned meshes (Magic Book): bone scales make the bake's size differ from the drawn one, so each copy
         // is scaled once to the real renderer's measured size.
         readonly List<(Renderer real, Renderer copy)> bakedNodes = new();
         readonly List<float> bakedScale = new();
@@ -63,47 +63,47 @@ namespace SoulForest.Player
             if (grip == null) return default;
             var point = combat.Weapon switch
             {
-                WeaponKind.Wand => new Vector3(0, .17f, 0),
-                WeaponKind.Staff => new Vector3(-.005f, .065f, -.06f),
-                WeaponKind.Grimoire => combat.BookHand,
+                WeaponKind.Starwand => new Vector3(0, .17f, 0),
+                WeaponKind.BlazingWand => new Vector3(-.005f, .065f, -.06f),
+                WeaponKind.MagicBook => combat.BookHand,
                 _ => GripHandOffset(combat.Weapon)
             };
             return grip.TransformPoint(point);
         }
 
-        // Grip-local point the hand closes around. Most grips are authored at the handle; the Stargrimoire grip sits in
+        // Grip-local point the hand closes around. Most grips are authored at the handle; the Magic Book grip sits in
         // the middle of the book, so the hand holds its lower right edge instead.
         static Vector3 GripHandOffset(WeaponKind kind) => kind switch
         {
-            WeaponKind.Grimoire => new Vector3(.36f, -.2f, -.05f),
+            WeaponKind.MagicBook => new Vector3(.36f, -.2f, -.05f),
             _ => Vector3.zero,
         };
 
         // Third person (the body's hand, as other peers and the owner's shadow see it). First person keeps HandPoint.
         // Asa: the fist closes around the shaft's centre line, on its lower-middle part.
-        // Doublesword (WeaponKind.Broadsword): the model sits in "Doublesword Grip" with the middle of its hilt on the Sword
+        // Greatsword (WeaponKind.Greatsword): the model sits in "Greatsword Grip" with the middle of its hilt on the Sword
         // Grip origin, so the fist closes around the grip origin itself (offset kept here to tune the third-person hold).
         static Vector3 BodyGripOffset(WeaponKind kind) => kind switch
         {
-            WeaponKind.Staff => new Vector3(-.005f, -.05f, -.06f),
-            WeaponKind.Wand => new Vector3(0, .17f, 0),
-            WeaponKind.Broadsword => Vector3.zero,
+            WeaponKind.BlazingWand => new Vector3(-.005f, -.05f, -.06f),
+            WeaponKind.Starwand => new Vector3(0, .17f, 0),
+            WeaponKind.Greatsword => Vector3.zero,
             _ => GripHandOffset(kind),
         };
 
         static Vector3 BodyHandPoint(KnightCombat combat)
         {
             var grip = combat.HeldWeapon;
-            return grip == null ? default : grip.TransformPoint(combat.Weapon == WeaponKind.Grimoire ? combat.BookHand : BodyGripOffset(combat.Weapon));
+            return grip == null ? default : grip.TransformPoint(combat.Weapon == WeaponKind.MagicBook ? combat.BookHand : BodyGripOffset(combat.Weapon));
         }
 
-        // Stargrimoire read pose in body space: pages (grip -z) face the head, top of the spine (grip +y) tips away.
+        // Magic Book read pose in body space: pages (grip -z) face the head, top of the spine (grip +y) tips away.
         static readonly Quaternion BookReadPose = Quaternion.LookRotation(new Vector3(0f, -.5f, .866f), new Vector3(0f, .866f, .5f)); // ~60° up from flat
 
         // World rotation for the socket while the body holds the weapon.
         Quaternion BodySocketRotation(Quaternion aim, Quaternion upright, float pitch)
         {
-            if (combat.Weapon != WeaponKind.Grimoire) return aim * socketRestRotation;
+            if (combat.Weapon != WeaponKind.MagicBook) return aim * socketRestRotation;
             var grip = combat.HeldWeapon;
             Quaternion gripInSocket = Quaternion.Inverse(socket.rotation) * grip.rotation;
             Quaternion book = upright * Quaternion.Euler(pitch * .5f, 0f, 0f) * BookReadPose;
@@ -262,7 +262,7 @@ namespace SoulForest.Player
             if (shadowWeapon != null && shadowWeapon.gameObject.activeSelf != active) shadowWeapon.gameObject.SetActive(active);
         }
 
-        // Copies the socket subtree (transforms + meshes, shadow-only). Skinned meshes (Stargrimoire) are baked once.
+        // Copies the socket subtree (transforms + meshes, shadow-only). Skinned meshes (Magic Book) are baked once.
         void BuildShadowWeapon()
         {
             shadowWeapon = new GameObject("Weapon shadow").transform;

@@ -9,34 +9,37 @@ namespace SoulForest.Combat
     {
         [Header("Mage projectiles")]
         [SerializeField] Transform wandGrip;
-        [Tooltip("Stargrimoire and fire staff grips.")]
+        [Tooltip("Magic Book and fire staff grips.")]
         [SerializeField] Transform grimoireGrip, staffGrip, staffTip;
-        [Tooltip("Knight held weapon visuals under the BroadswordMotion grip: starter Doublesword and shop Katana.")]
-        [SerializeField] GameObject doubleswordVisual;
+        [Tooltip("Knight weapon visuals under the shared grip.")]
+        [UnityEngine.Serialization.FormerlySerializedAs("doubleswordVisual")]
+        [SerializeField] GameObject greatswordVisual;
         [SerializeField] GameObject katanaVisual;
+        [SerializeField] Transform scytheGrip;
+        [SerializeField] MeshRenderer scytheBlade;
         [SerializeField, Min(1)] float boltDamage = 20, boltRange = 45;
         readonly NetworkVariable<CharacterClass> character = new();
         Camera aimCamera;
         double castStarted = double.NegativeInfinity;
         Quaternion wandRest, staffRest;
 
-        // The Mage weapon in hand (Starwand, Stargrimoire or Asa grip).
+        // The Mage weapon in hand (Starwand, Magic Book or Asa grip).
         Transform MageGrip => weapon.Value switch
         {
-            WeaponKind.Grimoire => grimoireGrip,
-            WeaponKind.Staff => staffGrip,
+            WeaponKind.MagicBook => grimoireGrip,
+            WeaponKind.BlazingWand => staffGrip,
             _ => wandGrip,
         };
         Quaternion MageRest => weapon.Value switch
         {
-            WeaponKind.Staff => staffRest,
+            WeaponKind.BlazingWand => staffRest,
             _ => wandRest,
         };
         const float FireDelay = .16f;
         double fireAt, salvoAt;
         int salvoLeft;
         GameObject chargeFx;
-        Vector3 SpellTip(WeaponKind kind) => kind == WeaponKind.Staff
+        Vector3 SpellTip(WeaponKind kind) => kind == WeaponKind.BlazingWand
             ? staffTip.position
             : wandGrip.TransformPoint(new Vector3(0, .82f, 0));
         bool refilling;
@@ -49,14 +52,14 @@ namespace SoulForest.Combat
             float angle = refilling
                 ? 28f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t))
                 : -14f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / .24f));
-            if (!refilling && Weapon == WeaponKind.Staff)
+            if (!refilling && Weapon == WeaponKind.BlazingWand)
                 angle = chargeFx ? 5f * Mathf.Clamp01(t / FireDelay) : 11f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / .24f));
-            if (Weapon != WeaponKind.Grimoire)
+            if (Weapon != WeaponKind.MagicBook)
                 grip.localRotation = Quaternion.Euler(angle, 0, 0) * MageRest;
             if (chargeFx)
             {
-                if (IsDown || Weapon != WeaponKind.Staff || t >= FireDelay) Destroy(chargeFx);
-                else chargeFx.transform.position = SpellTip(WeaponKind.Staff);
+                if (IsDown || Weapon != WeaponKind.BlazingWand || t >= FireDelay) Destroy(chargeFx);
+                else chargeFx.transform.position = SpellTip(WeaponKind.BlazingWand);
             }
         }
         public CharacterClass Character => character.Value;
@@ -67,7 +70,8 @@ namespace SoulForest.Combat
         Vector3 bladeScale;
         void InitializeLoadout()
         {
-            if (doubleswordVisual) bladeScale = doubleswordVisual.transform.localScale;
+            if (greatswordVisual) bladeScale = greatswordVisual.transform.localScale;
+            if (scytheGrip) scytheGrip.localPosition = -BroadswordMotion.ScytheHand;
             if (IsServer) character.Value = GameSession.Instance != null ? GameSession.Instance.SpawnClass(OwnerClientId) : CharacterClass.Knight;
             if (IsOwner)
             {
@@ -100,6 +104,7 @@ namespace SoulForest.Combat
             soulExpiries.Clear();
             CancelCasting();
             ReleaseArcher();
+            ClearPowers();
             ReleaseWeapon();
             ReleaseAutoAbilities();
             base.OnNetworkDespawn();
@@ -108,24 +113,27 @@ namespace SoulForest.Combat
         void LoadoutChanged(CharacterClass previous, CharacterClass selected)
         {
             CancelCasting();
-            bool holdsDoublesword = Holds(selected, WeaponKind.Broadsword) || Holds(selected, WeaponKind.HeavyBlade);
+            bool holdsGreatsword = Holds(selected, WeaponKind.Greatsword);
+            bool reaping = Holds(selected, WeaponKind.DeathScythe);
+            if (scytheGrip) scytheGrip.gameObject.SetActive(reaping);
+            if (IsServer && IsSpawned) CancelPower();
             bool holdsKatana = Holds(selected, WeaponKind.Katana);
-            if (sword != null) sword.gameObject.SetActive(holdsDoublesword || holdsKatana);
-            if (doubleswordVisual != null)
+            if (sword != null) sword.gameObject.SetActive(holdsGreatsword || holdsKatana || reaping);
+            if (greatswordVisual != null)
             {
-                doubleswordVisual.SetActive(holdsDoublesword);
+                greatswordVisual.SetActive(holdsGreatsword);
                 shownMeleeScale = -1;
                 UpdateMeleeScale();
             }
             if (katanaVisual != null) katanaVisual.SetActive(holdsKatana);
-            if (wandGrip != null) wandGrip.gameObject.SetActive(Holds(selected, WeaponKind.Wand));
+            if (wandGrip != null) wandGrip.gameObject.SetActive(Holds(selected, WeaponKind.Starwand));
             if (grimoireGrip != null)
             {
-                bool equipped = Holds(selected, WeaponKind.Grimoire);
+                bool equipped = Holds(selected, WeaponKind.MagicBook);
                 grimoireGrip.gameObject.SetActive(equipped);
                 if (!equipped) { bookOpen = 0; bookOpenUntil = 0; bookStrike = double.NegativeInfinity; }
             }
-            if (staffGrip != null) staffGrip.gameObject.SetActive(Holds(selected, WeaponKind.Staff));
+            if (staffGrip != null) staffGrip.gameObject.SetActive(Holds(selected, WeaponKind.BlazingWand));
             if (bowGrip != null)
             {
                 bowGrip.gameObject.SetActive(selected == CharacterClass.Archer && HasWeapon);
@@ -138,7 +146,7 @@ namespace SoulForest.Combat
         {
             if (health.Value <= 0 || Now < shieldReady.Value || !CanPay(shieldCost)) return;
             Pay(shieldCost);
-            shieldEnd.Value = Now + 8;
+            shieldEnd.Value = Now + 8f * SkillPower;
             shieldReady.Value = (startShieldCooldownAfterEffect ? shieldEnd.Value : Now) + Cooldown(12, AugStat.QHaste);
         }
 
@@ -158,12 +166,22 @@ namespace SoulForest.Combat
             if (refill)
             {
                 float cost = slamCost * (Empowered ? 1.3f : 1f);
+                if (Weapon == WeaponKind.BlazingWand)
+                {
+                    if (BeginPower(3, 15, cost)) nextVolley = Now;
+                    return;
+                }
+                if (Weapon == WeaponKind.MagicBook)
+                {
+                    BeginPower(10, 20, cost);
+                    return;
+                }
                 if (Now < slamReady.Value || !CanPay(cost)) return;
                 if (mana.Value < cost) Pay(cost); // Kan Büyüsü: the missing mana is paid in health first
                 mana.Value = MaxMana;
                 lockEnd.Value = Now + 1;
                 slamReady.Value = Now + Cooldown(10, AugStat.EHaste);
-                if (Weapon == WeaponKind.Wand)
+                if (Weapon == WeaponKind.Starwand)
                 {
                     salvoLeft = 3;
                     salvoAt = Now + .25;
@@ -171,10 +189,10 @@ namespace SoulForest.Combat
                 WandRefillRpc(Now);
                 return;
             }
-            if (weapon.Value == WeaponKind.Grimoire) { CastStar(); return; }
-            if (!TryPayMageAttack()) return;
+            if (weapon.Value == WeaponKind.MagicBook) { CastStar(); return; }
+            if (BarrageActive || !TryPayMageAttack()) return;
 
-            if (Weapon == WeaponKind.Staff)
+            if (Weapon == WeaponKind.BlazingWand)
             {
                 swingReady = Now + AttackInterval * 1.3f;
                 fireAt = Now + FireDelay;
@@ -202,19 +220,19 @@ namespace SoulForest.Combat
             if (fireAt > 0 && Now >= fireAt)
             {
                 fireAt = 0;
-                if (Weapon == WeaponKind.Staff) LaunchSpell(false);
+                if (Weapon == WeaponKind.BlazingWand) LaunchSpell(false);
             }
             while (salvoLeft > 0 && Now >= salvoAt)
             {
                 salvoLeft--;
                 salvoAt += .26;
-                if (Weapon == WeaponKind.Wand) LaunchSpell(true);
+                if (Weapon == WeaponKind.Starwand) LaunchSpell(true);
             }
         }
 
         void LaunchSpell(bool salvo)
         {
-            bool fire = Weapon == WeaponKind.Staff;
+            bool fire = Weapon == WeaponKind.BlazingWand;
             var origin = aimCamera.transform.position;
             var direction = aimCamera.transform.forward;
             float range = boltRange;
@@ -234,7 +252,7 @@ namespace SoulForest.Combat
                 Pierce = Mathf.Max(0, wallet.Bonus(AugStat.Pierce)),
                 Bounces = fire || salvo ? 0 : 1,
                 Damage = boltDamage * (fire ? 1.45f : 1f) * (Empowered ? 1.5f : 1f)
-                    * (salvo ? abilityMultiplier * WeaponAbilityFactor : strengthMultiplier * WeaponAttackFactor)
+                    * (salvo ? SkillPower * WeaponAbilityFactor : NormalPower * WeaponAttackFactor)
             };
             flying.Add(shot);
             LaunchSpellRpc(shot.Id, shot.Spell, origin, direction, shot.Speed, range, Now, salvo);
@@ -247,7 +265,7 @@ namespace SoulForest.Combat
             refilling = false;
             if (chargeFx) Destroy(chargeFx);
             if (staffGrip && Now < started + FireDelay)
-                chargeFx = MageVfx.Gather(SpellTip(WeaponKind.Staff), FireDelay);
+                chargeFx = MageVfx.Gather(SpellTip(WeaponKind.BlazingWand), FireDelay);
         }
 
         [Rpc(SendTo.ClientsAndHost)]
@@ -255,13 +273,13 @@ namespace SoulForest.Combat
         {
             castStarted = started;
             refilling = true;
-            if (Weapon == WeaponKind.Wand && wandGrip) MageVfx.Constellation(wandGrip);
+            if (Weapon == WeaponKind.Starwand && wandGrip) MageVfx.Constellation(wandGrip);
         }
 
         [Rpc(SendTo.ClientsAndHost)]
         void LaunchSpellRpc(int id, WeaponKind kind, Vector3 origin, Vector3 direction, float speed, float range, double started, bool salvo)
         {
-            bool fire = kind == WeaponKind.Staff;
+            bool fire = kind == WeaponKind.BlazingWand;
             if (fire && chargeFx) { Destroy(chargeFx); chargeFx = null; }
             if (!salvo) { castStarted = started; refilling = false; }
             SoulForest.Audio.AudioManager.Play(fire ? SoulForest.Audio.SoundId.StaffBolt : SoulForest.Audio.SoundId.StarwandBolt, origin);

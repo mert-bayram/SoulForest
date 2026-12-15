@@ -64,7 +64,9 @@ namespace SoulForest.Economy
             int swaps = Bonus(AugStat.Swap);
             if (swaps > 0 && NetworkManager.ConnectedClientsList.Count <= 1) goldMul *= Mathf.Max(0f, 1f - .15f * swaps);
             goldCarry += goldShare * goldMul;
-            xpCarry += xpShare * XpMultiplier;
+            var combat = GetComponent<SoulForest.Combat.KnightCombat>();
+            float weaponXp = combat != null && combat.Weapon == SoulForest.Combat.WeaponKind.Starwand ? 1.2f : 1f;
+            xpCarry += xpShare * XpMultiplier * weaponXp;
             int g = Mathf.FloorToInt(goldCarry), x = Mathf.FloorToInt(xpCarry);
             goldCarry -= g;
             xpCarry -= x;

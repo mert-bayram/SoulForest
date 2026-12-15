@@ -1,22 +1,98 @@
-.session-overlay {
+#settings-button, #settings-panel {
+    display: none;
     position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 300px;
 }
 
-.session-overlay__code {
+#settings-button {
+    top: 20px;
+    right: 24px;
+    width: 68px;
+    height: 68px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 34px;
+    background-color: rgba(249, 227, 180, 0.77);
+    background-image: url("../../Art/UI/setting.png");
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#settings-button:hover, #settings-button:focus {
+    background-color: rgb(249, 227, 180);
+    -unity-background-image-tint-color: rgb(255, 232, 182);
+}
+
+#settings-panel {
+    top: 16%;
+    height: 70%;
+    width: 620px;
+    max-width: 94%;
+    padding: 18px 24px;
+    background-color: rgba(17, 19, 19, 0.98);
+    border-color: rgb(174, 129, 65);
+    border-width: 2px;
+    border-radius: 12px;
+}
+
+.settings-title {
+    color: rgb(249, 227, 180);
+    font-size: 30px;
+    -unity-text-align: middle-center;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(123, 95, 54);
+}
+
+#code {
     flex-grow: 1;
     margin: 0 var(--spacing) 0 0;
     font-size: var(--font-size);
+    color: var(--text-color);
 }
 
-.session-overlay__code-row > .button {
-    margin: 0;
+#copy-button { margin: 0; }
+
+#settings-scroll {
+    flex-basis: 0;
+    min-height: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
 }
 
-.session-overlay__hint {
-    font-size: 13px;
+#settings-status {
+    font-size: 15px;
     white-space: normal;
-    margin-bottom: var(--spacing);
+}
+
+.settings-actions {
+    flex-shrink: 0;
+    height: 62px;
+    margin: 10px 0 0 0;
+    padding-top: 14px;
+    border-top-color: rgb(123, 95, 54);
+    border-top-width: 1px;
+}
+
+.settings-actions .button {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0;
+    height: 46px;
+    font-size: 20px;
+    border-radius: 6px;
+    border-color: rgb(157, 128, 82);
+}
+
+#leave-button {
+    margin-right: 14px;
+    background-color: rgb(50, 34, 29);
+    color: rgb(246, 210, 168);
+}
+
+#leave-button:hover {
+    background-color: rgb(89, 50, 40);
+    border-color: rgb(235, 169, 107);
 }

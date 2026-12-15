@@ -13,7 +13,7 @@ namespace SoulForest.UI
     public sealed class PlayerListScreen : MonoBehaviour
     {
         InputAction shop, roster, ready, voteYes, voteNo;
-        bool open, shopOpen, edgeCursor, wasPreparing;
+        bool open, shopOpen, wasPreparing;
         GUIStyle center, cell, bold;
         PlayerName[] players = Array.Empty<PlayerName>();
         float nextRefresh;
@@ -29,58 +29,54 @@ namespace SoulForest.UI
             voteNo = actions.FindAction("Player/VoteNo", true);
         }
 
-        void OnDisable() => UIPointer.PanelOpen = false;
+        void OnDisable()
+        {
+            SetShopOpen(false);
+            SetOpen(false);
+            wasPreparing = false;
+        }
 
         void Update()
         {
             var director = WaveDirector.Instance;
             if (director == null || !director.IsSpawned || roster == null)
             {
-                shopOpen = false;
+                SetShopOpen(false);
                 SetOpen(false);
                 return;
             }
 
             // Ready: only during preparation.
-            if (ready.WasPressedThisFrame() && director.Phase == WavePhase.Preparation)
+            if (!UIPointer.SettingsOpen && ready.WasPressedThisFrame() && director.Phase == WavePhase.Preparation)
                 director.RequestToggleReady();
 
             // Vote prompt for everyone except the target and those who already voted.
             ulong me = NetworkManager.Singleton.LocalClientId;
-            if (director.KickActive && director.KickTarget != me && !director.HasVoted(me))
+            if (!UIPointer.SettingsOpen && director.KickActive && director.KickTarget != me && !director.HasVoted(me))
             {
                 if (voteYes.WasPressedThisFrame()) director.RequestVote(true);
                 else if (voteNo.WasPressedThisFrame()) director.RequestVote(false);
             }
 
             bool preparing = director.Phase == WavePhase.Preparation;
+            bool escape = Keyboard.current?.escapeKey.wasPressedThisFrame == true;
             if (!preparing || SoulForest.Turrets.TurretPlacer.LocalBusy)
+                SetShopOpen(false);
+            else if (UIPointer.SettingsOpen)
             {
-                shopOpen = edgeCursor = false;
-                PreparationShop.Close();
+                if (escape) SessionOverlayUI.Instance?.BackToShop();
             }
-            else
-            {
-                if (!wasPreparing) edgeCursor = true;
-                if (shop.WasPressedThisFrame())
-                {
-                    shopOpen = !shopOpen;
-                    edgeCursor = shopOpen;
-                }
-                if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
-                {
-                    edgeCursor = !open;
-                    shopOpen = false;
-                }
-                if (!shopOpen) PreparationShop.Close();
-            }
+            else if (escape)
+                SetShopOpen(false);
+            else if (shop.WasPressedThisFrame())
+                SetShopOpen(!shopOpen);
+
+            // During breaks Tab can show the roster, but only the shop releases the mouse.
+            SetOpen(shopOpen || (!preparing && roster.IsPressed()));
+            if (preparing && !open && (!wasPreparing || escape) && !UIPointer.PanelOpen)
+                LockCursor();
             wasPreparing = preparing;
-            SetOpen(roster.IsPressed() || shopOpen || edgeCursor);
-            if (open)
-            {
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
-            }
+
             if (Time.unscaledTime >= nextRefresh)
             {
                 nextRefresh = Time.unscaledTime + .5f;
@@ -89,17 +85,34 @@ namespace SoulForest.UI
             }
         }
 
+        void SetShopOpen(bool value)
+        {
+            if (shopOpen == value) return;
+            shopOpen = value;
+            if (!value) PreparationShop.Close();
+            SessionOverlayUI.Instance?.SetShopVisible(value);
+            SetOpen(value);
+        }
+
         void SetOpen(bool value)
         {
             if (open == value) return;
             open = value;
             UIPointer.PanelOpen = value;
             nextRefresh = 0;
-            if (!open && WaveDirector.Instance != null && WaveDirector.Instance.Phase != WavePhase.Defeat)
+            if (open)
             {
-                Cursor.lockState = CursorLockMode.Locked;
-                Cursor.visible = false;
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
             }
+            else if (WaveDirector.Instance != null && WaveDirector.Instance.Phase != WavePhase.Defeat)
+                LockCursor();
+        }
+
+        static void LockCursor()
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
         }
 
         void OnGUI()
@@ -113,7 +126,7 @@ namespace SoulForest.UI
             bold ??= new GUIStyle(cell) { fontStyle = FontStyle.Bold };
             ulong me = NetworkManager.Singleton.LocalClientId;
 
-            if (director.Phase == WavePhase.Preparation)
+            if (director.Phase == WavePhase.Preparation && !UIPointer.SettingsOpen)
             {
                 string key = KeyBindings.Display("Ready");
                 string mine = director.IsReady(me) ? $"Hazırsın ({key}: iptal)" : $"{key}: Hazırım";
@@ -124,15 +137,16 @@ namespace SoulForest.UI
             if (!open && director.Phase == WavePhase.Active && Event.current.type == EventType.Repaint)
                 DrawTeamHealth(me);
             if (director.KickActive) DrawVote(director, me);
+            if (UIPointer.SettingsOpen) return;
             if (roster.IsPressed())
             {
                 DrawList(director, me);
             }
             else if (director.Phase == WavePhase.Preparation && !SoulForest.Turrets.TurretPlacer.LocalBusy)
             {
-                PreparationShop.Draw(ref shopOpen);
-                if (edgeCursor && !shopOpen && Event.current.type == EventType.MouseUp && GUIUtility.hotControl == 0)
-                    edgeCursor = false;
+                bool show = shopOpen;
+                PreparationShop.Draw(ref show);
+                SetShopOpen(show);
             }
         }
 
@@ -187,7 +201,7 @@ namespace SoulForest.UI
                 GUI.Label(new Rect(area.x + 16, y, 200, 26), player.Value + (id == me ? " (sen)" : host ? " (host)" : ""), cell);
                 GUI.Label(new Rect(area.x + 220, y, 80, 26), host ? "-" : $"{player.PingMs} ms", cell);
                 GUI.Label(new Rect(area.x + 300, y, 100, 26), knight != null && knight.IsDown ? "Yerde" : "Ayakta", cell);
-                GUI.enabled = !host && id != me && !director.KickActive;
+                GUI.enabled = open && !host && id != me && !director.KickActive;
                 if (GUI.Button(new Rect(area.x + 400, y - 2, 104, 28), "Kick oyla"))
                 {
                     GUI.enabled = true;

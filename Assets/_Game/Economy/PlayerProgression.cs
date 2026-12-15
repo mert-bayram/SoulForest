@@ -28,9 +28,9 @@ namespace SoulForest.Economy
         [SerializeField, Min(0)] float armorPerPoint = 5;
         [SerializeField, Min(1)] float armorScale = 100;
         [SerializeField, Min(0)] float manaPerPoint = 15;
-        [Tooltip("Normal attack damage +x per upgrade (0.1 = +10%).")]
+        [Tooltip("Attack power +x per upgrade (0.1 = +10%).")]
         [SerializeField, Min(0)] float strengthPerPoint = .1f;
-        [Tooltip("Ability (E) damage +x per upgrade (0.1 = +10%).")]
+        [Tooltip("Ability power +x per upgrade (0.1 = +10%).")]
         [SerializeField, Min(0)] float abilityPowerPerPoint = .1f;
 
         public static PlayerProgression Local { get; private set; }
@@ -105,26 +105,37 @@ namespace SoulForest.Economy
             return cost;
         }
 
-        // Value shown in the panel for a stat (same Inspector values on every peer).
-        public string Describe(PlayerStat stat)
+        // Both the owner panel and the server derive stats from replicated ranks and cards.
+        float Regen => Mathf.Max(0, regenPerPoint * Rank(PlayerStat.HealthRegen) + wallet.Bonus(AugStat.Regen));
+        float Strength => Mathf.Max(.1f, 1 + strengthPerPoint * Rank(PlayerStat.Strength) + .01f * wallet.Bonus(AugStat.Attack));
+        float AbilityPower => Mathf.Max(.1f, 1 + abilityPowerPerPoint * Rank(PlayerStat.AbilityPower) + .01f * wallet.Bonus(AugStat.AbilityPower));
+
+        float Armor(int extraRate = 0)
         {
-            int r = Rank(stat);
-            return stat switch
-            {
-                PlayerStat.MaxHealth => knight != null ? Mathf.RoundToInt(knight.MaxHealth).ToString() : "-",
-                PlayerStat.HealthRegen => $"{regenPerPoint * r + wallet.Bonus(AugStat.Regen):0.#}/sn",
-                PlayerStat.Armor => $"{armorPerPoint * r:0} (%{Mathf.RoundToInt(ArmorReduction(r) * 100)})",
-                PlayerStat.Mana => knight != null ? Mathf.RoundToInt(knight.MaxMana).ToString() : "-",
-                PlayerStat.Strength => $"%{Mathf.RoundToInt((1 + strengthPerPoint * r) * 100)} vuruş",
-                _ => $"%{Mathf.RoundToInt((1 + abilityPowerPerPoint * r) * 100)} E",
-            };
+            float trained = Mathf.Min(armorPerPoint * Rank(PlayerStat.Armor), 9f * armorScale);
+            return trained + AugmentCatalog.ArmorBonus(wallet.ArmorRate + extraRate, trained, armorScale);
         }
 
-        float ArmorReduction(int rank)
+        float ArmorReduction
         {
-            float armor = armorPerPoint * rank;
-            return armor / (armor + armorScale);
+            get
+            {
+                float armor = Armor();
+                return armor / (armorScale + armor);
+            }
         }
+        static int Whole(float value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
+        internal int ArmorChange(int rate) => Whole(Armor(rate)) - Whole(Armor());
+
+        public string Describe(PlayerStat stat) => stat switch
+        {
+            PlayerStat.MaxHealth => knight != null ? Whole(knight.MaxHealth).ToString() : "-",
+            PlayerStat.HealthRegen => $"{Whole(Regen)}/sn",
+            PlayerStat.Armor => $"{Whole(Armor())} ({(ArmorReduction < 0 ? "−" : "")}%{Whole(Mathf.Abs(ArmorReduction) * 100)})",
+            PlayerStat.Mana => knight != null ? Whole(knight.MaxMana).ToString() : "-",
+            PlayerStat.Strength => $"%{Whole(Strength * 100)}",
+            _ => $"%{Whole(AbilityPower * 100)}",
+        };
 
         // Owner (UI): ask the host for one upgrade.
         public void RequestUpgrade(PlayerStat stat)
@@ -167,10 +178,7 @@ namespace SoulForest.Economy
             float mana = knight.BaseMaxMana + manaPerPoint * Rank(PlayerStat.Mana) + wallet.Bonus(AugStat.Mana);
             knight.ServerSetStats((health + wallet.Bonus(AugStat.Health)) * wallet.Factor(AugStat.HealthPct),
                 mana * wallet.Factor(AugStat.ManaPct, 0f),
-                regenPerPoint * Rank(PlayerStat.HealthRegen) + wallet.Bonus(AugStat.Regen),
-                ArmorReduction(Rank(PlayerStat.Armor)),
-                Mathf.Max(.1f, 1 + strengthPerPoint * Rank(PlayerStat.Strength) + .01f * wallet.Bonus(AugStat.Attack)),
-                Mathf.Max(.1f, 1 + abilityPowerPerPoint * Rank(PlayerStat.AbilityPower) + .01f * wallet.Bonus(AugStat.AbilityPower)));
+                Regen, ArmorReduction, Strength, AbilityPower);
             knight.ServerSetMeleeScale(wallet.Factor(AugStat.MeleeSize));
         }
 
@@ -193,7 +201,7 @@ namespace SoulForest.Economy
             if (delta > 0) ServerAward();
         }
 
-        static readonly string[] StatNames = { "Azami can", "Can yenilenmesi", "Zırh", "Mana", "Strength", "Yetenek gücü" };
+        static readonly string[] StatNames = { "Azami can", "Can yenilenmesi", "Zırh", "Mana", "Saldırı gücü", "Yetenek gücü" };
 
         // Host (Değişken Ay), wave start: per copy one random stat +2 ranks, another -1 (not below 0). Free, no points used.
         internal void ServerShuffleStats(int times)

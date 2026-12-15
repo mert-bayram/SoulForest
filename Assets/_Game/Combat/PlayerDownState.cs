@@ -156,7 +156,7 @@ namespace SoulForest.Combat
             }
             if (droppedWeapon.GetComponentInChildren<Collider>() == null)
             {
-                // Skinned-only weapons (Stargrimoire) have no MeshFilter: one box around the whole copy.
+                // Skinned-only weapons (Magic Book) have no MeshFilter: one box around the whole copy.
                 var root = droppedWeapon.transform;
                 var bounds = new Bounds(root.position, Vector3.zero);
                 foreach (var r in droppedWeapon.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
@@ -236,9 +236,7 @@ namespace SoulForest.Combat
         void FlyGhost()
         {
             if (WaveDirector.Instance != null && WaveDirector.Instance.Phase == WavePhase.Defeat) return; // result screen owns the cursor
-            var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) LockCursor(false);
-            else if (Cursor.lockState != CursorLockMode.Locked && Mouse.current != null
+            if (Cursor.lockState != CursorLockMode.Locked && Mouse.current != null
                      && Mouse.current.leftButton.wasPressedThisFrame && !SoulForest.UI.UIPointer.IsOverUI) LockCursor(true);
             if (Cursor.lockState != CursorLockMode.Locked) return;
 

@@ -7,7 +7,7 @@ namespace SoulForest.Audio
     public enum SoundId
     {
         // Weapon attacks
-        DoubleswordAttack,
+        GreatswordAttack,
         KatanaAttack,
         ShortbowShot,
         StarwandBolt,

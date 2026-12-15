@@ -32,6 +32,7 @@ Transform:
   m_Children:
   - {fileID: 5336894653798703213}
   - {fileID: 4979101610232688241}
+  - {fileID: 6029142759489579879}
   m_Father: {fileID: 606740566518592787}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &269252052728588743
@@ -251,7 +252,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3921381998395937606}
   m_Layer: 0
-  m_Name: Asa Grip
+  m_Name: Blazing Wand Grip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -308,6 +309,38 @@ Transform:
   - {fileID: 5281930631630522756}
   - {fileID: 6744629945471040920}
   m_Father: {fileID: 8478587480130953745}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1464424355519086261
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6029142759489579879}
+  m_Layer: 0
+  m_Name: Death Scythe Grip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &6029142759489579879
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1464424355519086261}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8160995485303897519}
+  m_Father: {fileID: 1704364654612384703}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1697167462885093846
 GameObject:
@@ -741,10 +774,6 @@ MonoBehaviour:
   hasteSlowSeconds: 5
   hasteCooldown: 15
   hasteDashRecharge: 2
-  quickShotSeconds: 4
-  quickShotCooldown: 4
-  quickShotSpeedMultiplier: 5
-  quickShotCooldownAfterEffect: 0
   starPrefab: {fileID: 6785999649266693415, guid: 5c4d083cd23facc47956fa7ee100fa8b, type: 3}
   starRange: 30
   starRadius: 3
@@ -770,8 +799,10 @@ MonoBehaviour:
   grimoireGrip: {fileID: 9146090457230665626}
   staffGrip: {fileID: 3921381998395937606}
   staffTip: {fileID: 2233057998842265745}
-  doubleswordVisual: {fileID: 6453772930280987438}
+  greatswordVisual: {fileID: 6453772930280987438}
   katanaVisual: {fileID: 5762532599638770699}
+  scytheGrip: {fileID: 6029142759489579879}
+  scytheBlade: {fileID: 6992545386514941632}
   boltDamage: 20
   boltRange: 45
   spinDuration: 1.5
@@ -779,8 +810,6 @@ MonoBehaviour:
   spinTickDamage: 28
   spinRadius: 2.5
   spinDegreesPerSecond: 820
-  thirdPersonDistance: 4.2
-  thirdPersonHeight: 1
   weaponPickupPrefab: {fileID: 4604229744843113587, guid: 5689e0a7e8d165b41b0d875981f8c515, type: 3}
   pickupRange: 3
   secondWeaponPrice: 400
@@ -1115,7 +1144,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4979101610232688241}
   m_Layer: 0
-  m_Name: Doublesword Grip
+  m_Name: Greatsword Grip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1147,7 +1176,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9146090457230665626}
   m_Layer: 0
-  m_Name: Stargrimoire Grip
+  m_Name: Magic Book Grip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1179,7 +1208,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8478587480130953745}
   m_Layer: 0
-  m_Name: Shortbow Grip
+  m_Name: Bow Grip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1750,7 +1779,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 218a82cc0200b4042968e20bf10068cc, type: 3}
       propertyPath: m_Name
-      value: Stargrimoire
+      value: Magic Book
       objectReference: {fileID: 0}
     - target: {fileID: 4407230277233011768, guid: 218a82cc0200b4042968e20bf10068cc, type: 3}
       propertyPath: m_UpdateWhenOffscreen
@@ -1806,7 +1835,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 6186128853819756730, guid: 15760a2d960b0da4d9ee96c075092531, type: 3}
       propertyPath: m_Name
-      value: Doublesword
+      value: Greatsword
       objectReference: {fileID: 0}
     - target: {fileID: 6814610093603604992, guid: 15760a2d960b0da4d9ee96c075092531, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1920,7 +1949,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 857d6b748edb155409a27b2fb540bfd5, type: 3}
       propertyPath: m_Name
-      value: Yay_03_Purple
+      value: Void Bow
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 857d6b748edb155409a27b2fb540bfd5, type: 3}
       propertyPath: m_IsActive
@@ -2088,7 +2117,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: d0b5b501a7cb65141b7c491b67871ae5, type: 3}
       propertyPath: m_Name
-      value: Yay_01_Original
+      value: Ice Bow
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: d0b5b501a7cb65141b7c491b67871ae5, type: 3}
       propertyPath: m_IsActive
@@ -2194,7 +2223,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 6cbcfe45487e2f94286c42af5947952d, type: 3}
       propertyPath: m_Name
-      value: Yay_02_Red
+      value: Infernal Bow
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 6cbcfe45487e2f94286c42af5947952d, type: 3}
       propertyPath: m_IsActive
@@ -2299,4 +2328,83 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 5601413162262831599, guid: 1608de9a2d5b5124aa0d2bcd9c4a904c, type: 3}
   m_PrefabInstance: {fileID: 6835626405235771821}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &8559961195512568388
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 6029142759489579879}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 3568125995865744288f0de030b7027a, type: 3}
+      propertyPath: m_Name
+      value: Death Scythe
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3568125995865744288f0de030b7027a, type: 3}
+--- !u!23 &6992545386514941632 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 3568125995865744288f0de030b7027a, type: 3}
+  m_PrefabInstance: {fileID: 8559961195512568388}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8160995485303897519 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 3568125995865744288f0de030b7027a, type: 3}
+  m_PrefabInstance: {fileID: 8559961195512568388}
   m_PrefabAsset: {fileID: 0}

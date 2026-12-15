@@ -4,20 +4,17 @@ using SoulForest.Network;
 
 namespace SoulForest.UI
 {
-    /// <summary>
-    /// In-session overlay: shows the room code (selectable + copy button) and a leave button.
-    /// Child of the session NetworkManager, so it survives scene changes.
-    /// </summary>
+    // The shop owns the cursor. Its gear opens the same settings controls as the main menu.
     [RequireComponent(typeof(PanelRenderer))]
     public class SessionOverlayUI : MonoBehaviour
     {
-        // In-session overlay also opens the "Ayarlar" panel (same controls as the main menu settings page).
+        internal static SessionOverlayUI Instance { get; private set; }
+        bool shopVisible;
         PanelRenderer panelRenderer;
         GameSession session;
         int uiVersion = -1;
 
-        VisualElement panel;
-        Label modeLabel;
+        Button gear;
         VisualElement codeRow;
         TextField codeField;
         Button leaveButton;
@@ -36,6 +33,7 @@ namespace SoulForest.UI
 
         void OnEnable()
         {
+            Instance = this;
             panelRenderer.RegisterUIReloadCallback(OnUIReload);
             if (session != null)
                 session.Changed += Refresh;
@@ -43,6 +41,8 @@ namespace SoulForest.UI
 
         void OnDisable()
         {
+            if (Instance == this) Instance = null;
+            shopVisible = false;
             panelRenderer.UnregisterUIReloadCallback(OnUIReload);
             if (session != null)
                 session.Changed -= Refresh;
@@ -56,24 +56,21 @@ namespace SoulForest.UI
             uiVersion = version;
             Root = root;
 
-            panel = root.Q("session-overlay");
-            modeLabel = root.Q<Label>("mode");
+            gear = root.Q<Button>("settings-button");
             codeRow = root.Q("code-row");
             codeField = root.Q<TextField>("code");
             leaveButton = root.Q<Button>("leave-button");
 
-            UIPointer.Track(panel); // clicks on the overlay must not re-lock the cursor
             codeField.isReadOnly = true; // still selectable for Ctrl+C
             root.Q<Button>("copy-button").clicked += CopyCode;
             leaveButton.clicked += Leave;
 
             settingsPanel = root.Q("settings-panel");
-            MenuSkin.StyleScrollbar(settingsPanel as ScrollView);
+            MenuSkin.StyleScrollbar(root.Q<ScrollView>("settings-scroll"));
             settingsStatus = root.Q<Label>("settings-status");
-            UIPointer.Track(settingsPanel);
             settings = new SettingsPage(root.Q("settings"));
             keys = new KeyBindingsPage(root.Q("bindings"), text => settingsStatus.text = text ?? "");
-            root.Q<Button>("settings-button").clicked += ToggleSettings;
+            gear.clicked += ToggleSettings;
             root.Q<Button>("settings-close").clicked += CloseSettings;
             root.Q<Button>("reset-keys").clicked += () => keys.ResetAll();
             settingsPanel.style.display = DisplayStyle.None;
@@ -81,17 +78,33 @@ namespace SoulForest.UI
             Refresh();
         }
 
+        internal void SetShopVisible(bool visible)
+        {
+            shopVisible = visible;
+            Refresh();
+        }
+
+        // Both IMGUI (before the shop matrix) and UI Toolkit use top-left screen coordinates.
+        internal bool GearContains(Vector2 position) =>
+            shopVisible && !UIPointer.SettingsOpen && gear?.panel != null &&
+            gear.worldBound.Contains(RuntimePanelUtils.ScreenToPanel(gear.panel, position));
+
+        internal void BackToShop()
+        {
+            if (keys?.Listening != true) CloseSettings();
+        }
+
         public void ToggleSettings()
         {
-            if (settingsPanel == null) return;
+            if (settingsPanel == null || !shopVisible) return;
             if (UIPointer.SettingsOpen) { CloseSettings(); return; }
             settings.Build();
             keys.Build();
             settingsStatus.text = "";
+            gear.style.display = DisplayStyle.None;
             settingsPanel.style.display = DisplayStyle.Flex;
+            Root.Q<ScrollView>("settings-scroll").scrollOffset = Vector2.zero;
             UIPointer.SettingsOpen = true;
-            UnityEngine.Cursor.lockState = CursorLockMode.None;
-            UnityEngine.Cursor.visible = true;
         }
 
         public void CloseSettings()
@@ -100,6 +113,7 @@ namespace SoulForest.UI
             if (settingsPanel != null) settingsPanel.style.display = DisplayStyle.None;
             if (UIPointer.SettingsOpen) GameSettings.Flush();
             UIPointer.SettingsOpen = false;
+            if (gear != null) gear.style.display = shopVisible ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         public void CopyCode()
@@ -111,32 +125,39 @@ namespace SoulForest.UI
 
         public async void Leave()
         {
-            if (session != null && !session.IsBusy)
+            if (session != null && session.IsBusy) return;
+            SetShopVisible(false);
+            if (session != null)
                 await session.LeaveAsync();
+#if UNITY_EDITOR
+            else
+            {
+                // ForestPlayTest starts a local host without a GameSession.
+                var host = Unity.Netcode.NetworkManager.Singleton;
+                if (host != null)
+                {
+                    host.Shutdown();
+                    await System.Threading.Tasks.Task.Yield();
+                    if (host != null) Destroy(host.gameObject);
+                }
+                if (this != null && Application.isPlaying)
+                    UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+            }
+#endif
         }
 
         void Refresh()
         {
-            if (panel == null)
-                return;
-
-            var mode = session != null ? session.CurrentMode : GameSession.Mode.None;
-            bool hidden = mode == GameSession.Mode.None || session.InLobby;
-            panel.style.display = hidden ? DisplayStyle.None : DisplayStyle.Flex;
-            if (hidden) CloseSettings();
-
-            modeLabel.text = mode switch
-            {
-                GameSession.Mode.Host => "Host: arkadaşlarına bu kodu gönder",
-                GameSession.Mode.Client => "Bağlı",
-                GameSession.Mode.SinglePlayer => "Single Player",
-                _ => string.Empty,
-            };
+            if (gear == null) return;
+            if (session != null && (session.CurrentMode == GameSession.Mode.None || session.InLobby))
+                shopVisible = false;
+            if (!shopVisible) CloseSettings();
+            gear.style.display = shopVisible && !UIPointer.SettingsOpen ? DisplayStyle.Flex : DisplayStyle.None;
 
             var code = session != null ? session.SessionCode : null;
             codeRow.style.display = string.IsNullOrEmpty(code) ? DisplayStyle.None : DisplayStyle.Flex;
             codeField.SetValueWithoutNotify(code ?? string.Empty);
-            leaveButton.SetEnabled(session != null && !session.IsBusy);
+            leaveButton.SetEnabled(session == null || !session.IsBusy);
         }
     }
 }
