@@ -79,8 +79,10 @@ namespace SoulForest.Tests
         {
             R.Call(WD, "StartWave", 5);
             R.Set(WD, "bossPending", false);
-            var prefab = R.Get<MeleeEnemy>(WD, "prefab");
-            Assert.IsTrue((bool)R.Call(WD, "SpawnEnemy", prefab, true));
+            // The director retries when a random edge position is blocked.
+            for (int i = 0; i < 12 && WD.LiveEnemies.Count == 0; i++)
+                R.Call(WD, "SpawnOne", true);
+            Assert.AreEqual(1, WD.LiveEnemies.Count, "No valid spawn point for the boss.");
             var boss = (MeleeEnemy)WD.LiveEnemies[0];
             PlaceBoss(boss, distance);
             return boss;
@@ -99,8 +101,8 @@ namespace SoulForest.Tests
             if (Now < 1.5) yield return Wait(1.5f);
             var boss = SpawnBossAt(2);
             Assert.AreEqual(35f, R.Get<float>(boss, "bossDamage"));
-            float windup = R.Get<float>(boss, "bossWindup");
-            Assert.AreEqual(.6f, windup);
+            float windup = R.Get<float>(boss, "BossWindup");
+            Assert.AreEqual(.48f, windup, .0001f);
             var eyes = Resources.Load<Material>("Boss/BossSurface1");
             Assert.IsTrue(eyes.IsKeywordEnabled("_EMISSION"));
             Assert.IsNotNull(eyes.GetTexture("_EmissionMap"));
@@ -110,6 +112,8 @@ namespace SoulForest.Tests
             void Tick() => R.Call(boss, "Think", boss.transform.position, Vector3.zero);
             Tick();
             Assert.IsTrue(boss.PreparingStrike);
+            Assert.AreEqual(.48, R.NV<double>(boss, "strikeAt").Value - Now, .001);
+            Assert.AreEqual(3.84f, R.Get<float>(boss, "nextAttack") - Time.time, .002f);
             R.Call(boss, "UpdateStrikeMarker");
             var marker = R.Get<GameObject>(R.Get(boss, "marker"), "root");
             Assert.IsTrue(marker.activeSelf);
@@ -119,7 +123,7 @@ namespace SoulForest.Tests
             Tick();
             Assert.AreEqual(1, R.Get<int>(boss, "comboHit"));
             Assert.Less(K.Health, K.MaxHealth);
-            PlaceBoss(boss, 6);
+            PlaceBoss(boss, 8);
             var before = boss.transform.position;
             start.Value = Now - 2 * windup - .01;
             Tick();
@@ -150,13 +154,63 @@ namespace SoulForest.Tests
             Assert.Less(K.Health, afterFirst);
         }
 
+        [UnityTest]
+        public IEnumerator MissedSwingTracksMovingTargetBetweenAttacksButLocksDuringWarning()
+        {
+            if (Now < 2) yield return Wait(2f);
+            var boss = SpawnBossAt(4);
+            void Tick() => R.Call(boss, "Think", boss.transform.position, Vector3.zero);
+            Tick();
+            Assert.IsTrue(boss.PreparingStrike);
+            R.Call(boss, "UpdateStrikeMarker");
+            var marker = R.Get<GameObject>(R.Get(boss, "marker"), "root");
+            var mesh = marker.GetComponent<MeshFilter>().sharedMesh;
+            Assert.AreEqual(9, mesh.bounds.size.x, .01f);
+            foreach (var c in mesh.colors32)
+                Assert.IsTrue(c.r == 255 && c.g == 0 && c.b == 0);
+
+            // Simulate a sidestep past the first swing and beyond its damage radius.
+            var start = R.NV<double>(boss, "comboStart");
+            float windup = R.Get<float>(boss, "BossWindup");
+            PlaceBoss(boss, -5.5f);
+            start.Value = Now - (windup + .01);
+            Tick();
+            Assert.AreEqual(K.MaxHealth, K.Health);
+            start.Value = Now - (1.5 * windup);
+            var before = boss.transform.position;
+            Tick();
+            Assert.Greater(boss.transform.position.z, before.z);
+            Assert.Greater(boss.transform.forward.z, .99f);
+            Assert.IsFalse(boss.PreparingStrike);
+
+            PlaceBoss(boss, -4);
+            start.Value = Now - (2 * windup + .01);
+            Tick();
+            Assert.IsTrue(boss.PreparingStrike);
+            var facing = boss.transform.forward;
+            PlaceBoss(boss, 4);
+            start.Value = Now - (2.5 * windup);
+            Tick();
+            Assert.AreEqual(facing, boss.transform.forward);
+            Assert.IsTrue(boss.PreparingStrike);
+            PlaceBoss(boss, -4);
+            start.Value = Now - (3 * windup + .01);
+            Tick();
+            Assert.AreEqual(2, R.Get<int>(boss, "comboHit"));
+            Assert.Less(K.Health, K.MaxHealth);
+        }
+
         [Test]
-        public void TeleportUsesMarkedPointEvenAfterDodge()
+        public void TeleportLocksDestinationWithoutGroundMarker()
         {
             var boss = SpawnBossAt(15);
             var pos = boss.transform.position;
             R.Call(boss, "Think", pos, Vector3.zero);
             Assert.GreaterOrEqual(R.NV<double>(boss, "specialStart").Value, 0);
+            var charge = R.Get<AnimationClip>(boss, "chargeClip");
+            var swing = R.Get<AnimationClip>(boss, "specialClip");
+            double contact = R.NV<double>(boss, "strikeAt").Value - R.NV<double>(boss, "specialStart").Value;
+            Assert.AreEqual((charge.length + swing.length * .5f) / 1.5625f, contact, .001);
             var aim = R.NV<Vector3>(boss, "teleportPoint");
             aim.Value += Vector3.right * 4;
             var destination = aim.Value;
@@ -165,7 +219,7 @@ namespace SoulForest.Tests
             R.Call(boss, "Think", pos, Vector3.zero);
             R.Call(boss, "UpdateStrikeMarker");
             Assert.AreEqual(destination, aim.Value);
-            Assert.AreEqual(destination, R.Get<GameObject>(R.Get(boss, "marker"), "root").transform.position);
+            Assert.IsNull(R.Get(boss, "marker"));
             deadline.Value = Now - .01;
             R.Call(boss, "Think", pos, Vector3.zero);
             Assert.IsFalse(boss.PreparingStrike);

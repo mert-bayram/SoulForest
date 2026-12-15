@@ -215,6 +215,7 @@ MonoBehaviour:
   windup: 0.45
   bossWindup: 0.6
   bossSpeed: 6.8
+  bossAttackSpeed: 1.25
   bossHealth: 600
   bossDamage: 35
   bossScale: 2.5

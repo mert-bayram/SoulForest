@@ -16,8 +16,8 @@ namespace SoulForest.Enemies
         double nextTeleport;
         Transform sparkRoot;
         const int SparkCount = 36;
-        const float SpecialSpeed = 1.25f;
-        const float TeleportRadius = 1.8f;
+        float SpecialSpeed => 1.25f * bossAttackSpeed;
+        const float TeleportRadius = 2.4f;
         const float DodgeWindow = .6f;
         readonly NetworkVariable<Vector3> teleportPoint = new();
         float SpecialContact => (chargeClip.length + specialClip.length * .5f) / SpecialSpeed;
@@ -45,7 +45,7 @@ namespace SoulForest.Enemies
                 return true;
             }
 
-            // Stop tracking before impact so a player can dodge the marked area.
+            // Stop tracking before impact so players can dodge the teleport.
             if (strikeAt.Value - Now > DodgeWindow && IsAlive(teleportTarget)) TrackLanding();
 
             // Use the same host tick for the snap and hit. Clearing the deadline consumes the hit.

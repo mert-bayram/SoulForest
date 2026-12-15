@@ -15,7 +15,6 @@ namespace SoulForest.Enemies
         readonly Color32[] colors = new Color32[Stride * (Bands + 1)];
         Vector3 lastCenter, lastFacing;
         float lastRadius;
-        bool circle;
 
         public BossStrikeMarker()
         {
@@ -42,19 +41,18 @@ namespace SoulForest.Enemies
             mesh.triangles = indices;
         }
 
-        public void Show(WaveDirector arena, Vector3 center, Vector3 forward, float radius, bool full, float progress)
+        public void Show(WaveDirector arena, Vector3 center, Vector3 forward, float radius, float progress)
         {
             if (!root.activeSelf) root.SetActive(true);
-            if (lastCenter != center || lastRadius != radius || circle != full || (!full && lastFacing != forward))
+            if (lastCenter != center || lastRadius != radius || lastFacing != forward)
             {
                 lastCenter = root.transform.position = center;
                 lastFacing = forward;
                 lastRadius = radius;
-                circle = full;
                 for (int i = 0; i <= Segments; i++)
                 {
-                    float angle = (i / (float)Segments - .5f) * (full ? 360 : 180);
-                    Vector3 ray = Quaternion.Euler(0, angle, 0) * (full ? Vector3.forward : forward);
+                    float angle = (i / (float)Segments - .5f) * 180f;
+                    Vector3 ray = Quaternion.Euler(0, angle, 0) * forward;
                     for (int row = 0; row <= Bands; row++)
                     {
                         float distance = row == Bands ? radius : (radius - .10f) * row / (Bands - 1);
@@ -67,10 +65,10 @@ namespace SoulForest.Enemies
                 mesh.vertices = vertices;
                 mesh.RecalculateBounds();
             }
-            var fill = new Color32(255, 32, 12, (byte)(28 + 76 * progress * progress));
-            var rim = new Color32(255, (byte)(68 + 88 * progress), 24, 245);
+            var fill = new Color32(255, 0, 0, (byte)(35 + 80 * progress * progress));
+            var rim = new Color32(255, 0, 0, 255);
             for (int j = 0; j < colors.Length; j++)
-                colors[j] = j >= Bands * Stride || (!full && (j % Stride == 0 || j % Stride == Segments)) ? rim : fill;
+                colors[j] = j >= Bands * Stride || j % Stride == 0 || j % Stride == Segments ? rim : fill;
             mesh.colors32 = colors;
         }
 

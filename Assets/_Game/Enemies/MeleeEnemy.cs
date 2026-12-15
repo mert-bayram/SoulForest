@@ -14,6 +14,7 @@ namespace SoulForest.Enemies
 
         [Header("Boss (balance TBD)")]
         [SerializeField, Min(.1f)] float bossSpeed = 6.8f;
+        [SerializeField, Min(.1f)] float bossAttackSpeed = 1.25f;
         [SerializeField, Min(1)] float bossHealth = 600;
         [SerializeField, Min(0)] float bossDamage = 35;
         [SerializeField, Min(1)] float bossScale = 2.5f;
@@ -26,8 +27,10 @@ namespace SoulForest.Enemies
         Transform barRoot, barFill;
         float nextAttack;
 
+        // The host's contact deadlines and the sampled clips share one attack rate.
+        float BossWindup => bossWindup / bossAttackSpeed;
         protected override float WarningSeconds => !IsBoss ? windup :
-            specialStart.Value >= 0 ? SpecialContact : bossWindup;
+            specialStart.Value >= 0 ? SpecialContact : BossWindup;
         readonly NetworkVariable<double> comboStart = new(-100);
         GameObject bossView;
         AnimationClip idle, walk, run;
@@ -35,7 +38,8 @@ namespace SoulForest.Enemies
         Vector3 lastPosition;
         float movingUntil, visualSpeed;
         int comboHit;
-        float BossReach => attackRange + HalfHeight - .5f;
+        const float BossReach = 4.5f;
+        const float FollowUpRange = 6.5f;
         BossStrikeMarker marker;
         protected override Color BaseColor => IsBoss && bossView == null ? bossColor : Color.clear;
         protected override float BossHealth => bossHealth;
@@ -162,7 +166,7 @@ namespace SoulForest.Enemies
         // The middle of each clip is the contact pose. All peers use the same server clock.
         void AnimateBoss()
         {
-            float step = bossWindup * 2;
+            float step = BossWindup * 2;
             float elapsed = (float)(Now - comboStart.Value);
             var delta = transform.position - lastPosition;
             lastPosition = transform.position;
@@ -196,23 +200,38 @@ namespace SoulForest.Enemies
             if (start < 0) return false;
             if (comboHit >= attacks.Length)
             {
-                if (Now < start + attacks.Length * 2 * bossWindup) return true;
+                if (Now < start + attacks.Length * 2 * BossWindup) return true;
                 comboStart.Value = -100;
                 strikeTarget = null;
                 return false;
             }
 
-            double impact = start + (2 * comboHit + 1) * bossWindup;
-            // Finish the contact pose, then pursue instead of committing to an empty follow-up.
-            if (comboHit > 0 && Now >= impact - 1.7f * bossWindup && !InSweep(here))
+            double impact = start + (2 * comboHit + 1) * BossWindup;
+            // A missed swing does not end the combo. Reposition during recovery,
+            // then commit to the facing and footprint shown by the next telegraph.
+            if (comboHit > 0 && strikeAt.Value <= 0)
             {
-                comboStart.Value = -100;
-                strikeAt.Value = 0;
-                strikeTarget = null;
-                nextAttack = Time.time + bossWindup;
-                return false;
+                double windupStart = impact - BossWindup;
+                if (Now < windupStart - BossWindup * .75f) return true;
+                bool alive = IsAlive(strikeTarget);
+                Vector3 gap = alive ? strikeTarget.transform.position - here : Vector3.zero;
+                gap.y = 0;
+                float distance = gap.magnitude;
+                if (!alive || distance > FollowUpRange)
+                {
+                    comboStart.Value = -100;
+                    strikeTarget = null;
+                    nextAttack = Time.time + BossWindup;
+                    return false;
+                }
+                if (distance > .01f) transform.rotation = Quaternion.LookRotation(gap);
+                if (Now < windupStart)
+                {
+                    float advance = Mathf.Min(moveSpeed * Time.fixedDeltaTime, distance - BossReach * .55f);
+                    if (advance > 0) MoveTo(here + transform.forward * advance);
+                    return true;
+                }
             }
-            if (Now < impact - bossWindup) return true;
             strikeAt.Value = impact;
             if (Now < impact) return true;
             strikeAt.Value = 0;
@@ -223,21 +242,21 @@ namespace SoulForest.Enemies
 
         void UpdateStrikeMarker()
         {
-            if (!IsSpawned || strikeAt.Value <= Now || dead)
+            if (!IsSpawned || specialStart.Value >= 0 || strikeAt.Value <= Now || dead)
             {
                 marker?.Hide();
                 return;
             }
-            bool teleport = specialStart.Value >= 0;
             float progress = 1 - Mathf.Clamp01((float)(strikeAt.Value - Now) / WarningSeconds);
             marker ??= new BossStrikeMarker();
-            marker.Show(WaveDirector.Instance, teleport ? teleportPoint.Value : transform.position - Vector3.up * HalfHeight,
-                transform.forward, teleport ? TeleportRadius : BossReach, teleport, progress);
+            marker.Show(WaveDirector.Instance, transform.position - Vector3.up * HalfHeight,
+                transform.forward, BossReach, progress);
         }
 
         protected override void Think(Vector3 here, Vector3 push)
         {
             float reach = HalfHeight - .5f;
+            float range = IsBoss ? BossReach : attackRange + reach;
             if (IsBoss && bossView && TickCombo(here)) return;
             if (IsBoss && bossView && TickSpecial(here)) return;
             if (strikeAt.Value > 0)
@@ -248,7 +267,7 @@ namespace SoulForest.Enemies
                 {
                     var feet = strikeTarget.transform.position;
                     var gap = new Vector2(feet.x - here.x, feet.z - here.z);
-                    if (gap.magnitude <= attackRange + reach && Mathf.Abs(feet.y - (here.y - HalfHeight)) < 1.8f)
+                    if (gap.magnitude <= range && Mathf.Abs(feet.y - (here.y - HalfHeight)) < 1.8f)
                     {
                         if (!IsBoss && strikeTarget is KnightCombat player) player.TakeSoulHit(hitDamage);
                         else strikeTarget.TakeEnemyDamage(hitDamage);
@@ -266,7 +285,7 @@ namespace SoulForest.Enemies
             Vector3 goal = target.transform.position;
             goal.y = here.y;
             if (distance > .01f) transform.rotation = Quaternion.LookRotation(goal - here);
-            if (distance <= attackRange + reach && Time.time >= nextAttack)
+            if (distance <= range && Time.time >= nextAttack)
             {
                 nextAttack = Time.time + attackCooldown;
                 strikeTarget = target;
@@ -274,7 +293,7 @@ namespace SoulForest.Enemies
                 {
                     comboStart.Value = Now;
                     comboHit = 0;
-                    nextAttack = Time.time + attacks.Length * 2 * bossWindup + attackCooldown;
+                    nextAttack = Time.time + attacks.Length * 2 * BossWindup + attackCooldown / bossAttackSpeed;
                 }
                 strikeAt.Value = Now + WarningSeconds;
                 if (!IsBoss) soulStrike.Value = Random.value < .5f ? -strikeAt.Value : strikeAt.Value;
