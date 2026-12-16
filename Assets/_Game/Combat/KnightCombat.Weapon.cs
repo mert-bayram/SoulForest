@@ -47,7 +47,8 @@ namespace SoulForest.Combat
         void UpdateWeaponInput()
         {
             LookedAtPickup = IsDown ? null : FindLookedAtPickup();
-            if (interactAction.WasPressedThisFrame() && LookedAtPickup != null && Weapons.ClassOf(LookedAtPickup.Kind) == Character)
+            if (interactAction.WasPressedThisFrame() && LookedAtPickup != null &&
+                !GetComponent<PlayerDownState>().InteractionTarget() && Weapons.ClassOf(LookedAtPickup.Kind) == Character)
                 PickUpWeaponRpc(LookedAtPickup.NetworkObject);
         }
 

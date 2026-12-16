@@ -339,6 +339,11 @@ namespace SoulForest.Tests
             Assert.GreaterOrEqual(lifesteal, 0, "Can çalma kartı yok.");
             Give(lifesteal);
             var me = NetworkManager.Singleton.LocalClientId;
+            var weak = SpawnFar<EnemyBase>("flyingEyePrefab", new Vector3(13, 0, 0));
+            Hp(weak).Value = 1;
+            Health.Value = 30;
+            R.Call(K, "DealHit", weak, 100f, 3f);
+            Assert.AreEqual(30.1f, Health.Value, .001f, "Overkill must not contribute to lifesteal.");
             foreach (var field in new[] { "flyingEyePrefab", "elitePrefab" })
             {
                 var e = SpawnFar<EnemyBase>(field, new Vector3(14, 0, 0)); // out of magnet range: the orbs stay on the ground

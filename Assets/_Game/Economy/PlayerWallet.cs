@@ -25,21 +25,83 @@ namespace SoulForest.Economy
         public float GoldMultiplier { get; set; } = 1f;
         public float XpMultiplier { get; set; } = 1f;
 
+        readonly NetworkVariable<int> matchXp = new(0, NetworkVariableReadPermission.Owner);
+        float nextProgressSync;
+
+        void LateUpdate()
+        {
+            if (!IsSpawned || !IsServer || Time.unscaledTime < nextProgressSync) return;
+            nextProgressSync = Time.unscaledTime + .5f;
+            matchXp.Value = PersistentProgress.MatchXp(Combat.MatchResults.Row(OwnerClientId));
+        }
+
+        void TrackProgress(int previous, int current)
+        {
+            if (IsOwner) PersistentProgress.Track(Network.GameSession.Instance?.RunKey, current);
+        }
+
         public override void OnNetworkSpawn()
         {
-            if (IsOwner) Local = this;
+            if (IsOwner)
+            {
+                Local = this;
+                matchXp.OnValueChanged += TrackProgress;
+                TrackProgress(0, matchXp.Value);
+            }
             augments.OnListChanged += AugmentsChanged;
             effectsDirty = true;
             gold.OnValueChanged += Notify;
             xp.OnValueChanged += Notify;
         }
 
+        internal Network.RunPlayer Capture(string key)
+        {
+            var row = Combat.MatchResults.Row(OwnerClientId);
+            var state = new Network.RunPlayer
+            {
+                key = key, position = transform.position, gold = Gold, xp = Xp,
+                xpCarry = xpCarry, goldCarry = goldCarry, damage = row.Damage,
+                friendly = row.FriendlyDamage, standing = row.StandingSeconds,
+                deal = new int[gamble.Count], dealState = gambleState.Value,
+                dealWave = gambleRolledFor.Value, cards = new int[augments.Count]
+            };
+            for (int i = 0; i < state.deal.Length; i++) state.deal[i] = gamble[i];
+            for (int i = 0; i < state.cards.Length; i++) state.cards[i] = augments[i];
+            GetComponent<PlayerProgression>().Capture(state);
+            GetComponent<Combat.KnightCombat>().Capture(state);
+            return state;
+        }
+
+        internal void Restore(Network.RunPlayer state)
+        {
+            gold.Value = state.gold;
+            xp.Value = state.xp;
+            goldCarry = state.goldCarry;
+            xpCarry = state.xpCarry;
+            augments.Clear();
+            foreach (int count in state.cards) augments.Add(count);
+            effectsDirty = true;
+            ResetGamble();
+            foreach (int id in state.deal) gamble.Add(id);
+            gambleState.Value = state.dealState;
+            gambleRolledFor.Value = state.dealWave;
+            GetComponent<Combat.KnightCombat>().Restore(state);
+            Combat.MatchResults.Restore(OwnerClientId, state);
+        }
+
         public override void OnNetworkDespawn()
         {
+            if (NetworkManager != null && NetworkManager.IsServer && !NetworkManager.ShutdownInProgress)
+                Network.GameSession.Instance?.ReservePlayer(this);
             augments.OnListChanged -= AugmentsChanged;
             gold.OnValueChanged -= Notify;
             xp.OnValueChanged -= Notify;
-            if (Local == this) Local = null;
+            if (Local == this)
+            {
+                matchXp.OnValueChanged -= TrackProgress;
+                PersistentProgress.Settle();
+                Local = null;
+            }
         }
 
         void Notify(int previous, int current) => Changed?.Invoke(this);

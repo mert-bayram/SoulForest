@@ -175,12 +175,15 @@ namespace SoulForest.Network
             (!networkManager.IsServer || networkManager.ConnectedClientsIds.Count == session.Players.Count);
 
         /// <summary>Host / solo: after a match, move everyone back to the lobby. Characters and settings stay, ready resets.</summary>
+        bool requestingLobby;
         public async Task ReturnToLobbyAsync()
         {
-            if (!networkManager.IsServer || InLobby || lobbyReturn || returningToMenu) return;
-            if (session != null)
+            if (requestingLobby || !networkManager.IsServer || InLobby || lobbyReturn || returningToMenu) return;
+            requestingLobby = true;
+            LobbyError = null;
+            try
             {
-                try
+                if (session != null)
                 {
                     await LobbyRequestAsync("Lobiye dönüş", () =>
                     {
@@ -191,14 +194,16 @@ namespace SoulForest.Network
                         return host.SavePropertiesAsync();
                     });
                 }
-                catch (Exception ex)
-                {
-                    Debug.LogWarning("[Lobi] Lobiye dönüş kaydedilemedi: " + ex.Message);
-                    LobbyError = SessionErrorMessages.ForLobby(ex, "Lobi güncellenemedi");
-                }
+                if (this == null || returningToMenu) return;
+                var status = networkManager.SceneManager.LoadScene(menuSceneName, LoadSceneMode.Single);
+                if (status != SceneEventProgressStatus.Started)
+                    LobbyError = "Lobiye dönülemedi. Tekrar dene. (" + status + ")";
             }
-            var status = networkManager.SceneManager.LoadScene(menuSceneName, LoadSceneMode.Single);
-            if (status != SceneEventProgressStatus.Started) LobbyError = "Lobiye dönülemedi: " + status;
+            catch (Exception ex)
+            {
+                LobbyError = SessionErrorMessages.ForLobby(ex, "Lobiye dönülemedi. Tekrar dene.");
+            }
+            finally { requestingLobby = false; }
         }
 
         // Every peer: the host's load of the menu scene puts us back in the lobby before the menu UI enables.
@@ -207,6 +212,7 @@ namespace SoulForest.Network
             if (e.SceneName != menuSceneName || e.ClientId != networkManager.LocalClientId) return;
             if (e.SceneEventType == SceneEventType.Load)
             {
+                ClearCheckpoint();
                 lobbyReturn = true;
                 InLobby = true;
                 soloReady = false;
@@ -240,7 +246,7 @@ namespace SoulForest.Network
                 hookedScenes = networkManager.SceneManager;
                 if (hookedScenes != null) hookedScenes.OnSceneEvent += OnLobbySceneEvent;
             }
-            if (lobbyReturn) return;
+            if (lobbyReturn || recovering || migrating) return;
             if (InLobby && SceneManager.GetActiveScene().name == gameSceneName) { InLobby = false; Changed?.Invoke(); }
             if (!InLobby || starting || returningToMenu) return;
             PollLobby();

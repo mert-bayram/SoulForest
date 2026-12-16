@@ -223,7 +223,7 @@ namespace SoulForest.Economy
                 case AugStat.TurretBlast: return "Turret mermileri patlar";
                 case AugStat.StatShuffle: return value > 0 ? "Her dalga rastgele stat +2 kademe" : "Başka rastgele stat −1 kademe";
                 case AugStat.Swap: return "Belirli aralıklarla arkadaşınla yer değiş (solo: −%15 altın)";
-                case AugStat.EliteExtra: return $"Her dalgaya +{abs} elite";
+                case AugStat.EliteExtra: return $"Her normal dalgaya +{abs} elit düşman";
                 case AugStat.GoldNow: return $"{sign}{abs} altın (anlık)";
                 case AugStat.GoldLoseAll: return "Bütün altının kaybolur";
                 case AugStat.LevelNow: return value > 0 ? $"+{abs} level (anlık)" : $"{abs} level kaybı (en az 1)";

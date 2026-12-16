@@ -42,6 +42,56 @@ namespace SoulForest.Tests
             Assert.AreEqual(WavePhase.Preparation, WD.Phase, "Test hazırlık evresinde başlamalı.");
         }
 
+        [Test]
+        public void EveryStatRankCostsOnePoint()
+        {
+            foreach (int rank in new[] { 0, 2, 3, 7, 99, 9999 })
+                Assert.AreEqual(1, PlayerProgression.CostForRank(rank));
+        }
+
+        [UnityTest]
+        public IEnumerator RecoveryRetainsPurchasesAndTransfersGoldOnlyOnce()
+        {
+            R.NV<int>(W, "gold").Value = 970;
+            R.NV<int>(W, "xp").Value = 55;
+            Give(6);
+            R.NV<int>(Pr, "skillPoints").Value = 3;
+            W.RollGambleRpc(WD.Wave);
+            Assert.IsTrue(W.GambleRolled);
+            int gold = W.Gold, first = W.GambleCard(0);
+            object state = R.Call(W, "Capture", "member");
+            var type = typeof(GameSession).Assembly.GetType("SoulForest.Network.RunCheckpoint");
+            var snapshot = System.Activator.CreateInstance(type);
+            R.Get<IList>(snapshot, "players").Add(state);
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+            var bytes = typeof(GameSession).GetMethod("Encode", flags).Invoke(null, new[] { snapshot });
+            var copy = typeof(GameSession).GetMethod("Decode", flags).Invoke(null, new[] { bytes });
+            var saved = R.Get<IList>(copy, "players")[0];
+            Assert.AreEqual("member", R.Get<string>(saved, "key"));
+            R.Call(WD, "Reserve", saved, W.OwnerClientId);
+            ResetPlayer();
+            R.Call(WD, "Rejoin", W, "member");
+            Assert.AreEqual(gold, W.Gold);
+            Assert.AreEqual(55, W.Xp);
+            Assert.AreEqual(3, Pr.SkillPoints);
+            Assert.AreEqual(1, W.Copies(6));
+            Assert.AreEqual(first, W.GambleCard(0));
+            Assert.IsTrue(W.GambleRolled);
+            var bank = WD.Bank;
+            saved = R.Call(W, "Capture", "member");
+            R.Call(WD, "Reserve", saved, W.OwnerClientId);
+            long due = R.Get<long>(saved, "transferAt");
+            Assert.AreEqual(0, R.Call(saved, "TransferDue", due - 1));
+            R.Set(saved, "transferAt", 1L);
+            R.Call(WD, "TransferExpired");
+            R.Call(WD, "TransferExpired");
+            R.Call(WD, "Rejoin", W, "member");
+            Assert.AreEqual(0, W.Gold);
+            Assert.AreEqual(bank + gold, WD.Bank);
+            WD.ServerBankWithdraw(gold);
+            yield return null;
+        }
+
         [UnityTest]
         public IEnumerator ShopOwnsGearAndReleasesCursorOnlyWhileOpen()
         {

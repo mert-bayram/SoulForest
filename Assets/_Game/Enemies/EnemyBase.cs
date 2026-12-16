@@ -50,6 +50,7 @@ namespace SoulForest.Enemies
 
         public bool IsBoss => boss.Value;
         public bool PreparingStrike => IsSpawned && strikeAt.Value > 0;
+        internal float RemainingHealth => dead || !IsSpawned ? 0f : Mathf.Max(0, hp.Value);
         public float HealthFraction => maxHp.Value > 0 ? Mathf.Clamp01(hp.Value / maxHp.Value) : 0;
         public float HalfHeight => .5f * bodySize.y * transform.localScale.y;
         protected internal float Radius => .5f * bodySize.x * transform.localScale.x;

@@ -30,7 +30,7 @@ namespace SoulForest.UI
             cell ??= new GUIStyle(GUI.skin.label) { fontSize = 18 };
             bold ??= new GUIStyle(cell) { fontStyle = FontStyle.Bold };
 
-            float w = 760, h = 290 + result.Players.Length * 30;
+            float w = Mathf.Min(760, Screen.width - 16), h = 370 + result.Players.Length * 30;
             var area = new Rect((Screen.width - w) / 2, (Screen.height - h) / 2, w, h);
             GUI.Box(area, GUIContent.none);
             GUI.Box(area, GUIContent.none);
@@ -50,16 +50,21 @@ namespace SoulForest.UI
             if (session == null) GUILayout.Label("Menüsüz test sahnesi: lobi yok.", cell);
             else if (nm != null && nm.IsServer)
             {
+                if (!string.IsNullOrEmpty(session.LobbyError)) GUILayout.Label(session.LobbyError, cell);
                 GUI.enabled = !requested;
-                if (GUILayout.Button("Lobiye dön", GUILayout.Height(40)))
-                {
-                    requested = true;
-                    _ = session.ReturnToLobbyAsync();
-                }
+                if (GUILayout.Button(requested ? "Lobiye dönülüyor…" : "Lobiye dön", GUILayout.Height(40))) Return(session);
                 GUI.enabled = true;
             }
             else GUILayout.Label("Host lobiye dönmeyi bekliyor…", cell);
+            if (session != null && GUILayout.Button("Ana menüye dön", GUILayout.Height(36))) _ = session.LeaveAsync();
             GUILayout.EndArea();
+        }
+
+        async void Return(GameSession session)
+        {
+            requested = true;
+            try { await session.ReturnToLobbyAsync(); }
+            finally { requested = false; }
         }
 
         static void Row(string a, string b, string c, string d, GUIStyle style)

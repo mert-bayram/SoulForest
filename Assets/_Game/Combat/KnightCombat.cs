@@ -113,9 +113,10 @@ namespace SoulForest.Combat
             if (HealthFraction < .4f) bonus += wallet.Bonus(AugStat.Desperate);
             if (target is SoulForest.Enemies.EnemyBase enemy && enemy.IsBoss) bonus += wallet.Bonus(AugStat.Boss);
             float dealt = damage * Mathf.Max(.1f, 1f + bonus * .01f) + Mathf.Max(0, wallet.Bonus(AugStat.OnHit));
+            float removed = target is SoulForest.Enemies.EnemyBase victim ? Mathf.Min(dealt, victim.RemainingHealth) : 0;
             target.ReceiveKnightHit(dealt, OwnerClientId);
-            if (target is SoulForest.Enemies.EnemyBase && !IsDown)
-                health.Value = Mathf.Min(MaxHealth, health.Value + wallet.Bonus(AugStat.Siphon) + dealt * .01f * Mathf.Max(0, wallet.Bonus(AugStat.Lifesteal)));
+            if (removed > 0 && !IsDown)
+                health.Value = Mathf.Min(MaxHealth, health.Value + wallet.Bonus(AugStat.Siphon) + removed * .01f * Mathf.Max(0, wallet.Bonus(AugStat.Lifesteal)));
             return true;
         }
 
@@ -415,6 +416,32 @@ namespace SoulForest.Combat
             float before = health.Value;
             TakeDamage(damage);
             MatchResults.AddFriendlyDamage(attacker, before - health.Value);
+        }
+
+        internal void Capture(Network.RunPlayer state)
+        {
+            state.character = Character;
+            state.weapon = Weapon;
+            state.owned = ownedWeapons.Value;
+            state.levels = weaponLevels.Value;
+            state.hp = health.Value;
+            state.mana = mana.Value;
+            state.q = ShieldWait;
+            state.e = SlamWait;
+        }
+
+        internal void Restore(Network.RunPlayer state)
+        {
+            character.Value = state.character;
+            ownedWeapons.Value = state.owned;
+            weaponLevels.Value = state.levels;
+            weapon.Value = state.weapon;
+            GetComponent<PlayerProgression>().Restore(state);
+            health.Value = Mathf.Clamp(state.hp, 0, MaxHealth);
+            mana.Value = Mathf.Clamp(state.mana, 0, MaxMana);
+            shieldReady.Value = Now + state.q;
+            slamReady.Value = Now + state.e;
+            ServerTeleport(state.position);
         }
 
         internal void ServerRefillHealth()

@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using SoulForest.Enemies;
 using SoulForest.Player;
+using SoulForest.Turrets;
 
 namespace SoulForest.Combat
 {
@@ -18,7 +19,9 @@ namespace SoulForest.Combat
         [SerializeField] Material ghostMaterial;
 
         readonly NetworkVariable<Vector3> ghostPosition = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-        readonly NetworkVariable<bool> interactHeld = new(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        const ulong NoTarget = ulong.MaxValue;
+        bool pressed;
+        readonly NetworkVariable<ulong> interaction = new(NoTarget, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<float> reviveProgress = new();
 
         KnightCombat knight;
@@ -36,10 +39,38 @@ namespace SoulForest.Combat
 
         public float ReviveProgress => reviveProgress.Value;
         // Owner holds Interact (F) while standing; read by the host for revive and turret repair.
-        public bool InteractHeld => interactHeld.Value;
+        internal bool Helping(NetworkBehaviour target) => !knight.IsDown && interaction.Value == target.NetworkObjectId;
+
+        // Lock one target until release. Each target still validates distance on the server.
+        internal NetworkBehaviour InteractionTarget()
+        {
+            if (!IsSpawned || !IsOwner || !knight || knight.IsDown || TurretPlacer.LocalBusy) return null;
+            NetworkBehaviour best = null;
+            float nearest = float.PositiveInfinity;
+            void Consider(NetworkBehaviour item)
+            {
+                if (pressed && interaction.Value != item.NetworkObjectId) return;
+                float distance = (item.transform.position - transform.position).sqrMagnitude;
+                if (distance >= nearest) return;
+                nearest = distance;
+                best = item;
+            }
+            foreach (var obj in NetworkManager.SpawnManager.SpawnedObjectsList)
+            {
+                if (!obj.IsPlayerObject || obj.IsOwner || !obj.TryGetComponent<PlayerDownState>(out var other) ||
+                    !other.knight || !other.knight.IsDown) continue;
+                if ((other.transform.position - transform.position).sqrMagnitude <= other.reviveRadius * other.reviveRadius)
+                    Consider(other);
+            }
+            if (best) return best;
+            foreach (var turret in Turret.All)
+                if (turret && turret.Broken && !turret.Moving && turret.InRepairReach(transform.position)) Consider(turret);
+            return best;
+        }
 
         public override void OnNetworkSpawn()
         {
+            pressed = false;
             knight = GetComponent<KnightCombat>();
             movement = GetComponent<PlayerMovement>();
             look = GetComponent<PlayerLook>();
@@ -73,7 +104,9 @@ namespace SoulForest.Combat
             if (IsOwner)
             {
                 bool held = !isDown && Cursor.lockState == CursorLockMode.Locked && interact.IsPressed();
-                if (interactHeld.Value != held) interactHeld.Value = held;
+                if (held && !pressed) interaction.Value = InteractionTarget()?.NetworkObjectId ?? NoTarget;
+                if (!held && pressed) interaction.Value = NoTarget;
+                pressed = held;
                 if (isDown) FlyGhost();
             }
             if (isDown && ghost != null && !IsOwner)
@@ -274,7 +307,7 @@ namespace SoulForest.Combat
             {
                 if (client.PlayerObject == null || client.ClientId == OwnerClientId) continue;
                 var other = client.PlayerObject.GetComponent<PlayerDownState>();
-                if (other == null || !other.interactHeld.Value || other.knight.IsDown) continue;
+                if (other == null || !other.Helping(this)) continue;
                 if ((other.transform.position - transform.position).sqrMagnitude <= reviveRadius * reviveRadius) helpers++;
             }
             if (helpers == 0) return; // progress is kept when nobody is reviving
@@ -313,16 +346,11 @@ namespace SoulForest.Combat
                 text = $"Hayalet modu  ·  Kaldırılma %{Mathf.RoundToInt(reviveProgress.Value * 100)}";
                 progress = reviveProgress.Value;
             }
-            else
-                foreach (var obj in NetworkManager.SpawnManager.SpawnedObjectsList)
-                {
-                    if (!obj.IsPlayerObject || obj.IsOwner || !obj.TryGetComponent<PlayerDownState>(out var other) ||
-                        other.knight == null || !other.knight.IsDown) continue;
-                    if ((other.transform.position - transform.position).sqrMagnitude > other.reviveRadius * other.reviveRadius) continue;
-                    progress = other.ReviveProgress;
-                    text = $"{SoulForest.UI.KeyBindings.Display("Interact")} basılı tut · Kaldır  %{Mathf.RoundToInt(progress * 100)}";
-                    break;
-                }
+            else if (InteractionTarget() is PlayerDownState other)
+            {
+                progress = other.ReviveProgress;
+                text = $"{SoulForest.UI.KeyBindings.Display("Interact")} basılı tut · Kaldır  %{Mathf.RoundToInt(progress * 100)}";
+            }
             if (text == null) return;
             GUI.Label(new Rect(0, Screen.height * .62f, Screen.width, 40), text, style);
             var bar = new Rect(Screen.width * .5f - 90, Screen.height * .62f + 38, 180, 5);

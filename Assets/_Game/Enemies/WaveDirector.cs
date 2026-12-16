@@ -118,6 +118,8 @@ namespace SoulForest.Enemies
             if (!IsSpawned) return;
             MoveShotViews(Time.deltaTime);
             if (!IsServer) return;
+            TransferExpired();
+            if (phase.Value == WavePhase.Preparation && Time.unscaledTime >= nextBackup) Checkpoint(wave.Value, true);
             TickVotes();
             if (phase.Value == WavePhase.Defeat) return;
             TickProjectiles(Time.deltaTime);
@@ -132,7 +134,7 @@ namespace SoulForest.Enemies
             {
                 case WavePhase.WaitingForPlayers:
                     // First wave starts as soon as every connected client has its player in the arena; no extra prep.
-                    if (AllPlayersPresent()) StartWave(1);
+                    if (AllPlayersPresent() && (!GameSession.Instance || !GameSession.Instance.WaitForPeers)) BeginRun();
                     break;
                 case WavePhase.Preparation:
                     if (Now >= phaseEnd.Value || ServerAllReady()) StartWave(wave.Value + 1);
@@ -171,13 +173,28 @@ namespace SoulForest.Enemies
             }
         }
 
+        float waitDeadline;
+
         bool AllPlayersPresent()
         {
             var clients = NetworkManager.ConnectedClientsList;
             if (clients.Count == 0) return false;
-            foreach (var client in clients)
-                if (client.PlayerObject == null) return false;
-            return true;
+            if (waitDeadline == 0) waitDeadline = Time.realtimeSinceStartup + 35f;
+            bool ready = true;
+            for (int i = clients.Count - 1; i >= 0; i--)
+            {
+                var client = clients[i];
+                if (client.PlayerObject != null) continue;
+                ready = false;
+                if (Time.realtimeSinceStartup < waitDeadline || !GameSession.Instance) continue;
+                if (client.ClientId == NetworkManager.LocalClientId)
+                {
+                    GameSession.Instance.AbortLoading();
+                    return false;
+                }
+                GameSession.Instance.DropUnloaded(client.ClientId);
+            }
+            return ready;
         }
 
         // Every connected player down (solo: at zero health) ends the match.
@@ -219,12 +236,15 @@ namespace SoulForest.Enemies
         [Rpc(SendTo.ClientsAndHost)]
         void PublishResultRpc(int waveReached, PlayerMatchResult[] players)
         {
+            GameSession.Instance?.MatchEnded();
             MatchResults.Publish(new MatchResult { WaveReached = waveReached, Players = players });
         }
 
-        void StartWave(int number)
+        void StartWave(int number) => StartWave(number, false);
+
+        void StartWave(int number, bool resuming)
         {
-            if (number == 1)
+            if (number == 1 && !resuming)
             {
                 PlayerWallet.ServerResetAll();
                 PlayerProgression.ServerResetAll(); // after the wallet: re-applies permanent gold/XP multipliers
@@ -234,6 +254,7 @@ namespace SoulForest.Enemies
             foreach (var client in NetworkManager.ConnectedClientsList)
                 client.PlayerObject?.GetComponent<PlayerWallet>()?.ServerClearGamble(); // Resolve pending paid deals.
             // Difficulty is fixed for the whole wave; recomputed next wave from the connected player count.
+            Checkpoint(number, false);
             int players = Mathf.Max(1, CountPlayers());
             int growthSteps = (number - 1) / bossEvery; // 1-5: 0, 6-10: 1, 11-15: 2 ...
             waveHealthMul = Mathf.Pow(healthGrowth, growthSteps);
@@ -352,6 +373,7 @@ namespace SoulForest.Enemies
 
         void RestorePlayersForWave()
         {
+            foreach (var player in away.Values) player.hp = float.MaxValue;
             foreach (var client in NetworkManager.ConnectedClientsList)
                 if (client.PlayerObject != null && client.PlayerObject.TryGetComponent<PlayerDownState>(out var state))
                     state.ServerRestoreForWave();
@@ -366,6 +388,7 @@ namespace SoulForest.Enemies
             RestorePlayersForWave();
             int seconds = GameSession.Instance != null ? GameSession.Instance.WaveInterval : fallbackPrepSeconds;
             phaseEnd.Value = Now + seconds;
+            Checkpoint(wave.Value, true);
         }
 
         bool SpawnOne(bool isBoss)

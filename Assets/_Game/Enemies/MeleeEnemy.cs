@@ -185,13 +185,26 @@ namespace SoulForest.Enemies
             motion.SampleAnimation(bossView, (float)(Now % motion.length));
         }
 
-        bool InSweep(Vector3 here)
+        bool InSweep(Vector3 here, IEnemyTarget candidate)
         {
-            if (!IsAlive(strikeTarget)) return false;
-            Vector3 gap = strikeTarget.transform.position - here;
+            if (!IsAlive(candidate)) return false;
+            Vector3 gap = candidate.transform.position - here;
             if (Mathf.Abs(gap.y + HalfHeight) >= 1.8f) return false;
             gap.y = 0;
             return gap.sqrMagnitude <= BossReach * BossReach && Vector3.Dot(transform.forward, gap) >= 0;
+        }
+
+        void StrikeArea(Vector3 here)
+        {
+            foreach (var client in NetworkManager.ConnectedClientsList)
+            {
+                var body = client.PlayerObject;
+                if (body && body.TryGetComponent<KnightCombat>(out var player) && InSweep(here, player))
+                    player.TakeEnemyDamage(hitDamage);
+            }
+            if (!Arena) return;
+            foreach (var turret in Arena.Turrets)
+                if (InSweep(here, turret)) turret.TakeEnemyDamage(hitDamage);
         }
 
         bool TickCombo(Vector3 here)
@@ -236,7 +249,7 @@ namespace SoulForest.Enemies
             if (Now < impact) return true;
             strikeAt.Value = 0;
             comboHit++;
-            if (InSweep(here)) strikeTarget.TakeEnemyDamage(hitDamage);
+            StrikeArea(here);
             return true;
         }
 

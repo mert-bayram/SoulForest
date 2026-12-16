@@ -93,17 +93,7 @@ namespace SoulForest.Economy
             return level;
         }
 
-        // Cost of the next upgrade of a stat already upgraded `rank` times: 1,1,1 -> 2,2,2,2 -> 3 x5 -> ...
-        public static int CostForRank(int rank)
-        {
-            int cost = 1;
-            while (rank >= cost + 2)
-            {
-                rank -= cost + 2;
-                cost++;
-            }
-            return cost;
-        }
+        public static int CostForRank(int rank) => 1;
 
         // Both the owner panel and the server derive stats from replicated ranks and cards.
         float Regen => Mathf.Max(0, regenPerPoint * Rank(PlayerStat.HealthRegen) + wallet.Bonus(AugStat.Regen));
@@ -231,6 +221,22 @@ namespace SoulForest.Economy
         }
 
         // Host: match start. Level, points and stats back to zero; permanent bonuses are kept and re-applied.
+        internal void Capture(Network.RunPlayer state)
+        {
+            state.points = skillPoints.Value;
+            state.awarded = awardedLevel.Value;
+            state.ranks = new int[StatCount];
+            for (int i = 0; i < StatCount; i++) state.ranks[i] = Rank((PlayerStat)i);
+        }
+
+        internal void Restore(Network.RunPlayer state)
+        {
+            skillPoints.Value = state.points;
+            awardedLevel.Value = state.awarded;
+            for (int i = 0; i < ranks.Count; i++) ranks[i] = state.ranks[i];
+            ServerApply();
+        }
+
         void ServerReset()
         {
             skillPoints.Value = 0;

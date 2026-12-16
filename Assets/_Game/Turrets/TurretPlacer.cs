@@ -145,7 +145,14 @@ namespace SoulForest.Turrets
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void CancelRpc() => ServerCancel();
 
-        void ServerCancel()
+        internal void IncludeUnplacedRefund(Network.RunCheckpoint run, Network.RunPlayer player)
+        {
+            if (!placing.Value) return;
+            player.gold += paidPersonal;
+            run.bank += paidBank;
+        }
+
+        internal void ServerCancel()
         {
             if (placing.Value)
             {
@@ -269,7 +276,9 @@ namespace SoulForest.Turrets
                        + (previewOk ? "" : "\n(Düz ve boş zemine bak)");
             else if (!Down)
             {
-                var broken = NearbyBroken();
+                var target = GetComponent<PlayerDownState>().InteractionTarget();
+                if (target is PlayerDownState) return;
+                var broken = target as Turret;
                 if (broken != null)
                     text = $"{SoulForest.UI.KeyBindings.Display("Interact")} basılı tut · Tamir  %{Mathf.RoundToInt(broken.RepairProgress * 100)}";
                 else if (Preparation && LookedAtTurret() != null)
@@ -280,11 +289,5 @@ namespace SoulForest.Turrets
             GUI.Label(new Rect(0, Screen.height * .62f, Screen.width, 60), text, prompt);
         }
 
-        Turret NearbyBroken()
-        {
-            foreach (var turret in Turret.All)
-                if (turret != null && turret.Broken && turret.InRepairReach(transform.position)) return turret;
-            return null;
-        }
     }
 }

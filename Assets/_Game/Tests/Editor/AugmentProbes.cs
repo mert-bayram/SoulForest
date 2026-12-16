@@ -113,11 +113,13 @@ namespace SoulForest.Tests
 
         static IEnumerator HealthBurned(Action<float> done)
         {
-            Calm();
+            Fight();
+            foreach (var enemy in WD.LiveEnemies) enemy.enabled = false;
             Health.Value = 60;
             Mana.Value = K.MaxMana;
             yield return Wait(1f);
             done(60 - Health.Value);
+            Calm();
             Health.Value = K.MaxHealth;
         }
 

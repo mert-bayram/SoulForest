@@ -57,9 +57,14 @@ namespace SoulForest.Network
             }
             Instance = this;
             networkManager = GetComponent<NetworkManager>();
+            networkManager.NetworkConfig.LoadSceneTimeOut = 30;
         }
 
-        void OnApplicationQuit() => quitting = true;
+        void OnApplicationQuit()
+        {
+            quitting = true;
+            Economy.PersistentProgress.Settle();
+        }
 
         void OnDestroy()
         {
@@ -77,6 +82,9 @@ namespace SoulForest.Network
             if (IsBusy || CurrentMode != Mode.None)
                 return "Zaten bir oturum açık.";
 
+            networkManager.NetworkConfig.ConnectionApproval = false;
+            networkManager.ConnectionApprovalCallback = null;
+            networkManager.NetworkConfig.ConnectionData = Array.Empty<byte>();
             if (networkManager.NetworkConfig.NetworkTransport is UnityTransport transport)
                 transport.SetConnectionData(true, "127.0.0.1", 0, "127.0.0.1"); // loopback only, any free port
 
@@ -111,13 +119,14 @@ namespace SoulForest.Network
                 long signIn = timer.ElapsedMilliseconds;
                 var region = await ResolveRegionAsync();
                 long resolve = timer.ElapsedMilliseconds;
+                ConfigureOnline();
                 var options = new SessionOptions
                 {
                     MaxPlayers = maxPlayers,
                     IsPrivate = isPrivate,
                     Name = PlayerProfile.Nickname + " · Orman",
                     PlayerProperties = LobbyPlayerProperties(),
-                }.WithRelayNetwork(new RelayNetworkOptions(region, preserveRegion: true)); // preserve: region is stored in the session for display
+                }.WithHostMigration(this).WithRelayNetwork(new RelayNetworkOptions(region, preserveRegion: true)); // preserve: region is stored in the session for display
 
                 session = await MultiplayerService.Instance.CreateSessionAsync(options);
                 long create = timer.ElapsedMilliseconds;
@@ -155,7 +164,8 @@ namespace SoulForest.Network
                 await SignInAsync();
                 long signIn = timer.ElapsedMilliseconds;
                 // Completes after the NGO client connected and synchronized (game scene loaded).
-                var options = new JoinSessionOptions { PlayerProperties = LobbyPlayerProperties() };
+                ConfigureOnline();
+                var options = new JoinSessionOptions { PlayerProperties = LobbyPlayerProperties() }.WithHostMigration(this);
                 session = byId ? await MultiplayerService.Instance.JoinSessionByIdAsync(code, options)
                     : await MultiplayerService.Instance.JoinSessionByCodeAsync(code.ToUpperInvariant(), options);
                 long joined = timer.ElapsedMilliseconds;
@@ -229,6 +239,7 @@ namespace SoulForest.Network
             if (returningToMenu || quitting)
                 return;
             returningToMenu = true;
+            Economy.PersistentProgress.Settle();
             SetBusy(true);
             UnhookNetwork();
             UnhookSession();
@@ -298,6 +309,9 @@ namespace SoulForest.Network
             if (session == null)
                 return;
             session.RemovedFromSession += OnRemovedFromSession;
+            session.SessionHostChanged += HostChanged;
+            session.SessionMigrated += Migrated;
+            session.Network.MigrationFailed += MigrationFailed;
             session.Deleted += OnRemovedFromSession;
         }
 
@@ -306,6 +320,9 @@ namespace SoulForest.Network
             if (session == null)
                 return;
             session.RemovedFromSession -= OnRemovedFromSession;
+            session.SessionHostChanged -= HostChanged;
+            session.SessionMigrated -= Migrated;
+            session.Network.MigrationFailed -= MigrationFailed;
             session.Deleted -= OnRemovedFromSession;
         }
 
@@ -318,6 +335,11 @@ namespace SoulForest.Network
             if (CurrentMode == Mode.Client)
             {
                 var reason = networkManager.DisconnectReason;
+                if (session != null && reason != VoteKickReason && reason != LoadTimeoutReason)
+                {
+                    BeginRecovery();
+                    return;
+                }
                 message = reason == VoteKickReason ? VoteKickReason
                     : string.IsNullOrEmpty(reason)
                     ? "Host ile bağlantı koptu. Host oyundan çıkmış veya internet kesilmiş olabilir."
@@ -342,8 +364,15 @@ namespace SoulForest.Network
             switch (sceneEvent.SceneEventType)
             {
                 case SceneEventType.LoadEventCompleted when sceneEvent.SceneName == gameSceneName:
+                    if (restoring != null && Enemies.WaveDirector.Instance)
+                    {
+                        Enemies.WaveDirector.Instance.Recover(restoring);
+                        restoring = null;
+                    }
                     foreach (var clientId in sceneEvent.ClientsThatCompleted)
                         SpawnPlayer(clientId);
+                    foreach (var id in sceneEvent.ClientsThatTimedOut)
+                        DropUnloaded(id);
                     break;
 
                 // A client that joins later finishes synchronizing into the already loaded game scene.
@@ -353,6 +382,17 @@ namespace SoulForest.Network
             }
         }
 
+        internal void DropUnloaded(ulong id)
+        {
+            if (networkManager.IsServer && id != networkManager.LocalClientId &&
+                networkManager.ConnectedClients.TryGetValue(id, out var client) && client.PlayerObject == null)
+                networkManager.DisconnectClient(id, LoadTimeoutReason);
+        }
+
+        internal void AbortLoading() => _ = ReturnToMenuAsync(LoadTimeoutReason);
+
+        const string LoadTimeoutReason = "Harita zamanında yüklenemedi.";
+
         void SpawnPlayer(ulong clientId)
         {
             if (!networkManager.ConnectedClients.TryGetValue(clientId, out var client) || client.PlayerObject != null)
@@ -361,6 +401,8 @@ namespace SoulForest.Network
             // PlayerMovement moves the owner to its spawn point in OnNetworkSpawn.
             var player = Instantiate(playerPrefab);
             player.SpawnAsPlayerObject(clientId, destroyWithScene: true);
+            if (CurrentMode == Mode.Host && Enemies.WaveDirector.Instance)
+                Enemies.WaveDirector.Instance.Rejoin(player.GetComponent<Economy.PlayerWallet>(), KeyFor(clientId));
         }
     }
 }

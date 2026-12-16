@@ -29,6 +29,37 @@ namespace SoulForest.Economy
 
         static Data data;
         static MatchResult awarded;
+        static string run;
+        static int pending, paid;
+
+        internal static void Track(string id, int xp)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            if (run != id)
+            {
+                Settle();
+                run = id;
+                pending = paid = 0;
+            }
+            pending = Mathf.Max(pending, xp);
+        }
+
+        // A disconnect may be followed by migration, reconnection or the final result.
+        // Credit only the as-yet unpaid part of this run.
+        internal static void Settle()
+        {
+            if (pending <= paid) return;
+            Credit(pending - paid);
+            paid = pending;
+        }
+
+        static void Credit(int xp)
+        {
+            var d = Load();
+            d.xp += xp;
+            d.totalEarned += xp;
+            Save();
+        }
 
         public static event Action Changed;
         public static int Xp => Load().xp;
@@ -66,6 +97,8 @@ namespace SoulForest.Economy
         {
             data = null;
             awarded = null;
+            run = null;
+            pending = paid = 0;
             LastAward = 0;
             Changed = null;
             MatchResults.Published -= OnPublished;
@@ -81,11 +114,14 @@ namespace SoulForest.Economy
             ulong me = NetworkManager.Singleton.LocalClientId;
             foreach (var row in result.Players)
                 if (row.ClientId == me) LastAward = MatchXp(row);
-            if (LastAward <= 0) return;
-            var d = Load();
-            d.xp += LastAward;
-            d.totalEarned += LastAward;
-            Save();
+            var id = Network.GameSession.Instance?.RunKey;
+            if (string.IsNullOrEmpty(id))
+            {
+                if (LastAward > 0) Credit(LastAward);
+                return;
+            }
+            Track(id, LastAward);
+            Settle();
         }
 
         static Data Load()

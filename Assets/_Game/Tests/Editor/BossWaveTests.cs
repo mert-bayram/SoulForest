@@ -94,6 +94,36 @@ namespace SoulForest.Tests
             boss.transform.position = pos;
         }
 
+        [Test]
+        public void SweepHitsAllTargetsInFrontAndInteractionSelectsOnlyOne()
+        {
+            var boss = SpawnBossAt(2);
+            boss.transform.forward = Vector3.back;
+            var prefab = K.GetComponent<SoulForest.Turrets.TurretPlacer>().Prefab;
+            var front = Object.Instantiate(prefab, K.transform.position + Vector3.right, Quaternion.identity);
+            var rear = Object.Instantiate(prefab, K.transform.position + Vector3.forward * 4, Quaternion.identity);
+            front.NetworkObject.Spawn(true);
+            rear.NetworkObject.Spawn(true);
+            R.Set(boss, "strikeTarget", rear);
+            R.Call(boss, "StrikeArea", boss.transform.position);
+            Assert.Less(K.Health, K.MaxHealth);
+            Assert.Less(front.Health, front.MaxHealth);
+            Assert.AreEqual(rear.MaxHealth, rear.Health);
+            rear.transform.position = K.transform.position + Vector3.left * 2;
+            front.TakeEnemyDamage(9999);
+            rear.TakeEnemyDamage(9999);
+            var helper = K.GetComponent<PlayerDownState>();
+            Assert.AreSame(front, R.Call(helper, "InteractionTarget"));
+            R.NV<ulong>(helper, "interaction").Value = front.NetworkObjectId;
+            R.Call(front, "TickRepair", .5f);
+            R.Call(rear, "TickRepair", .5f);
+            Assert.Greater(front.RepairProgress, 0);
+            Assert.AreEqual(0, rear.RepairProgress);
+            R.NV<ulong>(helper, "interaction").Value = ulong.MaxValue;
+            front.NetworkObject.Despawn();
+            rear.NetworkObject.Despawn();
+        }
+
         [UnityTest]
         public IEnumerator BossStopsComboAndClosesDistanceAfterFirstSwing()
         {
@@ -255,8 +285,9 @@ namespace SoulForest.Tests
 
             // Leftovers for the test: two extra enemies and orbs far from the player (out of magnet range).
             var prefab = R.Get<MeleeEnemy>(WD, "prefab");
-            R.Call(WD, "SpawnEnemy", prefab, false);
-            R.Call(WD, "SpawnEnemy", prefab, false);
+            // Individual random spawn points can be blocked. The wave director retries too.
+            for (int i = 0; i < 20 && WD.LiveEnemies.Count < 3; i++)
+                R.Call(WD, "SpawnEnemy", prefab, false);
             var extras = new System.Collections.Generic.List<EnemyBase>(WD.LiveEnemies);
             extras.Remove(boss);
             Assert.AreEqual(2, extras.Count, "Ek düşmanlar doğmadı.");

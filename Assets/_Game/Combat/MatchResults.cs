@@ -47,6 +47,14 @@ namespace SoulForest.Combat
             Last = null;
         }
 
+        internal static PlayerMatchResult Row(ulong id) => Tally.TryGetValue(id, out var row) ? row : default;
+
+        internal static void Restore(ulong id, Network.RunPlayer player)
+        {
+            Tally[id] = new PlayerMatchResult { ClientId = id, Damage = player.damage,
+                FriendlyDamage = player.friendly, StandingSeconds = player.standing };
+        }
+
         public static void AddDamage(ulong clientId, float amount) => Edit(clientId, (ref PlayerMatchResult r) => r.Damage += amount);
         public static void AddFriendlyDamage(ulong clientId, float amount) => Edit(clientId, (ref PlayerMatchResult r) => r.FriendlyDamage += amount);
         public static void AddStanding(ulong clientId, float seconds) => Edit(clientId, (ref PlayerMatchResult r) => r.StandingSeconds += seconds);

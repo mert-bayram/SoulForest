@@ -82,6 +82,14 @@ namespace SoulForest.Turrets
         }
 
         // Host only, before Spawn.
+        internal void Restore(Network.RunTurret state)
+        {
+            health.Value = state.hp;
+            repair.Value = state.repair;
+        }
+
+        internal void Reassign(ulong id) => buyer.Value = id;
+
         public void SetBuyer(ulong clientId) => spawnBuyer = clientId;
 
         void Awake()
@@ -231,7 +239,7 @@ namespace SoulForest.Turrets
             foreach (var client in NetworkManager.ConnectedClientsList)
             {
                 if (client.PlayerObject == null || !client.PlayerObject.TryGetComponent<PlayerDownState>(out var down)) continue;
-                if (!down.InteractHeld || client.PlayerObject.GetComponent<KnightCombat>().IsDown) continue;
+                if (!down.Helping(this) || Moving) continue;
                 var offset = client.PlayerObject.transform.position - transform.position;
                 offset.y = 0;
                 if (offset.sqrMagnitude <= repairRadius * repairRadius) helpers++;
