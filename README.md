@@ -1,64 +1,64 @@
 # SoulForest
 
-**First-person wave survival · Solo or 2–4 player online co-op · Windows x64**
+**English** · [Türkçe](README.tr.md)
 
-[**Download for Windows**](https://github.com/mert-bayram/SoulForest/releases/latest) · [Controls](#default-controls) · [Open in Unity](#open-in-unity)
+[Download for Windows x64](https://github.com/mert-bayram/SoulForest/releases/latest) · [Controls](#controls) · [Development](#development)
 
-Hold a moonlit forest clearing against endless waves of enemies. Every fifth wave brings a boss. Between fights, spend gold on weapons, place turrets, or take a deal that could make the next wave harder for everyone.
+SoulForest is a first-person survival game for 1–4 players, designed around online co-op and incremental progression. We built the original game in two days at **Bursa Game Jam 2026**, where it received the **Best Music** award.
 
-SoulForest was made for a game jam with the theme **Side Effect**. At the Devil’s Eye, you pay to choose one of three deals. Take *Wolf’s Call* (*Kurt Çağrısı*) and you’ll deal 20% more damage, but an extra elite will hunt your team on every non-boss wave.
+## Side Effect
 
-## Start a match
+In a moonlit forest clearing, your team faces endless waves of enemies and a boss every fifth wave. Choose from **3 classes, 9 weapons, and 63 augments**. You can play solo or team up with up to three friends.
 
-Download the **Windows x64 ZIP** under **Assets** on the [latest release](https://github.com/mert-bayram/SoulForest/releases/latest). Extract the entire archive and run `SoulForest.exe`. Keep `SoulForest_Data` and the other files beside the executable.
+The jam theme, *Side Effect*, shapes the deals you make between waves. Spend gold at the Devil’s Eye to choose one of three augments. Some choices affect the whole team. Take *Wolf’s Call* (*Kurt Çağrısı*) and you deal 20% more damage, but the team faces an extra elite enemy on every non-boss wave.
 
-The game interface is in **Turkish**. Enter a name in **Oyuncu adı**, select **Oyna**, then choose **Oyna** again to see the game modes.
+- **During a wave**, everyone shares gold and XP regardless of who lands the final hit. Revive fallen teammates to keep the run alive. The run ends when everyone is down.
+- **Between waves**, spend skill points, upgrade weapons, and place turrets. Deposit spare gold in the shared bank to help a teammate afford an upgrade.
+- **Between runs**, spend permanent XP on upgrades that carry over to your next attempt. The game saves this progress locally.
 
-| To play | Choose |
+## Play on Windows
+
+Download the Windows x64 ZIP under **Assets** on the [releases page](https://github.com/mert-bayram/SoulForest/releases/latest). Extract the entire archive and run `SoulForest.exe`. Keep the executable and its accompanying files together.
+
+The interface in **v0.1.0** is in Turkish. Enter a name in **Oyuncu adı**, then select **Oyna → Oyna**.
+
+| Mode | Menu path |
 | --- | --- |
 | Solo | Pick a class and select **Tek oyunculu**. |
 | Host | Select **Çok oyunculu → Maç oluştur**. Choose a public or private room, select **Lobiyi oluştur**, and share the code. |
-| Join | Select **Çok oyunculu → Maça gir**. Enter a room code and select **Katıl**, or choose a public room. |
+| Join | Select **Çok oyunculu → Maça gir**. Pick a public room or enter a code and select **Katıl**. |
 
-For online play, everyone should use the same release. Choose a class and select **Hazırım**. The match starts when the whole lobby is ready.
+For online play, use the same release as your teammates. Choose a class and select **Hazırım**. The match starts when everyone is ready.
 
-## Choose a loadout
-
-Each class starts with one weapon. Buy the other two in the shop during a run. Your class ability stays on **Q** when you switch weapons. **E** uses the equipped weapon’s ability.
-
-| Class | Starting weapon | Class ability and side effect | Other weapons |
-| --- | --- | --- | --- |
-| **Knight** | <img src="https://media.githubusercontent.com/media/mert-bayram/SoulForest/main/Assets/_Game/UI/Resources/WeaponIcons/Greatsword.png" width="56" alt=""><br>Greatsword | Take 80% less damage, but deal 20% less in return. | Katana, Death Scythe |
-| **Archer** | <img src="https://media.githubusercontent.com/media/mert-bayram/SoulForest/main/Assets/_Game/UI/Resources/WeaponIcons/Ice%20Bow.png" width="56" alt=""><br>Ice Bow | Refill your dashes and run faster. When the boost ends, you slow down for five seconds. | Infernal Bow, Void Bow |
-| **Mage** | <img src="https://media.githubusercontent.com/media/mert-bayram/SoulForest/main/Assets/_Game/UI/Resources/WeaponIcons/Blazing%20Wand.png" width="56" alt=""><br>Blazing Wand | Deal 50% more damage while spending 30% more mana. | Magic Book, Starwand |
-
-## Survive together
-
-- **During a wave**, the team shares gold and XP regardless of who lands the final hit. Hold **F** near a fallen teammate to revive them. The run ends when everyone is down.
-- **Between waves**, open the shop with **B** to spend skill points, upgrade weapons, or buy turrets. Deposit spare gold in the shared bank to help a teammate. Everyone starts the next wave at full health.
-- **After a run**, spend permanent XP under **Kalıcı gelişim**. Progress is saved on the computer you played on.
-
-## Default controls
+## Controls
 
 | Input | Action |
 | --- | --- |
 | WASD / Space | Move / Jump |
 | Left Ctrl / Left Shift | Dash / Crouch or slide |
-| Left mouse button | Attack. With a bow, hold to draw and release to fire. A longer draw increases range and damage. |
+| Left mouse button | Attack. With a bow, hold to draw and release to shoot. |
 | Right mouse button | Aim with a bow |
 | Q / E | Class ability / Weapon ability |
 | F | Interact, revive a teammate, or repair a turret |
 | H | Move a turret |
-| B / R | Open or close the shop / Toggle ready between waves |
+| B / R | Toggle the shop / Toggle ready between waves |
 
-Select the gear in the shop to change settings or return to the main menu.
+Open the shop and select the gear icon to change settings or return to the main menu.
 
-## Open in Unity
+## Development
 
-The project uses **Unity 6000.6.12f1**, the Universal Render Pipeline, Netcode for GameObjects, and Unity Multiplayer Services with Relay.
+SoulForest uses **C#**, **Unity 6000.6.12f1**, and the **Universal Render Pipeline**. The Windows build targets x86-64.
 
-1. Install the [pinned Unity Editor version](ProjectSettings/ProjectVersion.txt) and [Git LFS](https://git-lfs.com/).
-2. Clone the project and fetch the binary assets.
+| System | Implementation |
+| --- | --- |
+| [Networking](Assets/_Game/Network) | One player hosts the match. Netcode for GameObjects synchronizes gameplay, and Unity Multiplayer Services connects players through Relay. If the host leaves, another player can take over and the current wave may restart. |
+| [Wave management](Assets/_Game/Enemies/WaveDirector.cs) | The host manages enemy spawning, boss waves, and the effect of team augments on upcoming waves. |
+| [Progression](Assets/_Game/Economy) | Weapons, augments, and the shared bank belong to the current run. Permanent upgrades persist on the local machine. |
+
+### Run from source
+
+1. Install the [project’s Unity Editor version](ProjectSettings/ProjectVersion.txt) and [Git LFS](https://git-lfs.com/).
+2. Clone the repository and download the binary assets.
 
    ```sh
    git lfs install
@@ -67,11 +67,11 @@ The project uses **Unity 6000.6.12f1**, the Universal Render Pipeline, Netcode f
    git lfs pull
    ```
 
-3. Add the project folder in Unity Hub. Wait for package resolution and asset import to finish.
+3. Open the project in Unity Hub and wait for package resolution and asset import to finish.
 4. Open [MainMenu](Assets/_Game/Scenes/MainMenu.unity) and press **Play**. Starting a match loads [ForestArena](Assets/_Game/Scenes/ForestArena.unity).
 
-For a Windows build, open **File → Build Profiles**, select **Windows** and **x86-64**, and keep **MainMenu** first and **ForestArena** second in the scene list.
+For a Windows build, open **File → Build Profiles** and select **Windows** with **x86-64** architecture. Keep **MainMenu** first and **ForestArena** second in the scene list.
 
-## Audio and font credits
+## Audio and typography
 
-The soundtrack was composed for SoulForest. Sound effects include [Kenney assets](https://kenney.nl/assets) and [80 CC0 RPG sound effects](https://opengameart.org/content/80-cc0-rpg-sfx). [MedievalSharp](Assets/_Game/Fonts/MedievalSharp/OFL.txt) is distributed under the SIL Open Font License.
+The soundtrack was composed for SoulForest. Sound effects include assets from [Kenney](https://kenney.nl/assets) and the [80 CC0 RPG sound effects pack](https://opengameart.org/content/80-cc0-rpg-sfx). [MedievalSharp](Assets/_Game/Fonts/MedievalSharp/OFL.txt) is distributed under the SIL Open Font License.
