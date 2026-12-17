@@ -20,7 +20,7 @@ The jam theme, *Side Effect*, shapes how you grow stronger. An augment that give
 
 Download the Windows x64 ZIP under **Assets** on the [releases page](https://github.com/mert-bayram/SoulForest/releases/latest). Extract the entire archive and run `SoulForest.exe`. Keep the executable and its accompanying files together.
 
-SoulForest starts in Turkish on Turkish systems and in English elsewhere. Open **Settings → Language** to switch languages or return to **System language**. The game remembers your choice on this computer.
+SoulForest is available in English and Turkish.
 
 Enter a **Player name** and select **Play → Play**.
 
