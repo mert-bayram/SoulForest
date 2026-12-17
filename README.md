@@ -28,19 +28,19 @@ SoulForest is written in **C#** and runs on **Unity 6000.6.12f1** with the **Uni
 
 ### Multiplayer and recovery
 
-[GameSession](Assets/_Game/Network/GameSession.cs) connects players through Unity Multiplayer Services and Relay. One player hosts the simulation. [WaveDirector](Assets/_Game/Enemies/WaveDirector.cs) uses Netcode for GameObjects to replicate the wave number, phase and end time to each client.
+[GameSession](Assets/_Game/Network/GameSession.cs) connects players through Unity Multiplayer Services and Relay. One player hosts the match. [WaveDirector](Assets/_Game/Enemies/WaveDirector.cs) uses Netcode for GameObjects to keep wave progression in sync across clients.
 
-The host sends clients a [compressed checkpoint](Assets/_Game/Network/GameSession.Recovery.cs) containing player state, turrets and the shared bank. If the host changes, [the new host](Assets/_Game/Enemies/WaveDirector.Recovery.cs) can resume the preparation phase or restart the current wave. Restoring the economy to its state at the start of combat prevents players from collecting the same rewards twice.
+The host shares [compressed checkpoints](Assets/_Game/Network/GameSession.Recovery.cs) with clients. If another player takes over as host, they can [restore the match](Assets/_Game/Enemies/WaveDirector.Recovery.cs) from the latest checkpoint.
 
 ### Combat and animation
 
-[Bow attacks](Assets/_Game/Combat/KnightCombat.Archer.cs) illustrate how the game handles network latency. The local player sees the bow release immediately. The host checks the reported draw strength against elapsed time, validates the aim direction and calculates arrow speed, range and damage. Other clients animate the draw using its start time and duration, so the game only needs to synchronize changes at the start and end of the draw.
+[Bow attacks](Assets/_Game/Combat/KnightCombat.Archer.cs) use local animation to give players immediate feedback while the host validates each shot. Other clients use timing data to animate the attack without receiving updates every frame.
 
 ### Persistence and localization
 
 - [Permanent progression](Assets/_Game/Economy/PersistentProgress.cs) stores upgrades as JSON in Unity PlayerPrefs, separate from the multiplayer checkpoint.
 - [GameLocaleSelector](Assets/_Game/UI/GameLocaleSelector.cs) resolves the language on each device. The interface reads text from [English and Turkish string tables](Assets/_Game/Localization) through Unity Localization.
-- [Editor tests](Assets/_Game/Tests/Editor) cover weapon damage scaling, augment combinations, boss attacks and wave transitions.
+- [Editor tests](Assets/_Game/Tests/Editor) verify core gameplay systems and how they interact.
 
 ### Run from source
 

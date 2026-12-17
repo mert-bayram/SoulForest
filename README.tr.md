@@ -28,19 +28,19 @@ SoulForest, **C#** ile **Unity 6000.6.12f1** üzerinde geliştirildi. Görüntü
 
 ### Çok oyunculu yapı ve oturum kurtarma
 
-[GameSession](Assets/_Game/Network/GameSession.cs), oyuncuları Unity Multiplayer Services ve Relay üzerinden birbirine bağlar. Oyunculardan birinin bilgisayarı sunucu görevini üstlenir. [WaveDirector](Assets/_Game/Enemies/WaveDirector.cs), dalga numarasını, mevcut aşamayı ve aşamanın bitiş zamanını Netcode for GameObjects aracılığıyla tüm istemcilere iletir.
+[GameSession](Assets/_Game/Network/GameSession.cs), oyuncuları Unity Multiplayer Services ve Relay üzerinden birbirine bağlar. Oyunculardan birinin bilgisayarı sunucu görevini üstlenir. [WaveDirector](Assets/_Game/Enemies/WaveDirector.cs), Netcode for GameObjects ile dalga akışını tüm istemcilerde eşitler.
 
-Sunucu, oyuncuların durumunu, taretleri ve ortak banka bakiyesini [sıkıştırılmış bir kayıt](Assets/_Game/Network/GameSession.Recovery.cs) olarak istemcilere gönderir. Sunucu değişirse [yeni sunucu](Assets/_Game/Enemies/WaveDirector.Recovery.cs) hazırlık aşamasını kaldığı yerden sürdürebilir veya mevcut dalgayı yeniden başlatabilir. Dalga tekrarlanırken aynı ödüllerin iki kez kazanılmasını önlemek için oyun, dalga başındaki ekonomik durumu geri yükler.
+Sunucu, [sıkıştırılmış maç kayıtlarını](Assets/_Game/Network/GameSession.Recovery.cs) istemcilerle paylaşır. Sunucu görevini başka bir oyuncu devralırsa [maçı son kayıttan sürdürebilir](Assets/_Game/Enemies/WaveDirector.Recovery.cs).
 
 ### Savaş ve animasyon
 
-[Yay saldırıları](Assets/_Game/Combat/KnightCombat.Archer.cs), oyunun ağ gecikmesini nasıl yönettiğine bir örnektir. Oyuncu oku bıraktığı anda kendi ekranında atış animasyonu başlar. Sunucu, bildirilen germe oranını geçen süreyle karşılaştırır, nişan yönünü doğrular ve okun hızını, menzilini ve hasarını hesaplar. Diğer istemciler animasyonu başlangıç zamanı ve süre bilgisiyle oynatır. Böylece yayı gererken yalnızca hareketin başında ve sonunda veri göndermek yeterlidir.
+[Yay saldırılarında](Assets/_Game/Combat/KnightCombat.Archer.cs) oyuncu, sunucunun atışı doğrulamasını beklemeden animasyonu kendi ekranında görür. Diğer istemciler zamanlama bilgisiyle animasyonu oynatır. Böylece her karede ağ üzerinden veri göndermek gerekmez.
 
 ### Kalıcı kayıtlar ve dil desteği
 
 - [Kalıcı ilerleme sistemi](Assets/_Game/Economy/PersistentProgress.cs), geliştirmeleri çok oyunculu oturum kaydından ayrı olarak Unity PlayerPrefs içinde JSON biçiminde saklar.
 - [GameLocaleSelector](Assets/_Game/UI/GameLocaleSelector.cs) her cihazda kullanılacak dili belirler. Arayüz, metinleri Unity Localization aracılığıyla [Türkçe ve İngilizce metin tablolarından](Assets/_Game/Localization) okur.
-- [Editör testleri](Assets/_Game/Tests/Editor) silah hasarının statlara göre değişimini, eklenti kombinasyonlarını, boss saldırılarını ve dalga geçişlerini kapsar.
+- [Editör testleri](Assets/_Game/Tests/Editor) temel oyun sistemlerinin işleyişini ve birbirleriyle etkileşimini doğrular.
 
 ### Kaynak koddan çalıştırma
 
