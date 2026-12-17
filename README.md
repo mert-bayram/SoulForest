@@ -6,6 +6,8 @@
 
 SoulForest is a first-person survival game for 1–4 players, designed around online co-op and incremental progression. We built the original game in two days at **Bursa Game Jam 2026**, where it received the **Best Music** award.
 
+SoulForest is available in English and Turkish.
+
 ## Side Effect
 
 In a moonlit forest clearing, your team faces endless waves of enemies and a boss every fifth wave. Choose from **3 classes, 9 weapons, and 63 augments**. You can play solo or team up with up to three friends.
@@ -19,18 +21,6 @@ The jam theme, *Side Effect*, shapes how you grow stronger. An augment that give
 ## Play on Windows
 
 Download the Windows x64 ZIP under **Assets** on the [releases page](https://github.com/mert-bayram/SoulForest/releases/latest). Extract the entire archive and run `SoulForest.exe`. Keep the executable and its accompanying files together.
-
-SoulForest is available in English and Turkish.
-
-Enter a **Player name** and select **Play → Play**.
-
-| Mode | Menu path |
-| --- | --- |
-| Solo | Pick a class and select **Single player**. |
-| Host | Select **Multiplayer → Host game**. Choose a public or private room, select **Create lobby**, and share the code. |
-| Join | Select **Multiplayer → Join game**. Pick a public room or enter a code and select **Join**. |
-
-For online play, use the same release as your teammates. Choose a class and select **Ready**. The match starts when everyone is ready.
 
 ## Controls
 

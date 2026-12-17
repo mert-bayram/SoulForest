@@ -6,6 +6,8 @@
 
 SoulForest, 1–4 oyuncu için tasarlanmış, birinci şahıs bakış açısıyla oynanan bir hayatta kalma oyunudur. Oyun, takım çalışmasını (co-op) maçtan maça devam eden kademeli gelişimle (incremental) birleştirir. Oyunun ilk sürümünü **Bursa Game Jam 2026**’da iki günde geliştirdik. SoulForest, etkinlikte **En İyi Müzik** ödülünü aldı.
 
+SoulForest Türkçe ve İngilizce olarak oynanabilir.
+
 ## Yan Etki
 
 Ay ışığının aydınlattığı bir orman açıklığında, tek başınıza veya en fazla üç arkadaşınızla sonsuz düşman dalgalarına karşı savaşırsınız. Her beşinci dalgada bir boss karşınıza çıkar. Oyunda **3 sınıf, 9 silah ve 63 eklenti** bulunur.
@@ -19,18 +21,6 @@ Etkinliğin *Yan Etki* teması, karakterinizi geliştirirken yaptığınız seç
 ## Windows’ta oynama
 
 [Son sürümün](https://github.com/mert-bayram/SoulForest/releases/latest) **Assets** bölümünden Windows x64 ZIP dosyasını indirin. Arşivin tamamını bir klasöre çıkarıp `SoulForest.exe` dosyasını çalıştırın. Oyun dosyalarını aynı klasörde tutun.
-
-SoulForest Türkçe ve İngilizce olarak oynanabilir.
-
-**Oyuncu adı** alanını doldurun ve **Oyna → Oyna** yolunu izleyin.
-
-| Oyun modu | Menü adımları |
-| --- | --- |
-| Tek oyunculu | Sınıfınızı seçip **Tek oyunculu** düğmesine basın. |
-| Maç oluşturma | **Çok oyunculu → Maç oluştur** yolunu izleyin. Açık veya özel oda seçin, **Lobiyi oluştur** düğmesine basın ve kodu paylaşın. |
-| Maça katılma | **Çok oyunculu → Maça gir** yolunu izleyin. Listeden açık bir oda seçin veya oda kodunu girip **Katıl** düğmesine basın. |
-
-Çevrimiçi oynarken takım arkadaşlarınızla aynı sürümü kullanın. Lobide sınıfınızı seçip **Hazırım** düğmesine basın. Herkes hazır olduğunda maç başlar.
 
 ## Kontroller
 
