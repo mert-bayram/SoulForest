@@ -2,7 +2,7 @@
 
 **English** · [Türkçe](README.tr.md)
 
-[Download for Windows x64](https://github.com/mert-bayram/SoulForest/releases/latest) · [Controls](#controls) · [Development](#development)
+[Download for Windows x64](https://github.com/mert-bayram/SoulForest/releases/latest) · [Development](#development)
 
 SoulForest is a first-person survival game for 1–4 players, designed around online co-op and incremental progression. We built the original game in two days at **Bursa Game Jam 2026**, where it received the **Best Music** award.
 
@@ -22,30 +22,25 @@ The jam theme, *Side Effect*, shapes how you grow stronger. An augment that give
 
 Download the Windows x64 ZIP under **Assets** on the [releases page](https://github.com/mert-bayram/SoulForest/releases/latest). Extract the entire archive and run `SoulForest.exe`. Keep the executable and its accompanying files together.
 
-## Controls
-
-| Input | Action |
-| --- | --- |
-| WASD / Space | Move / Jump |
-| Left Ctrl / Left Shift | Dash / Crouch or slide |
-| Left mouse button | Attack. With a bow, hold to draw and release to shoot. |
-| Right mouse button | Aim with a bow |
-| Q / E | Class ability / Weapon ability |
-| F | Interact, revive a teammate, or repair a turret |
-| H | Move a turret |
-| B / R | Toggle the shop / Toggle ready between waves |
-
-Open the shop and select the gear icon to change settings or return to the main menu.
-
 ## Development
 
-SoulForest uses **C#**, **Unity 6000.6.12f1**, and the **Universal Render Pipeline**. The Windows build targets x86-64.
+SoulForest is written in **C#** and runs on **Unity 6000.6.12f1** with the **Universal Render Pipeline**. The Windows build targets x86-64.
 
-| System | Implementation |
-| --- | --- |
-| [Networking](Assets/_Game/Network) | One player hosts the match. Netcode for GameObjects synchronizes gameplay, and Unity Multiplayer Services connects players through Relay. If the host leaves, another player can take over and the current wave may restart. |
-| [Wave management](Assets/_Game/Enemies/WaveDirector.cs) | The host manages enemy spawning, boss waves, and the effect of team augments on upcoming waves. |
-| [Progression](Assets/_Game/Economy) | Weapons, augments, and the shared bank belong to the current run. Permanent upgrades persist on the local machine. |
+### Multiplayer and recovery
+
+[GameSession](Assets/_Game/Network/GameSession.cs) connects players through Unity Multiplayer Services and Relay. One player hosts the simulation. [WaveDirector](Assets/_Game/Enemies/WaveDirector.cs) uses Netcode for GameObjects to replicate the wave number, phase and end time to each client.
+
+The host sends clients a [compressed checkpoint](Assets/_Game/Network/GameSession.Recovery.cs) containing player state, turrets and the shared bank. If the host changes, [the new host](Assets/_Game/Enemies/WaveDirector.Recovery.cs) can resume the preparation phase or restart the current wave. Restoring the economy to its state at the start of combat prevents players from collecting the same rewards twice.
+
+### Combat and animation
+
+[Bow attacks](Assets/_Game/Combat/KnightCombat.Archer.cs) illustrate how the game handles network latency. The local player sees the bow release immediately. The host checks the reported draw strength against elapsed time, validates the aim direction and calculates arrow speed, range and damage. Other clients animate the draw using its start time and duration, so the game only needs to synchronize changes at the start and end of the draw.
+
+### Persistence and localization
+
+- [Permanent progression](Assets/_Game/Economy/PersistentProgress.cs) stores upgrades as JSON in Unity PlayerPrefs, separate from the multiplayer checkpoint.
+- [GameLocaleSelector](Assets/_Game/UI/GameLocaleSelector.cs) resolves the language on each device. The interface reads text from [English and Turkish string tables](Assets/_Game/Localization) through Unity Localization.
+- [Editor tests](Assets/_Game/Tests/Editor) cover weapon damage scaling, augment combinations, boss attacks and wave transitions.
 
 ### Run from source
 

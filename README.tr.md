@@ -2,7 +2,7 @@
 
 [English](README.md) · **Türkçe**
 
-[Windows x64 için indir](https://github.com/mert-bayram/SoulForest/releases/latest) · [Kontroller](#kontroller) · [Teknik bilgiler](#teknik-bilgiler)
+[Windows x64 için indir](https://github.com/mert-bayram/SoulForest/releases/latest) · [Teknik bilgiler](#teknik-bilgiler)
 
 SoulForest, 1–4 oyuncu için tasarlanmış, birinci şahıs bakış açısıyla oynanan bir hayatta kalma oyunudur. Oyun, takım çalışmasını (co-op) maçtan maça devam eden kademeli gelişimle (incremental) birleştirir. Oyunun ilk sürümünü **Bursa Game Jam 2026**’da iki günde geliştirdik. SoulForest, etkinlikte **En İyi Müzik** ödülünü aldı.
 
@@ -22,30 +22,25 @@ Etkinliğin *Yan Etki* teması, karakterinizi geliştirirken yaptığınız seç
 
 [Son sürümün](https://github.com/mert-bayram/SoulForest/releases/latest) **Assets** bölümünden Windows x64 ZIP dosyasını indirin. Arşivin tamamını bir klasöre çıkarıp `SoulForest.exe` dosyasını çalıştırın. Oyun dosyalarını aynı klasörde tutun.
 
-## Kontroller
-
-| Tuş | İşlev |
-| --- | --- |
-| WASD / Boşluk | Hareket / Zıplama |
-| Sol Ctrl / Sol Shift | Atılma / Çömelme veya kayma |
-| Sol fare tuşu | Saldırı. Yayı germek için basılı tutun, oku atmak için bırakın. |
-| Sağ fare tuşu | Yayla nişan alma |
-| Q / E | Sınıf yeteneği / Silah yeteneği |
-| F | Etkileşim, takım arkadaşını kaldırma veya taret tamiri |
-| H | Taret taşıma |
-| B / R | Mağazayı açıp kapatma / Dalgalar arasında hazır durumunu değiştirme |
-
-Ayarları değiştirmek veya ana menüye dönmek için mağazayı açıp çark simgesine tıklayın.
-
 ## Teknik bilgiler
 
-SoulForest, **C#**, **Unity 6000.6.12f1** ve **Universal Render Pipeline** kullanır. Windows sürümü x86-64 mimarisi için derlenir.
+SoulForest, **C#** ile **Unity 6000.6.12f1** üzerinde geliştirildi. Görüntü işleme için **Universal Render Pipeline** kullanılıyor. Windows sürümü x86-64 mimarisi için derleniyor.
 
-| Sistem | Uygulama |
-| --- | --- |
-| [Ağ altyapısı](Assets/_Game/Network) | Oyunculardan biri maça ev sahipliği yapar. Netcode for GameObjects oyun durumunu eşitler. Unity Multiplayer Services, oyuncuları Relay üzerinden bağlar. Ev sahibi ayrılırsa başka bir oyuncu görevi devralabilir ve mevcut dalga yeniden başlayabilir. |
-| [Dalga yönetimi](Assets/_Game/Enemies/WaveDirector.cs) | Düşmanların ortaya çıkışını, boss dalgalarını ve takım eklentilerinin sonraki dalgalara etkisini ev sahibinin bilgisayarı yönetir. |
-| [İlerleme](Assets/_Game/Economy) | Silahlar, eklentiler ve ortak banka maç boyunca geçerlidir. Kalıcı geliştirmeler oyuncunun bilgisayarında saklanır. |
+### Çok oyunculu yapı ve oturum kurtarma
+
+[GameSession](Assets/_Game/Network/GameSession.cs), oyuncuları Unity Multiplayer Services ve Relay üzerinden birbirine bağlar. Oyunculardan birinin bilgisayarı sunucu görevini üstlenir. [WaveDirector](Assets/_Game/Enemies/WaveDirector.cs), dalga numarasını, mevcut aşamayı ve aşamanın bitiş zamanını Netcode for GameObjects aracılığıyla tüm istemcilere iletir.
+
+Sunucu, oyuncuların durumunu, taretleri ve ortak banka bakiyesini [sıkıştırılmış bir kayıt](Assets/_Game/Network/GameSession.Recovery.cs) olarak istemcilere gönderir. Sunucu değişirse [yeni sunucu](Assets/_Game/Enemies/WaveDirector.Recovery.cs) hazırlık aşamasını kaldığı yerden sürdürebilir veya mevcut dalgayı yeniden başlatabilir. Dalga tekrarlanırken aynı ödüllerin iki kez kazanılmasını önlemek için oyun, dalga başındaki ekonomik durumu geri yükler.
+
+### Savaş ve animasyon
+
+[Yay saldırıları](Assets/_Game/Combat/KnightCombat.Archer.cs), oyunun ağ gecikmesini nasıl yönettiğine bir örnektir. Oyuncu oku bıraktığı anda kendi ekranında atış animasyonu başlar. Sunucu, bildirilen germe oranını geçen süreyle karşılaştırır, nişan yönünü doğrular ve okun hızını, menzilini ve hasarını hesaplar. Diğer istemciler animasyonu başlangıç zamanı ve süre bilgisiyle oynatır. Böylece yayı gererken yalnızca hareketin başında ve sonunda veri göndermek yeterlidir.
+
+### Kalıcı kayıtlar ve dil desteği
+
+- [Kalıcı ilerleme sistemi](Assets/_Game/Economy/PersistentProgress.cs), geliştirmeleri çok oyunculu oturum kaydından ayrı olarak Unity PlayerPrefs içinde JSON biçiminde saklar.
+- [GameLocaleSelector](Assets/_Game/UI/GameLocaleSelector.cs) her cihazda kullanılacak dili belirler. Arayüz, metinleri Unity Localization aracılığıyla [Türkçe ve İngilizce metin tablolarından](Assets/_Game/Localization) okur.
+- [Editör testleri](Assets/_Game/Tests/Editor) silah hasarının statlara göre değişimini, eklenti kombinasyonlarını, boss saldırılarını ve dalga geçişlerini kapsar.
 
 ### Kaynak koddan çalıştırma
 
