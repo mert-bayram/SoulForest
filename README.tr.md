@@ -10,11 +10,11 @@ SoulForest, 1–4 oyuncu için tasarlanmış, birinci şahıs bakış açısıyl
 
 Ay ışığının aydınlattığı bir orman açıklığında, tek başınıza veya en fazla üç arkadaşınızla sonsuz düşman dalgalarına karşı savaşırsınız. Her beşinci dalgada bir boss karşınıza çıkar. Oyunda **3 sınıf, 9 silah ve 63 eklenti** bulunur.
 
-Etkinliğin *Yan Etki* teması, dalgalar arasında yaptığınız anlaşmalarda kendini gösterir. Şeytanın Gözü’ne altın ödediğinizde üç eklentiden birini seçersiniz. Bazı seçimlerin bedelini tüm takım öder. Örneğin *Kurt Çağrısı* verdiğiniz hasarı %20 artırır, ancak boss dalgaları dışında her dalgada takımın karşısına fazladan bir elit düşman çıkar.
+Etkinliğin *Yan Etki* teması, karakterinizi geliştirirken yaptığınız seçimlere yansır. Size avantaj sağlayan bir eklenti, bir sonraki dalgayı tüm takım için zorlaştırabilir.
 
-- **Dalga sırasında** son vuruşu kimin yaptığına bakılmaksızın altın ve deneyim tüm takıma paylaştırılır. Yere düşen arkadaşlarınızı kaldırarak savaşa devam edebilirsiniz. Herkes yere düştüğünde maç biter.
-- **Dalgalar arasında** yetenek puanlarınızı harcayabilir, silahlarınızı geliştirebilir ve taret yerleştirebilirsiniz. Takım arkadaşlarınızın ihtiyaç duyduğu altını ortak bankaya yatırabilirsiniz.
-- **Maçtan sonra** kazandığınız kalıcı deneyimi sonraki maçlarda da geçerli olacak geliştirmelere harcayabilirsiniz. Oyun bu ilerlemeyi bilgisayarınıza kaydeder.
+- **Dalga sırasında** düşmanlarla savaşır ve hayatta kalmaya çalışırsınız.
+- **Dalgalar arasında** ekipmanınızı geliştirir ve bir sonraki mücadeleye hazırlanırsınız.
+- **Maçlar arasında** kalıcı geliştirmelerle güçlenerek sonraki maçlara avantajlı başlarsınız.
 
 ## Windows’ta oynama
 

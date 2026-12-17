@@ -10,11 +10,11 @@ SoulForest is a first-person survival game for 1–4 players, designed around on
 
 In a moonlit forest clearing, your team faces endless waves of enemies and a boss every fifth wave. Choose from **3 classes, 9 weapons, and 63 augments**. You can play solo or team up with up to three friends.
 
-The jam theme, *Side Effect*, shapes the deals you make between waves. Spend gold at the Devil’s Eye to choose one of three augments. Some choices affect the whole team. Take *Wolf’s Call* (*Kurt Çağrısı*) and you deal 20% more damage, but the team faces an extra elite enemy on every non-boss wave.
+The jam theme, *Side Effect*, shapes how you grow stronger. An augment that gives you an advantage can also make the next wave harder for your whole team.
 
-- **During a wave**, everyone shares gold and XP regardless of who lands the final hit. Revive fallen teammates to keep the run alive. The run ends when everyone is down.
-- **Between waves**, spend skill points, upgrade weapons, and place turrets. Deposit spare gold in the shared bank to help a teammate afford an upgrade.
-- **Between runs**, spend permanent XP on upgrades that carry over to your next attempt. The game saves this progress locally.
+- **During a wave**, fight off enemies and stay alive.
+- **Between waves**, upgrade your gear and prepare for the next fight.
+- **Between runs**, build on your progress to push further next time.
 
 ## Play on Windows
 
