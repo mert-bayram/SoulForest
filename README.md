@@ -34,7 +34,7 @@ The host shares [compressed checkpoints](Assets/_Game/Network/GameSession.Recove
 
 ### Combat and animation
 
-[Bow attacks](Assets/_Game/Combat/KnightCombat.Archer.cs) use local animation to give players immediate feedback while the host validates each shot. Other clients use timing data to animate the attack without receiving updates every frame.
+The host [validates attacks and calculates damage](Assets/_Game/Combat/KnightCombat.cs). Each client uses shared timing data to play weapon animations locally. The [character animation system](Assets/_Game/Player/MaviMotion.cs) combines movement and combat state to pose the character in real time, so attacks blend with ongoing movement.
 
 ### Persistence and localization
 

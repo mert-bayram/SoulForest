@@ -34,7 +34,7 @@ Sunucu, [sıkıştırılmış maç kayıtlarını](Assets/_Game/Network/GameSess
 
 ### Savaş ve animasyon
 
-[Yay saldırılarında](Assets/_Game/Combat/KnightCombat.Archer.cs) oyuncu, sunucunun atışı doğrulamasını beklemeden animasyonu kendi ekranında görür. Diğer istemciler zamanlama bilgisiyle animasyonu oynatır. Böylece her karede ağ üzerinden veri göndermek gerekmez.
+Sunucu [saldırıları doğrular ve hasarı hesaplar](Assets/_Game/Combat/KnightCombat.cs). Her istemci, ağ üzerinden paylaşılan zamanlama bilgisiyle silah animasyonlarını kendi cihazında oynatır. [Karakter animasyon sistemi](Assets/_Game/Player/MaviMotion.cs), hareket ve savaş durumuna göre karakterin pozunu gerçek zamanlı olarak hesaplar. Böylece saldırı animasyonları karakterin hareketiyle uyumlu görünür.
 
 ### Kalıcı kayıtlar ve dil desteği
 
