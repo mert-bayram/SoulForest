@@ -44,18 +44,9 @@ namespace SoulForest.Combat
         [Rpc(SendTo.ClientsAndHost)]
         void ShowTextRpc(string text, Vector3 at, bool self)
         {
-            CombatText.Show(text, at, self ? new Color(.55f, .85f, 1f) : new Color(1f, .85f, .4f));
+            CombatText.Show(L10n.T(text), at, self ? new Color(.55f, .85f, 1f) : new Color(1f, .85f, .4f));
             AudioManager.Play(self ? SoundId.AugmentEvade : SoundId.AugmentMiss, at);
         }
-
-        // Host: a message only the owner sees (e.g. Değişken Ay results), above the screen centre.
-        public void ServerShowText(string text, bool ownerOnly)
-        {
-            if (IsServer && IsSpawned) OwnerTextRpc(text);
-        }
-
-        [Rpc(SendTo.Owner)]
-        void OwnerTextRpc(string text) => CombatText.Banner(text);
 
         // Host (Ruh Değişimi): teleport this player; the owner moves its own body (owner-authoritative movement).
         public void ServerTeleport(Vector3 position)
@@ -68,7 +59,7 @@ namespace SoulForest.Combat
         {
             movement.Teleport(position);
             AudioManager.Play2D(SoundId.AugmentSwap);
-            CombatText.Banner("Ruh Değişimi: yer değiştirdin!");
+            CombatText.Banner(L10n.T("Ruh Değişimi: yer değiştirdin!"));
         }
 
         // Host (WaveDirector loot, Mezar Soyucu): chance to drop a weapon of this player's class where its kill died.

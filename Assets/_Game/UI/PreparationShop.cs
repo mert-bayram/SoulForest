@@ -77,7 +77,7 @@ namespace SoulForest.UI
                 pointNotice.fontSize = points < 100 ? 19 : points < 1000 ? 15 : 12;
                 ShopSkin.Label(notice, points.ToString(), pointNotice);
             }
-            if (Button(shopButton, (shopOpen ? "Kapat · " : "Mağaza · ") + KeyBindings.Display("Shop"), true))
+            if (Button(shopButton, (shopOpen ? L10n.T("Kapat · ") : L10n.T("Mağaza · ")) + KeyBindings.Display("Shop"), true))
             {
                 shopOpen = !shopOpen;
                 Close();
@@ -153,22 +153,22 @@ namespace SoulForest.UI
                 bool owned = combat.Owns(kind);
                 bool equipped = combat.Weapon == kind;
                 ShopSkin.Frame(portrait, equipped ? Gold : Ink, 2);
-                ShopSkin.Label(new Rect(x+90,y,190,25), Weapons.Name(kind) + (owned ? $"  ·  Sv.{combat.WeaponLevel(kind)}" : ""), body);
+                ShopSkin.Label(new Rect(x+90,y,190,25), Weapons.Name(kind) + (owned ? L10n.F("  ·  Sv.{0}", combat.WeaponLevel(kind)) : ""), body);
                 int price = combat.WeaponPrice(kind);
-                string action = equipped ? "Kuşanıldı" : owned ? "Kuşan" : $"Satın al · {Price(price)}";
+                string action = equipped ? L10n.T("Kuşanıldı") : owned ? L10n.T("Kuşan") : L10n.F("Satın al · {0}", Price(price));
                 if (Button(new Rect(x+90,y+28,186,31), action, !equipped && !combat.IsDown && (owned || spendable >= price)))
                 {
                     AfterPass(() => combat.ShopWeaponRpc(kind));
                 }
                 int up = combat.UpgradePrice(kind);
-                if (owned && Button(new Rect(x+90,y+62,186,30), up < 0 ? "Azami seviye" : $"Geliştir · {Price(up)}", up >= 0 && spendable >= up))
+                if (owned && Button(new Rect(x+90,y+62,186,30), up < 0 ? L10n.T("Azami seviye") : L10n.F("Geliştir · {0}", Price(up)), up >= 0 && spendable >= up))
                 {
                     AfterPass(() => combat.UpgradeWeaponRpc(kind));
                 }
                 ShopSkin.Fill(new Rect(x,y+99,276,1),Ink);
             }
             var placer = TurretPlacer.Local;
-            if (placer && placer.Prefab && Button(new Rect(x,506,276,39), $"Taret satın al · {Price(placer.Price)}", !placer.Busy && spendable >= placer.Price))
+            if (placer && placer.Prefab && Button(new Rect(x,506,276,39), L10n.F("Taret satın al · {0}", Price(placer.Price)), !placer.Busy && spendable >= placer.Price))
             {
                 AfterPass(placer.BuyRpc);
             }
@@ -193,9 +193,9 @@ namespace SoulForest.UI
             ShopSkin.Label(new Rect(x - 6, 656, 76, 30), balance.ToString(), footerAmount);
             int deposit = Mathf.Min(100, wallet.Gold);
             int withdraw = Mathf.Min(100, balance);
-            if (Button(new Rect(x + 68, 591, 99, 38), $"Yatır {deposit}", PlayerWallet.BankOpen && deposit > 0))
+            if (Button(new Rect(x + 68, 591, 99, 38), L10n.F("Yatır {0}", deposit), PlayerWallet.BankOpen && deposit > 0))
                 AfterPass(() => wallet.DepositRpc(deposit));
-            if (Button(new Rect(x + 68, 637, 99, 38), $"Çek {withdraw}", PlayerWallet.BankOpen && withdraw > 0))
+            if (Button(new Rect(x + 68, 637, 99, 38), L10n.F("Çek {0}", withdraw), PlayerWallet.BankOpen && withdraw > 0))
                 AfterPass(() => wallet.WithdrawRpc(withdraw));
         }
 
@@ -203,7 +203,7 @@ namespace SoulForest.UI
         {
             float x = board.x;
             ShopSkin.Panel(board);
-            ShopSkin.Label(new Rect(x,187,788,40), "Bir anlaşma seç", heading);
+            ShopSkin.Label(new Rect(x,187,788,40), L10n.T("Bir anlaşma seç"), heading);
             int wave = WaveDirector.Instance.Wave;
             int version = wallet.GambleVersion;
             for (int i = 0; i < 3; i++)
@@ -227,7 +227,7 @@ namespace SoulForest.UI
                 var sheet = ShopSkin.Paper(2);
                 GUI.DrawTextureWithTexCoords(card, sheet, ShopSkin.PaperUV(sheet));
                 var deal = AugmentCatalog.Cards[falling ? previous[i] : id];
-                ShopSkin.Label(new Rect(card.x+20,card.y+28,196,45),deal.Name,centered);
+                ShopSkin.Label(new Rect(card.x+20,card.y+28,196,45),L10n.T(deal.Name),centered);
                 var details = new Rect(card.x + 34, card.y + 83, 178, 184);
                 GUI.DrawTexture(new Rect(details.x - 7, details.y - 5, details.width + 14, details.height + 8),
                     Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, ShopSkin.TextBacking, 0f, 6f);

@@ -25,19 +25,26 @@ namespace SoulForest.UI
             root.Clear();
             root.AddToClassList("settings");
 
-            Section("Ses");
-            Percent("Genel ses", GameSettings.MasterVolume, GameSettings.SetMasterVolume);
-            Percent("Müzik", GameSettings.MusicVolume, GameSettings.SetMusicVolume);
-            Percent("Efektler", GameSettings.SfxVolume, GameSettings.SetSfxVolume);
+            int selected = L10n.Preference switch { "tr" => 1, "en" => 2, _ => 0 };
+            var language = new DropdownField(L10n.T("Dil"),
+                new List<string> { L10n.T("Sistem dili"), "Türkçe", "English" }, selected) { name = "language" };
+            language.RegisterValueChangedCallback(_ =>
+                L10n.Select(language.index switch { 1 => "tr", 2 => "en", _ => "" }));
+            root.Add(language);
 
-            Section("Kontrol");
-            Number("Fare hassasiyeti", GameSettings.MouseSensitivity, GameSettings.MinSensitivity, GameSettings.MaxSensitivity,
+            Section(L10n.T("Ses"));
+            Percent(L10n.T("Genel ses"), GameSettings.MasterVolume, GameSettings.SetMasterVolume);
+            Percent(L10n.T("Müzik"), GameSettings.MusicVolume, GameSettings.SetMusicVolume);
+            Percent(L10n.T("Efektler"), GameSettings.SfxVolume, GameSettings.SetSfxVolume);
+
+            Section(L10n.T("Kontrol"));
+            Number(L10n.T("Fare hassasiyeti"), GameSettings.MouseSensitivity, GameSettings.MinSensitivity, GameSettings.MaxSensitivity,
                 v => v.ToString("0.00") + "×", GameSettings.SetMouseSensitivity);
-            Number("Görüş alanı (FOV)", GameSettings.Fov, GameSettings.MinFov, GameSettings.MaxFov,
+            Number(L10n.T("Görüş alanı (FOV)"), GameSettings.Fov, GameSettings.MinFov, GameSettings.MaxFov,
                 v => Mathf.RoundToInt(v) + "°", v => GameSettings.SetFov(Mathf.Round(v)));
 
-            Section("Görüntü");
-            var fullscreen = new Toggle("Tam ekran") { value = GameSettings.Fullscreen };
+            Section(L10n.T("Görüntü"));
+            var fullscreen = new Toggle(L10n.T("Tam ekran")) { value = GameSettings.Fullscreen };
             fullscreen.RegisterValueChangedCallback(e => GameSettings.SetFullscreen(e.newValue));
             root.Add(fullscreen);
 
@@ -52,7 +59,7 @@ namespace SoulForest.UI
             }
             if (resolutions.Count > 0)
             {
-                var resolution = new DropdownField("Çözünürlük", labels, CurrentResolutionIndex());
+                var resolution = new DropdownField(L10n.T("Çözünürlük"), labels, CurrentResolutionIndex());
                 resolution.RegisterValueChangedCallback(_ =>
                 {
                     int i = resolution.index;
@@ -61,7 +68,7 @@ namespace SoulForest.UI
                 root.Add(resolution);
             }
 
-            var quality = new DropdownField("Grafik kalitesi", new List<string>(QualitySettings.names), QualitySettings.GetQualityLevel());
+            var quality = new DropdownField(L10n.T("Grafik kalitesi"), new List<string>(QualitySettings.names), QualitySettings.GetQualityLevel());
             quality.RegisterValueChangedCallback(_ => GameSettings.SetQuality(quality.index));
             root.Add(quality);
 
@@ -71,7 +78,7 @@ namespace SoulForest.UI
 
             if (Application.isEditor)
             {
-                var note = new Label("Editörde pencere modu ve çözünürlük kaydedilir, build'de uygulanır.");
+                var note = new Label(L10n.T("Editörde pencere modu ve çözünürlük kaydedilir, build'de uygulanır."));
                 note.AddToClassList("settings__note");
                 root.Add(note);
             }
@@ -95,7 +102,7 @@ namespace SoulForest.UI
         }
 
         void Percent(string text, float value, Action<float> set) =>
-            Number(text, value, 0f, 1f, v => "%" + Mathf.RoundToInt(v * 100), set);
+            Number(text, value, 0f, 1f, v => L10n.F("%{0}", Mathf.RoundToInt(v * 100)), set);
 
         void Number(string text, float value, float min, float max, Func<float, string> format, Action<float> set)
         {

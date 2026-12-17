@@ -129,9 +129,9 @@ namespace SoulForest.UI
             if (director.Phase == WavePhase.Preparation && !UIPointer.SettingsOpen)
             {
                 string key = KeyBindings.Display("Ready");
-                string mine = director.IsReady(me) ? $"Hazırsın ({key}: iptal)" : $"{key}: Hazırım";
+                string mine = director.IsReady(me) ? L10n.F("Hazırsın ({0}: iptal)", key) : L10n.F("{0}: Hazırım", key);
                 float readyY = 101f * WaveHud.Scale;
-                GUI.Label(new Rect(0, readyY, Screen.width, 30), $"Hazır: {director.ReadyCount}/{director.ReadyTotal}  ·  {mine} ", center);
+                GUI.Label(new Rect(0, readyY, Screen.width, 30), L10n.F("Hazır: {0}/{1}  ·  {2} ", director.ReadyCount, director.ReadyTotal, mine), center);
             }
 
             if (!open && director.Phase == WavePhase.Active && Event.current.type == EventType.Repaint)
@@ -174,9 +174,9 @@ namespace SoulForest.UI
         void DrawVote(WaveDirector director, ulong me)
         {
             string target = NameOf(director.KickTarget);
-            string text = $"Oylama: {target} atılsın mı?  ({Mathf.CeilToInt(director.KickRemaining)} sn)  Evet {director.KickYes} · Hayır {director.KickNo}";
-            if (director.KickTarget == me) text = $"Seni atmak için oylama sürüyor ({Mathf.CeilToInt(director.KickRemaining)} sn)";
-            else if (!director.HasVoted(me)) text += $"\n{KeyBindings.Display("VoteYes")}: Evet   {KeyBindings.Display("VoteNo")}: Hayır";
+            string text = L10n.F("Oylama: {0} atılsın mı?  ({1} sn)  Evet {2} · Hayır {3}", target, Mathf.CeilToInt(director.KickRemaining), director.KickYes, director.KickNo);
+            if (director.KickTarget == me) text = L10n.F("Seni atmak için oylama sürüyor ({0} sn)", Mathf.CeilToInt(director.KickRemaining));
+            else if (!director.HasVoted(me)) text += L10n.F("\n{0}: Evet   {1}: Hayır", KeyBindings.Display("VoteYes"), KeyBindings.Display("VoteNo"));
             float voteY = director.Phase == WavePhase.Preparation ? 101f * WaveHud.Scale + 32f : 112f;
             GUI.Box(new Rect(Screen.width / 2f - 300, voteY, 600, 64), GUIContent.none);
             GUI.Label(new Rect(Screen.width / 2f - 300, voteY + 6, 600, 60), text, center);
@@ -188,9 +188,9 @@ namespace SoulForest.UI
             var area = new Rect(Screen.width - w - 40, 140, w, h);
             GUI.Box(area, GUIContent.none);
             GUI.Box(area, GUIContent.none);
-            GUI.Label(new Rect(area.x + 16, area.y + 10, 200, 26), "Oyuncu", bold);
+            GUI.Label(new Rect(area.x + 16, area.y + 10, 200, 26), L10n.T("Oyuncu"), bold);
             GUI.Label(new Rect(area.x + 220, area.y + 10, 80, 26), "Ping", bold);
-            GUI.Label(new Rect(area.x + 300, area.y + 10, 100, 26), "Durum", bold);
+            GUI.Label(new Rect(area.x + 300, area.y + 10, 100, 26), L10n.T("Durum"), bold);
             float y = area.y + 44;
             foreach (var player in players)
             {
@@ -198,11 +198,11 @@ namespace SoulForest.UI
                 ulong id = player.OwnerClientId;
                 var knight = player.GetComponent<KnightCombat>();
                 bool host = id == NetworkManager.ServerClientId;
-                GUI.Label(new Rect(area.x + 16, y, 200, 26), player.Value + (id == me ? " (sen)" : host ? " (host)" : ""), cell);
+                GUI.Label(new Rect(area.x + 16, y, 200, 26), player.Value + (id == me ? L10n.T(" (sen)") : host ? " (host)" : ""), cell);
                 GUI.Label(new Rect(area.x + 220, y, 80, 26), host ? "-" : $"{player.PingMs} ms", cell);
-                GUI.Label(new Rect(area.x + 300, y, 100, 26), knight != null && knight.IsDown ? "Yerde" : "Ayakta", cell);
+                GUI.Label(new Rect(area.x + 300, y, 100, 26), knight != null && knight.IsDown ? L10n.T("Yerde") : L10n.T("Ayakta"), cell);
                 GUI.enabled = open && !host && id != me && !director.KickActive;
-                if (GUI.Button(new Rect(area.x + 400, y - 2, 104, 28), "Kick oyla"))
+                if (GUI.Button(new Rect(area.x + 400, y - 2, 104, 28), L10n.T("Kick oyla")))
                 {
                     GUI.enabled = true;
                     director.RequestStartKick(id); // host: the vote starts at once; stop drawing this pass
@@ -212,14 +212,14 @@ namespace SoulForest.UI
                 y += row;
             }
             var region = GameSession.Instance != null ? GameSession.Instance.RelayRegion : null;
-            GUI.Label(new Rect(area.x + 16, y + 4, w - 32, 26), "Sunucu bölgesi: " + (region ?? "bilinmiyor"), cell);
+            GUI.Label(new Rect(area.x + 16, y + 4, w - 32, 26), L10n.T("Sunucu bölgesi: ") + (region ?? L10n.T("bilinmiyor")), cell);
         }
 
         string NameOf(ulong clientId)
         {
             foreach (var player in players)
                 if (player != null && player.OwnerClientId == clientId) return player.Value;
-            return "Oyuncu " + (clientId + 1);
+            return L10n.T("Oyuncu ") + (clientId + 1);
         }
     }
 }

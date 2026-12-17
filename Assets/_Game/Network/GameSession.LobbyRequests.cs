@@ -34,7 +34,7 @@ namespace SoulForest.Network
             {
                 return await WithRateLimitRetry(what, () => lastLobbyRequest, t => lastLobbyRequest = t, () =>
                 {
-                    if (this == null || session == null) throw new OperationCanceledException("Lobi oturumu kapandı.");
+                    if (this == null || session == null) throw new OperationCanceledException(L10n.T("Lobi oturumu kapandı."));
                     return call();
                 });
             }

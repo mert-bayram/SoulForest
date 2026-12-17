@@ -4,6 +4,8 @@ using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+using Cursor = UnityEngine.Cursor;
 using SoulForest.Combat;
 using SoulForest.Economy;
 using SoulForest.Enemies;
@@ -93,6 +95,50 @@ namespace SoulForest.Tests
         }
 
         [UnityTest]
+        public IEnumerator ShopLanguageFollowsSystemAndPlayerOverride()
+        {
+            Assert.AreEqual("tr", L10n.Resolve("", SystemLanguage.Turkish));
+            Assert.AreEqual("en", L10n.Resolve("", SystemLanguage.English));
+            Assert.AreEqual("en", L10n.Resolve("", SystemLanguage.Japanese));
+            Assert.AreEqual("tr", L10n.Resolve("tr", SystemLanguage.English));
+            Assert.AreEqual("en", L10n.Resolve("en", SystemLanguage.Turkish));
+
+            var screen = Object.FindAnyObjectByType<SoulForest.UI.PlayerListScreen>();
+            var overlay = Object.FindAnyObjectByType<SoulForest.UI.SessionOverlayUI>();
+            string previous = L10n.Preference;
+            R.Call(screen, "SetShopOpen", true);
+            yield return null;
+            overlay.ToggleSettings();
+            try
+            {
+                foreach (int index in new[] { 2, 1, 2, 0 })
+                {
+                    var panel = overlay.Root;
+                    panel.Q<DropdownField>("language").index = index;
+                    string expected = index == 2 ? "en" : index == 1 ? "tr" : "";
+                    bool english = L10n.Resolve(expected, Application.systemLanguage) == "en";
+                    string label = english ? "Language" : "Dil";
+                    for (int frame = 0; frame < 120 && panel.Q<DropdownField>("language").label != label; frame++)
+                        yield return null;
+                    Assert.IsTrue(SoulForest.UI.UIPointer.SettingsOpen);
+                    Assert.AreEqual(expected, L10n.Preference);
+                    Assert.AreEqual(english, L10n.English);
+                    Assert.AreEqual(label, panel.Q<DropdownField>("language").label);
+                    Assert.AreEqual(english ? "Master volume" : "Genel ses", panel.Q<Slider>().label);
+                    Assert.AreEqual(english ? "Back to shop" : "Mağazaya dön", panel.Q<Button>("settings-close").text);
+                    Assert.AreEqual(english ? "Glass Cannon" : "Camdan Top", L10n.T(AugmentCatalog.Cards[21].Name));
+                    Assert.AreEqual(english ? "−26% E cooldown" : "−%26 E bekleme süresi", AugmentCatalog.Cards[18].Effects[0].Text);
+                }
+            }
+            finally
+            {
+                L10n.Select(previous);
+                overlay.CloseSettings();
+                R.Call(screen, "SetShopOpen", false);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator ShopOwnsGearAndReleasesCursorOnlyWhileOpen()
         {
             var screen = Object.FindAnyObjectByType<SoulForest.UI.PlayerListScreen>();
@@ -166,24 +212,24 @@ namespace SoulForest.Tests
                 Pr.RequestUpgrade(stat);
             Give(Id("Küt Çelik"));
             Give(Id("Kuzgun Mührü"));
-            Assert.AreEqual("%122", Pr.Describe(PlayerStat.Strength));
-            Assert.AreEqual("%160", Pr.Describe(PlayerStat.AbilityPower));
-            Assert.AreEqual("1/sn", Pr.Describe(PlayerStat.HealthRegen));
+            Assert.AreEqual(L10n.English ? "122%" : "%122", Pr.Describe(PlayerStat.Strength));
+            Assert.AreEqual(L10n.English ? "160%" : "%160", Pr.Describe(PlayerStat.AbilityPower));
+            Assert.AreEqual(L10n.English ? "1/s" : "1/sn", Pr.Describe(PlayerStat.HealthRegen));
             Assert.AreEqual(1.22f, R.Get<float>(K, "strengthMultiplier"), .001f);
             Assert.AreEqual(1.60f, R.Get<float>(K, "abilityMultiplier"), .001f);
             Give(Id("Gök Mührü"));
             Give(Id("Kabuk Zırh"));
-            Assert.AreEqual("46 (%31)", Pr.Describe(PlayerStat.Armor));
+            Assert.AreEqual(L10n.English ? "46 (31%)" : "46 (%31)", Pr.Describe(PlayerStat.Armor));
             float before = K.Health;
             K.TakeDamage(30);
             Assert.AreEqual(30f * .72f / 1.05f, before - K.Health, .001f);
             Give(Id("Camdan Top"));
-            Assert.AreEqual("5 (%5)", Pr.Describe(PlayerStat.Armor));
+            Assert.AreEqual(L10n.English ? "5 (5%)" : "5 (%5)", Pr.Describe(PlayerStat.Armor));
             Give(Id("Ruh Emici"));
             before = K.Health;
             K.TakeDamage(30);
             Assert.AreEqual(30f * 1.1f / 1.05f, before - K.Health, .001f);
-            Assert.AreEqual("-5 (−%5)", Pr.Describe(PlayerStat.Armor));
+            Assert.AreEqual(L10n.English ? "-5 (−5%)" : "-5 (−%5)", Pr.Describe(PlayerStat.Armor));
         }
 
         [Test]

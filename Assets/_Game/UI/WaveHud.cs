@@ -37,9 +37,9 @@ namespace SoulForest.UI
 
             string text = director.Phase switch
             {
-                WavePhase.Active => $"DALGA {director.Wave}{(director.IsBossWave ? "  ·  BOSS" : "")}",
-                WavePhase.Defeat => $"YENİLGİ  ·  Herkes yerde  ·  Ulaşılan dalga: {director.Wave}",
-                _ => $"DALGA {director.Wave}",
+                WavePhase.Active => L10n.F("DALGA {0}{1}", director.Wave, (director.IsBossWave ? "  ·  BOSS" : "")),
+                WavePhase.Defeat => L10n.F("YENİLGİ  ·  Herkes yerde  ·  Ulaşılan dalga: {0}", director.Wave),
+                _ => L10n.F("DALGA {0}", director.Wave),
             };
             Color borderCol = director.Phase == WavePhase.Defeat ? Srgb(0.92f, 0.24f, 0.28f, 0.75f)
                 : director.IsBossWave ? Srgb(0.82f, 0.42f, 0.96f, 0.75f)
@@ -78,7 +78,7 @@ namespace SoulForest.UI
             var color = seconds <= 2 ? Srgb(1f, .41f, .29f)
                 : final ? Srgb(1f, .82f, .36f) : Color.white;
             var area = new Rect(title.x, title.yMax, title.width, 52f * scale);
-            DrawShadow(area, final ? seconds.ToString() : $"{seconds} sn", timer, color);
+            DrawShadow(area, final ? seconds.ToString() : L10n.F("{0} sn", seconds), timer, color);
         }
 
         static void DrawShadow(Rect r, string text, GUIStyle st, Color col)

@@ -45,15 +45,15 @@ namespace SoulForest.UI
                 if (action.name == "Sprint") continue; // Running is automatic.
                 if (action.name == "Look")
                 {
-                    AddRow(Names["Look"], "Fare hareketi", null, -1);
+                    AddRow(L10n.T(Names["Look"]), L10n.T("Fare hareketi"), null, -1);
                     continue;
                 }
                 for (int i = 0; i < action.bindings.Count; i++)
                 {
                     var binding = action.bindings[i];
                     if (binding.isComposite || !IsKeyboardMouse(binding)) continue;
-                    string label = Names.TryGetValue(action.name, out var n) ? n : action.name;
-                    if (binding.isPartOfComposite) label += " (" + (Parts.TryGetValue(binding.name, out var p) ? p : binding.name) + ")";
+                    string label = Names.TryGetValue(action.name, out var n) ? L10n.T(n) : action.name;
+                    if (binding.isPartOfComposite) label += " (" + (Parts.TryGetValue(binding.name, out var p) ? L10n.T(p) : binding.name) + ")";
                     AddRow(label, null, action, i);
                 }
             }
@@ -65,7 +65,7 @@ namespace SoulForest.UI
             Cancel();
             KeyBindings.ResetToDefaults();
             Refresh();
-            status("Varsayılan tuşlar geri yüklendi.");
+            status(L10n.T("Varsayılan tuşlar geri yüklendi."));
         }
 
         // Leaving the page aborts a pending rebind (the action is re-enabled in Finish).
@@ -109,7 +109,7 @@ namespace SoulForest.UI
             var wasEnabled = new List<InputActionMap>();
             foreach (var map in action.actionMap.asset.actionMaps)
                 if (map.enabled) { wasEnabled.Add(map); map.Disable(); }
-            button.text = "Tuşa bas… (Esc: iptal)";
+            button.text = L10n.T("Tuşa bas… (Esc: iptal)");
             status(null);
             operation = action.PerformInteractiveRebinding(index)
                 .WithControlsHavingToMatchPath("<Keyboard>")
@@ -145,7 +145,7 @@ namespace SoulForest.UI
             {
                 if (action == changed && index == changedIndex) continue;
                 if (string.Equals(action.bindings[index].effectivePath, path, StringComparison.OrdinalIgnoreCase))
-                    return $"Uyarı: {changed.GetBindingDisplayString(changedIndex)} başka bir işlemde de kullanılıyor ({(Names.TryGetValue(action.name, out var n) ? n : action.name)}).";
+                    return L10n.F("Uyarı: {0} başka bir işlemde de kullanılıyor ({1}).", changed.GetBindingDisplayString(changedIndex), (Names.TryGetValue(action.name, out var n) ? L10n.T(n) : action.name));
             }
             return null;
         }

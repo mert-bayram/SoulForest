@@ -227,7 +227,7 @@ namespace SoulForest.Enemies
             foreach (var client in NetworkManager.ConnectedClientsList)
             {
                 var tag = client.PlayerObject != null ? client.PlayerObject.GetComponent<PlayerName>() : null;
-                players.Add((client.ClientId, tag != null ? tag.Value : "Oyuncu " + (client.ClientId + 1)));
+                players.Add((client.ClientId, tag != null ? tag.Value : L10n.T("Oyuncu ") + (client.ClientId + 1)));
             }
             var result = MatchResults.Build(wave.Value, players);
             PublishResultRpc(result.WaveReached, result.Players);

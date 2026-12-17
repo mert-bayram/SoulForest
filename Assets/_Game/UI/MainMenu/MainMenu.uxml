@@ -20,7 +20,7 @@
                     </ui:VisualElement>
                     <ui:VisualElement name="play">
                         <ui:VisualElement class="row pick-row">
-                            <ui:Label text="Karakter" class="slot pick-label" />
+                            <ui:Label name="class-label" text="Karakter" class="slot pick-label" />
                             <ui:Button name="solo-pick" class="button pick-button" />
                         </ui:VisualElement>
                         <ui:Button name="single-button" text="Tek oyunculu" class="button primary" />
@@ -37,13 +37,13 @@
                         <ui:Button name="host-button" text="Lobiyi oluştur" class="button primary" />
                     </ui:VisualElement>
                     <ui:VisualElement name="find">
-                        <ui:Label text="Kodla gir" class="section" />
+                        <ui:Label name="join-label" text="Kodla gir" class="section" />
                         <ui:VisualElement class="row code-row">
                             <ui:TextField name="join-code" max-length="12" class="code-field" />
                             <ui:Button name="join-button" text="Katıl" class="button code-join" />
                         </ui:VisualElement>
                         <ui:VisualElement class="row rooms-head">
-                            <ui:Label text="Açık maçlar" class="section rooms-title" />
+                            <ui:Label name="rooms-label" text="Açık maçlar" class="section rooms-title" />
                             <ui:Button name="refresh" text="Yenile" class="button rooms-refresh" />
                         </ui:VisualElement>
                         <ui:VisualElement name="rooms" class="rooms" />
@@ -51,11 +51,11 @@
                     </ui:VisualElement>
                     <ui:VisualElement name="lobby">
                         <ui:Button name="copy" class="button" />
-                        <ui:Label text="Oyuncular" class="section" />
+                        <ui:Label name="members-label" text="Oyuncular" class="section" />
                         <ui:VisualElement name="members" />
-                        <ui:Label text="Başlangıç karakteri" class="section" />
+                        <ui:Label name="start-class-label" text="Başlangıç karakteri" class="section" />
                         <ui:Button name="character" class="button" />
-                        <ui:Label text="Maç ayarları" class="section" />
+                        <ui:Label name="match-options-label" text="Maç ayarları" class="section" />
                         <ui:VisualElement class="row">
                             <ui:Label name="interval" class="setting" />
                             <ui:Button name="minus" text="−5" />
@@ -69,14 +69,14 @@
                     </ui:VisualElement>
                     <ui:VisualElement name="keys">
                         <ui:VisualElement name="settings" />
-                        <ui:Label text="Tuş ayarları" class="section" />
-                        <ui:Label text="Değiştirmek için tuşa tıkla, sonra yeni tuşa bas. Ayarlar yalnız bu bilgisayarda saklanır." class="slot" />
+                        <ui:Label name="bindings-label" text="Tuş ayarları" class="section" />
+                        <ui:Label name="bindings-note" text="Değiştirmek için tuşa tıkla, sonra yeni tuşa bas. Ayarlar yalnız bu bilgisayarda saklanır." class="slot" />
                         <ui:VisualElement name="bindings" />
                         <ui:Button name="reset-keys" text="Varsayılana dön" class="button" />
                     </ui:VisualElement>
                     <ui:VisualElement name="progress">
                         <ui:Label name="progress-xp" class="section" />
-                        <ui:Label text="Maç sonunda verdiğin hasar ve ayakta kaldığın süreden kalıcı XP kazanırsın. Bonuslar sonraki maçlarda uygulanır; yalnız bu bilgisayarda saklanır." class="slot" />
+                        <ui:Label name="progress-note" text="Maç sonunda verdiğin hasar ve ayakta kaldığın süreden kalıcı XP kazanırsın. Bonuslar sonraki maçlarda uygulanır; yalnız bu bilgisayarda saklanır." class="slot" />
                         <ui:VisualElement name="upgrades" />
                     </ui:VisualElement>
                     <ui:VisualElement name="codex">

@@ -1,0 +1,1755 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: GameText_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: cf3be59fee9f74a48a31c9d09d9eb89a, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2208227328
+    m_Localized: Player name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2300502016
+    m_Localized: Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2304696320
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2304696321
+    m_Localized: Codex
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890624
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890625
+    m_Localized: Class
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890626
+    m_Localized: Single player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890627
+    m_Localized: Multiplayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890628
+    m_Localized: Permanent upgrades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890629
+    m_Localized: Host game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890630
+    m_Localized: Join game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890631
+    m_Localized: Private room (code only)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890632
+    m_Localized: Server region
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890633
+    m_Localized: Create lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890634
+    m_Localized: Join by code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890635
+    m_Localized: Join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890636
+    m_Localized: Public games
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890637
+    m_Localized: Refresh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890638
+    m_Localized: No public games
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890639
+    m_Localized: Players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890640
+    m_Localized: Starting class
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890641
+    m_Localized: Match settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890642
+    m_Localized: Friendly fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890643
+    m_Localized: Leave lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890644
+    m_Localized: Key bindings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890645
+    m_Localized: Click a binding and press a new key. Settings are saved on this computer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890646
+    m_Localized: Reset to defaults
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890647
+    m_Localized: Earn permanent XP for damage dealt and time spent standing. Upgrades carry over to future runs on this computer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890648
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890649
+    m_Localized: Room code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890650
+    m_Localized: Copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890651
+    m_Localized: Reset key bindings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890652
+    m_Localized: Main menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890653
+    m_Localized: Back to shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890654
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890655
+    m_Localized: System language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890656
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890657
+    m_Localized: Master volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890658
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890659
+    m_Localized: Sound effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890660
+    m_Localized: Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890661
+    m_Localized: Mouse sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890662
+    m_Localized: Field of view (FOV)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890663
+    m_Localized: Video
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890664
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890665
+    m_Localized: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890666
+    m_Localized: Graphics quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890667
+    m_Localized: Window mode and resolution are saved in the Editor and applied in the standalone game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890668
+    m_Localized: Move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890669
+    m_Localized: Look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890670
+    m_Localized: Jump / Fly up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890671
+    m_Localized: Dash / Fly down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890672
+    m_Localized: Crouch / Slide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890673
+    m_Localized: Attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890674
+    m_Localized: Secondary attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890675
+    m_Localized: Class ability
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890676
+    m_Localized: Weapon ability
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890677
+    m_Localized: Interact / Revive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890678
+    m_Localized: Shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890679
+    m_Localized: Player list
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890680
+    m_Localized: Move turret
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890681
+    m_Localized: Ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890682
+    m_Localized: Vote yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890683
+    m_Localized: Vote no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890684
+    m_Localized: forward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890685
+    m_Localized: backward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890686
+    m_Localized: left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890687
+    m_Localized: right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890688
+    m_Localized: Mouse movement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890689
+    m_Localized: Default bindings restored.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890690
+    m_Localized: "Press a key\u2026 (Esc to cancel)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890691
+    m_Localized: 'Warning: {0} is also bound to {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890692
+    m_Localized: Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890693
+    m_Localized: "Permanent XP: {0}   \xB7   Total earned: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890694
+    m_Localized: "   \xB7   Locked while ready"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890695
+    m_Localized: "{0}   +{1}%   \xB7   Rank {2}/{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890696
+    m_Localized: Maxed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890697
+    m_Localized: Buy ({0} XP)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890698
+    m_Localized: Enter a player name first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890699
+    m_Localized: "Loading match\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890700
+    m_Localized: "Connecting to lobby\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890701
+    m_Localized: Connection failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890702
+    m_Localized: Automatic (lowest ping)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890703
+    m_Localized: "Europe (closest to T\xFCrkiye)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890704
+    m_Localized: Could not load regions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890705
+    m_Localized: "Finding public games\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890706
+    m_Localized: Could not load rooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890707
+    m_Localized: "   \xB7   In progress"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890708
+    m_Localized: 'Copy room code   '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890709
+    m_Localized: Not ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890710
+    m_Localized: Wave break   {0} s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890711
+    m_Localized: "Loading map\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890712
+    m_Localized: Starting in   {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890713
+    m_Localized: Empty slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890714
+    m_Localized: "   \xB7   Ready"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890715
+    m_Localized: "   \xB7   Not ready"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890716
+    m_Localized: Kick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890717
+    m_Localized: Gold gain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890718
+    m_Localized: XP gain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890719
+    m_Localized: Starting max health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890720
+    m_Localized: Classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890721
+    m_Localized: Weapons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890722
+    m_Localized: Augments
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890723
+    m_Localized: Enemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890724
+    m_Localized: 'Starting weapon: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890725
+    m_Localized: 'Weapons: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890726
+    m_Localized: Without a weapon you can still use Q, but basic attacks and E are unavailable. You can only pick up weapons for your class.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890727
+    m_Localized: "Passive \xB7 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890728
+    m_Localized: "Pay gold at the Devil\u2019s Eye and choose one of three deals. Reroll each offer once for free. Green numbers show benefits, red numbers show drawbacks. Effects marked [T] apply to the whole team."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890729
+    m_Localized: "{0}   \xB7   {1} cards"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890730
+    m_Localized: Each wave brings more enemies. They get faster up to your running speed, and gain health and damage after each boss wave.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890731
+    m_Localized: "First wave: {0}   \xB7   {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890732
+    m_Localized: No description available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890733
+    m_Localized: "[{0}] Attack \xB7 [{1}] Aim / Secondary \xB7 [{2}] Class ability \xB7 [{3}] Weapon ability \xB7 [{4}] Dash. Only Mage attacks and Mage or Archer abilities cost mana."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890734
+    m_Localized: Blunt Steel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890735
+    m_Localized: Horizon Notch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890736
+    m_Localized: Blood Sip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890737
+    m_Localized: Rain Spirit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890738
+    m_Localized: Mind into Matter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890739
+    m_Localized: Last Resort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890740
+    m_Localized: Sky Seal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890741
+    m_Localized: Echo Ring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890742
+    m_Localized: Wide Grip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890743
+    m_Localized: Moon Body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890744
+    m_Localized: Soul Drinker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890745
+    m_Localized: Purse of Plenty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890746
+    m_Localized: First Spell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890747
+    m_Localized: Last Spell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890748
+    m_Localized: Overflowing Spring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890749
+    m_Localized: Forest Giant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890750
+    m_Localized: Glass Cannon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890751
+    m_Localized: Twin Strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890752
+    m_Localized: Giant Slayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890753
+    m_Localized: Eye of the Sky
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890754
+    m_Localized: Ancient Echo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890755
+    m_Localized: Golden Rift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890756
+    m_Localized: Air Step
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890757
+    m_Localized: Elder Root
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890758
+    m_Localized: Bark Armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890759
+    m_Localized: Bear Claw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890760
+    m_Localized: "Wolf\u2019s Call"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890761
+    m_Localized: Thorn Tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890762
+    m_Localized: Vampiric Vine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890763
+    m_Localized: "Owl\u2019s Wisdom"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890764
+    m_Localized: Well of Oblivion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890765
+    m_Localized: Shifting Moon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890766
+    m_Localized: "Witch\u2019s Bargain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890767
+    m_Localized: Rapid Gear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890768
+    m_Localized: Black Powder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890769
+    m_Localized: "Smith\u2019s Debt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890770
+    m_Localized: Burning Dew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890771
+    m_Localized: Raven Seal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890772
+    m_Localized: Blood Magic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890773
+    m_Localized: Giant Maul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890774
+    m_Localized: Venom Thorn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890775
+    m_Localized: Bat Wing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890776
+    m_Localized: Shadow Step
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890777
+    m_Localized: Raiding Party
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890778
+    m_Localized: Hunting Season
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890779
+    m_Localized: Ancient Whisper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890780
+    m_Localized: Restless Spirit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890781
+    m_Localized: Giant Cleaver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890782
+    m_Localized: Cursed Treasure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890783
+    m_Localized: "Rabbit\u2019s Foot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890784
+    m_Localized: Mist Cloak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890785
+    m_Localized: Soul Swap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890786
+    m_Localized: Sky Wrath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890787
+    m_Localized: Ring of Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890788
+    m_Localized: Arrow Storm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890789
+    m_Localized: "Star\u2019s Favor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890790
+    m_Localized: Powder Tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890791
+    m_Localized: Ricochet String
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890792
+    m_Localized: Bone Piercer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890793
+    m_Localized: Twin Feather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890794
+    m_Localized: Wind Circle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890795
+    m_Localized: Moonstone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890796
+    m_Localized: Bark Charm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890797
+    m_Localized: Non-boss waves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890798
+    m_Localized: Strikes with either hand. Each hit darkens the edges of your vision for 5 seconds. The effects expire independently.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890799
+    m_Localized: Flying Eye
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890800
+    m_Localized: Two in wave 1, then larger groups on normal waves (solo)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890801
+    m_Localized: "Circles its target 3\u20134 m above ground. A red beam and a circle mark its dive. It overshoots, slows down and rests after 2\u20133 dives. Only in melee range during dives."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890802
+    m_Localized: Normal waves from wave 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890803
+    m_Localized: Throws purple fireballs at range. Up close, a purple ring falls after one second. Anyone inside takes damage and is slowed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890804
+    m_Localized: "Elite \xB7 One per normal wave, more in co-op. Wolf\u2019s Call can summon it from wave 1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890805
+    m_Localized: "Glides above ground in wide arcs. When its red line turns white, it charges, damaging and pushing everyone in its path. It loops back even if it misses. Drops a random class\u2019s starting weapon."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890806
+    m_Localized: Alone every {0} waves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890807
+    m_Localized: Leave the red area before it strikes. Move out of reach to interrupt its combo and make it chase you. The boss has a visible health bar. Killing it ends the wave and collects all gold and souls.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890808
+    m_Localized: Swing in a wide arc in front of you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890809
+    m_Localized: Strike quickly at close range.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890810
+    m_Localized: Reap a wide arc. +40% hit damage, +25% time between attacks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890811
+    m_Localized: Hold and release. +35% arrow damage, +20% draw time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890812
+    m_Localized: "Hold and release. \u221235% draw time, \u221220% arrow damage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890813
+    m_Localized: Draw and release. Three draw stages increase damage and range. Right-click to aim.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890814
+    m_Localized: Fire a star that bounces to a second target within 8 m for 60% damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890815
+    m_Localized: Drop a star at your aim point to damage nearby enemies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890816
+    m_Localized: Launch a fireball that deals 40% splash damage within 2.4 m of impact.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890817
+    m_Localized: Gain 20% ability haste while equipped.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890818
+    m_Localized: Root enemies for 0.2 s on hit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890819
+    m_Localized: Restore 2 health per basic attack that hits an enemy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890820
+    m_Localized: Arrows slow enemies by 30% for 2 s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890821
+    m_Localized: Each hit burns the target for 6 damage over 2 s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890822
+    m_Localized: Arrows create a small black hole that gently pulls enemies toward the impact.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890823
+    m_Localized: Every 4 s, meteors strike the positions of enemies within 25 m.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890824
+    m_Localized: Successive casts drop 1, 2, then 3 stars before repeating.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890825
+    m_Localized: Gain 20% more XP while equipped.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890826
+    m_Localized: 'Spin for 1.5 s, striking enemies within 2.5 m. Cooldown: 5 s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890827
+    m_Localized: 'Hold to charge. Release to strike and send out a wide slash. Cooldown: 5 s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890828
+    m_Localized: 'For 5 s, basic attacks launch spinning scythes. Cooldown: 12 s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890829
+    m_Localized: 'Rain three volleys of ice arrows on the area ahead. Cooldown: 10 s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890830
+    m_Localized: 'For 5 s, your arrows become explosive fireballs. Cooldown: 12 s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890831
+    m_Localized: 'Your next arrow opens a large black hole. Cooldown: 12 s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890832
+    m_Localized: 'Refill mana and stand still for 1 s to launch three stars at nearby enemies. Cooldown: 10 s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890833
+    m_Localized: 'Fly and fight up to 10 m above ground for 10 s. Jump to rise, dash to descend. Cooldown: 20 s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890834
+    m_Localized: 'Fire automatically where you aim with +500% attack speed for 3 s. Cooldown: 15 s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890835
+    m_Localized: "Starting weapon \xB7 Also dropped by elites"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890836
+    m_Localized: "Shop \xB7 Weapons"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890837
+    m_Localized: Attack power improves arrow damage. Ability power improves ability damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890838
+    m_Localized: Ability power improves basic attacks and ability damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890839
+    m_Localized: Attack power improves basic attacks and ability damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890840
+    m_Localized: 'Wind Rush: +50% movement speed, refill all dashes and recharge them every 2 s. Lasts 10 s, extended by ability power, then slows you for 5 s. Cooldown: 15 s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890841
+    m_Localized: 'Empower: +50% damage and +30% mana costs. Lasts 8 s, extended by ability power. Cooldown: 12 s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890842
+    m_Localized: 'Shield: Take 80% less damage and deal 20% less damage. Lasts 8 s, extended by attack power. Cooldown: 12 s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890843
+    m_Localized: Match over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890844
+    m_Localized: 'Wave reached: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890845
+    m_Localized: Player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890846
+    m_Localized: 'Player '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890847
+    m_Localized: Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890848
+    m_Localized: Uptime (s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890849
+    m_Localized: "Permanent XP: +{0}  (total {1})  \xB7  Gold, XP, levels and stats reset. Permanent upgrades carry over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890850
+    m_Localized: 'Test scene: no lobby.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890851
+    m_Localized: "Returning to lobby\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890852
+    m_Localized: Return to lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890853
+    m_Localized: "Waiting for the host to return to the lobby\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890854
+    m_Localized: 'Ready ({0}: cancel)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890855
+    m_Localized: '{0}: Ready up'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890856
+    m_Localized: "Ready: {0}/{1}  \xB7  {2} "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890857
+    m_Localized: "Kick {0}?  ({1} s)  Yes {2} \xB7 No {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890858
+    m_Localized: Vote to kick you in progress ({0} s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890859
+    m_Localized: '
+
+      {0}: Yes   {1}: No'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890860
+    m_Localized: Status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890861
+    m_Localized: ' (you)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890862
+    m_Localized: Down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890863
+    m_Localized: Alive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890864
+    m_Localized: Vote kick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890865
+    m_Localized: 'Server region: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890866
+    m_Localized: unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890867
+    m_Localized: "Close \xB7 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890868
+    m_Localized: "Shop \xB7 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890869
+    m_Localized: "  \xB7  Lv.{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890870
+    m_Localized: Equipped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890871
+    m_Localized: Equip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890872
+    m_Localized: "Buy \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890873
+    m_Localized: Max level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890874
+    m_Localized: "Upgrade \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890875
+    m_Localized: "Buy turret \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084928
+    m_Localized: Store {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084929
+    m_Localized: Take {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084930
+    m_Localized: Choose a deal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084931
+    m_Localized: "Devil\u2019s Eye"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084932
+    m_Localized: <b>Benefit:</b>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084933
+    m_Localized: <b>Side effect:</b>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084934
+    m_Localized: Defense
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084935
+    m_Localized: Economy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084936
+    m_Localized: Ability
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084937
+    m_Localized: Max health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084938
+    m_Localized: Max health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084939
+    m_Localized: Health regen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084940
+    m_Localized: Health regen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084941
+    m_Localized: Armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084942
+    m_Localized: Attack power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084943
+    m_Localized: Ability power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084944
+    m_Localized: 'Skill points: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084945
+    m_Localized: WAVE {0}{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084946
+    m_Localized: "DEFEAT  \xB7  Team down  \xB7  Wave reached: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084947
+    m_Localized: WAVE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084948
+    m_Localized: '{0} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084949
+    m_Localized: ' {0} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084950
+    m_Localized: '[{0}]  Pick up: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084951
+    m_Localized: "{0}  \xB7  {1} only"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084952
+    m_Localized: LV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084953
+    m_Localized: SHIELD ACTIVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084954
+    m_Localized: EMPOWERED  +50%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084955
+    m_Localized: SPEED +50%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084956
+    m_Localized: "SLOW \u221250%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084957
+    m_Localized: BLACK HOLE READY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084958
+    m_Localized: REAP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084959
+    m_Localized: FLAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084960
+    m_Localized: FLIGHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084961
+    m_Localized: BARRAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084962
+    m_Localized: '{0} Lv.{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084963
+    m_Localized: '{0}/s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084964
+    m_Localized: '{0}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084965
+    m_Localized: '{0} ({1}{2}%)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084966
+    m_Localized: Unarmed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084967
+    m_Localized: 'Soul Swap: you swapped places!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084968
+    m_Localized: +{0}% attack damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084969
+    m_Localized: ', +{0}% E damage'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084970
+    m_Localized: "Ghost mode  \xB7  Revive {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084971
+    m_Localized: "Hold {0} \xB7 Revive  {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084972
+    m_Localized: Move here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084973
+    m_Localized: Place turret
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084974
+    m_Localized: "{0} \xB7 {1}    Esc \xB7 Cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084975
+    m_Localized: '
+
+      (Aim at clear, level ground)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084976
+    m_Localized: "Hold {0} \xB7 Repair  {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084977
+    m_Localized: "{0} \xB7 Move turret"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084978
+    m_Localized: MISS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084979
+    m_Localized: DODGED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084980
+    m_Localized: BOOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084981
+    m_Localized: 'Shifting Moon: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084982
+    m_Localized: "Augment test panel (F9) \u2014 Editor/Development only"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084983
+    m_Localized: +1000 gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084984
+    m_Localized: +10000 gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084985
+    m_Localized: You were voted out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084986
+    m_Localized: The map took too long to load.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084987
+    m_Localized: A session is already open.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084988
+    m_Localized: Could not start a solo game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084989
+    m_Localized: Enter a room code first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084990
+    m_Localized: Lost connection to the host. The host may have left or lost their connection.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084991
+    m_Localized: 'Lost connection to the host: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084992
+    m_Localized: The network session ended unexpectedly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084993
+    m_Localized: The room closed or you were removed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084994
+    m_Localized: Could not update lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084995
+    m_Localized: Could not return to the lobby. Try again. (
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084996
+    m_Localized: Could not return to the lobby. Try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084997
+    m_Localized: Could not start match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084998
+    m_Localized: 'Could not transfer session. '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084999
+    m_Localized: 'Could not restore match. '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085000
+    m_Localized: Could not restore the lobby.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085001
+    m_Localized: Could not reconnect.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085002
+    m_Localized: Cannot reach Unity services. Check your internet connection.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085003
+    m_Localized: Too many lobby requests. Wait a few seconds and try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085004
+    m_Localized: '{0}: request cancelled.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085005
+    m_Localized: '{0}: the room no longer exists. The host may have left.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085006
+    m_Localized: '{0}: only the host can do this.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085007
+    m_Localized: '{0}: lobby information is out of date. Try again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085008
+    m_Localized: '{0}: the lobby service declined the request. Try again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085009
+    m_Localized: '{0}: Unity services declined the request. Try again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085010
+    m_Localized: '{0}: could not start loading the scene. Try again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085011
+    m_Localized: '{0}: unexpected error. Try again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085012
+    m_Localized: Could not start Unity services. Check your connection and the Unity Cloud project link.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085013
+    m_Localized: Anonymous sign-in failed. Check your connection and the Unity Cloud authentication settings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085014
+    m_Localized: Request cancelled.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085015
+    m_Localized: 'Unexpected error: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085016
+    m_Localized: No room found. Check the code. The host may have left.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085017
+    m_Localized: Unity sign-in expired. Restart the game and try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085018
+    m_Localized: Room found, but the host is unreachable. Check your connection and make sure the host is still playing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085019
+    m_Localized: Room created, but the network could not start. Check your connection and try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085020
+    m_Localized: Room full (4 players maximum).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085021
+    m_Localized: Invalid code. Check it and try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085022
+    m_Localized: 'Could not join room: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085023
+    m_Localized: 'Could not create room: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085024
+    m_Localized: Service unavailable. Check that Relay and Lobby are enabled in Unity Cloud.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085025
+    m_Localized: 'Service error ({0}): {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085026
+    m_Localized: Q and E
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085027
+    m_Localized: ' cooldown'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085028
+    m_Localized: Jump once more in midair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085029
+    m_Localized: '{0}{1} air jumps'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085030
+    m_Localized: '{0}{1} projectile pierce'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085031
+    m_Localized: '{0}{1} damage per hit'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085032
+    m_Localized: '{0}{1} dash charges'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085033
+    m_Localized: ' (min. 0)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085034
+    m_Localized: Lose {0} HP/s at full mana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085035
+    m_Localized: Spend health for Q/E if mana runs out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085036
+    m_Localized: Health costs can leave you at 1 HP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085037
+    m_Localized: Q and E disabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085038
+    m_Localized: Turret shots explode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085039
+    m_Localized: One random stat gains 2 ranks per wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085040
+    m_Localized: Another random stat loses 1 rank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085041
+    m_Localized: "Swap places with allies periodically (solo: \u221215% gold)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085042
+    m_Localized: 'Extra elites per normal wave: +{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085043
+    m_Localized: '{0}{1} gold (instant)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085044
+    m_Localized: Lose all your gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085045
+    m_Localized: +{0} levels (instant)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085046
+    m_Localized: Lose {0} level (min. 1)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085047
+    m_Localized: +{0} gold per player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085048
+    m_Localized: 'Next wave: +{0}% enemy health'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085049
+    m_Localized: Double enemies next normal wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085050
+    m_Localized: 'Next normal wave: +{0}% enemies'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085051
+    m_Localized: Lightning strikes more often with each copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085052
+    m_Localized: '{0}% chance to hit you (non-lethal)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085053
+    m_Localized: +{0} orbiting fireballs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085054
+    m_Localized: Periodically fire arrows in all directions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085055
+    m_Localized: Stars periodically fall on enemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085056
+    m_Localized: Periodic tornadoes knock enemies back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085057
+    m_Localized: Arrows explode on impact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085058
+    m_Localized: 'Arrow bounces: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085059
+    m_Localized: +{0} arrow per shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085060
+    m_Localized: "Double attack interval (\u2212100% speed)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085061
+    m_Localized: attack power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085062
+    m_Localized: basic attack speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085063
+    m_Localized: basic attack range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085064
+    m_Localized: max health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085065
+    m_Localized: max mana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085066
+    m_Localized: close damage (<1.5 m)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085067
+    m_Localized: "ranged damage (\u22651.5 m)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085068
+    m_Localized: health per hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085069
+    m_Localized: HP/s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085070
+    m_Localized: damage (below 40% health)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085071
+    m_Localized: gold gain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085072
+    m_Localized: XP gain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085073
+    m_Localized: damage dealt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085074
+    m_Localized: damage to bosses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085075
+    m_Localized: armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085076
+    m_Localized: movement speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085077
+    m_Localized: ability power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085078
+    m_Localized: life steal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085079
+    m_Localized: miss chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085080
+    m_Localized: dodge chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085081
+    m_Localized: projectile speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085082
+    m_Localized: mana regen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085083
+    m_Localized: all cooldowns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085084
+    m_Localized: dash distance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085085
+    m_Localized: dash cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085086
+    m_Localized: melee and projectile size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085087
+    m_Localized: rare weapon drop chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085088
+    m_Localized: turret attack speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085089
+    m_Localized: turret price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085090
+    m_Localized: weapon prices
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085091
+    m_Localized: enemy health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085092
+    m_Localized: enemy count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085093
+    m_Localized: arrow damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085094
+    m_Localized: instant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085095
+    m_Localized: ' (per hit)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085096
+    m_Localized: health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085097
+    m_Localized: increase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085098
+    m_Localized: decrease
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1833130975232
+    m_Localized: ', wave range +{0} m'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1833206472704
+    m_Localized: Local (no Relay)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1833206472705
+    m_Localized: 'Connected: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1833206472706
+    m_Localized: 'Esc: free cursor, click to lock'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1833206472707
+    m_Localized: The lobby session ended.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -32,6 +32,7 @@ namespace SoulForest.UI
             panel = GetComponent<PanelRenderer>();
             if (Application.IsPlaying(gameObject))
             {
+                UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += OnLanguageChanged;
                 UnityEngine.Cursor.lockState = CursorLockMode.None;
                 UnityEngine.Cursor.visible = true;
             }
@@ -39,8 +40,58 @@ namespace SoulForest.UI
         }
         void OnDisable()
         {
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= OnLanguageChanged;
             if (panel) panel.UnregisterUIReloadCallback(Build);
             keys?.Cancel();
+        }
+
+        void LocalizeLabels()
+        {
+            Root.Q<TextField>("nickname").textEdition.placeholder = L10n.T("Oyuncu adı");
+            Root.Q<Button>("play-page").text = L10n.T("Oyna");
+            Root.Q<Button>("quit-button").text = L10n.T("Çıkış");
+            Root.Q<Button>("game-modes").text = L10n.T("Oyna");
+            Root.Q<Button>("codex-page").text = L10n.T("Kodeks");
+            Root.Q<Button>("menu-back").text = L10n.T("Geri");
+            Root.Q<Label>("class-label").text = L10n.T("Karakter");
+            Root.Q<Button>("single-button").text = L10n.T("Tek oyunculu");
+            Root.Q<Button>("multi-page").text = L10n.T("Çok oyunculu");
+            Root.Q<Button>("progress-page").text = L10n.T("Kalıcı gelişim");
+            Root.Q<Button>("create-page").text = L10n.T("Maç oluştur");
+            Root.Q<Button>("find-page").text = L10n.T("Maça gir");
+            Root.Q<Toggle>("private").label = L10n.T("Özel oda (yalnızca kodla)");
+            Root.Q<DropdownField>("region").label = L10n.T("Sunucu bölgesi");
+            Root.Q<Button>("host-button").text = L10n.T("Lobiyi oluştur");
+            Root.Q<Label>("join-label").text = L10n.T("Kodla gir");
+            Root.Q<Button>("join-button").text = L10n.T("Katıl");
+            Root.Q<Label>("rooms-label").text = L10n.T("Açık maçlar");
+            Root.Q<Button>("refresh").text = L10n.T("Yenile");
+            Root.Q<Label>("rooms-empty").text = L10n.T("Açık maç yok");
+            Root.Q<Label>("members-label").text = L10n.T("Oyuncular");
+            Root.Q<Label>("start-class-label").text = L10n.T("Başlangıç karakteri");
+            Root.Q<Label>("match-options-label").text = L10n.T("Maç ayarları");
+            Root.Q<Toggle>("friendly").label = L10n.T("Dost ateşi");
+            Root.Q<Button>("lobby-progress").text = L10n.T("Kalıcı gelişim");
+            Root.Q<Button>("leave").text = L10n.T("Lobiden ayrıl");
+            Root.Q<Label>("bindings-label").text = L10n.T("Tuş ayarları");
+            Root.Q<Label>("bindings-note").text = L10n.T("Değiştirmek için tuşa tıkla, sonra yeni tuşa bas. Ayarlar yalnız bu bilgisayarda saklanır.");
+            Root.Q<Button>("reset-keys").text = L10n.T("Varsayılana dön");
+            Root.Q<Label>("progress-note").text = L10n.T("Maç sonunda verdiğin hasar ve ayakta kaldığın süreden kalıcı XP kazanırsın. Bonuslar sonraki maçlarda uygulanır; yalnız bu bilgisayarda saklanır.");
+            Root.Q<Button>("back").text = L10n.T("Geri");
+            Root.Q<Button>("keys-page").tooltip = L10n.T("Ayarlar");
+            Root.Q<TextField>("nickname").tooltip = L10n.T("Oyuncu adı");
+        }
+
+        void OnLanguageChanged(UnityEngine.Localization.Locale locale)
+        {
+            if (Root == null || settings == null) return;
+            LocalizeLabels();
+            LayoutPage(Root, page, Parent(page) != null);
+            rosterKey = null;
+            if (page != "keys") return;
+            Status(null);
+            settings.Build();
+            keys.Build();
         }
 
         void Build(PanelRenderer renderer, VisualElement root, int version)
@@ -54,6 +105,7 @@ namespace SoulForest.UI
             }
             if (Root == root) return;
             Root = root;
+            LocalizeLabels();
             var nick = Get<TextField>("nickname");
             nick.SetValueWithoutNotify(PlayerProfile.Nickname);
             nick.RegisterValueChangedCallback(e => PlayerProfile.Nickname = e.newValue);
@@ -135,8 +187,8 @@ namespace SoulForest.UI
             title.style.display = landing ? DisplayStyle.None : DisplayStyle.Flex;
             title.text = page switch
             {
-                "play" => "Oyna", "multi" => "Çok oyunculu", "create" => "Maç oluştur", "find" => "Maça gir", "keys" => "Ayarlar",
-                "codex" => "Kodeks", "progress" => "Kalıcı gelişim", "lobby" => "Lobi", _ => "",
+                "play" => L10n.T("Oyna"), "multi" => L10n.T("Çok oyunculu"), "create" => L10n.T("Maç oluştur"), "find" => L10n.T("Maça gir"), "keys" => L10n.T("Ayarlar"),
+                "codex" => L10n.T("Kodeks"), "progress" => L10n.T("Kalıcı gelişim"), "lobby" => L10n.T("Lobi"), _ => "",
             };
         }
 
@@ -173,8 +225,8 @@ namespace SoulForest.UI
         void BuildProgress()
         {
             bool locked = Session != null && Session.InLobby && Session.LocalReady;
-            Get<Label>("progress-xp").text = $"Kalıcı XP: {PersistentProgress.Xp}   ·   Toplam kazanılan: {PersistentProgress.TotalEarned}"
-                + (locked ? "   ·   Hazırken kilitli" : "");
+            Get<Label>("progress-xp").text = L10n.F("Kalıcı XP: {0}   ·   Toplam kazanılan: {1}", PersistentProgress.Xp, PersistentProgress.TotalEarned)
+                + (locked ? L10n.T("   ·   Hazırken kilitli") : "");
             var list = Get<VisualElement>("upgrades");
             list.Clear();
             foreach (PrestigeUpgrade upgrade in Enum.GetValues(typeof(PrestigeUpgrade)))
@@ -182,13 +234,13 @@ namespace SoulForest.UI
                 int rank = PersistentProgress.Rank(upgrade), cost = PersistentProgress.NextCost(upgrade);
                 var row = new VisualElement();
                 row.AddToClassList("row");
-                var label = new Label($"{PersistentProgress.Name(upgrade)}   +%{Mathf.RoundToInt(PersistentProgress.Bonus(upgrade, rank) * 100)}   ·   Kademe {rank}/{PersistentProgress.MaxRank}");
+                var label = new Label(L10n.F("{0}   +%{1}   ·   Kademe {2}/{3}", PersistentProgress.Name(upgrade), Mathf.RoundToInt(PersistentProgress.Bonus(upgrade, rank) * 100), rank, PersistentProgress.MaxRank));
                 label.AddToClassList("slot");
                 row.Add(label);
                 var buy = new Button(() =>
                 {
                     if (PersistentProgress.TryBuy(upgrade)) BuildProgress();
-                }) { text = cost < 0 ? "Tamamlandı" : $"Satın al ({cost} XP)" };
+                }) { text = cost < 0 ? L10n.T("Tamamlandı") : L10n.F("Satın al ({0} XP)", cost) };
                 buy.SetEnabled(!locked && cost >= 0 && PersistentProgress.Xp >= cost);
                 row.Add(buy);
                 list.Add(row);
@@ -199,12 +251,12 @@ namespace SoulForest.UI
         bool HasName()
         {
             if (!string.IsNullOrWhiteSpace(PlayerProfile.Nickname)) return true;
-            Status("Önce oyuncu adını gir.");
+            Status(L10n.T("Önce oyuncu adını gir."));
             Get<TextField>("nickname").Focus();
             return false;
         }
 
-        public void OnSingleClicked() => Connect(() => Task.FromResult(Session.StartSinglePlayerMatch(SoloPick)), "Maç yükleniyor…");
+        public void OnSingleClicked() => Connect(() => Task.FromResult(Session.StartSinglePlayerMatch(SoloPick)), L10n.T("Maç yükleniyor…"));
         public void OnHostClicked() => Connect(() => Session.HostAsync(Get<Toggle>("private").value));
         public void OnJoinClicked() => Connect(() => Session.JoinAsync(Get<TextField>("join-code").value));
 
@@ -214,7 +266,7 @@ namespace SoulForest.UI
             if (working || !HasName()) return;
             working = true;
             Root.SetEnabled(false);
-            Status(started ?? "Lobiye bağlanılıyor…");
+            Status(started ?? L10n.T("Lobiye bağlanılıyor…"));
             bool keepDisabled = false;
             try
             {
@@ -224,7 +276,7 @@ namespace SoulForest.UI
                 else if (started == null) Show("lobby");
                 else keepDisabled = true; // the game scene loads next
             }
-            catch (Exception ex) { Debug.LogException(ex); if (this != null) Status(SessionErrorMessages.ForLobby(ex, "Bağlanılamadı")); }
+            catch (Exception ex) { Debug.LogException(ex); if (this != null) Status(SessionErrorMessages.ForLobby(ex, L10n.T("Bağlanılamadı"))); }
             finally { working = false; if (this != null && !keepDisabled) Root.SetEnabled(true); }
         }
 
@@ -235,7 +287,7 @@ namespace SoulForest.UI
         {
             var request = ++regionRequest;
             var field = Get<DropdownField>("region");
-            var labels = new System.Collections.Generic.List<string> { "Otomatik (en düşük ping)", "Türkiye'ye en yakın Avrupa" };
+            var labels = new System.Collections.Generic.List<string> { L10n.T("Otomatik (en düşük ping)"), L10n.T("Türkiye'ye en yakın Avrupa") };
             regionIds.Clear();
             regionIds.Add(GameSession.AutoRegion);
             regionIds.Add(GameSession.NearestEuropeToTurkey);
@@ -262,7 +314,7 @@ namespace SoulForest.UI
                 }
                 Apply();
             }
-            catch (Exception ex) { if (this != null && page == "create" && request == regionRequest) { Debug.LogWarning("[Relay] Bölge listesi alınamadı: " + ex.Message); Status(SessionErrorMessages.ForLobby(ex, "Bölge listesi alınamadı")); } }
+            catch (Exception ex) { if (this != null && page == "create" && request == regionRequest) { Debug.LogWarning("[Relay] Bölge listesi alınamadı: " + ex.Message); Status(SessionErrorMessages.ForLobby(ex, L10n.T("Bölge listesi alınamadı"))); } }
         }
 
         // Maça gir: open (public) matches from the Lobby service; every request goes through GameSession's rate-limited queue.
@@ -274,7 +326,7 @@ namespace SoulForest.UI
             rooms.Clear();
             Get<Label>("rooms-empty").style.display = DisplayStyle.None;
             Btn("refresh").SetEnabled(false);
-            Status("Açık maçlar aranıyor…");
+            Status(L10n.T("Açık maçlar aranıyor…"));
             try
             {
                 var results = await GameSession.FindRoomsAsync();
@@ -284,7 +336,7 @@ namespace SoulForest.UI
                 Get<Label>("rooms-empty").style.display = results.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
                 Status(null);
             }
-            catch (Exception ex) { if (this != null && page == "find" && !working) { Debug.LogWarning("[Lobi] Oda listesi alınamadı: " + ex.Message); Status(SessionErrorMessages.ForLobby(ex, "Oda listesi alınamadı")); } }
+            catch (Exception ex) { if (this != null && page == "find" && !working) { Debug.LogWarning("[Lobi] Oda listesi alınamadı: " + ex.Message); Status(SessionErrorMessages.ForLobby(ex, L10n.T("Oda listesi alınamadı"))); } }
             finally { if (this != null && version == queryVersion) Btn("refresh").SetEnabled(true); }
         }
 
@@ -298,10 +350,10 @@ namespace SoulForest.UI
             int dot = host.IndexOf(" · ", StringComparison.Ordinal);
             if (dot > 0) host = host.Substring(0, dot);
             int players = room.MaxPlayers - room.AvailableSlots;
-            var label = new Label($"{host}   ·   {players}/{room.MaxPlayers}" + (room.IsLocked ? "   ·   Oynanıyor" : ""));
+            var label = new Label($"{host}   ·   {players}/{room.MaxPlayers}" + (room.IsLocked ? L10n.T("   ·   Oynanıyor") : ""));
             label.AddToClassList("slot");
             row.Add(label);
-            var join = new Button(() => Connect(() => Session.JoinAsync(room.Id, true))) { text = "Katıl" };
+            var join = new Button(() => Connect(() => Session.JoinAsync(room.Id, true))) { text = L10n.T("Katıl") };
             join.AddToClassList("button");
             join.AddToClassList("room-join");
             join.SetEnabled(!room.IsLocked && room.AvailableSlots > 0);
@@ -320,19 +372,19 @@ namespace SoulForest.UI
             var s = Session;
             var code = Btn("copy");
             code.style.display = string.IsNullOrEmpty(s.SessionCode) ? DisplayStyle.None : DisplayStyle.Flex;
-            code.text = "Oda kodunu kopyala   " + s.SessionCode;
+            code.text = L10n.T("Oda kodunu kopyala   ") + s.SessionCode;
             Btn("character").text = $"‹   {GameSession.Picks[s.LocalPick].Label}   ›";
             Btn("character").SetEnabled(s.InLobby && !s.LocalReady && !s.IsBusy);
-            Btn("ready").text = s.LocalReady ? "Hazır durumunu kaldır" : "Hazırım";
+            Btn("ready").text = s.LocalReady ? L10n.T("Hazır durumunu kaldır") : L10n.T("Hazırım");
             Btn("ready").SetEnabled(!s.IsBusy && s.InLobby);
             Btn("leave").SetEnabled(!s.IsBusy);
-            Get<Label>("interval").text = $"Dalga arası   {s.WaveInterval} sn";
+            Get<Label>("interval").text = L10n.F("Dalga arası   {0} sn", s.WaveInterval);
             Btn("plus").SetEnabled(s.CanEdit && s.WaveInterval < 120);
             Btn("minus").SetEnabled(s.CanEdit && s.WaveInterval > 10);
             var fire = Get<Toggle>("friendly");
             fire.SetValueWithoutNotify(s.FriendlyFire);
             fire.SetEnabled(s.CanEdit);
-            Get<Label>("countdown").text = !s.InLobby ? "Harita yükleniyor…" : s.Countdown > 0 ? $"Maç başlıyor   {s.Countdown}" : "";
+            Get<Label>("countdown").text = !s.InLobby ? L10n.T("Harita yükleniyor…") : s.Countdown > 0 ? L10n.F("Maç başlıyor   {0}", s.Countdown) : "";
             Status(s.LobbyError);
             string key = $"{s.LocalReady}/{s.IsBusy}";
             if (s.Members != null)
@@ -345,17 +397,17 @@ namespace SoulForest.UI
             else foreach (var p in s.Members)
                 AddMember(list, GameSession.MemberName(p) + " · " + GameSession.Picks[GameSession.PickOf(p)].Label + (p.Id == s.HostId ? "  (Host)" : ""), GameSession.Ready(p),
                     s.CurrentMode == GameSession.Mode.Host && p.Id != s.HostId ? p.Id : null);
-            for (int i = list.childCount; i < 4; i++) AddMember(list, "Boş yer", false, null, true);
+            for (int i = list.childCount; i < 4; i++) AddMember(list, L10n.T("Boş yer"), false, null, true);
         }
 
         void AddMember(VisualElement list, string name, bool ready, string kickId, bool empty = false)
         {
             var row = new VisualElement();
             row.AddToClassList("row");
-            var label = new Label(empty ? name : name + (ready ? "   ·   Hazır" : "   ·   Hazırlanıyor"));
+            var label = new Label(empty ? name : name + (ready ? L10n.T("   ·   Hazır") : L10n.T("   ·   Hazırlanıyor")));
             label.AddToClassList("slot");
             row.Add(label);
-            if (kickId != null) row.Add(new Button(async () => await Session.KickAsync(kickId)) { text = "Çıkar" });
+            if (kickId != null) row.Add(new Button(async () => await Session.KickAsync(kickId)) { text = L10n.T("Çıkar") });
             list.Add(row);
         }
     }

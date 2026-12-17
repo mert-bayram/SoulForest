@@ -194,7 +194,7 @@ namespace SoulForest.Economy
         {
             float delta = (CooldownFactor(haste) - 1f) * 100f;
             string percent = System.Math.Abs(delta).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
-            return (delta < 0 ? "−%" : "+%") + percent + " " + key + " bekleme süresi";
+            return (delta < 0 ? "−" : "+") + L10n.F("%{0}", percent) + " " + key + L10n.T(" bekleme süresi");
         }
 
         public static bool IsInstant(AugStat s) => s is AugStat.GoldNow or AugStat.GoldLoseAll or AugStat.LevelNow
@@ -211,77 +211,77 @@ namespace SoulForest.Economy
             {
                 case AugStat.EHaste: return CooldownText("E", value);
                 case AugStat.QHaste: return CooldownText("Q", value);
-                case AugStat.Haste: return CooldownText("Q ve E", value);
-                case AugStat.AirJump: return value == 1 ? "Havada bir kez daha zıpla" : $"{sign}{abs} hava zıplaması";
-                case AugStat.Pierce: return $"{sign}{abs} mermi delme";
-                case AugStat.OnHit: return $"{sign}{abs} vuruş başı hasar";
-                case AugStat.DashCharges: return $"{sign}{abs} dash hakkı" + (value < 0 ? " (en az 0)" : "");
-                case AugStat.ManaBurn: return $"Mana doluyken {abs} can/sn kaybı";
-                case AugStat.BloodMagic: return "Mana yetmezse Q/E bedeli candan";
-                case AugStat.BloodRisk: return "Candan bedel canı 1'e düşürebilir";
-                case AugStat.NoAbilities: return "Q ve E kullanılamaz";
-                case AugStat.TurretBlast: return "Turret mermileri patlar";
-                case AugStat.StatShuffle: return value > 0 ? "Her dalga rastgele stat +2 kademe" : "Başka rastgele stat −1 kademe";
-                case AugStat.Swap: return "Belirli aralıklarla arkadaşınla yer değiş (solo: −%15 altın)";
-                case AugStat.EliteExtra: return $"Her normal dalgaya +{abs} elit düşman";
-                case AugStat.GoldNow: return $"{sign}{abs} altın (anlık)";
-                case AugStat.GoldLoseAll: return "Bütün altının kaybolur";
-                case AugStat.LevelNow: return value > 0 ? $"+{abs} level (anlık)" : $"{abs} level kaybı (en az 1)";
-                case AugStat.TeamGold: return $"Takıma +{abs}'er altın";
-                case AugStat.NextWaveHealth: return $"Sonraki dalga düşman canı +%{abs}";
-                case AugStat.NextWaveCount: return value == 100 ? "Sonraki normal dalga düşman sayısı 2 katı" : $"Sonraki normal dalga düşman sayısı +%{abs}";
-                case AugStat.Lightning: return "Yıldırımlar düşer (kopya: daha sık)";
-                case AugStat.LightningSelf: return $"%{abs} ihtimalle sana düşer (öldürmez)";
-                case AugStat.Fireballs: return $"+{abs} dönen ateş topu";
-                case AugStat.ArrowNova: return "Aralıklarla 360° ok yağmuru";
-                case AugStat.StarCall: return "Aralıklarla düşmana gökten yıldız";
-                case AugStat.Tornado: return "Aralıklarla savuran kasırga";
-                case AugStat.ArrowBlast: return "Oklar çarpınca patlar";
-                case AugStat.ArrowBounce: return $"Ok {abs} kez yakın düşmana seker";
-                case AugStat.Multishot: return $"Her atışta +{abs} ok";
-                case AugStat.Tempo when value <= -100: return "Saldırı aralığı 2 katı (−%100 hız)";
+                case AugStat.Haste: return CooldownText(L10n.T("Q ve E"), value);
+                case AugStat.AirJump: return value == 1 ? L10n.T("Havada bir kez daha zıpla") : L10n.F("{0}{1} hava zıplaması", sign, abs);
+                case AugStat.Pierce: return L10n.F("{0}{1} mermi delme", sign, abs);
+                case AugStat.OnHit: return L10n.F("{0}{1} vuruş başı hasar", sign, abs);
+                case AugStat.DashCharges: return L10n.F("{0}{1} dash hakkı", sign, abs) + (value < 0 ? L10n.T(" (en az 0)") : "");
+                case AugStat.ManaBurn: return L10n.F("Mana doluyken {0} can/sn kaybı", abs);
+                case AugStat.BloodMagic: return L10n.T("Mana yetmezse Q/E bedeli candan");
+                case AugStat.BloodRisk: return L10n.T("Candan bedel canı 1'e düşürebilir");
+                case AugStat.NoAbilities: return L10n.T("Q ve E kullanılamaz");
+                case AugStat.TurretBlast: return L10n.T("Turret mermileri patlar");
+                case AugStat.StatShuffle: return value > 0 ? L10n.T("Her dalga rastgele stat +2 kademe") : L10n.T("Başka rastgele stat −1 kademe");
+                case AugStat.Swap: return L10n.T("Belirli aralıklarla arkadaşınla yer değiş (solo: −%15 altın)");
+                case AugStat.EliteExtra: return L10n.F("Her normal dalgaya +{0} elit düşman", abs);
+                case AugStat.GoldNow: return L10n.F("{0}{1} altın (anlık)", sign, abs);
+                case AugStat.GoldLoseAll: return L10n.T("Bütün altının kaybolur");
+                case AugStat.LevelNow: return value > 0 ? L10n.F("+{0} level (anlık)", abs) : L10n.F("{0} level kaybı (en az 1)", abs);
+                case AugStat.TeamGold: return L10n.F("Takıma +{0}'er altın", abs);
+                case AugStat.NextWaveHealth: return L10n.F("Sonraki dalga düşman canı +%{0}", abs);
+                case AugStat.NextWaveCount: return value == 100 ? L10n.T("Sonraki normal dalga düşman sayısı 2 katı") : L10n.F("Sonraki normal dalga düşman sayısı +%{0}", abs);
+                case AugStat.Lightning: return L10n.T("Yıldırımlar düşer (kopya: daha sık)");
+                case AugStat.LightningSelf: return L10n.F("%{0} ihtimalle sana düşer (öldürmez)", abs);
+                case AugStat.Fireballs: return L10n.F("+{0} dönen ateş topu", abs);
+                case AugStat.ArrowNova: return L10n.T("Aralıklarla 360° ok yağmuru");
+                case AugStat.StarCall: return L10n.T("Aralıklarla düşmana gökten yıldız");
+                case AugStat.Tornado: return L10n.T("Aralıklarla savuran kasırga");
+                case AugStat.ArrowBlast: return L10n.T("Oklar çarpınca patlar");
+                case AugStat.ArrowBounce: return L10n.F("Ok {0} kez yakın düşmana seker", abs);
+                case AugStat.Multishot: return L10n.F("Her atışta +{0} ok", abs);
+                case AugStat.Tempo when value <= -100: return L10n.T("Saldırı aralığı 2 katı (−%100 hız)");
             }
             string label = stat switch
             {
-                AugStat.Attack => "saldırı gücü",
-                AugStat.Tempo => "normal saldırı hızı",
-                AugStat.Range => "normal saldırı menzili",
-                AugStat.Health => "azami can",
-                AugStat.Mana => "azami mana",
-                AugStat.Close => "yakın hasar (<1,5 m)",
-                AugStat.Distant => "dış menzil hasarı (≥1,5 m)",
-                AugStat.Siphon => "düşmana isabet başına can",
-                AugStat.Regen => "can/sn",
-                AugStat.Desperate => "can %40 altındayken hasar",
-                AugStat.Gold => "altın kazancı",
-                AugStat.XP => "XP kazancı",
-                AugStat.Damage => "verilen hasar",
-                AugStat.Boss => "boss hasarı",
-                AugStat.HealthPct => "azami can",
-                AugStat.ManaPct => "azami mana",
-                AugStat.Armor => "zırh",
-                AugStat.MoveSpeed => "hareket hızı",
-                AugStat.AbilityPower => "yetenek gücü",
-                AugStat.Lifesteal => "can çalma",
-                AugStat.Miss => "ıskalama şansı",
-                AugStat.Evasion => "kaçınma şansı",
-                AugStat.ProjectileSpeed => "mermi hızı",
-                AugStat.ManaRegen => "mana yenilenmesi",
-                AugStat.Cooldown => "bütün bekleme süreleri",
-                AugStat.DashDistance => "dash mesafesi",
-                AugStat.DashCooldown => "dash bekleme süresi",
-                AugStat.MeleeSize => "yakın silah ve mermi boyutu",
-                AugStat.RareDrop => "nadir silah düşme şansı",
-                AugStat.TurretRate => "turret saldırı hızı",
-                AugStat.TurretPrice => "turret fiyatı",
-                AugStat.ItemPrice => "silah fiyatları",
-                AugStat.EnemyHealth => "düşman canı",
-                AugStat.EnemyCount => "düşman sayısı",
-                AugStat.ArrowDamage => "ok hasarı",
+                AugStat.Attack => L10n.T("saldırı gücü"),
+                AugStat.Tempo => L10n.T("normal saldırı hızı"),
+                AugStat.Range => L10n.T("normal saldırı menzili"),
+                AugStat.Health => L10n.T("azami can"),
+                AugStat.Mana => L10n.T("azami mana"),
+                AugStat.Close => L10n.T("yakın hasar (<1,5 m)"),
+                AugStat.Distant => L10n.T("dış menzil hasarı (≥1,5 m)"),
+                AugStat.Siphon => L10n.T("düşmana isabet başına can"),
+                AugStat.Regen => L10n.T("can/sn"),
+                AugStat.Desperate => L10n.T("can %40 altındayken hasar"),
+                AugStat.Gold => L10n.T("altın kazancı"),
+                AugStat.XP => L10n.T("XP kazancı"),
+                AugStat.Damage => L10n.T("verilen hasar"),
+                AugStat.Boss => L10n.T("boss hasarı"),
+                AugStat.HealthPct => L10n.T("azami can"),
+                AugStat.ManaPct => L10n.T("azami mana"),
+                AugStat.Armor => L10n.T("zırh"),
+                AugStat.MoveSpeed => L10n.T("hareket hızı"),
+                AugStat.AbilityPower => L10n.T("yetenek gücü"),
+                AugStat.Lifesteal => L10n.T("can çalma"),
+                AugStat.Miss => L10n.T("ıskalama şansı"),
+                AugStat.Evasion => L10n.T("kaçınma şansı"),
+                AugStat.ProjectileSpeed => L10n.T("mermi hızı"),
+                AugStat.ManaRegen => L10n.T("mana yenilenmesi"),
+                AugStat.Cooldown => L10n.T("bütün bekleme süreleri"),
+                AugStat.DashDistance => L10n.T("dash mesafesi"),
+                AugStat.DashCooldown => L10n.T("dash bekleme süresi"),
+                AugStat.MeleeSize => L10n.T("yakın silah ve mermi boyutu"),
+                AugStat.RareDrop => L10n.T("nadir silah düşme şansı"),
+                AugStat.TurretRate => L10n.T("turret saldırı hızı"),
+                AugStat.TurretPrice => L10n.T("turret fiyatı"),
+                AugStat.ItemPrice => L10n.T("silah fiyatları"),
+                AugStat.EnemyHealth => L10n.T("düşman canı"),
+                AugStat.EnemyCount => L10n.T("düşman sayısı"),
+                AugStat.ArrowDamage => L10n.T("ok hasarı"),
                 _ => throw new System.ArgumentOutOfRangeException(nameof(stat))
             };
             bool flat = stat is AugStat.Armor or AugStat.Health or AugStat.Mana or AugStat.Siphon or AugStat.Regen;
-            return sign + (flat ? "" : "%") + abs + " " + label;
+            return sign + (flat ? abs.ToString() : L10n.F("%{0}", abs)) + " " + label;
         }
     }
 }

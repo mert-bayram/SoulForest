@@ -35,28 +35,28 @@ namespace SoulForest.UI
             GUI.Box(area, GUIContent.none);
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 20, area.y + 15, w - 40, h - 30));
-            GUILayout.Label("Maç bitti", title);
-            GUILayout.Label($"Ulaşılan dalga: {result.WaveReached}", bold);
+            GUILayout.Label(L10n.T("Maç bitti"), title);
+            GUILayout.Label(L10n.F("Ulaşılan dalga: {0}", result.WaveReached), bold);
             GUILayout.Space(8);
-            Row("Oyuncu", "Hasar", "Ayakta (sn)", "Dost ateşi", bold);
+            Row(L10n.T("Oyuncu"), L10n.T("Hasar"), L10n.T("Ayakta (sn)"), L10n.T("Dost ateşi"), bold);
             foreach (var p in result.Players)
                 Row((p.Mvp ? "★ MVP  " : "") + p.Name, Mathf.RoundToInt(p.Damage).ToString(),
                     Mathf.RoundToInt(p.StandingSeconds).ToString(), Mathf.RoundToInt(p.FriendlyDamage).ToString(), p.Mvp ? bold : cell);
             GUILayout.Space(8);
-            GUILayout.Label($"Kalıcı XP: +{PersistentProgress.LastAward}  (toplam {PersistentProgress.Xp})  ·  Altın, XP, level ve statlar sıfırlanır; kalıcı gelişim korunur.", cell);
+            GUILayout.Label(L10n.F("Kalıcı XP: +{0}  (toplam {1})  ·  Altın, XP, level ve statlar sıfırlanır; kalıcı gelişim korunur.", PersistentProgress.LastAward, PersistentProgress.Xp), cell);
             GUILayout.FlexibleSpace();
             var session = GameSession.Instance;
             var nm = NetworkManager.Singleton;
-            if (session == null) GUILayout.Label("Menüsüz test sahnesi: lobi yok.", cell);
+            if (session == null) GUILayout.Label(L10n.T("Menüsüz test sahnesi: lobi yok."), cell);
             else if (nm != null && nm.IsServer)
             {
                 if (!string.IsNullOrEmpty(session.LobbyError)) GUILayout.Label(session.LobbyError, cell);
                 GUI.enabled = !requested;
-                if (GUILayout.Button(requested ? "Lobiye dönülüyor…" : "Lobiye dön", GUILayout.Height(40))) Return(session);
+                if (GUILayout.Button(requested ? L10n.T("Lobiye dönülüyor…") : L10n.T("Lobiye dön"), GUILayout.Height(40))) Return(session);
                 GUI.enabled = true;
             }
-            else GUILayout.Label("Host lobiye dönmeyi bekliyor…", cell);
-            if (session != null && GUILayout.Button("Ana menüye dön", GUILayout.Height(36))) _ = session.LeaveAsync();
+            else GUILayout.Label(L10n.T("Host lobiye dönmeyi bekliyor…"), cell);
+            if (session != null && GUILayout.Button(L10n.T("Ana menüye dön"), GUILayout.Height(36))) _ = session.LeaveAsync();
             GUILayout.EndArea();
         }
 

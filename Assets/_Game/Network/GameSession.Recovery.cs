@@ -152,7 +152,7 @@ namespace SoulForest.Network
 
         void MigrationFailed(SessionError error)
         {
-            if (!returningToMenu && !quitting) _ = ReturnToMenuAsync("Oturum aktarılamadı. " + error);
+            if (!returningToMenu && !quitting) _ = ReturnToMenuAsync(L10n.T("Oturum aktarılamadı. ") + error);
         }
 
         void Migrated()
@@ -179,7 +179,7 @@ namespace SoulForest.Network
                     InLobby = false;
                     var status = networkManager.SceneManager.LoadScene(gameSceneName, LoadSceneMode.Single);
                     if (status != SceneEventProgressStatus.Started)
-                        _ = ReturnToMenuAsync("Maç geri yüklenemedi. " + status);
+                        _ = ReturnToMenuAsync(L10n.T("Maç geri yüklenemedi. ") + status);
                 }
                 else
                 {
@@ -197,7 +197,7 @@ namespace SoulForest.Network
             await Task.Yield();
             if (this && !returningToMenu && networkManager.IsServer &&
                 networkManager.SceneManager.LoadScene(menuSceneName, LoadSceneMode.Single) != SceneEventProgressStatus.Started)
-                await ReturnToMenuAsync("Lobi geri yüklenemedi.");
+                await ReturnToMenuAsync(L10n.T("Lobi geri yüklenemedi."));
         }
 
         void BeginRecovery()
@@ -239,7 +239,7 @@ namespace SoulForest.Network
                 }
                 catch (Exception ex) { Debug.LogWarning("[Session] Recovery pending: " + ex.Message); }
             }
-            if (StillRecovering(attempt)) await ReturnToMenuAsync("Bağlantı yeniden kurulamadı.");
+            if (StillRecovering(attempt)) await ReturnToMenuAsync(L10n.T("Bağlantı yeniden kurulamadı."));
         }
 
         [Serializable]

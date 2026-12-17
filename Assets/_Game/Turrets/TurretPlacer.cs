@@ -272,17 +272,17 @@ namespace SoulForest.Turrets
             if (!IsOwner || !IsSpawned || SoulForest.UI.UIPointer.PanelOpen) return;
             string text = null;
             if (Busy)
-                text = $"{SoulForest.UI.KeyBindings.Display("Attack")} · {(moving.Value != 0 ? "Buraya taşı" : "Taret yerleştir")}    Esc · İptal"
-                       + (previewOk ? "" : "\n(Düz ve boş zemine bak)");
+                text = L10n.F("{0} · {1}    Esc · İptal", SoulForest.UI.KeyBindings.Display("Attack"), L10n.T(moving.Value != 0 ? "Buraya taşı" : "Taret yerleştir"))
+                       + (previewOk ? "" : L10n.T("\n(Düz ve boş zemine bak)"));
             else if (!Down)
             {
                 var target = GetComponent<PlayerDownState>().InteractionTarget();
                 if (target is PlayerDownState) return;
                 var broken = target as Turret;
                 if (broken != null)
-                    text = $"{SoulForest.UI.KeyBindings.Display("Interact")} basılı tut · Tamir  %{Mathf.RoundToInt(broken.RepairProgress * 100)}";
+                    text = L10n.F("{0} basılı tut · Tamir  %{1}", SoulForest.UI.KeyBindings.Display("Interact"), Mathf.RoundToInt(broken.RepairProgress * 100));
                 else if (Preparation && LookedAtTurret() != null)
-                    text = $"{SoulForest.UI.KeyBindings.Display("MoveTurret")} · Tareti taşı";
+                    text = L10n.F("{0} · Tareti taşı", SoulForest.UI.KeyBindings.Display("MoveTurret"));
             }
             if (text == null) return;
             prompt ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, fontSize = 18, fontStyle = FontStyle.Bold };

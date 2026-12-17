@@ -277,7 +277,7 @@ namespace SoulForest.Turrets
         [Rpc(SendTo.ClientsAndHost)]
         void FireRpc(Vector3 end, bool blast)
         {
-            if (blast) SoulForest.Combat.CombatText.Show("BUM", end + Vector3.up, new Color(1f, .55f, .2f));
+            if (blast) SoulForest.Combat.CombatText.Show(L10n.T("BUM"), end + Vector3.up, new Color(1f, .55f, .2f));
             SoulForest.Audio.AudioManager.Play(SoulForest.Audio.SoundId.TurretFire, transform.position + Vector3.up);
             if (tracer == null)
             {

@@ -51,7 +51,7 @@ namespace SoulForest.UI
 
         // Key labels ([LMB], [E], [T]) and numbers ("+%12", "−8", "2,5 m", "6 sn", "×0,6", "360°").
         // Rich text tags already in the text are matched first and kept as they are.
-        static readonly Regex Tokens = new(@"(<[^>]+>)|(\[[^\]\n]{1,24}\])|([+\-−×]?%?\d+(?:[.,]\d+)?(?:\s?(?:sn|m)\b|°|%)?)", RegexOptions.Compiled);
+        static readonly Regex Tokens = new(@"(<[^>]+>)|(\[[^\]\n]{1,24}\])|([+\-−×]?%?\d+(?:[.,]\d+)?(?:\s?(?:sn|s|m)\b|°|%)?)", RegexOptions.Compiled);
         static readonly Regex ColorTags = new(@"</?color[^>]*>", RegexOptions.Compiled);
 
         static string Highlight(string text) => Tokens.Replace(text ?? "", m => m.Groups[1].Success ? m.Value
@@ -62,13 +62,13 @@ namespace SoulForest.UI
             AttackHex = "#FFB17D", SpeedHex = "#72E6E1";
 
         // The sign describes the stat change, while Negative describes its cost to the player.
-        static readonly Regex Amount = new(@"[+−-]?%?\d+(?:[.,]\d+)?°?", RegexOptions.Compiled);
+        static readonly Regex Amount = new(@"[+−-]?%?\d+(?:[.,]\d+)?[°%]?", RegexOptions.Compiled);
         static readonly Regex SpecialTerms = new(
-            @"\b(?:(?<health>can/sn|canı|candan|Candan|can|düşman canı)|(?<mana>Mana)|(?<gold>altının|altın)|" +
-            @"(?<speed>hava zıplaması|zıpla|dash hakkı|Saldırı aralığı|hız)|" +
-            @"(?<power>Q ve E|Q/E|level|stat|Yıldırımlar|dönen ateş topu|yıldız|kasırga)|" +
-            @"elite|düşman sayısı|Turret mermileri|ok yağmuru|Oklar|Ok|ok|mermi delme)\b",
-            RegexOptions.Compiled);
+            @"\b(?:(?<health>HP/s|health|HP|can/sn|canı|candan|Candan|can|düşman canı)|(?<mana>Mana)|(?<gold>gold|altının|altın)|" +
+            @"(?<speed>air jumps|jump|dash charges|attack interval|speed|hava zıplaması|zıpla|dash hakkı|Saldırı aralığı|hız)|" +
+            @"(?<power>Q and E|levels?|lightning|fireballs|stars|tornadoes|Q ve E|Q/E|level|stat|Yıldırımlar|dönen ateş topu|yıldız|kasırga)|" +
+            @"elites?|enemies|turret shots|arrows?|projectile pierce|düşman sayısı|Turret mermileri|ok yağmuru|Oklar|Ok|ok|mermi delme)\b",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         static string StatColor(AugStat stat) => stat switch
         {
@@ -101,6 +101,7 @@ namespace SoulForest.UI
 
             // Standard stat lines start with a signed percentage or a flat bonus.
             if (text.StartsWith("+%") || text.StartsWith("−%") ||
+                (L10n.English && (text.StartsWith("+") || text.StartsWith("−")) && text.Split(' ')[0].EndsWith("%")) ||
                 effect.Stat is AugStat.Armor or AugStat.Health or AugStat.Mana or AugStat.Regen or AugStat.Siphon or AugStat.OnHit)
             {
                 int split = text.IndexOf(' ');
@@ -108,7 +109,7 @@ namespace SoulForest.UI
                 int condition = name.IndexOf(" (", System.StringComparison.Ordinal);
                 string suffix = condition < 0 ? "" : name.Substring(condition);
                 if (condition >= 0) name = name.Substring(0, condition);
-                if (effect.Stat == AugStat.Desperate)
+                if (effect.Stat == AugStat.Desperate && !L10n.English)
                 {
                     int start = name.LastIndexOf(' ');
                     suffix = " (" + SpecialTerms.Replace(name.Substring(0, start), SpecialTerm) + ")";
@@ -116,10 +117,10 @@ namespace SoulForest.UI
                 }
                 if (effect.Stat == AugStat.Siphon)
                 {
-                    name = "can";
-                    suffix = " (isabet başına)";
+                    name = L10n.T("can");
+                    suffix = L10n.T(" (isabet başına)");
                 }
-                string direction = text[0] == '+' ? "artışı" : "düşüşü";
+                string direction = L10n.T(text[0] == '+' ? "artışı" : "düşüşü");
                 text = $"{Number(text.Substring(0, split).TrimStart('+'))} {Tint(name, StatColor(effect.Stat))} {direction}{suffix}";
             }
             else
@@ -127,7 +128,7 @@ namespace SoulForest.UI
                 text = Amount.Replace(text, m => Number(m.Value));
                 text = SpecialTerms.Replace(text, SpecialTerm);
             }
-            return text + (effect.Team ? "  [T]" : "") + (effect.Instant && !text.Contains("anlık") ? "  (anlık)" : "");
+            return text + (effect.Team ? "  [T]" : "") + (effect.Instant && !text.Contains(L10n.T("anlık")) ? "  (" + L10n.T("anlık") + ")" : "");
         }
 
         /// <summary>Key labels and numbers highlighted, the rest keeps the label's own colour (notes, muted lines).</summary>
@@ -210,7 +211,7 @@ namespace SoulForest.UI
 
             var saved = GUI.enabled;
             GUI.enabled = saved && enabled;
-            bool clicked = GUI.Button(rect, new GUIContent("", "Şeytanın Gözü"), GUIStyle.none);
+            bool clicked = GUI.Button(rect, new GUIContent("", L10n.T("Şeytanın Gözü")), GUIStyle.none);
             GUI.enabled = saved;
             return clicked;
         }
@@ -274,8 +275,8 @@ namespace SoulForest.UI
                     result.Add((KindOf(e.Stat), EffectRich(shown)));
                 }
             }
-            Section(false, "<b>Etki:</b>");
-            Section(true, "<b>Yan etki:</b>");
+            Section(false, L10n.T("<b>Etki:</b>"));
+            Section(true, L10n.T("<b>Yan etki:</b>"));
             if (!preview) lines.Add(card.Effects, result);
             return result;
         }
@@ -360,10 +361,10 @@ namespace SoulForest.UI
         /// <summary>Category of a card for grouping (Kodeks) — Saldırı, Savunma, Yetenek or Ekonomi — from its first benefit.</summary>
         public static string GroupOf(Augment card) => CategoryOf(card) switch
         {
-            EffectKind.Attack => "Saldırı",
-            EffectKind.Defense or EffectKind.Health or EffectKind.Regen => "Savunma",
-            EffectKind.Gold or EffectKind.Xp or EffectKind.Bank => "Ekonomi",
-            _ => "Yetenek",
+            EffectKind.Attack => L10n.T("Saldırı"),
+            EffectKind.Defense or EffectKind.Health or EffectKind.Regen => L10n.T("Savunma"),
+            EffectKind.Gold or EffectKind.Xp or EffectKind.Bank => L10n.T("Ekonomi"),
+            _ => L10n.T("Yetenek"),
         };
 
         public static readonly string[] Groups = { "Saldırı", "Savunma", "Yetenek", "Ekonomi" };

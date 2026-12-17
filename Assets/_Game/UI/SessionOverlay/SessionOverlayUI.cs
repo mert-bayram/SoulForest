@@ -33,6 +33,7 @@ namespace SoulForest.UI
 
         void OnEnable()
         {
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += OnLanguageChanged;
             Instance = this;
             panelRenderer.RegisterUIReloadCallback(OnUIReload);
             if (session != null)
@@ -41,6 +42,7 @@ namespace SoulForest.UI
 
         void OnDisable()
         {
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= OnLanguageChanged;
             if (Instance == this) Instance = null;
             shopVisible = false;
             panelRenderer.UnregisterUIReloadCallback(OnUIReload);
@@ -49,12 +51,35 @@ namespace SoulForest.UI
             CloseSettings();
         }
 
+        void LocalizeLabels()
+        {
+            Root.Q<Button>("settings-button").tooltip = L10n.T("Ayarlar");
+            Root.Q<Label>("settings-heading").text = L10n.T("Ayarlar");
+            Root.Q<TextField>("code").label = L10n.T("Oda kodu");
+            Root.Q<Button>("copy-button").text = L10n.T("Kopyala");
+            Root.Q<Label>("bindings-label").text = L10n.T("Tuş ayarları");
+            Root.Q<Button>("reset-keys").text = L10n.T("Varsayılan tuşlara dön");
+            Root.Q<Button>("leave-button").text = L10n.T("Ana menüye dön");
+            Root.Q<Button>("settings-close").text = L10n.T("Mağazaya dön");
+        }
+
+        void OnLanguageChanged(UnityEngine.Localization.Locale locale)
+        {
+            if (Root == null || settings == null) return;
+            LocalizeLabels();
+            if (!UIPointer.SettingsOpen) return;
+            settingsStatus.text = "";
+            settings.Build();
+            keys.Build();
+        }
+
         void OnUIReload(PanelRenderer renderer, VisualElement root, int version)
         {
             if (version == uiVersion)
                 return;
             uiVersion = version;
             Root = root;
+            LocalizeLabels();
 
             gear = root.Q<Button>("settings-button");
             codeRow = root.Q("code-row");

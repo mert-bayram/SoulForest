@@ -38,7 +38,7 @@ namespace SoulForest.UI
             float buttonLeft = contentRight - buttonWidth;
             float textWidth = buttonLeft - textLeft - 12f;
             float contentWidth = contentRight - contentLeft;
-            GUI.Label(new Rect(contentLeft, 176, contentWidth, 22), $"Yetenek puanı: {p.SkillPoints}", drawerBold);
+            GUI.Label(new Rect(contentLeft, 176, contentWidth, 22), L10n.F("Yetenek puanı: {0}", p.SkillPoints), drawerBold);
             ShopSkin.Fill(new Rect(contentLeft, 206, contentWidth, 1), DrawerDivider);
             const float pulseSeconds = 2f;
             float glow = .5f - .5f * Mathf.Cos(Time.unscaledTime * (2f * Mathf.PI / pulseSeconds));
@@ -48,7 +48,7 @@ namespace SoulForest.UI
                 var stat = (PlayerStat)i;
                 int cost = p.Cost(stat);
                 ShopSkin.Icon(new Rect(contentLeft, y + 10, 29, 29), Icons[i], false);
-                GUI.Label(new Rect(textLeft, y + 3, textWidth, 21), Names[i], drawerCell);
+                GUI.Label(new Rect(textLeft, y + 3, textWidth, 21), L10n.T(Names[i]), drawerCell);
                 GUI.Label(new Rect(textLeft, y + 27, textWidth, 23), p.Describe(stat), drawerBold);
                 if (PreparationShop.UpgradeButton(new Rect(buttonLeft, y + 9, buttonWidth, 36), PlayerProgression.SpendingOpen && p.SkillPoints >= cost, glow))
                     p.RequestUpgrade(stat);

@@ -35,7 +35,7 @@ namespace SoulForest.Network
         {
             get
             {
-                if (CurrentMode == Mode.SinglePlayer) return "Yerel (Relay yok)";
+                if (CurrentMode == Mode.SinglePlayer) return L10n.T("Yerel (Relay yok)");
                 if (session == null || !session.Properties.TryGetValue(NetworkPropertyKey, out var property)) return null;
                 // The network metadata is stored as JSON; RelayRegion is set because the host enables PreserveRegion.
                 var match = Regex.Match(property.Value ?? "", "\"RelayRegion\"\\s*:\\s*\"([^\"]+)\"");

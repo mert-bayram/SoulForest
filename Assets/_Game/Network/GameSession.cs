@@ -80,7 +80,7 @@ namespace SoulForest.Network
         public string StartSinglePlayer()
         {
             if (IsBusy || CurrentMode != Mode.None)
-                return "Zaten bir oturum açık.";
+                return L10n.T("Zaten bir oturum açık.");
 
             networkManager.NetworkConfig.ConnectionApproval = false;
             networkManager.ConnectionApprovalCallback = null;
@@ -89,7 +89,7 @@ namespace SoulForest.Network
                 transport.SetConnectionData(true, "127.0.0.1", 0, "127.0.0.1"); // loopback only, any free port
 
             if (!networkManager.StartHost())
-                return "Tek oyunculu oyun başlatılamadı.";
+                return L10n.T("Tek oyunculu oyun başlatılamadı.");
 
             EnterSession(Mode.SinglePlayer);
             return null;
@@ -109,7 +109,7 @@ namespace SoulForest.Network
         public async Task<string> HostAsync(bool isPrivate = true)
         {
             if (IsBusy || CurrentMode != Mode.None)
-                return "Zaten bir oturum açık.";
+                return L10n.T("Zaten bir oturum açık.");
 
             SetBusy(true);
             try
@@ -151,11 +151,11 @@ namespace SoulForest.Network
         public async Task<string> JoinAsync(string code, bool byId = false)
         {
             if (IsBusy || CurrentMode != Mode.None)
-                return "Zaten bir oturum açık.";
+                return L10n.T("Zaten bir oturum açık.");
 
             code = (code ?? string.Empty).Trim();
             if (code.Length == 0)
-                return "Önce oda kodunu gir.";
+                return L10n.T("Önce oda kodunu gir.");
 
             SetBusy(true);
             try
@@ -340,14 +340,14 @@ namespace SoulForest.Network
                     BeginRecovery();
                     return;
                 }
-                message = reason == VoteKickReason ? VoteKickReason
+                message = reason == VoteKickReason || reason == LoadTimeoutReason ? L10n.T(reason)
                     : string.IsNullOrEmpty(reason)
-                    ? "Host ile bağlantı koptu. Host oyundan çıkmış veya internet kesilmiş olabilir."
-                    : $"Host ile bağlantı koptu: {reason}";
+                    ? L10n.T("Host ile bağlantı koptu. Host oyundan çıkmış veya internet kesilmiş olabilir.")
+                    : L10n.F("Host ile bağlantı koptu: {0}", reason);
             }
             else
             {
-                message = "Ağ oturumu beklenmedik şekilde kapandı.";
+                message = L10n.T("Ağ oturumu beklenmedik şekilde kapandı.");
             }
             _ = ReturnToMenuAsync(message);
         }
@@ -355,7 +355,7 @@ namespace SoulForest.Network
         void OnRemovedFromSession()
         {
             if (CurrentMode == Mode.Client)
-                _ = ReturnToMenuAsync("Oda kapandı veya odadan çıkarıldın.");
+                _ = ReturnToMenuAsync(L10n.T("Oda kapandı veya odadan çıkarıldın."));
         }
 
         /// <summary>Server only: spawn a player for everyone who reaches the game scene.</summary>
@@ -389,7 +389,7 @@ namespace SoulForest.Network
                 networkManager.DisconnectClient(id, LoadTimeoutReason);
         }
 
-        internal void AbortLoading() => _ = ReturnToMenuAsync(LoadTimeoutReason);
+        internal void AbortLoading() => _ = ReturnToMenuAsync(L10n.T(LoadTimeoutReason));
 
         const string LoadTimeoutReason = "Harita zamanında yüklenemedi.";
 

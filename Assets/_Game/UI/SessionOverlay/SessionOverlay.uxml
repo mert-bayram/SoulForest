@@ -4,14 +4,14 @@
     <ui:Style src="SessionOverlay.uss" />
     <ui:Button name="settings-button" tooltip="Ayarlar" />
     <ui:VisualElement name="settings-panel" class="panel settings-panel">
-        <ui:Label text="Ayarlar" class="settings-title" />
+        <ui:Label name="settings-heading" text="Ayarlar" class="settings-title" />
         <ui:ScrollView name="settings-scroll">
             <ui:VisualElement name="code-row" class="row">
                 <ui:TextField name="code" label="Oda kodu" />
                 <ui:Button name="copy-button" text="Kopyala" class="button" />
             </ui:VisualElement>
             <ui:VisualElement name="settings" />
-            <ui:Label text="Tuş ayarları" class="section" />
+            <ui:Label name="bindings-label" text="Tuş ayarları" class="section" />
             <ui:VisualElement name="bindings" />
             <ui:Button name="reset-keys" text="Varsayılan tuşlara dön" class="button" />
         </ui:ScrollView>

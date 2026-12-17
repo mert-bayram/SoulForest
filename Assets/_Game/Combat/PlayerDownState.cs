@@ -343,13 +343,13 @@ namespace SoulForest.Combat
             float progress = 0;
             if (knight.IsDown)
             {
-                text = $"Hayalet modu  ·  Kaldırılma %{Mathf.RoundToInt(reviveProgress.Value * 100)}";
+                text = L10n.F("Hayalet modu  ·  Kaldırılma %{0}", Mathf.RoundToInt(reviveProgress.Value * 100));
                 progress = reviveProgress.Value;
             }
             else if (InteractionTarget() is PlayerDownState other)
             {
                 progress = other.ReviveProgress;
-                text = $"{SoulForest.UI.KeyBindings.Display("Interact")} basılı tut · Kaldır  %{Mathf.RoundToInt(progress * 100)}";
+                text = L10n.F("{0} basılı tut · Kaldır  %{1}", SoulForest.UI.KeyBindings.Display("Interact"), Mathf.RoundToInt(progress * 100));
             }
             if (text == null) return;
             GUI.Label(new Rect(0, Screen.height * .62f, Screen.width, 40), text, style);

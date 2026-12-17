@@ -51,8 +51,8 @@ namespace SoulForest.Network
                 GUILayout.Label(nm.IsHost ? "Host" : nm.IsServer ? "Server" : "Client");
                 GUILayout.Label($"ClientId: {nm.LocalClientId}");
                 if (nm.IsServer)
-                    GUILayout.Label($"Bağlı: {nm.ConnectedClientsIds.Count}");
-                GUILayout.Label("Esc: imleç serbest, tık: kilitle");
+                    GUILayout.Label(L10n.F("Bağlı: {0}", nm.ConnectedClientsIds.Count));
+                GUILayout.Label(L10n.T("Esc: imleç serbest, tık: kilitle"));
                 if (GUILayout.Button("Shutdown"))
                     nm.Shutdown();
             }

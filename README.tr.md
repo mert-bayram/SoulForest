@@ -20,7 +20,9 @@ Etkinliğin *Yan Etki* teması, dalgalar arasında yaptığınız anlaşmalarda 
 
 [Son sürümün](https://github.com/mert-bayram/SoulForest/releases/latest) **Assets** bölümünden Windows x64 ZIP dosyasını indirin. Arşivin tamamını bir klasöre çıkarıp `SoulForest.exe` dosyasını çalıştırın. Oyun dosyalarını aynı klasörde tutun.
 
-**v0.1.0** sürümünün arayüzü Türkçedir. **Oyuncu adı** alanını doldurun ve **Oyna → Oyna** yolunu izleyin.
+SoulForest, sistem dili Türkçe ise Türkçe, diğer durumlarda İngilizce açılır. **Ayarlar → Dil** bölümünden dili değiştirebilir veya **Sistem dili** seçeneğine dönebilirsiniz. Oyun tercihinizi bu bilgisayarda saklar.
+
+**Oyuncu adı** alanını doldurun ve **Oyna → Oyna** yolunu izleyin.
 
 | Oyun modu | Menü adımları |
 | --- | --- |

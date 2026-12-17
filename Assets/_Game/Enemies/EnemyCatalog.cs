@@ -31,7 +31,7 @@ namespace SoulForest.Enemies
                 "Uzaktan mor ateş topları fırlatır. Yaklaştığında mor halka bir saniyede yere düşer. İçinde kalırsan hasar alır ve yavaşlarsın."),
             new("Wraith", EliteFromWave, "Elite: boss dalgaları dışında her dalgada 1 (oyuncu sayısıyla artar; Kurt Çağrısı ile 1. dalgadan)",
                 "Yerden yarım metre yukarıda at gibi geniş yaylarla döner. Oyuncuya kilitlenince önünde kırmızı bir çizgi yanıp söner, kalınlaşıp beyaza döner; sonra çizgi boyunca hücum eder, yolundaki herkese vurup iter. Iskalasa da durmaz, geniş bir U dönüşüyle geri gelir. Ölünce rastgele bir sınıfın başlangıç silahını düşürür.", 1),
-            new("Boss", BossEvery, $"Her {BossEvery}. dalgada tek başına",
+            new("Boss", BossEvery, "Her {0}. dalgada tek başına",
                 "Yerdeki kırmızı alandan çık. Menzilden uzaklaşırsan saldırı serisini kesip peşinden koşar. Üstünde can çubuğu görünür. Ölünce dalga hemen biter ve yerdeki bütün altın ve ruhlar toplanır.", 2),
         };
     }

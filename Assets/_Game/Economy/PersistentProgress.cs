@@ -73,9 +73,9 @@ namespace SoulForest.Economy
 
         public static string Name(PrestigeUpgrade upgrade) => upgrade switch
         {
-            PrestigeUpgrade.GoldGain => "Maç içi altın kazancı",
-            PrestigeUpgrade.XpGain => "Maç içi XP kazancı",
-            _ => "Başlangıç max can",
+            PrestigeUpgrade.GoldGain => L10n.T("Maç içi altın kazancı"),
+            PrestigeUpgrade.XpGain => L10n.T("Maç içi XP kazancı"),
+            _ => L10n.T("Başlangıç max can"),
         };
 
         public static bool TryBuy(PrestigeUpgrade upgrade)

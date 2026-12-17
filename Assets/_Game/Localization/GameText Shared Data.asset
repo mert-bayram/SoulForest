@@ -1,0 +1,1756 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: GameText Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: GameText
+  m_TableCollectionNameGuidString: cf3be59fee9f74a48a31c9d09d9eb89a
+  m_Entries:
+  - m_Id: 2208227328
+    m_Key: "Oyuncu ad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2300502016
+    m_Key: Oyna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2304696320
+    m_Key: "\xC7\u0131k\u0131\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2304696321
+    m_Key: Kodeks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890624
+    m_Key: Geri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890625
+    m_Key: Karakter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890626
+    m_Key: Tek oyunculu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890627
+    m_Key: "\xC7ok oyunculu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890628
+    m_Key: "Kal\u0131c\u0131 geli\u015Fim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890629
+    m_Key: "Ma\xE7 olu\u015Ftur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890630
+    m_Key: "Ma\xE7a gir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890631
+    m_Key: "\xD6zel oda (yaln\u0131zca kodla)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890632
+    m_Key: "Sunucu b\xF6lgesi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890633
+    m_Key: "Lobiyi olu\u015Ftur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890634
+    m_Key: Kodla gir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890635
+    m_Key: "Kat\u0131l"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890636
+    m_Key: "A\xE7\u0131k ma\xE7lar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890637
+    m_Key: Yenile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890638
+    m_Key: "A\xE7\u0131k ma\xE7 yok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890639
+    m_Key: Oyuncular
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890640
+    m_Key: "Ba\u015Flang\u0131\xE7 karakteri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890641
+    m_Key: "Ma\xE7 ayarlar\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890642
+    m_Key: "Dost ate\u015Fi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890643
+    m_Key: "Lobiden ayr\u0131l"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890644
+    m_Key: "Tu\u015F ayarlar\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890645
+    m_Key: "De\u011Fi\u015Ftirmek i\xE7in tu\u015Fa t\u0131kla, sonra yeni tu\u015Fa bas. Ayarlar yaln\u0131z bu bilgisayarda saklan\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890646
+    m_Key: "Varsay\u0131lana d\xF6n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890647
+    m_Key: "Ma\xE7 sonunda verdi\u011Fin hasar ve ayakta kald\u0131\u011F\u0131n s\xFCreden kal\u0131c\u0131 XP kazan\u0131rs\u0131n. Bonuslar sonraki ma\xE7larda uygulan\u0131r; yaln\u0131z bu bilgisayarda saklan\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890648
+    m_Key: Ayarlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890649
+    m_Key: Oda kodu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890650
+    m_Key: Kopyala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890651
+    m_Key: "Varsay\u0131lan tu\u015Flara d\xF6n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890652
+    m_Key: "Ana men\xFCye d\xF6n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890653
+    m_Key: "Ma\u011Fazaya d\xF6n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890654
+    m_Key: Dil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890655
+    m_Key: Sistem dili
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890656
+    m_Key: Ses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890657
+    m_Key: Genel ses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890658
+    m_Key: "M\xFCzik"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890659
+    m_Key: Efektler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890660
+    m_Key: Kontrol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890661
+    m_Key: Fare hassasiyeti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890662
+    m_Key: "G\xF6r\xFC\u015F alan\u0131 (FOV)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890663
+    m_Key: "G\xF6r\xFCnt\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890664
+    m_Key: Tam ekran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890665
+    m_Key: "\xC7\xF6z\xFCn\xFCrl\xFCk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890666
+    m_Key: Grafik kalitesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890667
+    m_Key: "Edit\xF6rde pencere modu ve \xE7\xF6z\xFCn\xFCrl\xFCk kaydedilir, build'de uygulan\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890668
+    m_Key: Hareket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890669
+    m_Key: "Bak\u0131\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890670
+    m_Key: "Z\u0131pla / hayalet yukar\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890671
+    m_Key: "At\u0131lma / hayalet a\u015Fa\u011F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890672
+    m_Key: "\xC7\xF6mel / kayma (bunny)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890673
+    m_Key: "Sald\u0131r\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890674
+    m_Key: "\u0130kincil sald\u0131r\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890675
+    m_Key: "Karakter yetene\u011Fi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890676
+    m_Key: "Silah yetene\u011Fi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890677
+    m_Key: "Etkile\u015Fim / kald\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890678
+    m_Key: "Ma\u011Faza"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890679
+    m_Key: Oyuncu listesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890680
+    m_Key: "Taret ta\u015F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890681
+    m_Key: "Haz\u0131r\u0131m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890682
+    m_Key: 'Oylama: evet'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890683
+    m_Key: "Oylama: hay\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890684
+    m_Key: ileri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890685
+    m_Key: geri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890686
+    m_Key: sol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890687
+    m_Key: "sa\u011F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890688
+    m_Key: Fare hareketi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890689
+    m_Key: "Varsay\u0131lan tu\u015Flar geri y\xFCklendi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890690
+    m_Key: "Tu\u015Fa bas\u2026 (Esc: iptal)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890691
+    m_Key: "Uyar\u0131: {0} ba\u015Fka bir i\u015Flemde de kullan\u0131l\u0131yor ({1})."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890692
+    m_Key: Lobi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890693
+    m_Key: "Kal\u0131c\u0131 XP: {0}   \xB7   Toplam kazan\u0131lan: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890694
+    m_Key: "   \xB7   Haz\u0131rken kilitli"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890695
+    m_Key: "{0}   +%{1}   \xB7   Kademe {2}/{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890696
+    m_Key: "Tamamland\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890697
+    m_Key: "Sat\u0131n al ({0} XP)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890698
+    m_Key: "\xD6nce oyuncu ad\u0131n\u0131 gir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890699
+    m_Key: "Ma\xE7 y\xFCkleniyor\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890700
+    m_Key: "Lobiye ba\u011Flan\u0131l\u0131yor\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890701
+    m_Key: "Ba\u011Flan\u0131lamad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890702
+    m_Key: "Otomatik (en d\xFC\u015F\xFCk ping)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890703
+    m_Key: "T\xFCrkiye'ye en yak\u0131n Avrupa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890704
+    m_Key: "B\xF6lge listesi al\u0131namad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890705
+    m_Key: "A\xE7\u0131k ma\xE7lar aran\u0131yor\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890706
+    m_Key: "Oda listesi al\u0131namad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890707
+    m_Key: "   \xB7   Oynan\u0131yor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890708
+    m_Key: 'Oda kodunu kopyala   '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890709
+    m_Key: "Haz\u0131r durumunu kald\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890710
+    m_Key: "Dalga aras\u0131   {0} sn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890711
+    m_Key: "Harita y\xFCkleniyor\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890712
+    m_Key: "Ma\xE7 ba\u015Fl\u0131yor   {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890713
+    m_Key: "Bo\u015F yer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890714
+    m_Key: "   \xB7   Haz\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890715
+    m_Key: "   \xB7   Haz\u0131rlan\u0131yor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890716
+    m_Key: "\xC7\u0131kar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890717
+    m_Key: "Ma\xE7 i\xE7i alt\u0131n kazanc\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890718
+    m_Key: "Ma\xE7 i\xE7i XP kazanc\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890719
+    m_Key: "Ba\u015Flang\u0131\xE7 max can"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890720
+    m_Key: "S\u0131n\u0131flar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890721
+    m_Key: Silahlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890722
+    m_Key: Eklentiler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890723
+    m_Key: "D\xFC\u015Fmanlar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890724
+    m_Key: "Ba\u015Flang\u0131\xE7 silah\u0131: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890725
+    m_Key: 'Silahlar: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890726
+    m_Key: "Silah\u0131 olmayan oyuncu normal sald\u0131r\u0131 ve E kullanamaz; Q her zaman \xE7al\u0131\u015F\u0131r. Ba\u015Fka s\u0131n\u0131f\u0131n silah\u0131 yerden al\u0131namaz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890727
+    m_Key: "Pasif \xB7 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890728
+    m_Key: "\u015Eeytan\u0131n G\xF6z\xFC i\xE7in alt\u0131n \xF6de, \xFC\xE7 tekliften birini se\xE7. Her teklifi bir kez \xFCcretsiz yenileyebilirsin. Ye\u015Fil say\u0131lar avantajlar\u0131, k\u0131rm\u0131z\u0131 say\u0131lar dezavantajlar\u0131 g\xF6sterir. [T] i\u015Faretli etkiler b\xFCt\xFCn tak\u0131m\u0131 etkiler."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890729
+    m_Key: "{0}   \xB7   {1} kart"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890730
+    m_Key: "Her dalgada d\xFC\u015Fman say\u0131s\u0131 ve h\u0131z\u0131 artar (h\u0131z, oyuncunun ko\u015Fusunu ge\xE7mez); her boss dalgas\u0131ndan sonra canlar\u0131 ve hasarlar\u0131 da artar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890731
+    m_Key: "\u0130lk g\xF6r\xFCnd\xFC\u011F\xFC dalga: {0}   \xB7   {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890732
+    m_Key: "A\xE7\u0131klama hen\xFCz yok."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890733
+    m_Key: "Tu\u015Flar: [{0}] normal sald\u0131r\u0131 \xB7 [{1}] ni\u015Fan/ikincil \xB7 [{2}] s\u0131n\u0131f yetene\u011Fi \xB7 [{3}] silah yetene\u011Fi \xB7 [{4}] dash. Yaln\u0131zca Mage sald\u0131r\u0131lar\u0131 ile Mage ve Archer yetenekleri mana harcar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890734
+    m_Key: "K\xFCt \xC7elik"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890735
+    m_Key: "Ufuk \xC7enti\u011Fi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890736
+    m_Key: Kan Yudumu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890737
+    m_Key: "Ya\u011Fmur Ruhu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890738
+    m_Key: Zihinden Bedene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890739
+    m_Key: "Son \xC7are"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890740
+    m_Key: "G\xF6k M\xFChr\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890741
+    m_Key: "Yank\u0131 Halkas\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890742
+    m_Key: "Geni\u015F Kabza"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890743
+    m_Key: Ay Bedeni
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890744
+    m_Key: Ruh Emici
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890745
+    m_Key: Bereket Kesesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890746
+    m_Key: "\u0130lk B\xFCy\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890747
+    m_Key: "Son B\xFCy\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890748
+    m_Key: "Ta\u015Fan P\u0131nar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890749
+    m_Key: Orman Devi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890750
+    m_Key: Camdan Top
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890751
+    m_Key: "\u0130kiz Vuru\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890752
+    m_Key: "Dev Avc\u0131s\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890753
+    m_Key: "G\xF6\u011F\xFCn G\xF6z\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890754
+    m_Key: Kadim Tekrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890755
+    m_Key: "Alt\u0131n Yar\u0131\u011F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890756
+    m_Key: "Hava Ad\u0131m\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890757
+    m_Key: "Ya\u015Fl\u0131 K\xF6k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890758
+    m_Key: "Kabuk Z\u0131rh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890759
+    m_Key: "Ay\u0131 Pen\xE7esi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890760
+    m_Key: "Kurt \xC7a\u011Fr\u0131s\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890761
+    m_Key: Diken Ucu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890762
+    m_Key: "Vampir Sarma\u015F\u0131\u011F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890763
+    m_Key: "Bayku\u015F Bilgisi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890764
+    m_Key: "Unutu\u015F P\u0131nar\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890765
+    m_Key: "De\u011Fi\u015Fken Ay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890766
+    m_Key: "Cad\u0131 Pazarl\u0131\u011F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890767
+    m_Key: "H\u0131zl\u0131 \xC7ark"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890768
+    m_Key: Kara Barut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890769
+    m_Key: Demirci Borcu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890770
+    m_Key: "Yak\u0131c\u0131 \xC7iy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890771
+    m_Key: "Kuzgun M\xFChr\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890772
+    m_Key: "Kan B\xFCy\xFCs\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890773
+    m_Key: Dev Tokmak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890774
+    m_Key: Zehirli Diken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890775
+    m_Key: "Yarasa Kanad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890776
+    m_Key: "G\xF6lge Ad\u0131m\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890777
+    m_Key: "Ya\u011Fmac\u0131 S\xFCr\xFCs\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890778
+    m_Key: Av Mevsimi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890779
+    m_Key: "Kadim F\u0131s\u0131lt\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890780
+    m_Key: "Sab\u0131rs\u0131z Ruh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890781
+    m_Key: Dev Kesici
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890782
+    m_Key: Lanetli Hazine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890783
+    m_Key: "Tav\u015Fan Aya\u011F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890784
+    m_Key: Sis Pelerini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890785
+    m_Key: "Ruh De\u011Fi\u015Fimi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890786
+    m_Key: "G\xF6k \xD6fkesi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890787
+    m_Key: "Ate\u015F Halesi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890788
+    m_Key: "Ok F\u0131rt\u0131nas\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890789
+    m_Key: "Y\u0131ld\u0131z L\xFCtfu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890790
+    m_Key: Barut Ucu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890791
+    m_Key: Sekme Teli
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890792
+    m_Key: Kemik Delgi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890793
+    m_Key: "\u0130kiz T\xFCy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890794
+    m_Key: "R\xFCzg\xE2r \xC7emberi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890795
+    m_Key: "Ay Ta\u015F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890796
+    m_Key: "Kabuk T\u0131ls\u0131m\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890797
+    m_Key: "Boss dalgalar\u0131 d\u0131\u015F\u0131nda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890798
+    m_Key: "Sa\u011F veya sol eliyle sald\u0131r\u0131r. Her isabet g\xF6r\xFC\u015F\xFCn kenarlar\u0131n\u0131 5 saniye karart\u0131r. Her vuru\u015Fun etkisi ayr\u0131 sona erer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890799
+    m_Key: "U\xE7an G\xF6z"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890800
+    m_Key: "\u0130lk dalgada 2, sonraki normal dalgalarda giderek daha kalabal\u0131k (tek oyuncu)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890801
+    m_Key: "3\u20134 m y\xFCksekte hedefinin \xE7evresinde s\xFCz\xFCl\xFCr. Titreyip k\u0131zar\u0131nca g\xF6zden k\u0131rm\u0131z\u0131 bir \xE7izgi ve yerde k\u0131rm\u0131z\u0131 bir daire \xE7\u0131kar: oraya \xE7ok h\u0131zl\u0131 dalar, biraz ileri gidip yava\u015Flar. 2\u20133 dal\u0131\u015Ftan sonra dinlenir. Yaln\u0131z dal\u0131\u015Fta k\u0131l\u0131\xE7 menziline iner."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890802
+    m_Key: 2. dalgadan itibaren normal dalgalarda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890803
+    m_Key: "Uzaktan mor ate\u015F toplar\u0131 f\u0131rlat\u0131r. Yakla\u015Ft\u0131\u011F\u0131nda mor halka bir saniyede yere d\xFC\u015Fer. \u0130\xE7inde kal\u0131rsan hasar al\u0131r ve yava\u015Flars\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890804
+    m_Key: "Elite: boss dalgalar\u0131 d\u0131\u015F\u0131nda her dalgada 1 (oyuncu say\u0131s\u0131yla artar; Kurt \xC7a\u011Fr\u0131s\u0131 ile 1. dalgadan)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890805
+    m_Key: "Yerden yar\u0131m metre yukar\u0131da at gibi geni\u015F yaylarla d\xF6ner. Oyuncuya kilitlenince \xF6n\xFCnde k\u0131rm\u0131z\u0131 bir \xE7izgi yan\u0131p s\xF6ner, kal\u0131nla\u015F\u0131p beyaza d\xF6ner; sonra \xE7izgi boyunca h\xFCcum eder, yolundaki herkese vurup iter. Iskalasa da durmaz, geni\u015F bir U d\xF6n\xFC\u015F\xFCyle geri gelir. \xD6l\xFCnce rastgele bir s\u0131n\u0131f\u0131n ba\u015Flang\u0131\xE7 silah\u0131n\u0131 d\xFC\u015F\xFCr\xFCr."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890806
+    m_Key: "Her {0}. dalgada tek ba\u015F\u0131na"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890807
+    m_Key: "Yerdeki k\u0131rm\u0131z\u0131 alandan \xE7\u0131k. Menzilden uzakla\u015F\u0131rsan sald\u0131r\u0131 serisini kesip pe\u015Finden ko\u015Far. \xDCst\xFCnde can \xE7ubu\u011Fu g\xF6r\xFCn\xFCr. \xD6l\xFCnce dalga hemen biter ve yerdeki b\xFCt\xFCn alt\u0131n ve ruhlar toplan\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890808
+    m_Key: "\xD6ne do\u011Fru geni\u015F bir kesi\u015F yapar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890809
+    m_Key: "H\u0131zl\u0131 yak\u0131n vuru\u015F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890810
+    m_Key: "Geni\u015F bir yay \xE7izerek bi\xE7er. Vuru\u015F hasar\u0131 +%40, sald\u0131r\u0131 aral\u0131\u011F\u0131 +%25."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890811
+    m_Key: "Bas\u0131l\u0131 tutup b\u0131rak. Ok hasar\u0131 +%35, germe s\xFCresi +%20."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890812
+    m_Key: "Bas\u0131l\u0131 tutup b\u0131rak. Germe s\xFCresi \u2212%35, ok hasar\u0131 \u2212%20."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890813
+    m_Key: "Gerip b\u0131rak. \xDC\xE7 kademede hasar ve menzil artar. Sa\u011F t\u0131kla ni\u015Fan al."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890814
+    m_Key: "Y\u0131ld\u0131z, 8 m i\xE7indeki ikinci d\xFC\u015Fmana sekerek %60 hasar verir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890815
+    m_Key: "Ni\u015Fan ald\u0131\u011F\u0131n yere y\u0131ld\u0131z d\xFC\u015F\xFCrerek alan hasar\u0131 verir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890816
+    m_Key: "Ate\u015F topu, \xE7arpt\u0131\u011F\u0131 noktan\u0131n 2,4 m \xE7evresine %40 hasar verir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890817
+    m_Key: "Ku\u015Fan\u0131ld\u0131\u011F\u0131nda +%20 yetenek h\u0131z\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890818
+    m_Key: "Vurdu\u011Fun d\xFC\u015Fman\u0131 0,2 sn yerinde sabitler."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890819
+    m_Key: "D\xFC\u015Fmana isabet eden her normal sald\u0131r\u0131 2 can yeniler."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890820
+    m_Key: "Oklar\u0131n d\xFC\u015Fman\u0131 2 sn boyunca %30 yava\u015Flat\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890821
+    m_Key: "Her isabet 2 sn boyunca toplam 6 yakma hasar\u0131 verir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890822
+    m_Key: "Ok \xE7arpt\u0131\u011F\u0131 yerde hafif\xE7e \xE7eken k\xFC\xE7\xFCk bir kara delik a\xE7ar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890823
+    m_Key: "4 sn arayla 25 m i\xE7indeki d\xFC\u015Fmanlar\u0131n bulundu\u011Fu yerlere meteor d\xFC\u015F\xFCr\xFCr."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890824
+    m_Key: "Ba\u015Far\u0131l\u0131 at\u0131\u015Flar s\u0131rayla 1, 2 ve 3 y\u0131ld\u0131z d\xFC\u015F\xFCr\xFCr. Sonra ba\u015Fa d\xF6ner."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890825
+    m_Key: "Ku\u015Fan\u0131ld\u0131\u011F\u0131nda +%20 XP kazan\u0131rs\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890826
+    m_Key: "Kas\u0131rga ile 1,5 sn d\xF6nerek 2,5 m \xE7evreye hasar verirsin. Bekleme 5 sn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890827
+    m_Key: "Bas\u0131l\u0131 tut ve \u015Farj et, b\u0131rak\u0131nca ani darbe ve geni\u015F kesik dalgas\u0131 vurur. Bekleme 5 sn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890828
+    m_Key: "5 sn boyunca normal sald\u0131r\u0131lar ileriye d\xF6nen t\u0131rpanlar yollar. Bekleme 12 sn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890829
+    m_Key: "\xD6n\xFCndeki daireye \xFC\xE7 dalga buz oku ya\u011Far. Bekleme 10 sn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890830
+    m_Key: "5 sn boyunca oklar\u0131n patlayan ate\u015F toplar\u0131na d\xF6n\xFC\u015F\xFCr. Bekleme 12 sn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890831
+    m_Key: "S\u0131radaki okun b\xFCy\xFCk bir kara delik a\xE7ar. Bekleme 12 sn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890832
+    m_Key: "Mana dolar, 1 sn sabit kal\u0131p yak\u0131ndaki d\xFC\u015Fmanlara \xFC\xE7 y\u0131ld\u0131z f\u0131rlat\u0131rs\u0131n. Bekleme 10 sn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890833
+    m_Key: "10 sn boyunca yerden 10 m y\xFCksekli\u011Fe kadar u\xE7up sava\u015Fabilirsin. Z\u0131plama ile y\xFCksel, dash ile al\xE7al. Bekleme 20 sn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890834
+    m_Key: "3 sn boyunca +%500 sald\u0131r\u0131 h\u0131z\u0131yla bakt\u0131\u011F\u0131n y\xF6ne otomatik ate\u015F eder. Bekleme 15 sn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890835
+    m_Key: "Ba\u015Flang\u0131\xE7 silah\u0131 \xB7 elite d\xFC\u015Fmandan da d\xFC\u015Fer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890836
+    m_Key: "D\xFCkk\xE2n \xB7 Silahlar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890837
+    m_Key: "Oklar sald\u0131r\u0131 g\xFCc\xFCnden, yetenekler yetenek g\xFCc\xFCnden hasar kazan\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890838
+    m_Key: "Normal sald\u0131r\u0131 ve yetenek hasar\u0131 yetenek g\xFCc\xFCyle artar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890839
+    m_Key: "Normal sald\u0131r\u0131 ve yetenek hasar\u0131 sald\u0131r\u0131 g\xFCc\xFCyle artar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890840
+    m_Key: "R\xFCzg\xE2r ko\u015Fusu: +%50 hareket h\u0131z\u0131, b\xFCt\xFCn dash haklar\u0131 dolar, dash 2 sn'de yenilenir (temel s\xFCre 10 sn, yetenek g\xFCc\xFCyle uzar). Sonra 5 sn yava\u015Flars\u0131n. Bekleme 15 sn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890841
+    m_Key: "G\xFC\xE7lenme: Hasar +%50, mana bedelleri +%30. Temel s\xFCre 8 sn, yetenek g\xFCc\xFCyle uzar. Bekleme 12 sn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890842
+    m_Key: "Kalkan: Al\u0131nan hasar \u2212%80, verilen hasar \u2212%20. Temel s\xFCre 8 sn, sald\u0131r\u0131 g\xFCc\xFCyle uzar. Bekleme 12 sn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890843
+    m_Key: "Ma\xE7 bitti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890844
+    m_Key: "Ula\u015F\u0131lan dalga: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890845
+    m_Key: Oyuncu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890846
+    m_Key: 'Oyuncu '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890847
+    m_Key: Hasar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890848
+    m_Key: Ayakta (sn)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890849
+    m_Key: "Kal\u0131c\u0131 XP: +{0}  (toplam {1})  \xB7  Alt\u0131n, XP, level ve statlar s\u0131f\u0131rlan\u0131r; kal\u0131c\u0131 geli\u015Fim korunur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890850
+    m_Key: "Men\xFCs\xFCz test sahnesi: lobi yok."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890851
+    m_Key: "Lobiye d\xF6n\xFCl\xFCyor\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890852
+    m_Key: "Lobiye d\xF6n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890853
+    m_Key: "Host lobiye d\xF6nmeyi bekliyor\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890854
+    m_Key: "Haz\u0131rs\u0131n ({0}: iptal)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890855
+    m_Key: "{0}: Haz\u0131r\u0131m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890856
+    m_Key: "Haz\u0131r: {0}/{1}  \xB7  {2} "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890857
+    m_Key: "Oylama: {0} at\u0131ls\u0131n m\u0131?  ({1} sn)  Evet {2} \xB7 Hay\u0131r {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890858
+    m_Key: "Seni atmak i\xE7in oylama s\xFCr\xFCyor ({0} sn)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890859
+    m_Key: "\n{0}: Evet   {1}: Hay\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890860
+    m_Key: Durum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890861
+    m_Key: ' (sen)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890862
+    m_Key: Yerde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890863
+    m_Key: Ayakta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890864
+    m_Key: Kick oyla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890865
+    m_Key: "Sunucu b\xF6lgesi: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890866
+    m_Key: bilinmiyor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890867
+    m_Key: "Kapat \xB7 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890868
+    m_Key: "Ma\u011Faza \xB7 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890869
+    m_Key: "  \xB7  Sv.{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890870
+    m_Key: "Ku\u015Fan\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890871
+    m_Key: "Ku\u015Fan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890872
+    m_Key: "Sat\u0131n al \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890873
+    m_Key: Azami seviye
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890874
+    m_Key: "Geli\u015Ftir \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2308890875
+    m_Key: "Taret sat\u0131n al \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084928
+    m_Key: "Yat\u0131r {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084929
+    m_Key: "\xC7ek {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084930
+    m_Key: "Bir anla\u015Fma se\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084931
+    m_Key: "\u015Eeytan\u0131n G\xF6z\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084932
+    m_Key: <b>Etki:</b>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084933
+    m_Key: <b>Yan etki:</b>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084934
+    m_Key: Savunma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084935
+    m_Key: Ekonomi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084936
+    m_Key: Yetenek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084937
+    m_Key: Max can
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084938
+    m_Key: Azami can
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084939
+    m_Key: Can yenileme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084940
+    m_Key: Can yenilenmesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084941
+    m_Key: "Z\u0131rh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084942
+    m_Key: "Sald\u0131r\u0131 g\xFCc\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084943
+    m_Key: "Yetenek g\xFCc\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084944
+    m_Key: "Yetenek puan\u0131: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084945
+    m_Key: DALGA {0}{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084946
+    m_Key: "YEN\u0130LG\u0130  \xB7  Herkes yerde  \xB7  Ula\u015F\u0131lan dalga: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084947
+    m_Key: DALGA {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084948
+    m_Key: '{0} sn'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084949
+    m_Key: ' {0} sn'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084950
+    m_Key: '[{0}]  Al: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084951
+    m_Key: "{0}  \xB7  yaln\u0131z {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084952
+    m_Key: SV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084953
+    m_Key: "KALKAN AKT\u0130F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084954
+    m_Key: "G\xDC\xC7LEND\u0130R\u0130LD\u0130  +%50"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084955
+    m_Key: HIZ +%50
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084956
+    m_Key: "YAVA\u015E \u2212%50"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084957
+    m_Key: "KARA DEL\u0130K HAZIR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084958
+    m_Key: HASAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084959
+    m_Key: ALEV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084960
+    m_Key: "U\xC7U\u015E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084961
+    m_Key: YAYLIM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084962
+    m_Key: '{0} Sv.{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084963
+    m_Key: '{0}/sn'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084964
+    m_Key: '%{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084965
+    m_Key: '{0} ({1}%{2})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084966
+    m_Key: Silah yok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084967
+    m_Key: "Ruh De\u011Fi\u015Fimi: yer de\u011Fi\u015Ftirdin!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084968
+    m_Key: "+%{0} sald\u0131r\u0131 hasar\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084969
+    m_Key: ", +%{0} E hasar\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084970
+    m_Key: "Hayalet modu  \xB7  Kald\u0131r\u0131lma %{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084971
+    m_Key: "{0} bas\u0131l\u0131 tut \xB7 Kald\u0131r  %{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084972
+    m_Key: "Buraya ta\u015F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084973
+    m_Key: "Taret yerle\u015Ftir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084974
+    m_Key: "{0} \xB7 {1}    Esc \xB7 \u0130ptal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084975
+    m_Key: "\n(D\xFCz ve bo\u015F zemine bak)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084976
+    m_Key: "{0} bas\u0131l\u0131 tut \xB7 Tamir  %{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084977
+    m_Key: "{0} \xB7 Tareti ta\u015F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084978
+    m_Key: ISKA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084979
+    m_Key: "KA\xC7INDI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084980
+    m_Key: BUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084981
+    m_Key: "De\u011Fi\u015Fken Ay: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084982
+    m_Key: "Eklenti test paneli (F9) \u2014 yaln\u0131z Editor/Development"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084983
+    m_Key: "+1000 alt\u0131n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084984
+    m_Key: "+10000 alt\u0131n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084985
+    m_Key: "Oylamayla at\u0131ld\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084986
+    m_Key: "Harita zaman\u0131nda y\xFCklenemedi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084987
+    m_Key: "Zaten bir oturum a\xE7\u0131k."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084988
+    m_Key: "Tek oyunculu oyun ba\u015Flat\u0131lamad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084989
+    m_Key: "\xD6nce oda kodunu gir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084990
+    m_Key: "Host ile ba\u011Flant\u0131 koptu. Host oyundan \xE7\u0131km\u0131\u015F veya internet kesilmi\u015F olabilir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084991
+    m_Key: "Host ile ba\u011Flant\u0131 koptu: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084992
+    m_Key: "A\u011F oturumu beklenmedik \u015Fekilde kapand\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084993
+    m_Key: "Oda kapand\u0131 veya odadan \xE7\u0131kar\u0131ld\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084994
+    m_Key: "Lobi g\xFCncellenemedi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084995
+    m_Key: "Lobiye d\xF6n\xFClemedi. Tekrar dene. ("
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084996
+    m_Key: "Lobiye d\xF6n\xFClemedi. Tekrar dene."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084997
+    m_Key: "Ma\xE7 ba\u015Flat\u0131lamad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084998
+    m_Key: "Oturum aktar\u0131lamad\u0131. "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313084999
+    m_Key: "Ma\xE7 geri y\xFCklenemedi. "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085000
+    m_Key: "Lobi geri y\xFCklenemedi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085001
+    m_Key: "Ba\u011Flant\u0131 yeniden kurulamad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085002
+    m_Key: "Unity servislerine ula\u015F\u0131lamad\u0131. \u0130nternet ba\u011Flant\u0131n\u0131 kontrol et."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085003
+    m_Key: "Lobi servisine k\u0131sa s\xFCrede \xE7ok fazla istek gitti. Birka\xE7 saniye bekleyip tekrar dene."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085004
+    m_Key: "{0}: i\u015Flem iptal edildi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085005
+    m_Key: "{0}: oda art\u0131k yok; host oyundan \xE7\u0131km\u0131\u015F olabilir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085006
+    m_Key: "{0}: bu i\u015Flem i\xE7in yetkin yok (yaln\u0131z host yapabilir)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085007
+    m_Key: '{0}: lobi bilgisi eskidi. Tekrar dene.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085008
+    m_Key: "{0}: lobi servisi iste\u011Fi reddetti. Tekrar dene."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085009
+    m_Key: "{0}: Unity servisi iste\u011Fi reddetti. Tekrar dene."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085010
+    m_Key: "{0}: sahne y\xFCklemesi ba\u015Flat\u0131lamad\u0131. Tekrar dene."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085011
+    m_Key: "{0}: beklenmeyen bir hata olu\u015Ftu. Tekrar dene."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085012
+    m_Key: "Unity servisleri ba\u015Flat\u0131lamad\u0131. \u0130nternet ba\u011Flant\u0131n\u0131 ve projenin Unity Cloud ba\u011Flant\u0131s\u0131n\u0131 kontrol et."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085013
+    m_Key: "Giri\u015F yap\u0131lamad\u0131 (anonim giri\u015F). \u0130nternet ba\u011Flant\u0131n\u0131 kontrol et; sorun s\xFCrerse Unity Cloud'da Authentication a\xE7\u0131k m\u0131 bak."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085014
+    m_Key: "\u0130\u015Flem iptal edildi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085015
+    m_Key: 'Beklenmeyen hata: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085016
+    m_Key: "Bu kodla oda bulunamad\u0131. Kodu kontrol et; host oyundan \xE7\u0131km\u0131\u015F olabilir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085017
+    m_Key: "Unity servis giri\u015Fi ge\xE7ersiz. Oyunu yeniden ba\u015Flat\u0131p tekrar dene."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085018
+    m_Key: "Oda bulundu ama host'a ba\u011Flan\u0131lamad\u0131. Host h\xE2l\xE2 oyunda m\u0131? \u0130nternet ba\u011Flant\u0131n\u0131 kontrol et."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085019
+    m_Key: "Oda a\xE7\u0131ld\u0131 ama a\u011F ba\u015Flat\u0131lamad\u0131. \u0130nternet ba\u011Flant\u0131n\u0131 kontrol edip tekrar dene."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085020
+    m_Key: Oda dolu (en fazla 4 oyuncu).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085021
+    m_Key: "Kod ge\xE7ersiz. Kodu kontrol edip tekrar dene."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085022
+    m_Key: "Odaya kat\u0131l\u0131namad\u0131: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085023
+    m_Key: "Oda a\xE7\u0131lamad\u0131: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085024
+    m_Key: "Unity servisi bu projede eri\u015Fime kapal\u0131. Unity Cloud'da Relay/Lobby servislerinin a\xE7\u0131k oldu\u011Funu kontrol et."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085025
+    m_Key: "Servis hatas\u0131 ({0}): {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085026
+    m_Key: Q ve E
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085027
+    m_Key: " bekleme s\xFCresi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085028
+    m_Key: "Havada bir kez daha z\u0131pla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085029
+    m_Key: "{0}{1} hava z\u0131plamas\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085030
+    m_Key: '{0}{1} mermi delme'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085031
+    m_Key: "{0}{1} vuru\u015F ba\u015F\u0131 hasar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085032
+    m_Key: "{0}{1} dash hakk\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085033
+    m_Key: ' (en az 0)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085034
+    m_Key: "Mana doluyken {0} can/sn kayb\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085035
+    m_Key: Mana yetmezse Q/E bedeli candan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085036
+    m_Key: "Candan bedel can\u0131 1'e d\xFC\u015F\xFCrebilir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085037
+    m_Key: "Q ve E kullan\u0131lamaz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085038
+    m_Key: Turret mermileri patlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085039
+    m_Key: Her dalga rastgele stat +2 kademe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085040
+    m_Key: "Ba\u015Fka rastgele stat \u22121 kademe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085041
+    m_Key: "Belirli aral\u0131klarla arkada\u015F\u0131nla yer de\u011Fi\u015F (solo: \u2212%15 alt\u0131n)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085042
+    m_Key: "Her normal dalgaya +{0} elit d\xFC\u015Fman"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085043
+    m_Key: "{0}{1} alt\u0131n (anl\u0131k)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085044
+    m_Key: "B\xFCt\xFCn alt\u0131n\u0131n kaybolur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085045
+    m_Key: "+{0} level (anl\u0131k)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085046
+    m_Key: "{0} level kayb\u0131 (en az 1)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085047
+    m_Key: "Tak\u0131ma +{0}'er alt\u0131n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085048
+    m_Key: "Sonraki dalga d\xFC\u015Fman can\u0131 +%{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085049
+    m_Key: "Sonraki normal dalga d\xFC\u015Fman say\u0131s\u0131 2 kat\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085050
+    m_Key: "Sonraki normal dalga d\xFC\u015Fman say\u0131s\u0131 +%{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085051
+    m_Key: "Y\u0131ld\u0131r\u0131mlar d\xFC\u015Fer (kopya: daha s\u0131k)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085052
+    m_Key: "%{0} ihtimalle sana d\xFC\u015Fer (\xF6ld\xFCrmez)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085053
+    m_Key: "+{0} d\xF6nen ate\u015F topu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085054
+    m_Key: "Aral\u0131klarla 360\xB0 ok ya\u011Fmuru"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085055
+    m_Key: "Aral\u0131klarla d\xFC\u015Fmana g\xF6kten y\u0131ld\u0131z"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085056
+    m_Key: "Aral\u0131klarla savuran kas\u0131rga"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085057
+    m_Key: "Oklar \xE7arp\u0131nca patlar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085058
+    m_Key: "Ok {0} kez yak\u0131n d\xFC\u015Fmana seker"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085059
+    m_Key: "Her at\u0131\u015Fta +{0} ok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085060
+    m_Key: "Sald\u0131r\u0131 aral\u0131\u011F\u0131 2 kat\u0131 (\u2212%100 h\u0131z)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085061
+    m_Key: "sald\u0131r\u0131 g\xFCc\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085062
+    m_Key: "normal sald\u0131r\u0131 h\u0131z\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085063
+    m_Key: "normal sald\u0131r\u0131 menzili"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085064
+    m_Key: azami can
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085065
+    m_Key: azami mana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085066
+    m_Key: "yak\u0131n hasar (<1,5 m)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085067
+    m_Key: "d\u0131\u015F menzil hasar\u0131 (\u22651,5 m)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085068
+    m_Key: "d\xFC\u015Fmana isabet ba\u015F\u0131na can"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085069
+    m_Key: can/sn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085070
+    m_Key: "can %40 alt\u0131ndayken hasar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085071
+    m_Key: "alt\u0131n kazanc\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085072
+    m_Key: "XP kazanc\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085073
+    m_Key: verilen hasar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085074
+    m_Key: "boss hasar\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085075
+    m_Key: "z\u0131rh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085076
+    m_Key: "hareket h\u0131z\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085077
+    m_Key: "yetenek g\xFCc\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085078
+    m_Key: "can \xE7alma"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085079
+    m_Key: "\u0131skalama \u015Fans\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085080
+    m_Key: "ka\xE7\u0131nma \u015Fans\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085081
+    m_Key: "mermi h\u0131z\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085082
+    m_Key: mana yenilenmesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085083
+    m_Key: "b\xFCt\xFCn bekleme s\xFCreleri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085084
+    m_Key: dash mesafesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085085
+    m_Key: "dash bekleme s\xFCresi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085086
+    m_Key: "yak\u0131n silah ve mermi boyutu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085087
+    m_Key: "nadir silah d\xFC\u015Fme \u015Fans\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085088
+    m_Key: "turret sald\u0131r\u0131 h\u0131z\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085089
+    m_Key: "turret fiyat\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085090
+    m_Key: "silah fiyatlar\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085091
+    m_Key: "d\xFC\u015Fman can\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085092
+    m_Key: "d\xFC\u015Fman say\u0131s\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085093
+    m_Key: "ok hasar\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085094
+    m_Key: "anl\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085095
+    m_Key: " (isabet ba\u015F\u0131na)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085096
+    m_Key: can
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085097
+    m_Key: "art\u0131\u015F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2313085098
+    m_Key: "d\xFC\u015F\xFC\u015F\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1833130975232
+    m_Key: ', dalga +{0} m'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1833206472704
+    m_Key: Yerel (Relay yok)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1833206472705
+    m_Key: "Ba\u011Fl\u0131: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1833206472706
+    m_Key: "Esc: imle\xE7 serbest, t\u0131k: kilitle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1833206472707
+    m_Key: "Lobi oturumu kapand\u0131."
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 3250050111983058969
+  references:
+    version: 2
+    RefIds:
+    - rid: 3250050111983058969
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797495615791

@@ -16,7 +16,7 @@ namespace SoulForest.Network
 
         public int PingMs => ping.Value;
 
-        public string Value => value.Value.Length > 0 ? value.Value.ToString() : "Oyuncu " + (OwnerClientId + 1);
+        public string Value => value.Value.Length > 0 ? value.Value.ToString() : L10n.T("Oyuncu ") + (OwnerClientId + 1);
 
         void Update()
         {

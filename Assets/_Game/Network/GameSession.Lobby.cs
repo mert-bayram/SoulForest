@@ -98,7 +98,7 @@ namespace SoulForest.Network
         };
 
         public static string MemberName(IReadOnlyPlayer p) =>
-            p.Properties.TryGetValue("nickname", out var nick) ? nick.Value : "Oyuncu";
+            p.Properties.TryGetValue("nickname", out var nick) ? nick.Value : L10n.T("Oyuncu");
         // "ready" holds the lobby round it was given in; returning from a match bumps the round, so old flags expire at once.
         public static bool Ready(IReadOnlyPlayer p) =>
             p.Properties.TryGetValue("ready", out var flag) && flag.Value == CurrentRound;
@@ -162,7 +162,7 @@ namespace SoulForest.Network
             catch (Exception ex)
             {
                 Debug.LogWarning($"[Lobi] {what} kaydedilemedi: {ex.Message}");
-                LobbyError = SessionErrorMessages.ForLobby(ex, "Lobi güncellenemedi");
+                LobbyError = SessionErrorMessages.ForLobby(ex, L10n.T("Lobi güncellenemedi"));
                 // Resync the local view (the failed change may still be applied locally); not after a rate limit.
                 if (session != null && !IsRateLimited(ex))
                     try { await LobbyRequestAsync("Lobi yenileme", () => session.RefreshAsync()); } catch (Exception) { }
@@ -197,11 +197,11 @@ namespace SoulForest.Network
                 if (this == null || returningToMenu) return;
                 var status = networkManager.SceneManager.LoadScene(menuSceneName, LoadSceneMode.Single);
                 if (status != SceneEventProgressStatus.Started)
-                    LobbyError = "Lobiye dönülemedi. Tekrar dene. (" + status + ")";
+                    LobbyError = L10n.T("Lobiye dönülemedi. Tekrar dene. (") + status + ")";
             }
             catch (Exception ex)
             {
-                LobbyError = SessionErrorMessages.ForLobby(ex, "Lobiye dönülemedi. Tekrar dene.");
+                LobbyError = SessionErrorMessages.ForLobby(ex, L10n.T("Lobiye dönülemedi. Tekrar dene."));
             }
             finally { requestingLobby = false; }
         }
@@ -302,7 +302,7 @@ namespace SoulForest.Network
             catch (Exception ex)
             {
                 Debug.LogWarning("[Lobi] Maç başlatılamadı: " + ex.Message);
-                LobbyError = SessionErrorMessages.ForLobby(ex, "Maç başlatılamadı");
+                LobbyError = SessionErrorMessages.ForLobby(ex, L10n.T("Maç başlatılamadı"));
             }
             finally
             {

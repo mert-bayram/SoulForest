@@ -84,9 +84,9 @@ namespace SoulForest.Combat
         /// <summary>Short text of what one more level gives (shop card).</summary>
         public string UpgradeEffect(WeaponKind kind)
         {
-            string text = $"+%{Mathf.RoundToInt(upgradeAttackPerLevel * 100)} saldırı hasarı";
-            if (kind is WeaponKind.Greatsword or WeaponKind.DeathScythe or WeaponKind.Katana or WeaponKind.Starwand or WeaponKind.IceBow or WeaponKind.InfernalBow or WeaponKind.VoidBow) text += $", +%{Mathf.RoundToInt(upgradeAbilityPerLevel * 100)} E hasarı";
-            if (kind == WeaponKind.Katana) text += $", dalga +{katanaRangePerLevel:0.#} m";
+            string text = L10n.F("+%{0} saldırı hasarı", Mathf.RoundToInt(upgradeAttackPerLevel * 100));
+            if (kind is WeaponKind.Greatsword or WeaponKind.DeathScythe or WeaponKind.Katana or WeaponKind.Starwand or WeaponKind.IceBow or WeaponKind.InfernalBow or WeaponKind.VoidBow) text += L10n.F(", +%{0} E hasarı", Mathf.RoundToInt(upgradeAbilityPerLevel * 100));
+            if (kind == WeaponKind.Katana) text += L10n.F(", dalga +{0} m", katanaRangePerLevel.ToString("0.#"));
             return text;
         }
 

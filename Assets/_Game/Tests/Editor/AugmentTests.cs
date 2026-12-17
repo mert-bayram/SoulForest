@@ -174,8 +174,8 @@ namespace SoulForest.Tests
             Assert.AreEqual("Camdan Top", AugmentCatalog.Cards[21].Name);
             Assert.AreEqual(20, AugmentCatalog.Cards[34].Effects[0].Value);
             CollectionAssert.AreEqual(new[] { 50, -20 }, AugmentCatalog.Cards[16].Effects.Select(e => e.Value));
-            Assert.AreEqual("−%26 E bekleme süresi", AugmentCatalog.Cards[18].Effects[0].Text);
-            Assert.AreEqual("+%18 Q bekleme süresi", AugmentCatalog.Cards[18].Effects[1].Text);
+            Assert.AreEqual(L10n.English ? "−26% E cooldown" : "−%26 E bekleme süresi", AugmentCatalog.Cards[18].Effects[0].Text);
+            Assert.AreEqual(L10n.English ? "+18% Q cooldown" : "+%18 Q bekleme süresi", AugmentCatalog.Cards[18].Effects[1].Text);
             Assert.AreEqual(10f / 1.57f, 10f * AugmentCatalog.CooldownFactor(35 + 22), .0001f);
         }
 
@@ -218,13 +218,13 @@ namespace SoulForest.Tests
 
             var armor = Format(AugStat.Armor, 18, false);
             StringAssert.Contains("<color=#7CFF7C>18</color>", armor);
-            StringAssert.Contains("<color=#FFD24A>zırh</color> artışı", armor);
+            StringAssert.Contains(L10n.English ? "<color=#FFD24A>armor</color> increase" : "<color=#FFD24A>zırh</color> artışı", armor);
             var health = Format(AugStat.HealthPct, -18, true);
-            StringAssert.Contains("<color=#FF7C7C>−%18</color>", health);
-            StringAssert.Contains("<color=#81E995>azami can</color> düşüşü", health);
-            StringAssert.Contains("<color=#74BEFF>azami mana</color>", Format(AugStat.Mana, -8, true));
-            StringAssert.Contains("<color=#7CFF7C>−%20</color>", Format(AugStat.Cooldown, -20, false));
-            StringAssert.Contains("<color=#FF7C7C>%20</color>", Format(AugStat.EnemyHealth, 20, true));
+            StringAssert.Contains(L10n.English ? "<color=#FF7C7C>−18%</color>" : "<color=#FF7C7C>−%18</color>", health);
+            StringAssert.Contains(L10n.English ? "<color=#81E995>max health</color> decrease" : "<color=#81E995>azami can</color> düşüşü", health);
+            StringAssert.Contains(L10n.English ? "<color=#74BEFF>max mana</color>" : "<color=#74BEFF>azami mana</color>", Format(AugStat.Mana, -8, true));
+            StringAssert.Contains(L10n.English ? "<color=#7CFF7C>−20%</color>" : "<color=#7CFF7C>−%20</color>", Format(AugStat.Cooldown, -20, false));
+            StringAssert.Contains(L10n.English ? "<color=#FF7C7C>20%</color>" : "<color=#FF7C7C>%20</color>", Format(AugStat.EnemyHealth, 20, true));
         }
 
         [Test]

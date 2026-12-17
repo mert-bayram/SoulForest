@@ -20,15 +20,17 @@ The jam theme, *Side Effect*, shapes the deals you make between waves. Spend gol
 
 Download the Windows x64 ZIP under **Assets** on the [releases page](https://github.com/mert-bayram/SoulForest/releases/latest). Extract the entire archive and run `SoulForest.exe`. Keep the executable and its accompanying files together.
 
-The interface in **v0.1.0** is in Turkish. Enter a name in **Oyuncu adı**, then select **Oyna → Oyna**.
+SoulForest starts in Turkish on Turkish systems and in English elsewhere. Open **Settings → Language** to switch languages or return to **System language**. The game remembers your choice on this computer.
+
+Enter a **Player name** and select **Play → Play**.
 
 | Mode | Menu path |
 | --- | --- |
-| Solo | Pick a class and select **Tek oyunculu**. |
-| Host | Select **Çok oyunculu → Maç oluştur**. Choose a public or private room, select **Lobiyi oluştur**, and share the code. |
-| Join | Select **Çok oyunculu → Maça gir**. Pick a public room or enter a code and select **Katıl**. |
+| Solo | Pick a class and select **Single player**. |
+| Host | Select **Multiplayer → Host game**. Choose a public or private room, select **Create lobby**, and share the code. |
+| Join | Select **Multiplayer → Join game**. Pick a public room or enter a code and select **Join**. |
 
-For online play, use the same release as your teammates. Choose a class and select **Hazırım**. The match starts when everyone is ready.
+For online play, use the same release as your teammates. Choose a class and select **Ready**. The match starts when everyone is ready.
 
 ## Controls
 

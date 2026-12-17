@@ -34,7 +34,7 @@ namespace SoulForest.Combat
             WeaponKind.Starwand => "Starwand",
             WeaponKind.MagicBook => "Magic Book",
             WeaponKind.BlazingWand => "Blazing Wand",
-            _ => "Silah yok",
+            _ => L10n.T("Silah yok"),
         };
 
         public static string ClassName(CharacterClass character) => character switch
@@ -56,62 +56,62 @@ namespace SoulForest.Combat
         // there by itself; give it its texts here (an empty text shows as "Açıklama henüz yok").
         public static string Attack(WeaponKind kind) => kind switch
         {
-            WeaponKind.Greatsword => "Öne doğru geniş bir kesiş yapar.",
-            WeaponKind.Katana => "Hızlı yakın vuruş.",
-            WeaponKind.DeathScythe => "Geniş bir yay çizerek biçer. Vuruş hasarı +%40, saldırı aralığı +%25.",
-            WeaponKind.InfernalBow => "Basılı tutup bırak. Ok hasarı +%35, germe süresi +%20.",
-            WeaponKind.VoidBow => "Basılı tutup bırak. Germe süresi −%35, ok hasarı −%20.",
-            WeaponKind.IceBow => "Gerip bırak. Üç kademede hasar ve menzil artar. Sağ tıkla nişan al.",
-            WeaponKind.Starwand => "Yıldız, 8 m içindeki ikinci düşmana sekerek %60 hasar verir.",
-            WeaponKind.MagicBook => "Nişan aldığın yere yıldız düşürerek alan hasarı verir.",
-            WeaponKind.BlazingWand => "Ateş topu, çarptığı noktanın 2,4 m çevresine %40 hasar verir.",
+            WeaponKind.Greatsword => L10n.T("Öne doğru geniş bir kesiş yapar."),
+            WeaponKind.Katana => L10n.T("Hızlı yakın vuruş."),
+            WeaponKind.DeathScythe => L10n.T("Geniş bir yay çizerek biçer. Vuruş hasarı +%40, saldırı aralığı +%25."),
+            WeaponKind.InfernalBow => L10n.T("Basılı tutup bırak. Ok hasarı +%35, germe süresi +%20."),
+            WeaponKind.VoidBow => L10n.T("Basılı tutup bırak. Germe süresi −%35, ok hasarı −%20."),
+            WeaponKind.IceBow => L10n.T("Gerip bırak. Üç kademede hasar ve menzil artar. Sağ tıkla nişan al."),
+            WeaponKind.Starwand => L10n.T("Yıldız, 8 m içindeki ikinci düşmana sekerek %60 hasar verir."),
+            WeaponKind.MagicBook => L10n.T("Nişan aldığın yere yıldız düşürerek alan hasarı verir."),
+            WeaponKind.BlazingWand => L10n.T("Ateş topu, çarptığı noktanın 2,4 m çevresine %40 hasar verir."),
             _ => "",
         };
 
         public static string Passive(WeaponKind kind) => kind switch
         {
-            WeaponKind.Katana => "Kuşanıldığında +%20 yetenek hızı.",
-            WeaponKind.Greatsword => "Vurduğun düşmanı 0,2 sn yerinde sabitler.",
-            WeaponKind.DeathScythe => "Düşmana isabet eden her normal saldırı 2 can yeniler.",
-            WeaponKind.IceBow => "Okların düşmanı 2 sn boyunca %30 yavaşlatır.",
-            WeaponKind.InfernalBow => "Her isabet 2 sn boyunca toplam 6 yakma hasarı verir.",
-            WeaponKind.VoidBow => "Ok çarptığı yerde hafifçe çeken küçük bir kara delik açar.",
-            WeaponKind.BlazingWand => "4 sn arayla 25 m içindeki düşmanların bulunduğu yerlere meteor düşürür.",
-            WeaponKind.MagicBook => "Başarılı atışlar sırayla 1, 2 ve 3 yıldız düşürür. Sonra başa döner.",
-            WeaponKind.Starwand => "Kuşanıldığında +%20 XP kazanırsın.",
+            WeaponKind.Katana => L10n.T("Kuşanıldığında +%20 yetenek hızı."),
+            WeaponKind.Greatsword => L10n.T("Vurduğun düşmanı 0,2 sn yerinde sabitler."),
+            WeaponKind.DeathScythe => L10n.T("Düşmana isabet eden her normal saldırı 2 can yeniler."),
+            WeaponKind.IceBow => L10n.T("Okların düşmanı 2 sn boyunca %30 yavaşlatır."),
+            WeaponKind.InfernalBow => L10n.T("Her isabet 2 sn boyunca toplam 6 yakma hasarı verir."),
+            WeaponKind.VoidBow => L10n.T("Ok çarptığı yerde hafifçe çeken küçük bir kara delik açar."),
+            WeaponKind.BlazingWand => L10n.T("4 sn arayla 25 m içindeki düşmanların bulunduğu yerlere meteor düşürür."),
+            WeaponKind.MagicBook => L10n.T("Başarılı atışlar sırayla 1, 2 ve 3 yıldız düşürür. Sonra başa döner."),
+            WeaponKind.Starwand => L10n.T("Kuşanıldığında +%20 XP kazanırsın."),
             _ => "",
         };
 
         public static string Ability(WeaponKind kind) => kind switch
         {
-            WeaponKind.Greatsword => "Kasırga ile 1,5 sn dönerek 2,5 m çevreye hasar verirsin. Bekleme 5 sn.",
-            WeaponKind.Katana => "Basılı tut ve şarj et, bırakınca ani darbe ve geniş kesik dalgası vurur. Bekleme 5 sn.",
-            WeaponKind.DeathScythe => "5 sn boyunca normal saldırılar ileriye dönen tırpanlar yollar. Bekleme 12 sn.",
-            WeaponKind.IceBow => "Önündeki daireye üç dalga buz oku yağar. Bekleme 10 sn.",
-            WeaponKind.InfernalBow => "5 sn boyunca okların patlayan ateş toplarına dönüşür. Bekleme 12 sn.",
-            WeaponKind.VoidBow => "Sıradaki okun büyük bir kara delik açar. Bekleme 12 sn.",
-            WeaponKind.Starwand => "Mana dolar, 1 sn sabit kalıp yakındaki düşmanlara üç yıldız fırlatırsın. Bekleme 10 sn.",
-            WeaponKind.MagicBook => "10 sn boyunca yerden 10 m yüksekliğe kadar uçup savaşabilirsin. Zıplama ile yüksel, dash ile alçal. Bekleme 20 sn.",
-            WeaponKind.BlazingWand => "3 sn boyunca +%500 saldırı hızıyla baktığın yöne otomatik ateş eder. Bekleme 15 sn.",
+            WeaponKind.Greatsword => L10n.T("Kasırga ile 1,5 sn dönerek 2,5 m çevreye hasar verirsin. Bekleme 5 sn."),
+            WeaponKind.Katana => L10n.T("Basılı tut ve şarj et, bırakınca ani darbe ve geniş kesik dalgası vurur. Bekleme 5 sn."),
+            WeaponKind.DeathScythe => L10n.T("5 sn boyunca normal saldırılar ileriye dönen tırpanlar yollar. Bekleme 12 sn."),
+            WeaponKind.IceBow => L10n.T("Önündeki daireye üç dalga buz oku yağar. Bekleme 10 sn."),
+            WeaponKind.InfernalBow => L10n.T("5 sn boyunca okların patlayan ateş toplarına dönüşür. Bekleme 12 sn."),
+            WeaponKind.VoidBow => L10n.T("Sıradaki okun büyük bir kara delik açar. Bekleme 12 sn."),
+            WeaponKind.Starwand => L10n.T("Mana dolar, 1 sn sabit kalıp yakındaki düşmanlara üç yıldız fırlatırsın. Bekleme 10 sn."),
+            WeaponKind.MagicBook => L10n.T("10 sn boyunca yerden 10 m yüksekliğe kadar uçup savaşabilirsin. Zıplama ile yüksel, dash ile alçal. Bekleme 20 sn."),
+            WeaponKind.BlazingWand => L10n.T("3 sn boyunca +%500 saldırı hızıyla baktığın yöne otomatik ateş eder. Bekleme 15 sn."),
             _ => "",
         };
 
         public static string Source(WeaponKind kind) =>
-            StarterOf(ClassOf(kind)) == kind ? "Başlangıç silahı · elite düşmandan da düşer"
-            : "Dükkân · Silahlar";
+            StarterOf(ClassOf(kind)) == kind ? L10n.T("Başlangıç silahı · elite düşmandan da düşer")
+            : L10n.T("Dükkân · Silahlar");
 
         public static string ClassRole(CharacterClass character) => character switch
         {
-            CharacterClass.Archer => "Oklar saldırı gücünden, yetenekler yetenek gücünden hasar kazanır.",
-            CharacterClass.Mage => "Normal saldırı ve yetenek hasarı yetenek gücüyle artar.",
-            _ => "Normal saldırı ve yetenek hasarı saldırı gücüyle artar.",
+            CharacterClass.Archer => L10n.T("Oklar saldırı gücünden, yetenekler yetenek gücünden hasar kazanır."),
+            CharacterClass.Mage => L10n.T("Normal saldırı ve yetenek hasarı yetenek gücüyle artar."),
+            _ => L10n.T("Normal saldırı ve yetenek hasarı saldırı gücüyle artar."),
         };
 
         public static string ClassAbility(CharacterClass character) => character switch
         {
-            CharacterClass.Archer => "Rüzgâr koşusu: +%50 hareket hızı, bütün dash hakları dolar, dash 2 sn'de yenilenir (temel süre 10 sn, yetenek gücüyle uzar). Sonra 5 sn yavaşlarsın. Bekleme 15 sn.",
-            CharacterClass.Mage => "Güçlenme: Hasar +%50, mana bedelleri +%30. Temel süre 8 sn, yetenek gücüyle uzar. Bekleme 12 sn.",
-            _ => "Kalkan: Alınan hasar −%80, verilen hasar −%20. Temel süre 8 sn, saldırı gücüyle uzar. Bekleme 12 sn.",
+            CharacterClass.Archer => L10n.T("Rüzgâr koşusu: +%50 hareket hızı, bütün dash hakları dolar, dash 2 sn'de yenilenir (temel süre 10 sn, yetenek gücüyle uzar). Sonra 5 sn yavaşlarsın. Bekleme 15 sn."),
+            CharacterClass.Mage => L10n.T("Güçlenme: Hasar +%50, mana bedelleri +%30. Temel süre 8 sn, yetenek gücüyle uzar. Bekleme 12 sn."),
+            _ => L10n.T("Kalkan: Alınan hasar −%80, verilen hasar −%20. Temel süre 8 sn, saldırı gücüyle uzar. Bekleme 12 sn."),
         };
     }
 

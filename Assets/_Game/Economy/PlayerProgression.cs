@@ -120,11 +120,11 @@ namespace SoulForest.Economy
         public string Describe(PlayerStat stat) => stat switch
         {
             PlayerStat.MaxHealth => knight != null ? Whole(knight.MaxHealth).ToString() : "-",
-            PlayerStat.HealthRegen => $"{Whole(Regen)}/sn",
-            PlayerStat.Armor => $"{Whole(Armor())} ({(ArmorReduction < 0 ? "−" : "")}%{Whole(Mathf.Abs(ArmorReduction) * 100)})",
+            PlayerStat.HealthRegen => L10n.F("{0}/sn", Whole(Regen)),
+            PlayerStat.Armor => L10n.F("{0} ({1}%{2})", Whole(Armor()), (ArmorReduction < 0 ? "−" : ""), Whole(Mathf.Abs(ArmorReduction) * 100)),
             PlayerStat.Mana => knight != null ? Whole(knight.MaxMana).ToString() : "-",
-            PlayerStat.Strength => $"%{Whole(Strength * 100)}",
-            _ => $"%{Whole(AbilityPower * 100)}",
+            PlayerStat.Strength => L10n.F("%{0}", Whole(Strength * 100)),
+            _ => L10n.F("%{0}", Whole(AbilityPower * 100)),
         };
 
         // Owner (UI): ask the host for one upgrade.
@@ -197,18 +197,31 @@ namespace SoulForest.Economy
         internal void ServerShuffleStats(int times)
         {
             if (!IsServer || times <= 0) return;
-            var notes = new System.Text.StringBuilder();
+            var changes = new byte[times * 2];
             for (int i = 0; i < times; i++)
             {
                 int up = UnityEngine.Random.Range(0, StatCount);
                 int down = (up + UnityEngine.Random.Range(1, StatCount)) % StatCount;
                 ranks[up] = ranks[up] + 2;
                 ranks[down] = Mathf.Max(0, ranks[down] - 1);
-                if (notes.Length > 0) notes.Append("   ");
-                notes.Append($"+2 {StatNames[up]}, −1 {StatNames[down]}");
+                changes[2 * i] = (byte)up;
+                changes[2 * i + 1] = (byte)down;
             }
             ServerApply();
-            if (knight != null) knight.ServerShowText("Değişken Ay: " + notes, true);
+            if (IsSpawned) ShuffleNoticeRpc(changes);
+        }
+
+        // Send stat IDs, so the owner sees the notice in their own language.
+        [Rpc(SendTo.Owner)]
+        void ShuffleNoticeRpc(byte[] changes)
+        {
+            var notes = new System.Text.StringBuilder(L10n.T("Değişken Ay: "));
+            for (int i = 0; i < changes.Length; i += 2)
+            {
+                if (i > 0) notes.Append("   ");
+                notes.Append($"+2 {L10n.T(StatNames[changes[i]])}, −1 {L10n.T(StatNames[changes[i + 1]])}");
+            }
+            CombatText.Banner(notes.ToString());
         }
 
         // Host: wave end, one skill point per level gained since the last award.

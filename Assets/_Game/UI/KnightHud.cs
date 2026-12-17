@@ -227,8 +227,8 @@ namespace SoulForest.UI
                 var owner = Weapons.ClassOf(pickup.Kind);
                 bool canTake = owner == knight.Character;
                 string prompt = canTake
-                    ? $"[{KeyBindings.Display("Interact")}]  Al: {Weapons.Name(pickup.Kind)}"
-                    : $"{Weapons.Name(pickup.Kind)}  ·  yalnız {Weapons.ClassName(owner)}";
+                    ? L10n.F("[{0}]  Al: {1}", KeyBindings.Display("Interact"), Weapons.Name(pickup.Kind))
+                    : L10n.F("{0}  ·  yalnız {1}", Weapons.Name(pickup.Kind), Weapons.ClassName(owner));
                 float pw = 280f * s, ph = 32f * s;
                 var box = new Rect(mid - pw * .5f, aimY + 28f * s, pw, ph);
                 DrawGlassCard(box, PanelBg, canTake ? PanelBorder : Srgb(0.85f, 0.30f, 0.30f, 0.55f), 8f * s, s);
@@ -282,7 +282,7 @@ namespace SoulForest.UI
                 level = progress.LevelFor(wallet.Xp, out int earned, out int needed);
                 xpFrac = earned / (float)Mathf.Max(1, needed);
             }
-            ShadowLabel(new Rect(badge.x, badge.y + 4f * s, badge.width, 13f * s), "SV", styleSmall, MutedText);
+            ShadowLabel(new Rect(badge.x, badge.y + 4f * s, badge.width, 13f * s), L10n.T("SV"), styleSmall, MutedText);
             ShadowLabel(new Rect(badge.x, badge.y + 15f * s, badge.width, badge.height - 15f * s), level.ToString(), styleBadge, GoldText);
 
             // Health bar + numeric HP + XP bar.
@@ -313,19 +313,19 @@ namespace SoulForest.UI
         {
             string text = null;
             Color accent = GoldText;
-            if (knight.ShieldActive) { text = "KALKAN AKTİF"; accent = Srgb(0.55f, 0.84f, 1f); }
-            else if (knight.Empowered) { text = "GÜÇLENDİRİLDİ  +%50"; accent = Srgb(0.84f, 0.62f, 1f); }
+            if (knight.ShieldActive) { text = L10n.T("KALKAN AKTİF"); accent = Srgb(0.55f, 0.84f, 1f); }
+            else if (knight.Empowered) { text = L10n.T("GÜÇLENDİRİLDİ  +%50"); accent = Srgb(0.84f, 0.62f, 1f); }
             else
             {
-                string archer = knight.ArcherHasted ? "HIZ +%50" : knight.ArcherSlowed ? "YAVAŞ −%50" : null;
+                string archer = knight.ArcherHasted ? L10n.T("HIZ +%50") : knight.ArcherSlowed ? L10n.T("YAVAŞ −%50") : null;
                 if (archer != null) { text = archer; accent = knight.ArcherSlowed ? Srgb(0.95f, 0.55f, 0.50f) : Srgb(0.55f, 0.94f, 0.72f); }
             }
-            string power = knight.VoidReady ? "KARA DELİK HAZIR" :
-                knight.ScytheActive ? "HASAT" : knight.InfernalActive ? "ALEV" :
-                knight.BookFlying ? "UÇUŞ" : knight.BarrageActive ? "YAYLIM" : null;
+            string power = knight.VoidReady ? L10n.T("KARA DELİK HAZIR") :
+                knight.ScytheActive ? L10n.T("HASAT") : knight.InfernalActive ? L10n.T("ALEV") :
+                knight.BookFlying ? L10n.T("UÇUŞ") : knight.BarrageActive ? L10n.T("YAYLIM") : null;
             if (power != null)
             {
-                if (!knight.VoidReady) power += $" {Mathf.CeilToInt(knight.PowerLeft)} sn";
+                if (!knight.VoidReady) power += L10n.F(" {0} sn", Mathf.CeilToInt(knight.PowerLeft));
                 text = text == null ? power : text + " · " + power;
                 accent = knight.VoidReady || knight.BookFlying ? Srgb(.82f,.62f,1) : Srgb(1,.56f,.38f);
             }
@@ -415,7 +415,7 @@ namespace SoulForest.UI
             float y = h - size - 30f * s;
             if (knight.HasWeapon)
             {
-                string label = $"{Weapons.Name(knight.Weapon)} Sv.{knight.WeaponLevel(knight.Weapon)}";
+                string label = L10n.F("{0} Sv.{1}", Weapons.Name(knight.Weapon), knight.WeaponLevel(knight.Weapon));
                 ShadowLabel(new Rect(left, y - 23f * s, 2 * size + gap, 19f * s), label, styleWeapon, GoldText);
             }
             DrawAbilityTile(new Rect(left, y, size, size), ShortKey(KeyBindings.Display("CharacterAbility"), "Q"),

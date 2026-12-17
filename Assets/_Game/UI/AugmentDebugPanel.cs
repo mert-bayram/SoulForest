@@ -39,17 +39,17 @@ namespace SoulForest.UI
             var wallet = PlayerWallet.Local;
             if (!open || wallet == null) return;
             GUILayout.BeginArea(new Rect(10, 10, 560, Screen.height - 20), GUI.skin.box);
-            GUILayout.Label("Eklenti test paneli (F9) — yalnız Editor/Development");
+            GUILayout.Label(L10n.T("Eklenti test paneli (F9) — yalnız Editor/Development"));
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("+1000 altın")) wallet.DebugAddGoldRpc(1000);
-            if (GUILayout.Button("+10000 altın")) wallet.DebugAddGoldRpc(10000);
+            if (GUILayout.Button(L10n.T("+1000 altın"))) wallet.DebugAddGoldRpc(1000);
+            if (GUILayout.Button(L10n.T("+10000 altın"))) wallet.DebugAddGoldRpc(10000);
             GUILayout.EndHorizontal();
             scroll = GUILayout.BeginScrollView(scroll);
             foreach (int id in AugmentCatalog.ActiveIds)
             {
                 var card = AugmentCatalog.Cards[id];
                 GUILayout.BeginHorizontal();
-                GUILayout.Label($"{id}. {card.Name} ×{wallet.Copies(id)}", GUILayout.Width(250));
+                GUILayout.Label($"{id}. {L10n.T(card.Name)} ×{wallet.Copies(id)}", GUILayout.Width(250));
                 if (GUILayout.Button("+", GUILayout.Width(30))) wallet.DebugGrantAugmentRpc(id, 1);
                 if (GUILayout.Button("−", GUILayout.Width(30))) wallet.DebugGrantAugmentRpc(id, -1);
                 GUILayout.Label(card.Effect, GUILayout.Width(220));

@@ -31,13 +31,18 @@ namespace SoulForest.UI
             for (int i = 0; i < TabNames.Length; i++)
             {
                 int index = i;
-                var button = new Button(() => Select(index)) { text = TabNames[i] };
+                var button = new Button(() => Select(index)) { text = L10n.T(TabNames[i]) };
                 button.AddToClassList("codex-tab");
                 tabs.Add(button);
             }
         }
 
-        public void Build() => Select(tab);
+        public void Build()
+        {
+            for (int i = 0; i < tabs.childCount; i++)
+                ((Button)tabs[i]).text = L10n.T(TabNames[i]);
+            Select(tab);
+        }
 
         void Select(int index)
         {
@@ -59,24 +64,24 @@ namespace SoulForest.UI
 
         void BuildClasses()
         {
-            Note($"Tuşlar: [{Key("Attack")}] normal saldırı · [{Key("AltAttack")}] nişan/ikincil · [{Key("CharacterAbility")}] sınıf yeteneği · [{Key("WeaponAbility")}] silah yeteneği · [{Key("Dash")}] dash. Yalnızca Mage saldırıları ile Mage ve Archer yetenekleri mana harcar.");
+            Note(L10n.F("Tuşlar: [{0}] normal saldırı · [{1}] nişan/ikincil · [{2}] sınıf yeteneği · [{3}] silah yeteneği · [{4}] dash. Yalnızca Mage saldırıları ile Mage ve Archer yetenekleri mana harcar.", Key("Attack"), Key("AltAttack"), Key("CharacterAbility"), Key("WeaponAbility"), Key("Dash")));
             var grid = Grid();
             foreach (CharacterClass c in Enum.GetValues(typeof(CharacterClass)))
             {
                 var card = Card(grid, Weapons.ClassName(c), EffectKind.Defense, GoldPaper);
                 Line(card, Text(Weapons.ClassRole(c)), null);
                 Line(card, $"[{Key("CharacterAbility")}]  " + Text(Weapons.ClassAbility(c)), null);
-                Line(card, $"Başlangıç silahı: {Weapons.Name(Weapons.StarterOf(c))}", null);
+                Line(card, L10n.F("Başlangıç silahı: {0}", Weapons.Name(Weapons.StarterOf(c))), null);
                 string weapons = "";
                 foreach (WeaponKind w in Enum.GetValues(typeof(WeaponKind)))
                     if (w != WeaponKind.None && Weapons.ClassOf(w) == c) weapons += (weapons.Length > 0 ? ", " : "") + Weapons.Name(w);
-                Line(card, "Silahlar: " + weapons, null);
+                Line(card, L10n.T("Silahlar: ") + weapons, null);
             }
         }
 
         void BuildWeapons()
         {
-            Note("Silahı olmayan oyuncu normal saldırı ve E kullanamaz; Q her zaman çalışır. Başka sınıfın silahı yerden alınamaz.");
+            Note(L10n.T("Silahı olmayan oyuncu normal saldırı ve E kullanamaz; Q her zaman çalışır. Başka sınıfın silahı yerden alınamaz."));
             var grid = Grid();
             foreach (WeaponKind w in Enum.GetValues(typeof(WeaponKind)))
             {
@@ -86,26 +91,27 @@ namespace SoulForest.UI
                 int cost = Weapons.NormalManaCost(w);
                 string mana = cost > 0 ? $" ({cost} mana)" : "";
                 Line(card, $"[{Key("Attack")}]  " + Text(Weapons.Attack(w)) + mana, null);
-                Line(card, "Pasif · " + Weapons.Passive(w), null);
+                Line(card, L10n.T("Pasif · ") + Weapons.Passive(w), null);
                 Line(card, $"[{Key("WeaponAbility")}]  " + Text(Weapons.Ability(w)), null);
             }
         }
 
         void BuildAugments()
         {
-            Note("Şeytanın Gözü için altın öde, üç tekliften birini seç. Her teklifi bir kez ücretsiz yenileyebilirsin. Yeşil sayılar avantajları, kırmızı sayılar dezavantajları gösterir. [T] işaretli etkiler bütün takımı etkiler.");
-            foreach (var group in ShopSkin.Groups)
+            Note(L10n.T("Şeytanın Gözü için altın öde, üç tekliften birini seç. Her teklifi bir kez ücretsiz yenileyebilirsin. Yeşil sayılar avantajları, kırmızı sayılar dezavantajları gösterir. [T] işaretli etkiler bütün takımı etkiler."));
+            foreach (var key in ShopSkin.Groups)
             {
+                var group = L10n.T(key);
                 int count = 0;
                 foreach (int id in AugmentCatalog.ActiveIds) if (ShopSkin.GroupOf(AugmentCatalog.Cards[id]) == group) count++;
                 if (count == 0) continue;
-                Section($"{group}   ·   {count} kart", SectionColor);
+                Section(L10n.F("{0}   ·   {1} kart", group, count), SectionColor);
                 var grid = Grid();
                 foreach (int id in AugmentCatalog.ActiveIds)
                 {
                     var c = AugmentCatalog.Cards[id];
                     if (ShopSkin.GroupOf(c) != group) continue;
-                    var card = Card(grid, c.Name, ShopSkin.CategoryOf(c), GoldPaper);
+                    var card = Card(grid, L10n.T(c.Name), ShopSkin.CategoryOf(c), GoldPaper);
                     foreach (var line in ShopSkin.AugmentEffects(c))
                     {
                         var label = new Label(line.text);
@@ -118,15 +124,15 @@ namespace SoulForest.UI
 
         void BuildEnemies()
         {
-            Note("Her dalgada düşman sayısı ve hızı artar (hız, oyuncunun koşusunu geçmez); her boss dalgasından sonra canları ve hasarları da artar.");
+            Note(L10n.T("Her dalgada düşman sayısı ve hızı artar (hız, oyuncunun koşusunu geçmez); her boss dalgasından sonra canları ve hasarları da artar."));
             var grid = Grid();
             foreach (var enemy in EnemyCatalog.Enemies)
             {
                 // Paper by threat: normal enemies bronze, the elite silver, the boss gold.
                 int paper = enemy.Tier;
-                var card = Card(grid, enemy.Name, EffectKind.Attack, paper);
-                Line(card, $"İlk göründüğü dalga: {enemy.FirstWave}   ·   {enemy.Appears}", "codex-muted");
-                Line(card, enemy.Behaviour, null);
+                var card = Card(grid, L10n.T(enemy.Name), EffectKind.Attack, paper);
+                Line(card, L10n.F("İlk göründüğü dalga: {0}   ·   {1}", enemy.FirstWave, L10n.F(enemy.Appears, EnemyCatalog.BossEvery)), "codex-muted");
+                Line(card, L10n.T(enemy.Behaviour), null);
             }
         }
 
@@ -135,7 +141,7 @@ namespace SoulForest.UI
         const int GoldPaper = 2;
         static readonly Color SectionColor = new(1f, .83f, .30f);
 
-        static string Text(string s) => string.IsNullOrEmpty(s) ? "Açıklama henüz yok." : s;
+        static string Text(string s) => string.IsNullOrEmpty(s) ? L10n.T("Açıklama henüz yok.") : s;
 
         // Current key of a Player action (Ayarlar overrides included), e.g. "Q" or "Sol Tık".
         static string Key(string action)
