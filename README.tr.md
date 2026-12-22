@@ -2,11 +2,13 @@
 
 [English](README.md) · **Türkçe**
 
-[Windows x64 için indir](https://github.com/mert-bayram/SoulForest/releases/latest) · [Teknik bilgiler](#teknik-bilgiler)
+[Fragmanı izle](https://www.youtube.com/watch?v=g9hA5-JIu0Q) · [Windows x64 için indir](https://github.com/mert-bayram/SoulForest/releases/latest) · [Teknik bilgiler](#teknik-bilgiler)
 
 SoulForest, 1–4 oyuncu için tasarlanmış, birinci şahıs bakış açısıyla oynanan bir hayatta kalma oyunudur. Oyun, takım çalışmasını (co-op) maçtan maça devam eden kademeli gelişimle (incremental) birleştirir. Oyunun ilk sürümünü **Bursa Game Jam 2026**’da iki günde geliştirdik. SoulForest, etkinlikte **En İyi Müzik** ödülünü aldı.
 
 SoulForest Türkçe ve İngilizce olarak oynanabilir.
+
+[![SoulForest fragmanını YouTube’da izle. Büyücü orman açıklığında altıncı dalgaya karşı savaşıyor.](docs/screenshots/mage.png)](https://www.youtube.com/watch?v=g9hA5-JIu0Q)
 
 ## Yan Etki
 
@@ -17,6 +19,11 @@ Etkinliğin *Yan Etki* teması, karakterinizi geliştirirken yaptığınız seç
 - **Dalga sırasında** düşmanlarla savaşır ve hayatta kalmaya çalışırsınız.
 - **Dalgalar arasında** ekipmanınızı geliştirir ve bir sonraki mücadeleye hazırlanırsınız.
 - **Maçlar arasında** kalıcı geliştirmelerle güçlenerek sonraki maçlara avantajlı başlarsınız.
+
+<p align="center">
+  <a href="docs/screenshots/knight.png"><img src="docs/screenshots/knight.png" width="49%" alt="Şövalye tırpanıyla boss saldırısını karşılıyor"></a>
+  <a href="docs/screenshots/archer.png"><img src="docs/screenshots/archer.png" width="49%" alt="Okçu orman açıklığında uzaktan nişan alıyor"></a>
+</p>
 
 ## Windows’ta oynama
 

@@ -2,11 +2,13 @@
 
 **English** · [Türkçe](README.tr.md)
 
-[Download for Windows x64](https://github.com/mert-bayram/SoulForest/releases/latest) · [Development](#development)
+[Watch the trailer](https://www.youtube.com/watch?v=g9hA5-JIu0Q) · [Download for Windows x64](https://github.com/mert-bayram/SoulForest/releases/latest) · [Development](#development)
 
 SoulForest is a first-person survival game for 1–4 players, designed around online co-op and incremental progression. We built the original game in two days at **Bursa Game Jam 2026**, where it received the **Best Music** award.
 
 SoulForest is available in English and Turkish.
+
+[![Watch the SoulForest trailer on YouTube. A mage fights the sixth wave in the forest clearing.](docs/screenshots/mage.png)](https://www.youtube.com/watch?v=g9hA5-JIu0Q)
 
 ## Side Effect
 
@@ -17,6 +19,11 @@ The jam theme, *Side Effect*, shapes how you grow stronger. An augment that give
 - **During a wave**, fight off enemies and stay alive.
 - **Between waves**, upgrade your gear and prepare for the next fight.
 - **Between runs**, build on your progress to push further next time.
+
+<p align="center">
+  <a href="docs/screenshots/knight.png"><img src="docs/screenshots/knight.png" width="49%" alt="A knight faces the boss at close range with a scythe"></a>
+  <a href="docs/screenshots/archer.png"><img src="docs/screenshots/archer.png" width="49%" alt="An archer aims at the boss from across the clearing"></a>
+</p>
 
 ## Play on Windows
 
