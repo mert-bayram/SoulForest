@@ -12,7 +12,7 @@ SoulForest Türkçe ve İngilizce olarak oynanabilir.
 
 ## Yan Etki
 
-Ay ışığının aydınlattığı bir orman açıklığında, tek başınıza veya en fazla üç arkadaşınızla sonsuz düşman dalgalarına karşı savaşırsınız. Her beşinci dalgada bir boss karşınıza çıkar. Oyunda **3 sınıf, 9 silah ve 63 eklenti** bulunur.
+Ay ışığının aydınlattığı bir orman açıklığında, tek başınıza veya en fazla üç arkadaşınızla sonsuz düşman dalgalarına karşı savaşırsınız. Her beş dalgada bir boss karşınıza çıkar. Oyunda **3 sınıf, 9 silah ve 63 eklenti** bulunur.
 
 Etkinliğin *Yan Etki* teması, karakterinizi geliştirirken yaptığınız seçimlere yansır. Size avantaj sağlayan bir eklenti, bir sonraki dalgayı tüm takım için zorlaştırabilir.
 
